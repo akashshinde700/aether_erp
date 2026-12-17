@@ -13,20 +13,7 @@ npx tsx scripts/seed_upgrade.ts  # machines, processes, notifications, customer 
 npm run dev                  # http://localhost:3000
 ```
 
-Demo accounts (seeded):
-
-| Email | Password | Role |
-| --- | --- | --- |
-| admin@shreeforge.example.com | forge123 | ADMIN |
-| manager@shreeforge.example.com | manager123 | MANAGER |
-| staff@shreeforge.example.com | staff123 | STAFF |
-| hsn.staff@shreeforge.example.com | hsn123 | STAFF with HSN approval access |
-| pe.rahul@shreeforge.example.com | engineer123 | PROJECT_ENGINEER |
-| dh.suresh@shreeforge.example.com | dept123 | DEPARTMENT_HEAD (Machining) |
-| dh.prakash@shreeforge.example.com | dept123 | DEPARTMENT_HEAD (Fabrication) |
-| op.ganesh@shreeforge.example.com | operator123 | OPERATOR (Machining) |
-| op.kiran@shreeforge.example.com | operator123 | OPERATOR (Machining) |
-| op.mahesh@shreeforge.example.com | operator123 | OPERATOR (Fabrication) |
+The seed scripts create demo users for local development and isolated test databases only. Never deploy the seeded demo database or its fixture passwords; provision production users with unique credentials and rotate any credentials if demo data has been exposed.
 
 ## Modules
 

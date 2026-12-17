@@ -7,12 +7,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const user = await getSessionUser();
   if (!user) redirect("/login");
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
+    <div className="flex min-h-dvh flex-col overflow-x-hidden bg-slate-50 md:h-dvh md:flex-row md:overflow-hidden">
       <Sidebar user={user} />
-      <div className="flex h-full min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col pt-[calc(3.5rem+env(safe-area-inset-top))] md:pt-0">
         <TopBar user={{ name: user.name, role: user.role }} />
-        <main className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-7xl px-6 py-6">{children}</div>
+        <main className="dashboard-main min-h-[calc(100dvh-3.5rem)] min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain pb-[calc(6rem+env(safe-area-inset-bottom))] md:min-h-0 md:pb-0">
+          <div className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-5 sm:py-5 lg:px-6 lg:py-6">{children}</div>
         </main>
       </div>
     </div>
