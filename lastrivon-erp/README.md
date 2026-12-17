@@ -36,7 +36,7 @@ Demo accounts (seeded):
 - **Selling** — parties, quotations (→ convert to sales order), sales orders, GST invoices (CGST/SGST vs IGST by party state), dispatch challans, sales returns, **back orders** (auto-created on short dispatch, fulfil/cancel)
 - **Purchasing** — purchase orders with submit/approve flow, goods receipts (GRN) with accept/reject, **vendor bills** (post → Dr Stock+Input GST / Cr Creditors; pay → vendor payment voucher), purchase returns, **purchase suggestions** (min-stock reorder list with last rate & vendor → one draft PO per vendor)
 - **Inventory** — items, warehouses, movement-based stock ledger (running balance, no negative stock), stock entries, **customer material** (customer-owned stock on its own ledger — never touches item stock; negative balance forbidden), **HSN approvals** (item created without an HSN raises a task: anyone proposes from the dropdown, only the Admin or a user granted HSN approval access approves it onto the item — item edit also routes through the queue; weekly reminder)
-- **Accounting** — chart of accounts, balanced double-entry journals (auto-posted on invoice issue / payment / GRN accept / vendor bill post / vendor payment), payments with ERPNext-style multi-invoice allocation, expenses (UTech register + GL posting), reports: general ledger, trial balance, P&L, party ledger with aging & credit-limit, **receivables aging (0-30/31-60/61-90/90+ by party)**, **GST Returns & Exports** — GSTR-1 / GSTR-3B draft JSON, per-invoice e-invoice INV-01 JSON, Tally XML masters + sales vouchers
+- **Accounting** — chart of accounts, balanced double-entry journals (auto-posted on invoice issue / payment / GRN accept / vendor bill post / vendor payment), payments with ERPNext-style multi-invoice allocation, expenses (UTech register + GL posting), reports: general ledger, trial balance, P&L, party ledger with aging & credit-limit, **receivables aging (0-30/31-60/61-90/90+ by party)**, **GST Returns & Exports** — GSTR-1 / GSTR-3B draft JSON, per-invoice e-invoice INV-01 JSON, Tally XML masters + sales vouchers and optional direct push to a private-LAN Tally listener
 - **Manufacturing** — BOMs, **machines & processes masters** (retire-not-delete, autocomplete on jobcard operations), jobcards with operation-level task progress, production batches, **projects register** (groups jobcards by project number), quality checks, jobwork challans; scheduling board (2-week jobcard view, machine load, today's batches)
 - **Analytics** — sales (12-month revenue, top customers/products, pipeline), inventory (value by category, ABC classes, reorder list, movement volume), production (planned vs produced, scrap, WIP, machine & department load) — all dependency-free SVG charts
 - **Printing** — GST tax invoice, quotation, jobcard and **quality certificate** print views (`/…/print`) with amount-in-words (Indian crore/lakh), A4 layout, Print/Save-as-PDF button
@@ -55,10 +55,10 @@ Demo accounts (seeded):
 Project Engineer creates jobcard (project/drawing/assembly no., operator, engineer)
       │ uploads drawing PDFs: ASSEMBLY / SUBASSEMBLY / SUBPART / GENERAL
       ▼
-Assignment (per attachment, optionally per page range)
+Assignment (whole PDF or selected pages/ranges, e.g. 1, 3-5)
       │  PE may hand drawings ONLY to a Department Head
       ▼
-Department Head  ── delegates within own department ──▶  Operator
+Department Head  ── delegates only their incoming pages within own department ──▶  Operator
       │  status: ASSIGNED → IN_PROGRESS → COMPLETED
       │  assigner can REOPEN (back to work) or CANCEL
       ▼
@@ -70,8 +70,9 @@ every drawing assignment must be closed first
 ```
 
 - Role dashboards: `/my-work` (operator), `/my-projects` (PE), `/department` (DH), `/departments` (master)
-- Row-level access: operators/PEs only reach jobcards they operate, engineer or hold drawing assignments for (server-enforced, 403 otherwise)
+- Row-level access: Operators/PEs see only their assigned/engineered jobcards; Department Heads see only jobcards and drawing files assigned to their department (server-enforced, including direct URLs and file downloads)
 - Files live on local disk under `uploads/` with UUID names, streamed through an auth-gated endpoint (`/api/attachments/file/:id`), downloads use a server-sanitized filename
+- Assignment records retain the parent delegation link, reject overlapping page allocations, and prevent a manager/engineer/Department Head from closing parent work while delegated work remains open. See [`docs/PROJECT_ASSIGNMENT_AND_TALLY.md`](docs/PROJECT_ASSIGNMENT_AND_TALLY.md) for the full flow and Tally LAN setup.
 
 ## Architecture
 

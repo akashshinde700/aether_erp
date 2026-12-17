@@ -18,6 +18,7 @@ export type AssignmentRow = {
   priority: string;
   dueDate: string | Date | null;
   pageNumbers: string | null;
+  parentAssignmentId?: number | null;
   assignedAt: string | Date;
   startedAt: string | Date | null;
   completedAt: string | Date | null;
@@ -78,6 +79,7 @@ export function AssignmentItem({
         <div className="mt-0.5 text-xs text-slate-500">
           {a.assignedBy?.name} → {a.assignedTo?.name}
           {a.department ? ` · ${a.department.name}` : ""}
+          {a.parentAssignmentId ? ` · delegated from #${a.parentAssignmentId}` : ""}
         </div>
         {a.instructions && (
           <div className="mt-1 flex gap-1 text-[11px] italic text-slate-500">

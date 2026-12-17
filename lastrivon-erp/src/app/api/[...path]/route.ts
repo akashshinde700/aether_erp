@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isIP } from "node:net";
 import { prisma } from "@/lib/db";
 import { guard, ok, bad, audit, num, dateOf } from "@/lib/api";
 import { nextNumber } from "@/lib/numbering";
@@ -124,6 +125,15 @@ async function scopeJobcardsFor(user: any) {
     });
     const ids = [...new Set(asg.map((a: any) => a.attachment.refId))];
     where = { OR: [{ projectEngineerId: user.id }, { assignedOperatorId: user.id }, ...(ids.length ? [{ id: { in: ids } }] : [])] };
+  } else if (user.role === "DEPARTMENT_HEAD") {
+    const member = await P.user.findUnique({ where: { id: user.id }, select: { departmentId: true } });
+    if (!member?.departmentId) return { id: -1 };
+    const asg = await P.assignment.findMany({
+      where: { departmentId: member.departmentId, attachment: { refType: "JOBCARD" } },
+      select: { attachment: { select: { refId: true } } },
+    });
+    const ids = [...new Set(asg.map((a: any) => a.attachment.refId))];
+    where = { id: { in: ids.length ? ids : [-1] } };
   }
   return where;
 }
@@ -204,6 +214,11 @@ const r3 = (x: number) => Math.round(x * 1000) / 1000;
 const esc = (s: unknown) =>
   String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function isIsoDateOnly(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 const ddmmyyyy = (d: Date) => `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
 const tally8 = (d: Date) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 
@@ -220,7 +235,14 @@ function periodBounds(period: string | null): { start: Date; end: Date; fp: stri
   return { start: new Date(yy, mm - 1, 1), end: new Date(yy, mm, 0, 23, 59, 59, 999), fp: `${String(mm).padStart(2, "0")}${yy}` };
 }
 
+const MAX_TALLY_XML_BYTES = 5 * 1024 * 1024;
+const MAX_TALLY_ROWS = 500;
+const MAX_TALLY_VOUCHER_DAYS = 92;
+
 function xmlResponse(xml: string, filename: string) {
+  if (Buffer.byteLength(xml, "utf8") > MAX_TALLY_XML_BYTES) {
+    return bad("Tally XML exceeds the 5 MB safety limit; split the export into smaller ranges", 413);
+  }
   return new NextResponse(xml, {
     status: 200,
     headers: { "content-type": "text/xml; charset=utf-8", "content-disposition": `attachment; filename="${filename}"` },
@@ -457,13 +479,15 @@ async function tallyMasters(req: NextRequest, user: any) {
   const type = req.nextUrl.searchParams.get("type") === "items" ? "items" : "parties";
   const parts: string[] = [];
   if (type === "parties") {
-    const parties = await P.party.findMany({ where: { isActive: true }, orderBy: { code: "asc" } });
+    const parties = await P.party.findMany({ where: { isActive: true }, orderBy: { code: "asc" }, take: MAX_TALLY_ROWS + 1 });
+    if (parties.length > MAX_TALLY_ROWS) return bad(`Tally master export is limited to ${MAX_TALLY_ROWS} rows; export smaller master groups`, 413);
     for (const p of parties) {
       parts.push(
         `  <TALLYMESSAGE>\n    <LEDGER NAME="${esc(p.name)}" Action="Create">\n      <ADDRESS.LIST>\n        <ADDRESS>${esc(p.addressLine ?? "")}</ADDRESS>\n        <ADDRESS>${esc(p.city ?? "")}</ADDRESS>\n      </ADDRESS.LIST>\n      <MAILINGNAME.LIST>\n        <MAILINGNAME>${esc(p.name)}</MAILINGNAME>\n      </MAILINGNAME.LIST>\n      <COUNTRYNAME>India</COUNTRYNAME>\n      <GSTREGISTRATIONTYPE>${p.gstin ? "Regular" : "Unregistered"}</GSTREGISTRATIONTYPE>\n      <PARTYGSTIN>${esc(p.gstin ?? "")}</PARTYGSTIN>\n      <LEDGERPHONE>${esc(p.phone ?? "")}</LEDGERPHONE>\n      <LEDMAIL>${esc(p.email ?? "")}</LEDMAIL>\n    </LEDGER>\n  </TALLYMESSAGE>`);
     }
   } else {
-    const items = await P.item.findMany({ where: { isActive: true }, include: { uom: true }, orderBy: { code: "asc" } });
+    const items = await P.item.findMany({ where: { isActive: true }, include: { uom: true }, orderBy: { code: "asc" }, take: MAX_TALLY_ROWS + 1 });
+    if (items.length > MAX_TALLY_ROWS) return bad(`Tally master export is limited to ${MAX_TALLY_ROWS} rows; export smaller master groups`, 413);
     for (const it of items) {
       parts.push(
         `  <TALLYMESSAGE>\n    <STOCKITEM NAME="${esc(it.code)}" Action="Create">\n      <DESCRIPTION>${esc(it.name)}</DESCRIPTION>\n      <BASEUNITS>${esc(it.uom?.code ?? "NA")}</BASEUNITS>\n      <GSTDETAILS.LIST>\n        <HSNDETAILS.LIST>\n          <APPLICABLEFROM>1-Apr-2023</APPLICABLEFROM>\n          <HSNCODE>${esc(it.hsnCode ?? "")}</HSNCODE>\n        </HSNDETAILS.LIST>\n      </GSTDETAILS.LIST>\n    </STOCKITEM>\n  </TALLYMESSAGE>`);
@@ -476,13 +500,19 @@ async function tallyMasters(req: NextRequest, user: any) {
 async function tallyVouchers(req: NextRequest, user: any) {
   if (!REPORT_GATE(user)) return bad(`Your role (${user.role}) cannot read reports`, 403);
   const sp = req.nextUrl.searchParams;
-  const from = sp.get("from") ? new Date(sp.get("from") + "T00:00:00") : new Date(Date.now() - 30 * 86400000);
-  const to = sp.get("to") ? new Date(sp.get("to") + "T23:59:59") : new Date();
+  const fromValue = sp.get("from");
+  const toValue = sp.get("to");
+  if ((fromValue && !isIsoDateOnly(fromValue)) || (toValue && !isIsoDateOnly(toValue))) return bad("Voucher dates must be valid YYYY-MM-DD dates");
+  const from = fromValue ? new Date(fromValue + "T00:00:00") : new Date(Date.now() - 30 * 86400000);
+  const to = toValue ? new Date(toValue + "T23:59:59") : new Date();
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || from > to) return bad("Choose a valid date range; From must not be after To");
+  if ((to.getTime() - from.getTime()) / 86400000 > MAX_TALLY_VOUCHER_DAYS) return bad(`Tally voucher exports are limited to ${MAX_TALLY_VOUCHER_DAYS} days; split the date range`, 413);
   const invoices = await P.salesInvoice.findMany({
     where: { date: { gte: from, lte: to }, status: { in: ["ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE"] } },
     include: { party: true, lines: { include: { item: true } } },
-    orderBy: { number: "asc" },
+    orderBy: { number: "asc" }, take: MAX_TALLY_ROWS + 1,
   });
+  if (invoices.length > MAX_TALLY_ROWS) return bad(`Tally voucher export is limited to ${MAX_TALLY_ROWS} invoices; split the date range`, 413);
   const parts: string[] = [];
   for (const inv of invoices) {
     const invLines = inv.lines.map((l: any) =>
@@ -504,6 +534,74 @@ async function tallyVouchers(req: NextRequest, user: any) {
   return xmlResponse(xml, `tally-vouchers-${ymd(from)}-${ymd(to)}.xml`);
 }
 
+function isPrivateTallyHost(host: string): boolean {
+  const h = host.toLowerCase().replace(/^\[|\]$/g, "");
+  if (h === "localhost" || h.endsWith(".localhost")) return true;
+  if (isIP(h) === 4) {
+    const [a, b] = h.split(".").map(Number);
+    return a === 10 || a === 127 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
+  }
+  if (isIP(h) === 6) return h === "::1" || h.startsWith("fc") || h.startsWith("fd");
+  return false;
+}
+
+/** Direct Tally import is intentionally server-configured, never a user-supplied URL.
+ * Configure TALLY_ENDPOINT to a trusted private-LAN Tally HTTP listener (usually :9000).
+ */
+async function pushToTally(req: NextRequest, body: any, user: any): Promise<Response> {
+  if (!isManager(user)) return bad("Only Admin or Manager can send data directly to Tally", 403);
+  const endpointValue = process.env.TALLY_ENDPOINT;
+  if (!endpointValue) return bad("Direct Tally connection is not configured. Set TALLY_ENDPOINT on the ERP server; use the XML downloads meanwhile.", 503);
+  let endpoint: URL;
+  try { endpoint = new URL(endpointValue); } catch { return bad("TALLY_ENDPOINT is not a valid URL", 500); }
+  if (endpoint.protocol !== "http:" || endpoint.username || endpoint.password || endpoint.search || endpoint.hash || !isPrivateTallyHost(endpoint.hostname)) {
+    return bad("TALLY_ENDPOINT must be an HTTP URL on localhost or a private LAN IP, without credentials/query/hash", 500);
+  }
+  if ((endpoint.port || "80") !== "9000") return bad("Tally's HTTP listener must use port 9000", 500);
+
+  const type = String(body.type || "");
+  if (!["parties", "items", "vouchers"].includes(type)) return bad("Choose parties, items, or vouchers for the Tally sync");
+  const params = new URL(req.url);
+  if (type === "parties" || type === "items") {
+    params.searchParams.set("type", type);
+  } else {
+    const from = String(body.from || "");
+    const to = String(body.to || "");
+    if (!isIsoDateOnly(from) || !isIsoDateOnly(to) || from > to) {
+      return bad("Choose a valid voucher date range (From must not be after To)");
+    }
+    params.searchParams.set("from", from);
+    params.searchParams.set("to", to);
+  }
+  const xmlResponseValue = type === "vouchers" ? await tallyVouchers(new NextRequest(params), user) : await tallyMasters(new NextRequest(params), user);
+  if (!xmlResponseValue.ok) return xmlResponseValue;
+  const xml = await xmlResponseValue.text();
+  try {
+    const response = await fetch(endpoint.toString(), {
+      method: "POST", headers: { "content-type": "text/xml; charset=utf-8", accept: "text/xml" },
+      body: xml, redirect: "manual", signal: AbortSignal.timeout(15000),
+    });
+    const tallyResponse = (await response.text()).slice(0, 5000);
+    if (response.status >= 300 && response.status < 400) {
+      await audit(user.email, "TALLY_SYNC_FAILED", type);
+      return bad("Tally redirected the import; verify its HTTP listener configuration", 502);
+    }
+    if (!response.ok) {
+      await audit(user.email, "TALLY_SYNC_FAILED", type);
+      return bad(`Tally returned HTTP ${response.status}: ${tallyResponse.slice(0, 400)}`, 502);
+    }
+    if (/<LINEERROR[ >]/i.test(tallyResponse) || /<ERRORS>\s*[1-9]/i.test(tallyResponse)) {
+      await audit(user.email, "TALLY_SYNC_FAILED", type);
+      return ok({ ok: false, type, response: tallyResponse, message: "Tally accepted the connection but reported import errors; review the response before retrying." }, 422);
+    }
+    await audit(user.email, "TALLY_SYNC", type, undefined);
+    return ok({ ok: true, type, response: tallyResponse, message: `Sent ${type} XML to Tally. Confirm the imported count in Tally before sending again.` });
+  } catch (error: any) {
+    await audit(user.email, "TALLY_SYNC_FAILED", type).catch(() => {});
+    return bad(`Could not reach Tally at the configured private endpoint: ${error?.name === "TimeoutError" ? "connection timed out" : error?.message || "connection failed"}. Ensure Tally is open and its HTTP server is enabled on port 9000.`, 502);
+  }
+}
+
 /* ─────────────── POST (create + actions) ─────────────── */
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
@@ -522,6 +620,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pat
   }
   const body = await req.json().catch(() => ({}));
   return guard(async (user) => {
+    if (a === "reports" && b === "tally-sync") return pushToTally(req, body, user);
 
     if (!b) {
       switch (a) {
@@ -991,26 +1090,41 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pat
         return ok({ id });
       }
       case "assignments/start": {
-        return assignmentTransition(user, id, "start", ["ASSIGNED", "REOPENED"], "IN_PROGRESS", "startedAt");
+        return assignmentTransition(user, id, "start", ["ASSIGNED", "REOPENED"], "IN_PROGRESS", "startedAt", false, body);
       }
       case "assignments/complete": {
-        return assignmentTransition(user, id, "complete", ["IN_PROGRESS"], "COMPLETED", "completedAt");
+        return assignmentTransition(user, id, "complete", ["IN_PROGRESS"], "COMPLETED", "completedAt", false, body);
       }
       case "assignments/reopen": {
         return assignmentReopen(user, id);
       }
       case "assignments/cancel": {
-        return assignmentTransition(user, id, "cancel", ["ASSIGNED"], "CANCELLED", null, true);
+        return assignmentTransition(user, id, "cancel", ["ASSIGNED"], "CANCELLED", null, true, body);
       }
       case "jobcards/assign": {
         const jc = await P.jobcard.findUnique({ where: { id } });
         if (!jc) return bad("Jobcard not found", 404);
-        if (!["ADMIN", "MANAGER", "PROJECT_ENGINEER", "DEPARTMENT_HEAD"].includes(user.role)) {
-          return bad("Only Admin, Manager, Project Engineer or Department Head can assign jobcards", 403);
+        if (!["ADMIN", "MANAGER", "PROJECT_ENGINEER"].includes(user.role)) {
+          return bad("Only Admin, Manager or Project Engineer can assign jobcards", 403);
         }
+        if (user.role === "PROJECT_ENGINEER" && jc.projectEngineerId !== user.id) return bad("You can only change assignments on projects you own", 403);
         const data: any = {};
-        if (body.assignedOperatorId !== undefined) data.assignedOperatorId = body.assignedOperatorId ? num(body.assignedOperatorId) : null;
-        if (body.projectEngineerId !== undefined) data.projectEngineerId = body.projectEngineerId ? num(body.projectEngineerId) : null;
+        if (body.assignedOperatorId !== undefined) {
+          const operatorId = body.assignedOperatorId ? num(body.assignedOperatorId) : null;
+          if (operatorId) {
+            const operator = await P.user.findUnique({ where: { id: operatorId }, select: { isActive: true, role: true } });
+            if (!operator?.isActive || !["OPERATOR", "STAFF"].includes(operator.role)) return bad("Choose an active Operator or Staff member", 422);
+          }
+          data.assignedOperatorId = operatorId;
+        }
+        if (body.projectEngineerId !== undefined) {
+          const engineerId = body.projectEngineerId ? num(body.projectEngineerId) : null;
+          if (engineerId) {
+            const engineer = await P.user.findUnique({ where: { id: engineerId }, select: { isActive: true, role: true } });
+            if (!engineer?.isActive || engineer.role !== "PROJECT_ENGINEER") return bad("Choose an active Project Engineer", 422);
+          }
+          data.projectEngineerId = engineerId;
+        }
         if (!Object.keys(data).length) return bad("Nothing to assign");
         await P.jobcard.update({ where: { id }, data });
         await audit(user.email, "ASSIGN", "Jobcard", id);
@@ -1513,7 +1627,23 @@ async function jobcardAccessError(user: any, jc: any): Promise<Response | null> 
     if (await hasAssignmentAccess(user.id, jc.id)) return null;
     return bad("This project is not assigned to you", 403);
   }
+  if (user.role === "DEPARTMENT_HEAD") {
+    const member = await P.user.findUnique({ where: { id: user.id }, select: { departmentId: true } });
+    if (!member?.departmentId) return bad("Your account is not assigned to a department", 403);
+    const assignmentCount = await P.assignment.count({
+      where: { departmentId: member.departmentId, attachment: { refType: "JOBCARD", refId: jc.id } },
+    });
+    if (!assignmentCount) return bad("This project has no drawing assignment in your department", 403);
+  }
   return null;
+}
+
+async function departmentAttachmentAccessError(user: any, attachmentId: number): Promise<Response | null> {
+  if (user.role !== "DEPARTMENT_HEAD") return null;
+  const member = await P.user.findUnique({ where: { id: user.id }, select: { departmentId: true } });
+  if (!member?.departmentId) return bad("Your account is not assigned to a department", 403);
+  const count = await P.assignment.count({ where: { attachmentId, departmentId: member.departmentId } });
+  return count ? null : bad("This drawing is not assigned to your department", 403);
 }
 
 async function uploadAttachments(req: NextRequest, user: any, refType: string, refId: number): Promise<Response> {
@@ -1523,6 +1653,7 @@ async function uploadAttachments(req: NextRequest, user: any, refType: string, r
     if (!jc) return bad("Jobcard not found", 404);
     const denied = await jobcardAccessError(user, jc);
     if (denied) return denied;
+    if (!["ADMIN", "MANAGER", "PROJECT_ENGINEER"].includes(user.role)) return bad("Only Admin, Manager or the Project Engineer can upload project drawings", 403);
     if (jc.status === "COMPLETED") return bad("Revert the job card before uploading more files", 409);
   }
   if (refType === "VENDOR_BILL") {
@@ -1587,10 +1718,17 @@ async function listAttachments(user: any, refType: string, refId: number): Promi
     if (denied) return denied;
   }
   if (refType === "JOBWORK" && !can(user.role, "jobwork", "read")) return bad("Vendor tracking is admin-only", 403);
+  let where: any = { refType, refId };
+  let assignmentDepartmentId: number | null = null;
+  if (refType === "JOBCARD" && user.role === "DEPARTMENT_HEAD") {
+    const member = await P.user.findUnique({ where: { id: user.id }, select: { departmentId: true } });
+    assignmentDepartmentId = member?.departmentId ?? null;
+    where = { ...where, assignments: { some: { departmentId: assignmentDepartmentId ?? -1 } } };
+  }
   const items = await P.attachment.findMany({
-    where: { refType, refId },
+    where,
     orderBy: { createdAt: "desc" },
-    include: { assignments: { include: ASSIGNMENT_INCLUDE } },
+    include: { assignments: { where: assignmentDepartmentId ? { departmentId: assignmentDepartmentId } : undefined, include: ASSIGNMENT_INCLUDE } },
   });
   return ok(items);
 }
@@ -1603,6 +1741,8 @@ async function downloadAttachment(user: any, id: number, req: NextRequest): Prom
     if (!jc) return bad("Jobcard not found", 404);
     const denied = await jobcardAccessError(user, jc);
     if (denied) return denied;
+    const departmentDenied = await departmentAttachmentAccessError(user, id);
+    if (departmentDenied) return departmentDenied;
   }
   let bytes: Buffer;
   try {
@@ -1622,6 +1762,7 @@ async function downloadAttachment(user: any, id: number, req: NextRequest): Prom
 }
 
 async function deleteAttachment(user: any, id: number): Promise<Response> {
+  if (user.role === "DEPARTMENT_HEAD") return bad("Only Admin, Manager or the Project Engineer can delete project drawings", 403);
   const a = await P.attachment.findUnique({ where: { id }, include: { assignments: true } });
   if (!a) return bad("Attachment not found", 404);
   if (a.refType === "JOBCARD") {
@@ -1629,6 +1770,8 @@ async function deleteAttachment(user: any, id: number): Promise<Response> {
     if (!jc) return bad("Jobcard not found", 404);
     const denied = await jobcardAccessError(user, jc);
     if (denied) return denied;
+    const departmentDenied = await departmentAttachmentAccessError(user, id);
+    if (departmentDenied) return departmentDenied;
   }
   const open = a.assignments.filter((x: any) => !["COMPLETED", "CANCELLED"].includes(x.status));
   if (open.length) {
@@ -1664,6 +1807,9 @@ async function listAssignments(req: NextRequest, user: any): Promise<Response> {
 }
 
 async function createAssignment(body: any, user: any): Promise<Response> {
+  if (!["ADMIN", "MANAGER", "PROJECT_ENGINEER", "DEPARTMENT_HEAD"].includes(user.role)) {
+    return bad("Only Admin, Manager, Project Engineer or Department Head can delegate drawing work", 403);
+  }
   const attachmentId = num(body.attachmentId);
   const att = await P.attachment.findUnique({ where: { id: attachmentId } });
   if (!att) return bad("Attachment not found", 404);
@@ -1675,43 +1821,89 @@ async function createAssignment(body: any, user: any): Promise<Response> {
     if (jc.status === "COMPLETED") return bad("Revert the job card before assigning or reopening work", 409);
     if (jc.status === "CANCELLED") return bad("Cannot assign or reopen work on a cancelled job card", 409);
   }
+
   const assignee = await P.user.findUnique({ where: { id: num(body.assignedToId) } });
   if (!assignee || !assignee.isActive) return bad("Assignee not found or inactive");
-
+  if (assignee.id === user.id) return bad("You cannot assign a drawing to yourself");
+  if (body.departmentId && assignee.departmentId !== num(body.departmentId)) return bad("Selected department does not match the assignee's department");
   const me = await P.user.findUnique({ where: { id: user.id } });
   let departmentId: number | null = body.departmentId ? num(body.departmentId) : null;
+  let parentAssignmentId: number | null = null;
+
+  if (["ADMIN", "MANAGER"].includes(user.role) && ["ADMIN", "MANAGER"].includes(assignee.role)) {
+    return bad("Assign work to a project or shop-floor role, not another Admin/Manager", 422);
+  }
   if (user.role === "PROJECT_ENGINEER") {
-    // the engineer hands work to the Department Head — the Head delegates down
-    if (assignee.role !== "DEPARTMENT_HEAD") return bad("Project Engineers may hand work only to a Department Head", 403);
+    if (assignee.role !== "DEPARTMENT_HEAD") return bad("Project Engineers may hand drawings only to a Department Head", 403);
   } else if (user.role === "DEPARTMENT_HEAD") {
     if (me?.departmentId == null) return bad("Your account is not assigned to a department", 403);
     if (assignee.departmentId !== me.departmentId) return bad("You can only assign work within your department", 403);
-    if (assignee.role === "DEPARTMENT_HEAD" || assignee.role === "PROJECT_ENGINEER") {
-      return bad("You can only assign work to employees, not another management role", 403);
-    }
+    if (!["OPERATOR", "STAFF"].includes(assignee.role)) return bad("Department Heads may delegate only to operators or staff in their department", 403);
     departmentId = me.departmentId;
+
+    // Delegation must descend from an active assignment received by this Head.
+    // This prevents a Head from inventing work or handing out pages outside their scope.
+    const parentId = num(body.parentAssignmentId);
+    if (!parentId) return bad("Choose the incoming Project Engineer assignment this work is being delegated from", 422);
+    const parent = await P.assignment.findUnique({ where: { id: parentId } });
+    if (!parent || parent.attachmentId !== att.id || parent.assignedToId !== user.id) {
+      return bad("The selected source assignment does not belong to you or this drawing", 403);
+    }
+    if (["COMPLETED", "CANCELLED"].includes(parent.status)) return bad("This source assignment is closed; reopen it before delegating more work", 409);
+    parentAssignmentId = parent.id;
   }
   if (departmentId == null && assignee.departmentId != null) departmentId = assignee.departmentId;
 
-  const dup = await P.assignment.findFirst({
-    where: { attachmentId: att.id, assignedToId: assignee.id, status: { not: "CANCELLED" } },
-  });
-  if (dup) return bad("This drawing is already assigned to this user", 409);
+  let pages: number[] | null = null;
+  if (body.pageNumbers !== undefined && body.pageNumbers !== null) {
+    if (!Array.isArray(body.pageNumbers)) return bad("Pages must be a list of positive whole numbers");
+    if (body.pageNumbers.length > 5000) return bad("A page assignment cannot contain more than 5,000 page numbers");
+    if (body.pageNumbers.some((p: any) => !Number.isSafeInteger(Number(p)) || Number(p) < 1)) {
+      return bad("Page numbers must be positive whole numbers (page numbering starts at 1)");
+    }
+    pages = Array.from(new Set<number>(body.pageNumbers.map((p: any) => Number(p)))).sort((x, y) => x - y);
+    if (pages.length === 0) pages = null;
+  }
 
-  let pageNumbers: string | null = null;
-  if (Array.isArray(body.pageNumbers) && body.pageNumbers.length) {
-    const raw: number[] = body.pageNumbers.map((p: any) => num(p));
-    const pages = Array.from(new Set(raw)).sort((x: number, y: number) => x - y);
-    if (pages.some((p) => p < 1)) return bad("Page numbers must be 1-based");
-    pageNumbers = JSON.stringify(pages);
+  if (parentAssignmentId) {
+    const parent = await P.assignment.findUnique({ where: { id: parentAssignmentId }, select: { pageNumbers: true } });
+    const allowedPages = parent?.pageNumbers ? JSON.parse(parent.pageNumbers) as number[] : null;
+    if (allowedPages && (!pages || pages.some((p) => !allowedPages.includes(p)))) {
+      return bad(`This source assignment covers pages ${allowedPages.join(", ")}; choose only those pages to delegate`, 422);
+    }
+  }
+
+  // Permit one person to receive separate, non-overlapping page ranges. A whole-file
+  // assignment conflicts with every other active range for the same assignee.
+  const existing = await P.assignment.findMany({
+    where: { attachmentId: att.id, assignedToId: assignee.id, status: { not: "CANCELLED" } },
+    select: { id: true, pageNumbers: true },
+  });
+  const overlaps = existing.some((row: any) => {
+    const oldPages = row.pageNumbers ? JSON.parse(row.pageNumbers) as number[] : null;
+    if (!oldPages || !pages) return true;
+    return pages.some((p) => oldPages.includes(p));
+  });
+  if (overlaps) return bad("These pages (or the whole PDF) are already assigned to this person. Choose a different page range or assignee.", 409);
+  if (parentAssignmentId) {
+    const siblings = await P.assignment.findMany({
+      where: { parentAssignmentId, status: { not: "CANCELLED" } }, select: { pageNumbers: true },
+    });
+    const siblingOverlap = siblings.some((row: any) => {
+      const otherPages = row.pageNumbers ? JSON.parse(row.pageNumbers) as number[] : null;
+      return !otherPages || !pages || pages.some((p) => otherPages.includes(p));
+    });
+    if (siblingOverlap) return bad("Those pages have already been delegated from this source assignment. Choose a non-overlapping range.", 409);
   }
 
   const row = await P.assignment.create({
     data: {
       attachmentId: att.id, assignedToId: assignee.id, assignedById: user.id,
-      instructions: body.instructions || null, priority: body.priority || "MEDIUM",
+      parentAssignmentId,
+      instructions: String(body.instructions || "").trim() || null,
+      priority: ["LOW", "MEDIUM", "HIGH", "URGENT"].includes(body.priority) ? body.priority : "MEDIUM",
       dueDate: body.dueDate ? new Date(body.dueDate) : null,
-      pageNumbers, departmentId, status: "ASSIGNED",
+      pageNumbers: pages ? JSON.stringify(pages) : null, departmentId, status: "ASSIGNED",
     },
     include: ASSIGNMENT_INCLUDE,
   });
@@ -1719,7 +1911,7 @@ async function createAssignment(body: any, user: any): Promise<Response> {
   await notifyUsers([assignee.id], {
     type: "ASSIGNMENT",
     title: `Drawing assigned to you: ${att.filename}`,
-    body: body.instructions || null,
+    body: `${body.instructions || ""}${pages ? ` Pages ${pages.join(", ")}.` : " Entire PDF."}`.trim(),
     link: att.refType === "JOBCARD" ? `/jobcards/${att.refId}` : "/my-work",
   });
   return ok({ id: row.id, assignment: row }, 201);
@@ -1728,7 +1920,7 @@ async function createAssignment(body: any, user: any): Promise<Response> {
 async function assignmentTransition(
   user: any, id: number, action: "start" | "complete" | "cancel",
   fromStatuses: string[], toStatus: string, timestampField: string | null,
-  byAssigner = false,
+  byAssigner = false, body: any = {},
 ): Promise<Response> {
   const a = await P.assignment.findUnique({ where: { id } });
   if (!a) return bad("Assignment not found", 404);
@@ -1739,9 +1931,27 @@ async function assignmentTransition(
   if (!fromStatuses.includes(a.status)) {
     return bad(`Cannot ${action} an assignment in ${a.status} status`, 409);
   }
+  if (action === "complete" || action === "cancel") {
+    const openChildren = await P.assignment.count({
+      where: { parentAssignmentId: id, status: { notIn: ["COMPLETED", "CANCELLED"] } },
+    });
+    if (openChildren) return bad(`${openChildren} delegated task(s) are still open. Close or cancel them before ${action === "complete" ? "completing" : "cancelling"} this assignment.`, 409);
+    if (action === "complete" && user.role === "DEPARTMENT_HEAD") {
+      const children = await P.assignment.findMany({
+        where: { parentAssignmentId: id, status: { not: "CANCELLED" } }, select: { pageNumbers: true },
+      });
+      if (!children.length) return bad("Delegate this work to at least one Operator/Staff member before completing your Department Head assignment", 409);
+      if (a.pageNumbers) {
+        const required = JSON.parse(a.pageNumbers) as number[];
+        const covered = new Set<number>(children.flatMap((child: any) => child.pageNumbers ? JSON.parse(child.pageNumbers) as number[] : []));
+        const missing = required.filter((page) => !covered.has(page));
+        if (missing.length) return bad(`Pages ${missing.join(", ")} have not been delegated yet`, 409);
+      }
+    }
+  }
   const data: any = { status: toStatus };
   if (timestampField) data[timestampField] = new Date();
-  if (action === "complete") data.completionRemarks = a.completionRemarks ?? null;
+  if (action === "complete") data.completionRemarks = String(body.completionRemarks || "").trim() || null;
   const claim = await P.assignment.updateMany({
     where: { id, [byAssigner ? "assignedById" : "assignedToId"]: user.id, status: { in: fromStatuses } },
     data,
@@ -1774,6 +1984,25 @@ async function assignmentReopen(user: any, id: number): Promise<Response> {
   });
   if (claim.count !== 1) return bad("Assignment changed before it could be reopened; refresh and try again", 409);
   await audit(user.email, "REOPEN", "Assignment", id);
+  // If a completed child is reopened later, reopen its completed ancestors too so
+  // the parent chain and the jobcard cannot falsely appear finished.
+  let parentId = a.parentAssignmentId as number | null;
+  while (parentId) {
+    const parent = await P.assignment.findUnique({ where: { id: parentId } });
+    if (!parent) break;
+    const reopened = await P.assignment.updateMany({
+      where: { id: parent.id, status: "COMPLETED" },
+      data: { status: "REOPENED", completedAt: null },
+    });
+    if (reopened.count) {
+      await audit(user.email, "REOPEN", "Assignment", parent.id);
+      await notifyUsers([parent.assignedById], {
+        type: "ASSIGNMENT", title: `Assignment #${parent.id} reopened`,
+        body: `A delegated drawing task was reopened by ${user.name}.`, link: "/my-projects",
+      });
+    }
+    parentId = parent.parentAssignmentId as number | null;
+  }
   return ok({ id });
 }
 
