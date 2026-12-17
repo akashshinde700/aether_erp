@@ -206,7 +206,7 @@ function BellMenu() {
 
   return (
     <div className="relative">
-      <button onClick={openBell} className="relative rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800" aria-label="Notifications">
+      <button onClick={openBell} className="relative grid min-h-11 min-w-11 place-items-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800" aria-label="Notifications">
         <Bell className="h-4.5 w-4.5" />
         {count > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white">
@@ -215,7 +215,7 @@ function BellMenu() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-9 z-50 w-80 overflow-hidden rounded-lg bg-white shadow-xl ring-1 ring-slate-200">
+        <div className="absolute right-0 top-12 z-50 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-lg bg-white shadow-xl ring-1 ring-slate-200">
           <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2">
             <span className="text-xs font-semibold text-slate-700">Notifications</span>
             <button onClick={markAllRead} className="text-[11px] text-indigo-600 hover:underline">Mark all read</button>
@@ -246,7 +246,7 @@ function QuickCreate() {
   return (
     <div className="relative">
       <button onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-1 rounded-md bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">
+        className="flex min-h-11 items-center gap-1 rounded-md bg-indigo-600 px-2.5 text-xs font-semibold text-white hover:bg-indigo-700">
         <Plus className="h-3.5 w-3.5" /> New
       </button>
       {open && (
@@ -254,7 +254,7 @@ function QuickCreate() {
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
           <div className="absolute right-0 top-9 z-50 w-56 overflow-hidden rounded-lg bg-white py-1 shadow-xl ring-1 ring-slate-200">
             {common.map((a) => (
-              <a key={a.href} href={a.href} className="block px-3 py-1.5 text-xs text-slate-700 hover:bg-indigo-50">{a.label}</a>
+              <a key={a.href} href={a.href} className="flex min-h-11 items-center px-3 py-2 text-sm text-slate-700 hover:bg-indigo-50">{a.label}</a>
             ))}
           </div>
         </>
@@ -332,15 +332,15 @@ export function TopBar({ user }: { user: { name: string; role: string } }) {
 
   return (
     <>
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/90 px-4 py-2 backdrop-blur">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 flex min-h-14 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-2 py-1.5 backdrop-blur md:top-0 md:px-4 md:py-2">
         <button onClick={() => setPaletteOpen(true)}
           className="flex w-full max-w-sm items-center gap-2 rounded-md bg-slate-100 px-3 py-1.5 text-left text-xs text-slate-500 hover:bg-slate-200">
           <Search className="h-3.5 w-3.5" />
           <span className="flex-1">Search everything…</span>
-          <kbd className="rounded bg-white px-1.5 py-0.5 text-[10px] text-slate-500 ring-1 ring-slate-200">Ctrl K</kbd>
+          <kbd className="hidden rounded bg-white px-1.5 py-0.5 text-[10px] text-slate-500 ring-1 ring-slate-200 sm:inline">Ctrl K</kbd>
         </button>
         <div className="flex items-center gap-2.5">
-          <button onClick={() => setHelpOpen(true)} className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+          <button onClick={() => setHelpOpen(true)} className="hidden min-h-11 min-w-11 place-items-center rounded-md text-slate-500 hover:bg-slate-100 sm:grid" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
             <Keyboard className="h-4 w-4" />
           </button>
           <BellMenu />
