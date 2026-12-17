@@ -1,0 +1,1307 @@
+// Lastrivon ERP — Prisma schema (SQLite pilot)
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────── Auth / Company ───────────
+enum Role {
+  ADMIN
+  MANAGER
+  STAFF
+  PROJECT_ENGINEER
+  DEPARTMENT_HEAD
+  OPERATOR
+}
+
+model User {
+  id           Int         @id @default(autoincrement())
+  email        String      @unique
+  name         String
+  passwordHash String
+  role         Role        @default(STAFF)
+  isActive     Boolean     @default(true)
+  departmentId Int?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  createdAt    DateTime    @default(now())
+  // HSN gate: only the Admin or a user explicitly granted this access may
+  // approve an HSN code onto an item ("admin ya jis user ko access diya he").
+  canApproveHsn Boolean   @default(false)
+
+  headedDepartments  Department[]  @relation("DepartmentHead")
+  jobcardsAssigned   Jobcard[]     @relation("JobcardOperator")
+  jobcardsEngineered Jobcard[]     @relation("JobcardEngineer")
+  jobcardNotes       JobcardNote[]
+  assignmentsGiven   Assignment[]  @relation("AssignmentBy")
+  assignmentsGot     Assignment[]  @relation("AssignmentTo")
+  notifications      Notification[] @relation("UserNotifications")
+}
+
+model Department {
+  id          Int          @id @default(autoincrement())
+  code        String       @unique
+  name        String
+  description String?
+  headUserId  Int?
+  headUser    User?        @relation("DepartmentHead", fields: [headUserId], references: [id])
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  members     User[]
+  assignments Assignment[]
+  machines    Machine[]
+}
+
+model Company {
+  id          Int     @id @default(autoincrement())
+  name        String
+  gstin       String
+  stateCode   Int     @default(27)
+  addressLine String?
+  city        String?
+  pincode     String?
+  email       String?
+  phone       String?
+}
+
+model NumberSequence {
+  key     String @id
+  current Int    @default(0)
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  userEmail String?
+  action    String
+  entity    String
+  entityId  Int?
+  createdAt DateTime @default(now())
+}
+
+// ─────────── Accounting ───────────
+enum AccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  INCOME
+  EXPENSE
+}
+
+model Account {
+  id           Int           @id @default(autoincrement())
+  code         String        @unique
+  name         String
+  type         AccountType
+  parentId     Int?
+  parent       Account?      @relation("AccTree", fields: [parentId], references: [id])
+  children     Account[]     @relation("AccTree")
+  isGroup      Boolean       @default(false)
+  isActive     Boolean       @default(true)
+  journalLines JournalLine[]
+}
+
+enum JournalStatus {
+  DRAFT
+  POSTED
+  CANCELLED
+}
+
+model JournalEntry {
+  id          Int           @id @default(autoincrement())
+  number      String        @unique
+  date        DateTime
+  narration   String?
+  status      JournalStatus @default(DRAFT)
+  totalDebit  Decimal       @default(0)
+  totalCredit Decimal       @default(0)
+  lines       JournalLine[]
+}
+
+model JournalLine {
+  id             Int          @id @default(autoincrement())
+  journalEntryId Int
+  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  accountId      Int
+  account        Account      @relation(fields: [accountId], references: [id])
+  debit          Decimal      @default(0)
+  credit         Decimal      @default(0)
+  notes          String?
+
+  @@index([journalEntryId])
+  @@index([accountId])
+}
+
+// ─────────── Masters ───────────
+enum PartyType {
+  CUSTOMER
+  SUPPLIER
+  BOTH
+}
+
+model Party {
+  id              Int               @id @default(autoincrement())
+  code            String            @unique
+  name            String
+  type            PartyType         @default(CUSTOMER)
+  email           String?
+  phone           String?
+  gstin           String?
+  stateCode       Int?
+  addressLine     String?
+  city            String?
+  pincode         String?
+  msebNo          String?
+  creditLimit     Decimal?
+  creditDays      Int?
+  openingBalance  Decimal           @default(0)
+  isActive        Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  quotations      Quotation[]
+  salesOrders     SalesOrder[]
+  invoices        SalesInvoice[]
+  dispatches      DispatchChallan[]
+  salesReturns    SalesReturn[]
+  purchaseOrders  PurchaseOrder[]
+  grns            GRN[]
+  purchaseReturns PurchaseReturn[]
+  payments        Payment[]
+  jobcards        Jobcard[]
+  jobworks        JobworkChallan[]
+  expenses        Expense[]
+  vendorBills     VendorBill[]        @relation("PartyVendorBills")
+  material        CustomerMaterialMovement[] @relation("PartyMaterial")
+  creditNotes     CreditDebitNote[]
+}
+
+model Uom {
+  id    Int    @id @default(autoincrement())
+  code  String @unique
+  name  String
+  items Item[]
+}
+
+model ItemCategory {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  items Item[]
+}
+
+enum ItemType {
+  RAW_MATERIAL
+  SEMI_FINISHED
+  FINISHED
+  CONSUMABLE
+  SERVICE
+}
+
+model Item {
+  id                  Int                  @id @default(autoincrement())
+  code                String               @unique
+  name                String
+  description         String?
+  type                ItemType             @default(RAW_MATERIAL)
+  categoryId          Int?
+  category            ItemCategory?        @relation(fields: [categoryId], references: [id])
+  uomId               Int?
+  uom                 Uom?                 @relation(fields: [uomId], references: [id])
+  hsnCode             String?
+  gstRate             Decimal              @default(18)
+  purchaseRate        Decimal?
+  saleRate            Decimal?
+  minStock            Decimal              @default(0)
+  weightKg            Decimal?
+  metal               String?
+  shape               String?
+  size                String?
+  isActive            Boolean              @default(true)
+  stockLedger         StockLedger[]
+  quotationLines      QuotationLine[]
+  salesOrderLines     SalesOrderLine[]
+  invoiceLines        SalesInvoiceLine[]
+  dispatchLines       DispatchLine[]
+  salesReturnLines    SalesReturnLine[]
+  poLines             PurchaseOrderLine[]
+  grnLines            GrnLine[]
+  purchaseReturnLines PurchaseReturnLine[]
+  bomFinished         Bom[]                @relation("BomFinished")
+  bomItems            BomItem[]
+  jobcards            Jobcard[]
+  batchRecords        ProductionBatch[]
+  batchMaterials      ProductionMaterial[]
+  jobworkLines        JobworkLine[]
+  stockEntryLines     StockEntryLine[]
+  backOrders          BackOrder[]
+  rateHistory         ItemRateHistory[]
+  hsnTasks            HsnTask[]
+  issueSlipLines      IssueSlipLine[]
+}
+
+model Warehouse {
+  id           Int           @id @default(autoincrement())
+  code         String        @unique
+  name         String
+  isActive     Boolean       @default(true)
+  stockLedger  StockLedger[]
+  stockEntries StockEntry[]
+  issueSlips   IssueSlip[]
+}
+
+// ─────────── Stock ───────────
+model StockLedger {
+  id          Int       @id @default(autoincrement())
+  itemId      Int
+  item        Item      @relation(fields: [itemId], references: [id])
+  warehouseId Int
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+  date        DateTime
+  refType     String
+  refId       Int?
+  refNo       String?
+  qtyIn       Decimal   @default(0)
+  qtyOut      Decimal   @default(0)
+  balance     Decimal
+  notes       String?
+
+  @@index([itemId, date])
+  @@index([warehouseId])
+}
+
+enum StockEntryStatus {
+  DRAFT
+  POSTED
+  CANCELLED
+}
+
+enum StockEntryType {
+  OPENING
+  ADJUSTMENT
+}
+
+model StockEntry {
+  id          Int              @id @default(autoincrement())
+  number      String           @unique
+  date        DateTime
+  warehouseId Int
+  warehouse   Warehouse        @relation(fields: [warehouseId], references: [id])
+  type        StockEntryType   @default(ADJUSTMENT)
+  status      StockEntryStatus @default(DRAFT)
+  notes       String?
+  lines       StockEntryLine[]
+}
+
+model StockEntryLine {
+  id           Int        @id @default(autoincrement())
+  stockEntryId Int
+  stockEntry   StockEntry @relation(fields: [stockEntryId], references: [id], onDelete: Cascade)
+  itemId       Int
+  item         Item       @relation(fields: [itemId], references: [id])
+  qty          Decimal // +in / -out
+  rate         Decimal?
+  notes        String?
+
+  @@index([stockEntryId])
+}
+
+// ─────────── Selling ───────────
+enum DocStatus {
+  DRAFT
+  SENT
+  APPROVED
+  REJECTED
+  CONVERTED
+}
+
+model Quotation {
+  id         Int             @id @default(autoincrement())
+  number     String          @unique
+  date       DateTime
+  validTill  DateTime?
+  partyId    Int
+  party      Party           @relation(fields: [partyId], references: [id])
+  status     DocStatus       @default(DRAFT)
+  subtotal   Decimal         @default(0)
+  cgst       Decimal         @default(0)
+  sgst       Decimal         @default(0)
+  igst       Decimal         @default(0)
+  discount   Decimal         @default(0)
+  total      Decimal         @default(0)
+  notes      String?
+  lines      QuotationLine[]
+  salesOrder SalesOrder?
+}
+
+model QuotationLine {
+  id          Int       @id @default(autoincrement())
+  quotationId Int
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  itemId      Int?
+  item        Item?     @relation(fields: [itemId], references: [id])
+  description String
+  qty         Decimal
+  rate        Decimal
+  amount      Decimal   @default(0)
+
+  @@index([quotationId])
+}
+
+enum SalesOrderStatus {
+  DRAFT
+  CONFIRMED
+  PROCESSING
+  DISPATCHED
+  COMPLETED
+  CANCELLED
+}
+
+model SalesOrder {
+  id          Int               @id @default(autoincrement())
+  number      String            @unique
+  date        DateTime
+  partyId     Int
+  party       Party             @relation(fields: [partyId], references: [id])
+  quotationId Int?              @unique
+  quotation   Quotation?        @relation(fields: [quotationId], references: [id])
+  status      SalesOrderStatus  @default(DRAFT)
+  subtotal    Decimal           @default(0)
+  cgst        Decimal           @default(0)
+  sgst        Decimal           @default(0)
+  igst        Decimal           @default(0)
+  total       Decimal           @default(0)
+  notes       String?
+  lines       SalesOrderLine[]
+  invoices    SalesInvoice[]
+  dispatches  DispatchChallan[]
+  backOrders  BackOrder[]
+}
+
+model SalesOrderLine {
+  id            Int        @id @default(autoincrement())
+  salesOrderId  Int
+  salesOrder    SalesOrder @relation(fields: [salesOrderId], references: [id], onDelete: Cascade)
+  itemId        Int
+  item          Item       @relation(fields: [itemId], references: [id])
+  description   String
+  qty           Decimal
+  qtyDispatched Decimal    @default(0)
+  rate          Decimal
+  gstRate       Decimal    @default(18)
+  amount        Decimal    @default(0)
+
+  @@index([salesOrderId])
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+model SalesInvoice {
+  id                 Int                 @id @default(autoincrement())
+  number             String              @unique
+  date               DateTime
+  dueDate            DateTime?
+  partyId            Int
+  party              Party               @relation(fields: [partyId], references: [id])
+  salesOrderId       Int?
+  salesOrder         SalesOrder?         @relation(fields: [salesOrderId], references: [id])
+  status             InvoiceStatus       @default(DRAFT)
+  subtotal           Decimal             @default(0)
+  cgst               Decimal             @default(0)
+  sgst               Decimal             @default(0)
+  igst               Decimal             @default(0)
+  discount           Decimal             @default(0)
+  roundOff           Decimal             @default(0)
+  total              Decimal             @default(0)
+  amountPaid         Decimal             @default(0)
+  notes              String?
+  lines              SalesInvoiceLine[]
+  payments           InvoicePayment[]
+  paymentEntries     Payment[]
+  salesReturns       SalesReturn[]
+  paymentAllocations PaymentAllocation[]
+}
+
+model SalesInvoiceLine {
+  id          Int          @id @default(autoincrement())
+  invoiceId   Int
+  invoice     SalesInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  itemId      Int
+  item        Item         @relation(fields: [itemId], references: [id])
+  description String
+  qty         Decimal
+  rate        Decimal
+  gstRate     Decimal      @default(18)
+  amount      Decimal      @default(0)
+
+  @@index([invoiceId])
+}
+
+model InvoicePayment {
+  id        Int          @id @default(autoincrement())
+  invoiceId Int
+  invoice   SalesInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  date      DateTime
+  amount    Decimal
+  mode      String // CASH | BANK | UPI | CHEQUE
+  reference String?
+  notes     String?
+
+  @@index([invoiceId])
+}
+
+enum DispatchStatus {
+  DRAFT
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+}
+
+model DispatchChallan {
+  id           Int            @id @default(autoincrement())
+  number       String         @unique
+  date         DateTime
+  partyId      Int
+  party        Party          @relation(fields: [partyId], references: [id])
+  salesOrderId Int?
+  salesOrder   SalesOrder?    @relation(fields: [salesOrderId], references: [id])
+  invoiceId    Int?
+  vehicleNo    String?
+  driverName   String?
+  driverPhone  String?
+  ewayBillNo   String?
+  deliveredAt  DateTime?
+  status       DispatchStatus @default(DRAFT)
+  notes        String?
+  lines        DispatchLine[]
+}
+
+model DispatchLine {
+  id        Int             @id @default(autoincrement())
+  challanId Int
+  challan   DispatchChallan @relation(fields: [challanId], references: [id], onDelete: Cascade)
+  itemId    Int
+  item      Item            @relation(fields: [itemId], references: [id])
+  qty       Decimal
+  notes     String?
+
+  @@index([challanId])
+}
+
+enum ReturnStatus {
+  DRAFT
+  APPROVED
+  PROCESSED
+  CANCELLED
+}
+
+model SalesReturn {
+  id        Int               @id @default(autoincrement())
+  number    String            @unique
+  date      DateTime
+  invoiceId Int
+  invoice   SalesInvoice      @relation(fields: [invoiceId], references: [id])
+  partyId   Int
+  party     Party             @relation(fields: [partyId], references: [id])
+  status    ReturnStatus      @default(DRAFT)
+  subtotal  Decimal           @default(0)
+  cgst      Decimal           @default(0)
+  sgst      Decimal           @default(0)
+  igst      Decimal           @default(0)
+  total     Decimal           @default(0)
+  reason    String?
+  notes     String?
+  lines     SalesReturnLine[]
+}
+
+model SalesReturnLine {
+  id            Int         @id @default(autoincrement())
+  salesReturnId Int
+  salesReturn   SalesReturn @relation(fields: [salesReturnId], references: [id], onDelete: Cascade)
+  itemId        Int
+  item          Item        @relation(fields: [itemId], references: [id])
+  qty           Decimal
+  rate          Decimal
+  amount        Decimal     @default(0)
+
+  @@index([salesReturnId])
+}
+
+// ─────────── Purchasing ───────────
+enum PurchaseStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+model PurchaseOrder {
+  id           Int                 @id @default(autoincrement())
+  number       String              @unique
+  date         DateTime
+  expectedDate DateTime?
+  partyId      Int
+  party        Party               @relation(fields: [partyId], references: [id])
+  status       PurchaseStatus      @default(DRAFT)
+  subtotal     Decimal             @default(0)
+  gstTotal     Decimal             @default(0)
+  total        Decimal             @default(0)
+  notes        String?
+  approvedById Int?
+  approvedAt   DateTime?
+  lines        PurchaseOrderLine[]
+  grns         GRN[]
+}
+
+model PurchaseOrderLine {
+  id          Int           @id @default(autoincrement())
+  poId        Int
+  po          PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  itemId      Int
+  item        Item          @relation(fields: [itemId], references: [id])
+  description String
+  qty         Decimal
+  qtyReceived Decimal       @default(0)
+  rate        Decimal
+  gstRate     Decimal       @default(18)
+  amount      Decimal       @default(0)
+
+  @@index([poId])
+}
+
+enum GrnStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+model GRN {
+  id              Int              @id @default(autoincrement())
+  number          String           @unique
+  date            DateTime
+  poId            Int?
+  po              PurchaseOrder?   @relation(fields: [poId], references: [id])
+  partyId         Int
+  party           Party            @relation(fields: [partyId], references: [id])
+  status          GrnStatus        @default(PENDING)
+  vehicleNo       String?
+  notes           String?
+  lines           GrnLine[]
+  purchaseReturns PurchaseReturn[]
+  vendorBills      VendorBill[]
+}
+
+model GrnLine {
+  id          Int      @id @default(autoincrement())
+  grnId       Int
+  grn         GRN      @relation(fields: [grnId], references: [id], onDelete: Cascade)
+  itemId      Int
+  item        Item     @relation(fields: [itemId], references: [id])
+  qty         Decimal
+  qtyAccepted Decimal  @default(0)
+  qtyRejected Decimal  @default(0)
+  rate        Decimal?
+  notes       String?
+
+  @@index([grnId])
+}
+
+model PurchaseReturn {
+  id       Int                  @id @default(autoincrement())
+  number   String               @unique
+  date     DateTime
+  grnId    Int
+  grn      GRN                  @relation(fields: [grnId], references: [id])
+  partyId  Int
+  party    Party                @relation(fields: [partyId], references: [id])
+  status   ReturnStatus         @default(DRAFT)
+  subtotal Decimal              @default(0)
+  cgst     Decimal              @default(0)
+  sgst     Decimal              @default(0)
+  igst     Decimal              @default(0)
+  total    Decimal              @default(0)
+  notes    String?
+  lines    PurchaseReturnLine[]
+}
+
+model PurchaseReturnLine {
+  id               Int            @id @default(autoincrement())
+  purchaseReturnId Int
+  purchaseReturn   PurchaseReturn @relation(fields: [purchaseReturnId], references: [id], onDelete: Cascade)
+  itemId           Int
+  item             Item           @relation(fields: [itemId], references: [id])
+  qty              Decimal
+  rate             Decimal
+  amount           Decimal        @default(0)
+
+  @@index([purchaseReturnId])
+}
+
+// ─────────── Payments ───────────
+enum PaymentDirection {
+  RECEIPT
+  PAYMENT
+}
+
+model Payment {
+  id          Int                 @id @default(autoincrement())
+  number      String              @unique
+  date        DateTime
+  direction   PaymentDirection
+  partyId     Int?
+  party       Party?              @relation(fields: [partyId], references: [id])
+  invoiceId   Int?
+  invoice     SalesInvoice?       @relation(fields: [invoiceId], references: [id])
+  amount      Decimal
+  mode        String // CASH | BANK | UPI | CHEQUE
+  reference   String?
+  notes       String?
+  allocations PaymentAllocation[]
+}
+
+/// ERPNext-style allocation: one receipt spread across several invoices.
+model PaymentAllocation {
+  id        Int          @id @default(autoincrement())
+  paymentId Int
+  payment   Payment      @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  invoiceId Int
+  invoice   SalesInvoice @relation(fields: [invoiceId], references: [id])
+  amount    Decimal
+
+  @@index([paymentId])
+  @@index([invoiceId])
+}
+
+// ─────────── Manufacturing ───────────
+model Bom {
+  id             Int               @id @default(autoincrement())
+  code           String            @unique
+  name           String
+  finishedItemId Int
+  finishedItem   Item              @relation("BomFinished", fields: [finishedItemId], references: [id])
+  notes          String?
+  items          BomItem[]
+  batches        ProductionBatch[]
+  issueSlips    IssueSlip[]
+}
+
+model BomItem {
+  id     Int     @id @default(autoincrement())
+  bomId  Int
+  bom    Bom     @relation(fields: [bomId], references: [id], onDelete: Cascade)
+  itemId Int
+  item   Item    @relation(fields: [itemId], references: [id])
+  qty    Decimal
+
+  @@index([bomId])
+}
+
+enum JobcardStatus {
+  DRAFT
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum WorkStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  TESTING
+  COMPLETED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model Jobcard {
+  id              Int           @id @default(autoincrement())
+  number          String        @unique
+  date            DateTime
+  partyId         Int?
+  party           Party?        @relation(fields: [partyId], references: [id])
+  itemId          Int?
+  item            Item?         @relation(fields: [itemId], references: [id])
+  itemDescription String
+  qtyOrdered      Decimal
+  qtyProduced     Decimal       @default(0)
+  qtyRejected     Decimal       @default(0)
+  status          JobcardStatus @default(DRAFT)
+  priority        Priority      @default(MEDIUM)
+  remarks         String?
+
+  // ── UTech-style assignment & oversight flow ──
+  projectNumber  String?
+  assemblyNumber String?
+  drawingNumber  String?
+  startDate      DateTime?
+  endDate        DateTime?
+  workStatus     WorkStatus @default(NOT_STARTED)
+  // JSON text: [{ key, label, done }] — fixed 6-item manufacturing checklist;
+  // app supplies the default list when null (see lib/checklist.ts)
+  checklist      String?
+
+  assignedOperatorId Int?
+  assignedOperator   User? @relation("JobcardOperator", fields: [assignedOperatorId], references: [id])
+  projectEngineerId  Int?
+  projectEngineer    User? @relation("JobcardEngineer", fields: [projectEngineerId], references: [id])
+
+  operations JobcardOperation[]
+  batches    ProductionBatch[]
+  notes      JobcardNote[]
+  material   CustomerMaterialMovement[]
+  issueSlips IssueSlip[]
+}
+
+model JobcardNote {
+  id        Int      @id @default(autoincrement())
+  jobcardId Int
+  jobcard   Jobcard  @relation(fields: [jobcardId], references: [id], onDelete: Cascade)
+  kind      String   @default("COMMENT") // WORK_UPDATE | COMMENT
+  body      String
+  authorId  Int?
+  author    User?    @relation(fields: [authorId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([jobcardId])
+}
+
+enum OperationStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+}
+
+model JobcardOperation {
+  id             Int             @id @default(autoincrement())
+  jobcardId      Int
+  jobcard        Jobcard         @relation(fields: [jobcardId], references: [id], onDelete: Cascade)
+  sequence       Int             @default(0)
+  processName    String
+  machineName    String?
+  status         OperationStatus @default(NOT_STARTED)
+  assignedTo     String?
+  estimatedHours Decimal?
+  actualHours    Decimal?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  notes          String?
+
+  @@index([jobcardId])
+}
+
+enum BatchStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model ProductionBatch {
+  id          Int                  @id @default(autoincrement())
+  number      String               @unique
+  date        DateTime
+  jobcardId   Int?
+  jobcard     Jobcard?             @relation(fields: [jobcardId], references: [id])
+  itemId      Int
+  item        Item                 @relation(fields: [itemId], references: [id])
+  bomId       Int?
+  bom         Bom?                 @relation(fields: [bomId], references: [id])
+  status      BatchStatus          @default(PLANNED)
+  qtyPlanned  Decimal
+  qtyProduced Decimal              @default(0)
+  qtyRejected Decimal              @default(0)
+  machineName String?
+  notes       String?
+  materials   ProductionMaterial[]
+}
+
+model ProductionMaterial {
+  id          Int             @id @default(autoincrement())
+  batchId     Int
+  batch       ProductionBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  itemId      Int
+  item        Item            @relation(fields: [itemId], references: [id])
+  qtyPlanned  Decimal
+  qtyConsumed Decimal         @default(0)
+
+  @@index([batchId])
+}
+
+enum QcResult {
+  PENDING
+  PASS
+  FAIL
+}
+
+model QualityCheck {
+  id        Int                @id @default(autoincrement())
+  number    String             @unique
+  date      DateTime
+  refType   String // GRN | JOBCARD | PRODUCTION
+  refNo     String
+  result    QcResult           @default(PENDING)
+  inspector String?
+  remarks   String?
+  lines     QualityCheckLine[]
+}
+
+model QualityCheckLine {
+  id        Int          @id @default(autoincrement())
+  qcId      Int
+  qc        QualityCheck @relation(fields: [qcId], references: [id], onDelete: Cascade)
+  parameter String
+  expected  String?
+  actual    String?
+  result    String // PASS | FAIL
+
+  @@index([qcId])
+}
+
+enum JobworkStatus {
+  ISSUED
+  PARTIAL_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+model JobworkChallan {
+  id                 Int           @id @default(autoincrement())
+  number             String        @unique
+  date               DateTime
+  partyId            Int
+  party              Party         @relation(fields: [partyId], references: [id])
+  status             JobworkStatus @default(ISSUED)
+  expectedReturnDate DateTime?
+  drawingRef         String?
+  returnNotifiedAt   DateTime?
+  notes              String?
+  lines              JobworkLine[]
+}
+
+model JobworkLine {
+  id          Int            @id @default(autoincrement())
+  challanId   Int
+  challan     JobworkChallan @relation(fields: [challanId], references: [id], onDelete: Cascade)
+  itemId      Int
+  item        Item           @relation(fields: [itemId], references: [id])
+  qtySent     Decimal
+  qtyReceived Decimal        @default(0)
+  qtyUsed     Decimal        @default(0)
+  qtyRejected Decimal        @default(0)
+  qtyReturned Decimal        @default(0)
+  rejectLocation String?
+  rate        Decimal?
+
+  @@index([challanId])
+}
+
+// ─────────── Project documents & drawing assignments (UTech flow) ───────────
+enum AttachmentCategory {
+  ASSEMBLY
+  SUBASSEMBLY
+  SUBPART
+  GENERAL
+}
+
+model Attachment {
+  id           Int                @id @default(autoincrement())
+  refType      String // "JOBCARD" (extensible: INVOICE, GRN, ...)
+  refId        Int
+  category     AttachmentCategory @default(GENERAL)
+  filename     String
+  storedName   String // uuid + ext — actual name on disk under uploads/
+  mimeType     String
+  size         Int
+  uploadedById Int?
+  createdAt    DateTime           @default(now())
+  assignments  Assignment[]
+
+  @@index([refType, refId])
+}
+
+enum AssignmentStatus {
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  REOPENED
+  CANCELLED
+}
+
+/// Drawing/page-level delegation on top of an uploaded Attachment — the
+/// Project Engineer → Department Head → Operator chain. Whole document is
+/// assigned when pageNumbers is null.
+model Assignment {
+  id                Int              @id @default(autoincrement())
+  attachmentId      Int
+  attachment        Attachment       @relation(fields: [attachmentId], references: [id])
+  // JSON array text of page numbers e.g. "[3,4,5]"; null = whole document
+  pageNumbers       String?
+  departmentId      Int?
+  department        Department?      @relation(fields: [departmentId], references: [id])
+  assignedById      Int
+  assignedBy        User             @relation("AssignmentBy", fields: [assignedById], references: [id])
+  assignedToId      Int
+  assignedTo        User             @relation("AssignmentTo", fields: [assignedToId], references: [id])
+  instructions      String?
+  priority          Priority         @default(MEDIUM)
+  dueDate           DateTime?
+  status            AssignmentStatus @default(ASSIGNED)
+  assignedAt        DateTime         @default(now())
+  startedAt         DateTime?
+  completedAt       DateTime?
+  completionRemarks String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@index([attachmentId])
+  @@index([assignedToId])
+  @@index([assignedById])
+  @@index([departmentId])
+  @@index([status])
+}
+
+// ─────────── Expenses (UTech port) ───────────
+model Expense {
+  id          Int      @id @default(autoincrement())
+  number      String   @unique // EXP-26-00001
+  date        DateTime
+  category    String // Material | Travel | Salary | Utility | Office | Tax | Other
+  partyId     Int?
+  party       Party?   @relation(fields: [partyId], references: [id])
+  description String
+  amount      Decimal
+  taxAmount   Decimal  @default(0)
+  paymentMode String   @default("CASH") // CASH | BANK | UPI | CHEQUE
+  reference   String?
+  notes       String?
+  createdById Int?
+  createdAt   DateTime @default(now())
+
+  @@index([category])
+  @@index([date])
+}
+
+// ─────────── HR & CRM ───────────
+model Employee {
+  id          Int            @id @default(autoincrement())
+  code        String         @unique
+  name        String
+  email       String?
+  phone       String?
+  department  String?
+  designation String?
+  joinDate    DateTime
+  salary      Decimal?
+  isActive    Boolean        @default(true)
+  leaves      LeaveRequest[]
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model LeaveRequest {
+  id          Int         @id @default(autoincrement())
+  employeeId  Int
+  employee    Employee    @relation(fields: [employeeId], references: [id])
+  fromDate    DateTime
+  toDate      DateTime
+  reason      String
+  status      LeaveStatus @default(PENDING)
+  requestedAt DateTime    @default(now())
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  PROPOSAL
+  WON
+  LOST
+}
+
+model Lead {
+  id        Int        @id @default(autoincrement())
+  name      String
+  company   String?
+  email     String?
+  phone     String?
+  source    String?
+  status    LeadStatus @default(NEW)
+  value     Decimal?
+  notes     String?
+  createdAt DateTime   @default(now())
+}
+
+// ─────────── Machines & Processes (UTech parity: master data) ───────────
+enum MachineStatus {
+  ACTIVE
+  RETIRED
+}
+
+model Machine {
+  id           Int           @id @default(autoincrement())
+  code         String        @unique
+  name         String
+  departmentId Int?
+  department   Department?   @relation(fields: [departmentId], references: [id])
+  status       MachineStatus @default(ACTIVE)
+  notes        String?
+}
+
+model Process {
+  id          Int     @id @default(autoincrement())
+  code        String  @unique
+  name        String
+  description String?
+}
+
+// ─────────── Notifications (UTech NotificationBell parity) ───────────
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  type      String   @default("INFO") // ASSIGNMENT | APPROVAL | STOCK | PAYMENT | INFO
+  title     String
+  body      String?
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
+}
+
+// ─────────── Customer material (UTech signature: separate ledger,
+// never touches Item stock) ───────────
+enum CmKind {
+  IN
+  OUT
+  RETURN
+}
+
+model CustomerMaterialMovement {
+  id              Int      @id @default(autoincrement())
+  partyId         Int
+  party           Party    @relation("PartyMaterial", fields: [partyId], references: [id])
+  jobcardId       Int?
+  jobcard         Jobcard? @relation(fields: [jobcardId], references: [id])
+  date            DateTime
+  kind            CmKind
+  itemDescription String
+  qty             Decimal
+  uom             String   @default("KG")
+  refNo           String?
+  remarks         String?
+  createdAt        DateTime @default(now())
+
+  @@index([partyId])
+}
+
+// ─────────── Vendor bills (purchase invoices, Mapsoft/ERPNext parity) ───────────
+enum VendorBillStatus {
+  DRAFT
+  POSTED
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+model VendorBill {
+  id         Int              @id @default(autoincrement())
+  number     String           @unique
+  date       DateTime
+  dueDate    DateTime?
+  partyId    Int
+  party      Party            @relation("PartyVendorBills", fields: [partyId], references: [id])
+  grnId      Int?
+  grn        GRN?             @relation(fields: [grnId], references: [id])
+  status     VendorBillStatus @default(DRAFT)
+  subtotal   Decimal          @default(0)
+  gstTotal   Decimal          @default(0)
+  total      Decimal          @default(0)
+  amountPaid Decimal          @default(0)
+  notes      String?
+  lines      VendorBillLine[]
+}
+
+model VendorBillLine {
+  id          Int         @id @default(autoincrement())
+  billId      Int
+  bill        VendorBill @relation(fields: [billId], references: [id], onDelete: Cascade)
+  description String
+  qty         Decimal
+  rate        Decimal
+  amount      Decimal
+
+  @@index([billId])
+}
+
+// ─────────── Back orders (Mapsoft BackOrderList + UTech back-orders parity) ───────────
+enum BackOrderStatus {
+  OPEN
+  FULFILLED
+  CANCELLED
+}
+
+model BackOrder {
+  id           Int             @id @default(autoincrement())
+  salesOrderId Int
+  salesOrder   SalesOrder      @relation(fields: [salesOrderId], references: [id])
+  itemId       Int?
+  item         Item?           @relation(fields: [itemId], references: [id])
+  description  String
+  qtyOrdered   Decimal
+  qtyShipped   Decimal
+  qtyShort     Decimal
+  status       BackOrderStatus @default(OPEN)
+  dispatchId   Int?
+  createdAt    DateTime        @default(now())
+  fulfilledAt  DateTime?
+  notes        String?
+
+  @@index([salesOrderId])
+}
+
+// ─────────── Rate history (item master price trail) ───────────
+model ItemRateHistory {
+  id           Int       @id @default(autoincrement())
+  itemId       Int
+  item         Item      @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  purchaseRate Decimal?
+  saleRate     Decimal?
+  source       String    @default("MANUAL") // CREATE | MANUAL | GRN | JOBWORK
+  refNo        String?
+  changedById  Int?
+  changedAt    DateTime  @default(now())
+
+  @@index([itemId])
+}
+
+// ─────────── HSN approval workflow ───────────
+// Item created without an HSN code → a task opens; after one week the
+// reminder notification fires (urgent/optional), admin sends the HSN from
+// the dropdown and approves — which writes it onto the item.
+enum HsnTaskStatus {
+  PENDING
+  SUBMITTED
+  APPROVED
+  CLOSED
+}
+
+enum HsnUrgency {
+  OPTIONAL
+  URGENT
+}
+
+model HsnTask {
+  id            Int           @id @default(autoincrement())
+  itemId        Int
+  item          Item          @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  status        HsnTaskStatus @default(PENDING)
+  urgency       HsnUrgency    @default(OPTIONAL)
+  hsn           String?      // proposed value picked from the dropdown
+  requestedById Int?
+  requestedAt   DateTime      @default(now())
+  dueAt         DateTime      // requestedAt + 7 days
+  notifiedAt    DateTime?     // when the one-week reminder fired
+  submittedAt   DateTime?
+  approvedById  Int?
+  approvedAt    DateTime?
+  notes         String?
+
+  @@index([status])
+}
+
+// ─────────── Credit / Debit notes (jobwork rejections, invoice adjustments) ───────────
+enum NoteKind {
+  CREDIT
+  DEBIT
+}
+
+enum NoteStatus {
+  DRAFT
+  POSTED
+  CANCELLED
+}
+
+model CreditDebitNote {
+  id        Int         @id @default(autoincrement())
+  number    String      @unique // CN-26-00001 / DN-26-00001
+  kind      NoteKind
+  date      DateTime
+  partyId   Int
+  party     Party       @relation(fields: [partyId], references: [id])
+  refType   String      // JOBWORK | INVOICE | SALES_RETURN | OTHER
+  refId     Int?
+  refNo     String?
+  qty       Decimal     @default(0)
+  amount    Decimal
+  reason    String?
+  status    NoteStatus  @default(POSTED)
+  createdAt DateTime    @default(now())
+
+  @@index([partyId])
+  @@index([refType, refId])
+}
+
+// ─────────── Issue slips (store → bay transfer for project/BOM) ───────────
+// UTech/Mapsoft Issue Slip: material issued from the Main Store to a shop
+// floor bay, against a project (jobcard) and its BOM. Stock moves
+// WH-MAIN → WH-BAY so the bay holding stays queryable.
+enum IssueSlipStatus {
+  ISSUED
+  CONSUMED
+  CANCELLED
+}
+
+model IssueSlip {
+  id          Int             @id @default(autoincrement())
+  number      String          @unique // IS-26-00001
+  date        DateTime
+  warehouseId Int
+  warehouse   Warehouse       @relation(fields: [warehouseId], references: [id])
+  bay         String          // BAY-01 … BAY-08
+  equipment   String?         // machine/equipment at the bay
+  jobcardId   Int?
+  jobcard     Jobcard?        @relation(fields: [jobcardId], references: [id])
+  bomId       Int?
+  bom         Bom?            @relation(fields: [bomId], references: [id])
+  issuedTo    String?         // operator / supervisor name
+  status      IssueSlipStatus @default(ISSUED)
+  notes       String?
+  lines       IssueSlipLine[]
+  createdAt   DateTime        @default(now())
+
+  @@index([status])
+  @@index([jobcardId])
+}
+
+model IssueSlipLine {
+  id      Int       @id @default(autoincrement())
+  slipId  Int
+  slip    IssueSlip @relation(fields: [slipId], references: [id], onDelete: Cascade)
+  itemId  Int
+  item    Item      @relation(fields: [itemId], references: [id])
+  qty     Decimal
+  remarks String?
+
+  @@index([slipId])
+}

@@ -1,0 +1,70 @@
+"use client";
+
+import { useState } from "react";
+
+type Row = { key: string; current: number; sample: string };
+
+export function NumberSeriesEditor({ rows }: { rows: Row[] }) {
+  const [items, setItems] = useState(rows);
+  const [msg, setMsg] = useState("");
+
+  async function save(row: Row, next: number) {
+    setMsg("");
+    const res = await fetch(`/api/numbering/${encodeURIComponent(row.key)}`, {
+      method: "PUT", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ current: next }),
+    }).catch(() => null);
+    if (!res || !res.ok) {
+      const data = res ? await res.json().catch(() => ({})) : {};
+      setMsg(data.error || "Could not update the series");
+      return;
+    }
+    setItems((xs) => xs.map((x) => (x.key === row.key ? { ...x, current: next } : x)));
+    setMsg(`${row.key} next number set to ${next}`);
+  }
+
+  return (
+    <div>
+      {msg && <div className="mb-2 text-xs text-indigo-600">{msg}</div>}
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+              <th className="px-3 py-2 text-left">Series</th>
+              <th className="px-3 py-2 text-left">Next draw</th>
+              <th className="px-3 py-2 text-left">Next number looks like</th>
+              <th className="px-3 py-2 text-left">Set next</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {items.length === 0 && (
+              <tr><td colSpan={4} className="px-3 py-6 text-center text-sm text-slate-400">No sequences yet — they appear as documents are created.</td></tr>
+            )}
+            {items.map((r) => (
+              <tr key={r.key}>
+                <td className="px-3 py-2 text-sm font-medium text-slate-800">{r.key}</td>
+                <td className="px-3 py-2 text-sm tabular-nums text-slate-700">{r.current}</td>
+                <td className="px-3 py-2 text-sm text-indigo-700">{r.key}-{String(r.current).padStart(5, "0")}</td>
+                <td className="px-3 py-2">
+                  <SetNext onSet={(next) => save(r, next)} current={r.current} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function SetNext({ current, onSet }: { current: number; onSet: (n: number) => void }) {
+  const [v, setV] = useState("");
+  return (
+    <div className="flex items-center gap-2">
+      <input value={v} onChange={(e) => setV(e.target.value)} type="number" min={current}
+        placeholder={String(current)} className="w-24 rounded-md px-2 py-1 text-xs ring-1 ring-slate-200 focus:outline-none focus:ring-indigo-400" />
+      <button onClick={() => { const n = Number(v); if (n >= current) onSet(n); }}
+        className="rounded bg-white px-2 py-1 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">Save</button>
+    </div>
+  );
+}

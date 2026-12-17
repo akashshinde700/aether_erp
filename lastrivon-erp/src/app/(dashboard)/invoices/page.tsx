@@ -1,0 +1,30 @@
+import { prisma } from "@/lib/db";
+import { DataTable } from "@/components/DataTable";
+import { PageHeader, LinkButton, Badge } from "@/components/ui";
+import { fmtMoney, fmtDate } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
+
+export default async function InvoicesPage() {
+  const rows = await prisma.salesInvoice.findMany({ orderBy: { id: "desc" }, include: { party: true } });
+  const data = rows.map((i) => ({
+    id: i.id, number: i.number, date: i.date, dueDate: i.dueDate, party: i.party.name,
+    total: Number(i.total), paid: Number(i.amountPaid), status: i.status,
+    due: Number(i.total) - Number(i.amountPaid),
+  }));
+  return (
+    <div>
+      <PageHeader title="Sales Invoices" subtitle="GST invoices with CGST/SGST or IGST split by party state"
+        actions={<LinkButton href="/invoices/new" label="New Invoice" />} />
+      <DataTable
+        rows={data} searchKeys={["number", "party"]} rowHrefPattern="/invoices/"
+        columns={[
+          { key: "number", label: "Number", type: "docnum" },
+          { key: "date", label: "Date", type: "date" },          { key: "dueDate", label: "Due", type: "date" },          { key: "party", label: "Customer" },
+          { key: "total", label: "Total", type: "money" },          { key: "paid", label: "Paid", type: "money" },          { key: "due", label: "Balance", type: "money" },
+          { key: "status", label: "Status", type: "status" },
+        ]}
+      />
+    </div>
+  );
+}
