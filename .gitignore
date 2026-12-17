@@ -52,9 +52,3 @@ prompt
 server.log
 # Skills directory
 /skills/
-
-# local data, never commit
-/db/*.db
-/lastrivon-erp/uploads/
-/download/
-/tool-results/
