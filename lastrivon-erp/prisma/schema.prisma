@@ -963,6 +963,10 @@ model Assignment {
   dueDate           DateTime?
   status            AssignmentStatus @default(ASSIGNED)
   assignedAt        DateTime         @default(now())
+  // The assignment this work was delegated from (e.g. PE → DH → Operator).
+  parentAssignmentId Int?
+  parentAssignment   Assignment?     @relation("AssignmentDelegation", fields: [parentAssignmentId], references: [id], onDelete: SetNull)
+  childAssignments   Assignment[]   @relation("AssignmentDelegation")
   startedAt         DateTime?
   completedAt       DateTime?
   completionRemarks String?
