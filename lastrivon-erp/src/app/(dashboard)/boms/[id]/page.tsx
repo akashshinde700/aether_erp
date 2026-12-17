@@ -1,0 +1,30 @@
+import { prisma } from "@/lib/db";
+import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/ui";
+import { DetailGrid, LineTable } from "@/components/DocDetail";
+import { fmtQty } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
+
+export default async function BomDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const b = await prisma.bom.findUnique({ where: { id: Number(id) }, include: { finishedItem: true, items: { include: { item: true } }, batches: true } });
+  if (!b) notFound();
+  return (
+    <div>
+      <PageHeader title={`BOM ${b.code} · ${b.name}`} subtitle={`Produces: ${b.finishedItem.name}`} />
+      <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+        <DetailGrid items={[
+          { label: "Finished item", value: `${b.finishedItem.code} · ${b.finishedItem.name}` },
+          { label: "Components", value: b.items.length },
+          { label: "Batches using this BOM", value: b.batches.length },
+          { label: "Notes", value: b.notes ?? "-" },
+        ]} />
+        <div className="mt-5">
+          <LineTable columns={[{ label: "Component" }, { label: "Code" }, { label: "Qty per unit" }]}
+            rows={b.items.map((i) => ({ key: i.id, cells: [i.item.name, i.item.code, fmtQty(Number(i.qty))] }))} />
+        </div>
+      </div>
+    </div>
+  );
+}

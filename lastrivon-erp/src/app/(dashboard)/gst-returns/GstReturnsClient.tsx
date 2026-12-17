@@ -1,0 +1,245 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Badge } from "@/components/ui";
+
+type Gstr1Res = {
+  filing: {
+    gstin: string; fp: string;
+    b2b: { ctin: string; inv: any[] }[];
+    b2cs: any[];
+    cdnr: any[];
+    hsn: { hsn: string; uqc: string; rt: number; qty: number; txval: number; camt: number; samt: number; iamt: number }[];
+    doc_issue: any | null;
+  };
+  warnings: string[];
+  invoiceCount: number;
+  company: { gstin: string; name: string };
+};
+
+type Gstr3bRes = {
+  worksheet: {
+    fp: string; gstin: string;
+    sup_details: { osup_det: { txval: number; iamt: number; camt: number; samt: number } };
+    inter_sup: { unreg_details: { pos: number; txval: number; camt: number; samt: number; iamt: number }[] };
+    note: string;
+  };
+  creditNoteValue: number;
+};
+
+const money = (n: number | null | undefined) =>
+  (Number(n ?? 0)).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function monthNow() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function saveJson(name: string, data: unknown) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+export function GstReturnsClient() {
+  const [month, setMonth] = useState(monthNow());
+  const [g1, setG1] = useState<Gstr1Res | null>(null);
+  const [g3, setG3] = useState<Gstr3bRes | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [from, setFrom] = useState(() => { const d = new Date(Date.now() - 30 * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
+  const [to, setTo] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
+
+  const period = month.replace("-", ""); // YYYY-MM → MMYYYY
+  const load = useCallback(async () => {
+    setBusy(true); setError("");
+    try {
+      const [r1, r3] = await Promise.all([
+        fetch(`/api/reports/gstr-1?period=${period}`),
+        fetch(`/api/reports/gstr-3b?period=${period}`),
+      ]);
+      const d1 = await r1.json().catch(() => ({}));
+      const d3 = await r3.json().catch(() => ({}));
+      if (!r1.ok) throw new Error(d1.error || "GSTR-1 failed");
+      if (!r3.ok) throw new Error(d3.error || "GSTR-3B failed");
+      setG1(d1); setG3(d3);
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }, [period]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const f = g1?.filing;
+  const taxTotals = f
+    ? {
+      camt: f.hsn.reduce((s, r) => s + r.camt, 0),
+      samt: f.hsn.reduce((s, r) => s + r.samt, 0),
+      iamt: f.hsn.reduce((s, r) => s + r.iamt, 0),
+      txval: f.hsn.reduce((s, r) => s + r.txval, 0),
+    }
+    : null;
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+        <label className="text-xs font-medium text-slate-500">
+          Return period
+          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)}
+            className="mt-1 block rounded-md border-0 px-3 py-1.5 text-sm ring-1 ring-slate-200" />
+        </label>
+        <button onClick={load} disabled={busy}
+          className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-40">
+          {busy ? "Building…" : "Rebuild"}
+        </button>
+        {g1 && (
+          <div className="ml-auto flex flex-wrap gap-2">
+            <button onClick={() => saveJson(`gstr1-${period}.json`, f)}
+              className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download GSTR-1 JSON</button>
+            {g3 && (
+              <button onClick={() => saveJson(`gstr3b-${period}.json`, g3.worksheet)}
+                className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download GSTR-3B JSON</button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {error && <p className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-200">{error}</p>}
+
+      {g1 && g3 && f && (
+        <>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+            <Stat label="Invoices in period" value={String(g1.invoiceCount)} />
+            <Stat label="Taxable value" value={`₹ ${money(taxTotals?.txval)}`} />
+            <Stat label="CGST + SGST" value={`₹ ${money((taxTotals?.camt ?? 0) + (taxTotals?.samt ?? 0))}`} />
+            <Stat label="IGST" value={`₹ ${money(taxTotals?.iamt)}`} />
+            <Stat label="Credit notes netted (3B)" value={`₹ ${money(g3.creditNoteValue)}`} />
+          </div>
+
+          {g1.warnings.length > 0 && (
+            <div className="rounded-xl bg-amber-50 p-4 ring-1 ring-amber-200">
+              <div className="text-sm font-semibold text-amber-900">GST warnings — items without an HSN code</div>
+              <ul className="mt-1 list-inside list-disc text-xs text-amber-800">
+                {g1.warnings.slice(0, 8).map((w, i) => <li key={i}>{w}</li>)}
+                {g1.warnings.length > 8 && <li>…and {g1.warnings.length - 8} more</li>}
+              </ul>
+              <a href="/hsn-approvals" className="mt-2 inline-block text-xs font-semibold text-amber-900 underline">Open HSN Approvals →</a>
+            </div>
+          )}
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+              <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">B2B — registered buyers ({f.b2b.length})</div>
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+                    <th className="px-3 py-2 text-left">Buyer GSTIN</th>
+                    <th className="px-3 py-2 text-left">Invoices</th>
+                    <th className="px-3 py-2 text-right">Value</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {f.b2b.map((b) => (
+                    <tr key={b.ctin}>
+                      <td className="px-3 py-2 font-mono text-xs">{b.ctin}</td>
+                      <td className="px-3 py-2 text-xs text-slate-600">{b.inv.map((i: any) => i.inum).join(", ")}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{money(b.inv.reduce((s: number, i: any) => s + i.val, 0))}</td>
+                    </tr>
+                  ))}
+                  {f.b2b.length === 0 && <tr><td colSpan={3} className="px-3 py-5 text-center text-slate-400">No B2B invoices in the period.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+              <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">HSN summary</div>
+              <table className="w-full border-collapse text-sm">
+                <thead>
+                  <tr className="bg-slate-50 text-[11px] uppercase tracking-wide text-slate-500">
+                    <th className="px-3 py-2 text-left">HSN</th>
+                    <th className="px-3 py-2 text-left">UQC</th>
+                    <th className="px-3 py-2 text-right">Qty</th>
+                    <th className="px-3 py-2 text-right">Taxable</th>
+                    <th className="px-3 py-2 text-right">CGST</th>
+                    <th className="px-3 py-2 text-right">SGST</th>
+                    <th className="px-3 py-2 text-right">IGST</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {f.hsn.map((h) => (
+                    <tr key={`${h.hsn}-${h.rt}`}>
+                      <td className="px-3 py-2 font-mono text-xs">{h.hsn}</td>
+                      <td className="px-3 py-2 text-xs">{h.uqc}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{h.qty.toLocaleString("en-IN")}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{money(h.txval)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{money(h.camt)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{money(h.samt)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{money(h.iamt)}</td>
+                    </tr>
+                  ))}
+                  {f.hsn.length === 0 && <tr><td colSpan={7} className="px-3 py-5 text-center text-slate-400">No HSN-coded lines in the period.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+              <div className="text-sm font-semibold text-slate-800">GSTR-3B worksheet · {g3.worksheet.fp}</div>
+              <dl className="mt-2 space-y-1 text-sm">
+                <Row k="Outward taxable value (net of credit notes)" v={`₹ ${money(g3.worksheet.sup_details.osup_det.txval)}`} />
+                <Row k="CGST" v={`₹ ${money(g3.worksheet.sup_details.osup_det.camt)}`} />
+                <Row k="SGST" v={`₹ ${money(g3.worksheet.sup_details.osup_det.samt)}`} />
+                <Row k="IGST" v={`₹ ${money(g3.worksheet.sup_details.osup_det.iamt)}`} />
+                {g3.worksheet.inter_sup.unreg_details.map((u) => (
+                  <Row key={u.pos} k={`Inter-state B2C · POS ${u.pos}`} v={`₹ ${money(u.txval)} (IGST ₹ ${money(u.iamt)})`} />
+                ))}
+              </dl>
+              <p className="mt-3 text-xs text-slate-400">{g3.worksheet.note}</p>
+            </div>
+
+            <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+              <div className="text-sm font-semibold text-slate-800">Tally XML exports</div>
+              <p className="mt-1 text-xs text-slate-500">Draft files for review and manual import — the ledger names (Sales Account, Output CGST/SGST/IGST, Round Off) must already exist in the Tally company.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a href="/api/reports/tally-masters?type=parties" className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Masters — parties XML</a>
+                <a href="/api/reports/tally-masters?type=items" className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Masters — items XML</a>
+              </div>
+              <div className="mt-3 flex flex-wrap items-end gap-2">
+                <label className="text-xs font-medium text-slate-500">From
+                  <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="mt-1 block rounded-md border-0 px-2 py-1 text-xs ring-1 ring-slate-200" />
+                </label>
+                <label className="text-xs font-medium text-slate-500">To
+                  <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="mt-1 block rounded-md border-0 px-2 py-1 text-xs ring-1 ring-slate-200" />
+                </label>
+                <a href={`/api/reports/tally-vouchers?from=${from}&to=${to}`} className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Sales vouchers XML</a>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">{label}</div>
+      <div className="mt-1 text-lg font-bold text-slate-900">{value}</div>
+    </div>
+  );
+}
+
+function Row({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="flex justify-between gap-4 border-b border-slate-50 pb-1">
+      <dt className="text-slate-600">{k}</dt>
+      <dd className="font-medium tabular-nums text-slate-900">{v}</dd>
+    </div>
+  );
+}
