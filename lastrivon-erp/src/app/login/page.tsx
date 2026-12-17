@@ -7,7 +7,7 @@ import { Anvil } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@shreeforge.example.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -27,8 +27,8 @@ export default function LoginPage() {
       }
       router.push("/");
       router.refresh();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setBusy(false);
     }
@@ -60,11 +60,7 @@ export default function LoginPage() {
           <Button type="submit" className="mt-4 w-full justify-center" disabled={busy}>
             {busy ? "Signing in…" : "Sign in"}
           </Button>
-          <p className="mt-4 text-center text-[11px] leading-4 text-slate-400">
-            Admin: admin@shreeforge.example.com / forge123 · manager / manager123 · staff / staff123<br />
-            Flow demo — engineer: pe.rahul / engineer123 · dept head: dh.suresh / dept123 · operator: op.ganesh / operator123<br />
-            <span className="text-slate-300">(emails @shreeforge.example.com)</span>
-          </p>
+          <p className="mt-4 text-center text-xs leading-5 text-slate-500">Use your organization-provided account. Contact your administrator if you need access.</p>
         </form>
       </div>
     </div>

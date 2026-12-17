@@ -3,6 +3,7 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -11,9 +12,32 @@
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+html {
+  min-width: 320px;
+  scroll-padding-top: calc(4rem + env(safe-area-inset-top));
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
+  min-height: 100dvh;
+  overflow-x: clip;
   background: var(--background);
   color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
 }
 
 /* number inputs: no spinners for tidy money/qty fields */
@@ -23,3 +47,48 @@ input[type="number"]::-webkit-inner-spin-button {
   margin: 0;
 }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+@media screen and (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  button:not([data-compact]) {
+    min-height: 44px;
+  }
+
+  /* Wide ERP tables stay usable in their own scroll container, not by widening the viewport. */
+  div:has(> table) {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  table {
+    min-width: 36rem;
+  }
+}
+
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  .mobile-bottom-nav {
+    display: none;
+  }
+  .dashboard-main {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .pwa-floating {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

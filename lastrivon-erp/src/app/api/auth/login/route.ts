@@ -19,12 +19,14 @@ export async function POST(req: NextRequest) {
     const res = NextResponse.json({ user });
     res.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7,
     });
     return res;
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message || "Login failed" }, { status: 400 });
+  } catch {
+    // Keep internal database/runtime errors out of the unauthenticated response.
+    return NextResponse.json({ error: "Unable to sign in right now" }, { status: 500 });
   }
 }
