@@ -30,18 +30,31 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
   });
   if (!j) notFound();
 
-  // UTech row-level access: operators see only their assigned projects
+  // Enforce the same row scope in the server-rendered page as the JSON API:
+  // direct navigation must not reveal another operator's or engineer's project.
   const myAssignmentsOnCard = await prisma.assignment.count({
     where: { assignedToId: user?.id ?? -1, attachment: { refType: "JOBCARD", refId: j.id } },
   });
-  if (user && user.role === "OPERATOR" && j.assignedOperatorId !== user.id && myAssignmentsOnCard === 0) notFound();
+  if (user?.role === "OPERATOR" && j.assignedOperatorId !== user.id && myAssignmentsOnCard === 0) notFound();
+  if (user?.role === "PROJECT_ENGINEER" && j.projectEngineerId !== user.id && j.assignedOperatorId !== user.id && myAssignmentsOnCard === 0) notFound();
+  let viewerDepartmentId: number | null = null;
+  if (user?.role === "DEPARTMENT_HEAD") {
+    const member = await prisma.user.findUnique({ where: { id: user.id }, select: { departmentId: true } });
+    viewerDepartmentId = member?.departmentId ?? null;
+    if (!viewerDepartmentId) notFound();
+    const departmentWork = await prisma.assignment.count({
+      where: { departmentId: viewerDepartmentId, attachment: { refType: "JOBCARD", refId: j.id } },
+    });
+    if (!departmentWork) notFound();
+  }
 
   const [attachments, users] = await Promise.all([
     prisma.attachment.findMany({
-      where: { refType: "JOBCARD", refId: j.id },
+      where: { refType: "JOBCARD", refId: j.id, ...(viewerDepartmentId ? { assignments: { some: { departmentId: viewerDepartmentId } } } : {}) },
       orderBy: { createdAt: "desc" },
       include: {
         assignments: {
+          where: viewerDepartmentId ? { departmentId: viewerDepartmentId } : undefined,
           include: {
             assignedTo: { select: { id: true, name: true, role: true } },
             assignedBy: { select: { id: true, name: true } },
@@ -51,7 +64,7 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
       },
     }),
     prisma.user.findMany({
-      where: { isActive: true },
+      where: { isActive: true, ...(viewerDepartmentId ? { departmentId: viewerDepartmentId } : {}) },
       select: { id: true, name: true, role: true, department: { select: { id: true, name: true } } },
       orderBy: { name: "asc" },
     }),
@@ -59,14 +72,14 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
 
   const assignmentInclude = { attachment: { select: { id: true, filename: true, category: true, refType: true, refId: true } }, department: true, assignedBy: { select: { id: true, name: true } }, assignedTo: { select: { id: true, name: true, role: true } } };
   const cardAssignments = await prisma.assignment.findMany({
-    where: { attachment: { refType: "JOBCARD", refId: j.id } },
+    where: { attachment: { refType: "JOBCARD", refId: j.id }, ...(viewerDepartmentId ? { departmentId: viewerDepartmentId } : {}) },
     orderBy: { createdAt: "desc" },
     include: assignmentInclude as any,
   });
 
   const checklist = effectiveChecklist(j.checklist);
   const progress = computeProgress({ ...j, operations: j.operations as any });
-  const canAssignCard = !!user && ["ADMIN", "MANAGER", "PROJECT_ENGINEER", "DEPARTMENT_HEAD"].includes(user.role);
+  const canAssignCard = !!user && ["ADMIN", "MANAGER", "PROJECT_ENGINEER"].includes(user.role);
   const operators = users.filter((u) => u.role === "OPERATOR" || u.role === "STAFF");
   const engineers = users.filter((u) => u.role === "PROJECT_ENGINEER");
 
@@ -125,7 +138,7 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
         <div className="p-4">
           <AttachmentPanel jobcardId={j.id} attachments={atts} users={users}
             viewer={{ id: user?.id ?? 0, role: user?.role ?? "STAFF" }}
-            canUpload={j.status !== "COMPLETED"} />
+            canUpload={j.status !== "COMPLETED" && ["ADMIN", "MANAGER", "PROJECT_ENGINEER"].includes(user?.role ?? "")} />
         </div>
       </div>
 

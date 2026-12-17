@@ -49,6 +49,9 @@ export function GstReturnsClient() {
   const [g3, setG3] = useState<Gstr3bRes | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tallySyncBusy, setTallySyncBusy] = useState(false);
+  const [tallySyncMessage, setTallySyncMessage] = useState("");
+  const [tallySyncError, setTallySyncError] = useState("");
   const [from, setFrom] = useState(() => { const d = new Date(Date.now() - 30 * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
   const [to, setTo] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
 
@@ -73,6 +76,23 @@ export function GstReturnsClient() {
   }, [period]);
 
   useEffect(() => { load(); }, [load]);
+
+  async function syncToTally(type: "parties" | "items" | "vouchers") {
+    setTallySyncBusy(true); setTallySyncError(""); setTallySyncMessage("");
+    try {
+      const res = await fetch("/api/reports/tally-sync", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ type, from, to }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) throw new Error(data.error || data.message || "Tally import failed");
+      setTallySyncMessage(data.message || "Tally sync completed.");
+    } catch (e: any) {
+      setTallySyncError(e.message);
+    } finally {
+      setTallySyncBusy(false);
+    }
+  }
 
   const f = g1?.filing;
   const taxTotals = f
@@ -204,10 +224,12 @@ export function GstReturnsClient() {
 
             <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
               <div className="text-sm font-semibold text-slate-800">Tally XML exports</div>
-              <p className="mt-1 text-xs text-slate-500">Draft files for review and manual import — the ledger names (Sales Account, Output CGST/SGST/IGST, Round Off) must already exist in the Tally company.</p>
+              <p className="mt-1 text-xs text-slate-500">Download XML for manual import, or push directly to Tally over your private LAN. Required ledgers (Sales Account, Output CGST/SGST/IGST, Round Off) must already exist in the Tally company.</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <a href="/api/reports/tally-masters?type=parties" className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Masters — parties XML</a>
-                <a href="/api/reports/tally-masters?type=items" className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Masters — items XML</a>
+                <a href="/api/reports/tally-masters?type=parties" className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download parties XML</a>
+                <button onClick={() => syncToTally("parties")} disabled={tallySyncBusy} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40">{tallySyncBusy ? "Sending…" : "Push parties to Tally"}</button>
+                <a href="/api/reports/tally-masters?type=items" className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download items XML</a>
+                <button onClick={() => syncToTally("items")} disabled={tallySyncBusy} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40">{tallySyncBusy ? "Sending…" : "Push items to Tally"}</button>
               </div>
               <div className="mt-3 flex flex-wrap items-end gap-2">
                 <label className="text-xs font-medium text-slate-500">From
@@ -216,8 +238,12 @@ export function GstReturnsClient() {
                 <label className="text-xs font-medium text-slate-500">To
                   <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="mt-1 block rounded-md border-0 px-2 py-1 text-xs ring-1 ring-slate-200" />
                 </label>
-                <a href={`/api/reports/tally-vouchers?from=${from}&to=${to}`} className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Sales vouchers XML</a>
+                <a href={`/api/reports/tally-vouchers?from=${from}&to=${to}`} className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download vouchers XML</a>
+                <button onClick={() => syncToTally("vouchers")} disabled={tallySyncBusy} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40">{tallySyncBusy ? "Sending…" : "Push vouchers to Tally"}</button>
               </div>
+              {tallySyncMessage && <p className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-xs text-emerald-800 ring-1 ring-emerald-200">{tallySyncMessage}</p>}
+              {tallySyncError && <p className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700 ring-1 ring-rose-200">{tallySyncError}</p>}
+              <p className="mt-3 text-[11px] text-slate-400">Direct push requires Tally’s HTTP server enabled on port 9000 and TALLY_ENDPOINT set on the ERP server to a private LAN address. Only Admin/Manager can push. Always confirm imports in Tally before retrying; XML is also available for manual import.</p>
             </div>
           </div>
         </>
