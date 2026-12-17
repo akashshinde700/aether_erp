@@ -1,0 +1,607 @@
+     1→import { NextRequest } from "next/server";
+     2→import { prisma } from "@/lib/db";
+     3→import { guard, ok, bad, audit, num, dateOf } from "@/lib/api";
+     4→import { nextNumber } from "@/lib/numbering";
+     5→import { computeTotals } from "@/lib/tax";
+     6→import { postMovement } from "@/lib/stock";
+     7→import { postJournal, autoJournalInvoice, autoJournalPayment, autoJournalGrn } from "@/lib/journal";
+     8→import { isManager } from "@/lib/auth";
+     9→
+    10→const P: any = prisma;
+    11→
+    12→/* ─────────────── helpers ─────────────── */
+    13→
+    14→async function linesOf(body: any) {
+    15→  const ls = Array.isArray(body?.lines) ? body.lines : [];
+    16→  return ls.filter((l: any) => Object.values(l).some((v) => String(v ?? "").trim() !== ""));
+    17→}
+    18→
+    19→function docPayload(body: any, fields: string[]) {
+    20→  const out: Record<string, any> = {};
+    21→  for (const f of fields) {
+    22→    if (body?.[f] !== undefined && body?.[f] !== null && body?.[f] !== "") out[f] = body[f];
+    23→  }
+    24→  return out;
+    25→}
+    26→
+    27→async function recalcInvoiceStatus(id: number) {
+    28→  const inv = await P.salesInvoice.findUnique({ where: { id }, include: { payments: true } });
+    29→  if (!inv) return;
+    30→  const paid = inv.payments.reduce((s: number, p: any) => s + Number(p.amount), 0);
+    31→  let status = inv.status;
+    32→  if (inv.status !== "DRAFT" && inv.status !== "CANCELLED") {
+    33→    if (paid >= Number(inv.total) - 0.01) status = "PAID";
+    34→    else if (paid > 0) status = "PARTIALLY_PAID";
+    35→    else if (inv.dueDate && new Date(inv.dueDate) < new Date()) status = "OVERDUE";
+    36→    else status = "ISSUED";
+    37→  }
+    38→  await P.salesInvoice.update({ where: { id }, data: { amountPaid: paid, status } });
+    39→}
+    40→
+    41→/* ─────────────── GET (lists) ─────────────── */
+    42→
+    43→const LISTS: Record<string, () => Promise<any>> = {
+    44→  parties: () => P.party.findMany({ orderBy: { name: "asc" } }),
+    45→  items: () => P.item.findMany({ orderBy: { code: "asc" }, include: { uom: true, category: true } }),
+    46→  warehouses: () => P.warehouse.findMany({ orderBy: { code: "asc" } }),
+    47→  accounts: () => P.account.findMany({ orderBy: { code: "asc" } }),
+    48→  employees: () => P.employee.findMany({ orderBy: { name: "asc" } }),
+    49→  leaves: () => P.leaveRequest.findMany({ orderBy: { requestedAt: "desc" }, include: { employee: true } }),
+    50→  leads: () => P.lead.findMany({ orderBy: { createdAt: "desc" } }),
+    51→  users: () => P.user.findMany({ orderBy: { id: "asc" }, select: { id: true, email: true, name: true, role: true, isActive: true } }),
+    52→  company: () => P.company.findFirst(),
+    53→  quotations: () => P.quotation.findMany({ orderBy: { id: "desc" }, include: { party: true } }),
+    54→  "sales-orders": () => P.salesOrder.findMany({ orderBy: { id: "desc" }, include: { party: true } }),
+    55→  invoices: () => P.salesInvoice.findMany({ orderBy: { id: "desc" }, include: { party: true } }),
+    56→  dispatch: () => P.dispatchChallan.findMany({ orderBy: { id: "desc" }, include: { party: true } }),
+    57→  "sales-returns": () => P.salesReturn.findMany({ orderBy: { id: "desc" }, include: { party: true, invoice: true } }),
+    58→  "purchase-orders": () => P.purchaseOrder.findMany({ orderBy: { id: "desc" }, include: { party: true } }),
+    59→  grn: () => P.gRN.findMany({ orderBy: { id: "desc" }, include: { party: true, po: true } }),
+    60→  "purchase-returns": () => P.purchaseReturn.findMany({ orderBy: { id: "desc" }, include: { party: true, grn: true } }),
+    61→  journals: () => P.journalEntry.findMany({ orderBy: { id: "desc" }, include: { lines: { include: { account: true } } } }),
+    62→  payments: () => P.payment.findMany({ orderBy: { id: "desc" }, include: { party: true, invoice: true } }),
+    63→  "stock-entries": () => P.stockEntry.findMany({ orderBy: { id: "desc" }, include: { warehouse: true } }),
+    64→  boms: () => P.bom.findMany({ orderBy: { id: "desc" }, include: { finishedItem: true } }),
+    65→  jobcards: () => P.jobcard.findMany({ orderBy: { id: "desc" }, include: { party: true, item: true, operations: { orderBy: { sequence: "asc" } } } }),
+    66→  production: () => P.productionBatch.findMany({ orderBy: { id: "desc" }, include: { item: true, jobcard: true, bom: true, materials: { include: { item: true } } } }),
+    67→  quality: () => P.qualityCheck.findMany({ orderBy: { id: "desc" }, include: { lines: true } }),
+    68→  jobwork: () => P.jobworkChallan.findMany({ orderBy: { id: "desc" }, include: { party: true, lines: { include: { item: true } } } }),
+    69→};
+    70→
+    71→export async function GET(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+    72→  const { path } = await params;
+    73→  return guard(async (user) => {
+    74→    const [a, b] = path;
+    75→    if (a === "reports" && b === "general-ledger") return generalLedger(req);
+    76→    const lister = LISTS[a ?? ""];
+    77→    if (!b && lister) return ok(await lister());
+    78→    return bad(`Unknown resource: /${path.join("/")}`, 404);
+    79→  });
+    80→}
+    81→
+    82→async function generalLedger(req: NextRequest) {
+    83→  const sp = req.nextUrl.searchParams;
+    84→  const accountId = num(sp.get("accountId"));
+    85→  const from = sp.get("from");
+    86→  const to = sp.get("to");
+    87→  const rows = await P.journalLine.findMany({
+    88→    where: accountId ? { accountId } : {},
+    89→    orderBy: [{ journalEntry: { date: "asc" } }, { id: "asc" }],
+    90→    include: { account: true, journalEntry: true },
+    91→  });
+    92→  const filtered = rows.filter((r: any) => {
+    93→    const d = new Date(r.journalEntry.date);
+    94→    if (from && d < new Date(from)) return false;
+    95→    if (to && d > new Date(to + "T23:59:59")) return false;
+    96→    return r.journalEntry.status === "POSTED";
+    97→  });
+    98→  let balance = 0;
+    99→  const out = filtered.map((r: any) => {
+   100→    balance += Number(r.debit) - Number(r.credit);
+   101→    return {
+   102→      id: r.id, date: r.journalEntry.date, number: r.journalEntry.number,
+   103→      narration: r.journalEntry.narration, account: r.account.code + " · " + r.account.name,
+   104→      debit: Number(r.debit), credit: Number(r.credit), balance,
+   105→    };
+   106→  });
+   107→  return ok({ rows: out });
+   108→}
+   109→
+   110→/* ─────────────── POST (create + actions) ─────────────── */
+   111→
+   112→export async function POST(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+   113→  const { path } = await params;
+   114→  const body = await req.json().catch(() => ({}));
+   115→  return guard(async (user) => {
+   116→    const [a, b, c, d] = path;
+   117→
+   118→    if (!b) {
+   119→      switch (a) {
+   120→        case "parties": {
+   121→          const code = body.code || `P-${Date.now().toString().slice(-6)}`;
+   122→          const row = await P.party.create({ data: { ...docPayload(body, ["name", "type", "email", "phone", "gstin", "addressLine", "city", "pincode", "creditLimit", "creditDays"]), code, stateCode: body.stateCode ? num(body.stateCode) : null } });
+   123→          await audit(user.email, "CREATE", "Party", row.id);
+   124→          return ok({ id: row.id });
+   125→        }
+   126→        case "items": {
+   127→          const code = body.code || `ITEM-${Date.now().toString().slice(-6)}`;
+   128→          const data: any = { ...docPayload(body, ["name", "description", "type", "hsnCode", "metal", "shape"]), code };
+   129→          if (body.gstRate !== undefined && body.gstRate !== "") data.gstRate = num(body.gstRate);
+   130→          if (body.purchaseRate) data.purchaseRate = num(body.purchaseRate);
+   131→          if (body.saleRate) data.saleRate = num(body.saleRate);
+   132→          if (body.minStock) data.minStock = num(body.minStock);
+   133→          if (body.weightKg) data.weightKg = num(body.weightKg);
+   134→          if (body.categoryId) data.categoryId = num(body.categoryId);
+   135→          if (body.uomId) data.uomId = num(body.uomId);
+   136→          const row = await P.item.create({ data });
+   137→          await audit(user.email, "CREATE", "Item", row.id);
+   138→          return ok({ id: row.id });
+   139→        }
+   140→        case "warehouses": {
+   141→          const code = body.code || `WH-${Date.now().toString().slice(-5)}`;
+   142→          const row = await P.warehouse.create({ data: { code, name: body.name } });
+   143→          await audit(user.email, "CREATE", "Warehouse", row.id);
+   144→          return ok({ id: row.id });
+   145→        }
+   146→        case "employees": {
+   147→          const code = body.code || `EMP-${Date.now().toString().slice(-5)}`;
+   148→          const row = await P.employee.create({ data: { code, name: body.name, email: body.email || null, phone: body.phone || null, department: body.department || null, designation: body.designation || null, joinDate: dateOf(body.joinDate), salary: body.salary ? num(body.salary) : null } });
+   149→          await audit(user.email, "CREATE", "Employee", row.id);
+   150→          return ok({ id: row.id });
+   151→        }
+   152→        case "leaves": {
+   153→          const row = await P.leaveRequest.create({ data: { employeeId: num(body.employeeId), fromDate: dateOf(body.fromDate), toDate: dateOf(body.toDate), reason: body.reason || "" } });
+   154→          return ok({ id: row.id });
+   155→        }
+   156→        case "leads": {
+   157→          const row = await P.lead.create({ data: { ...docPayload(body, ["name", "company", "email", "phone", "source", "status", "notes"]), value: body.value ? num(body.value) : null } });
+   158→          await audit(user.email, "CREATE", "Lead", row.id);
+   159→          return ok({ id: row.id });
+   160→        }
+   161→        case "users": {
+   162→          if (!isManager(user)) return bad("Only Admin/Manager can create users", 403);
+   163→          const bcrypt = (await import("bcryptjs")).default;
+   164→          const row = await P.user.create({ data: { email: String(body.email).toLowerCase(), name: body.name, role: body.role || "STAFF", passwordHash: await bcrypt.hash(body.password || "changeme123", 10) } });
+   165→          await audit(user.email, "CREATE", "User", row.id);
+   166→          return ok({ id: row.id });
+   167→        }
+   168→        default:
+   169→          return createDoc(a, body, user);
+   170→      }
+   171→    }
+   172→
+   173→    const id = num(b);
+   174→    switch (`${a}/${c}`) {
+   175→      case "quotations/convert": {
+   176→        const q = await P.quotation.findUnique({ where: { id }, include: { lines: true } });
+   177→        if (!q || q.status === "CONVERTED") return bad("Quotation not convertible", 409);
+   178→        const lines = q.lines.map((l: any) => ({ itemId: l.itemId, description: l.description, qty: Number(l.qty), rate: Number(l.rate), gstRate: 18, amount: Number(l.amount) }));
+   179→        const t = await computeTotals(q.partyId, lines.map((l: any) => ({ amount: l.amount, gstRate: l.gstRate })));
+   180→        const number = await nextNumber("SO");
+   181→        const so = await P.salesOrder.create({ data: { number, date: new Date(), partyId: q.partyId, quotationId: q.id, status: "CONFIRMED", subtotal: t.subtotal, cgst: t.cgst, sgst: t.sgst, igst: t.igst, total: t.total, lines: { create: lines } } });
+   182→        await P.quotation.update({ where: { id }, data: { status: "CONVERTED" } });
+   183→        await audit(user.email, "CONVERT", "Quotation→SalesOrder", so.id);
+   184→        return ok({ id: so.id });
+   185→      }
+   186→      case "sales-orders/confirm": {
+   187→        await P.salesOrder.update({ where: { id }, data: { status: "CONFIRMED" } });
+   188→        await audit(user.email, "CONFIRM", "SalesOrder", id);
+   189→        return ok({ id });
+   190→      }
+   191→      case "sales-orders/process": {
+   192→        await P.salesOrder.update({ where: { id }, data: { status: "PROCESSING" } });
+   193→        return ok({ id });
+   194→      }
+   195→      case "invoices/issue": {
+   196→        const inv = await P.salesInvoice.findUnique({ where: { id } });
+   197→        if (inv.status !== "DRAFT") return bad("Only draft invoices can be issued", 409);
+   198→        await P.salesInvoice.update({ where: { id }, data: { status: "ISSUED" } });
+   199→        await autoJournalInvoice({ number: inv.number, date: dateOf(inv.date), subtotal: Number(inv.subtotal), cgst: Number(inv.cgst), sgst: Number(inv.sgst), igst: Number(inv.igst), total: Number(inv.total) });
+   200→        await audit(user.email, "ISSUE", "SalesInvoice", id);
+   201→        return ok({ id });
+   202→      }
+   203→      case "invoices/payments": {
+   204→        const inv = await P.salesInvoice.findUnique({ where: { id } });
+   205→        if (!inv || inv.status === "DRAFT" || inv.status === "CANCELLED") return bad("Invoice not payable", 409);
+   206→        const amount = num(body.amount);
+   207→        const number = await nextNumber("PAY");
+   208→        const pay = await P.payment.create({ data: { number, date: dateOf(body.date), direction: "RECEIPT", partyId: inv.partyId, invoiceId: inv.id, amount, mode: body.mode || "BANK", reference: body.reference || null, notes: body.notes || null } });
+   209→        await P.invoicePayment.create({ data: { invoiceId: inv.id, date: dateOf(body.date), amount, mode: body.mode || "BANK", reference: body.reference || null } });
+   210→        await autoJournalPayment({ number, date: dateOf(body.date), direction: "RECEIPT", amount });
+   211→        await recalcInvoiceStatus(inv.id);
+   212→        await audit(user.email, "PAYMENT", "SalesInvoice", inv.id);
+   213→        return ok({ id: pay.id });
+   214→      }
+   215→      case "dispatch/dispatch": {
+   216→        const dc = await P.dispatchChallan.findUnique({ where: { id }, include: { lines: true } });
+   217→        if (dc.status !== "DRAFT") return bad("Already dispatched", 409);
+   218→        const wh = await P.warehouse.findFirst({ where: { code: "WH-MAIN" } });
+   219→        for (const l of dc.lines) {
+   220→          await postMovement({ itemId: l.itemId, warehouseId: wh.id, date: dateOf(dc.date), refType: "DISPATCH", refId: dc.id, refNo: dc.number, qtyOut: Number(l.qty) });
+   221→        }
+   222→        await P.dispatchChallan.update({ where: { id }, data: { status: "DISPATCHED" } });
+   223→        if (dc.salesOrderId) {
+   224→          for (const l of dc.lines) {
+   225→            await P.salesOrderLine.updateMany({ where: { salesOrderId: dc.salesOrderId, itemId: l.itemId }, data: { qtyDispatched: { increment: Number(l.qty) } } });
+   226→          }
+   227→        }
+   228→        await audit(user.email, "DISPATCH", "DispatchChallan", id);
+   229→        return ok({ id });
+   230→      }
+   231→      case "sales-returns/process": {
+   232→        const sr = await P.salesReturn.findUnique({ where: { id }, include: { lines: true } });
+   233→        if (sr.status === "PROCESSED") return bad("Already processed", 409);
+   234→        const wh = await P.warehouse.findFirst({ where: { code: "WH-MAIN" } });
+   235→        for (const l of sr.lines) {
+   236→          await postMovement({ itemId: l.itemId, warehouseId: wh.id, date: dateOf(sr.date), refType: "SALES_RETURN", refId: sr.id, refNo: sr.number, qtyIn: Number(l.qty) });
+   237→        }
+   238→        await P.salesReturn.update({ where: { id }, data: { status: "PROCESSED" } });
+   239→        await audit(user.email, "PROCESS", "SalesReturn", id);
+   240→        return ok({ id });
+   241→      }
+   242→      case "purchase-orders/submit": {
+   243→        await P.purchaseOrder.update({ where: { id }, data: { status: "PENDING_APPROVAL" } });
+   244→        await audit(user.email, "SUBMIT", "PurchaseOrder", id);
+   245→        return ok({ id });
+   246→      }
+   247→      case "purchase-orders/approve": {
+   248→        if (!isManager(user)) return bad("Only Admin/Manager can approve", 403);
+   249→        await P.purchaseOrder.update({ where: { id }, data: { status: "APPROVED", approvedById: user.id, approvedAt: new Date() } });
+   250→        await audit(user.email, "APPROVE", "PurchaseOrder", id);
+   251→        return ok({ id });
+   252→      }
+   253→      case "purchase-orders/reject": {
+   254→        if (!isManager(user)) return bad("Only Admin/Manager can reject", 403);
+   255→        await P.purchaseOrder.update({ where: { id }, data: { status: "REJECTED" } });
+   256→        await audit(user.email, "REJECT", "PurchaseOrder", id);
+   257→        return ok({ id });
+   258→      }
+   259→      case "grn/accept": {
+   260→        const g = await P.gRN.findUnique({ where: { id }, include: { lines: true, po: true } });
+   261→        if (g.status !== "PENDING") return bad("Only pending GRNs can be accepted", 409);
+   262→        const wh = await P.warehouse.findFirst({ where: { code: "WH-RM" } });
+   263→        let subtotal = 0, tax = 0;
+   264→        for (const l of g.lines) {
+   265→          const qty = Number(l.qtyAccepted) > 0 ? Number(l.qtyAccepted) : Number(l.qty);
+   266→          const rate = Number(l.rate ?? 0);
+   267→          const amount = qty * rate;
+   268→          subtotal += amount;
+   269→          tax += amount * 0.18;
+   270→          await postMovement({ itemId: l.itemId, warehouseId: wh.id, date: dateOf(g.date), refType: "GRN", refId: g.id, refNo: g.number, qtyIn: qty });
+   271→          await P.grnLine.update({ where: { id: l.id }, data: { qtyAccepted: qty } });
+   272→          if (g.poId) {
+   273→            await P.purchaseOrderLine.updateMany({ where: { poId: g.poId, itemId: l.itemId }, data: { qtyReceived: { increment: qty } } });
+   274→          }
+   275→        }
+   276→        const total = Math.round((subtotal + tax) * 100) / 100;
+   277→        await autoJournalGrn({ number: g.number, date: dateOf(g.date), subtotal: Math.round(subtotal * 100) / 100, tax: Math.round(tax * 100) / 100, total });
+   278→        await P.gRN.update({ where: { id }, data: { status: "ACCEPTED" } });
+   279→        if (g.poId) {
+   280→          const po = await P.purchaseOrder.findUnique({ where: { id: g.poId }, include: { lines: true } });
+   281→          const allDone = po.lines.every((l: any) => Number(l.qtyReceived) >= Number(l.qty) - 0.001);
+   282→          const anyRec = po.lines.some((l: any) => Number(l.qtyReceived) > 0);
+   283→          await P.purchaseOrder.update({ where: { id: g.poId }, data: { status: allDone ? "RECEIVED" : anyRec ? "PARTIALLY_RECEIVED" : po.status } });
+   284→        }
+   285→        await audit(user.email, "ACCEPT", "GRN", id);
+   286→        return ok({ id });
+   287→      }
+   288→      case "grn/reject": {
+   289→        await P.gRN.update({ where: { id }, data: { status: "REJECTED" } });
+   290→        await audit(user.email, "REJECT", "GRN", id);
+   291→        return ok({ id });
+   292→      }
+   293→      case "purchase-returns/process": {
+   294→        const pr = await P.purchaseReturn.findUnique({ where: { id }, include: { lines: true } });
+   295→        if (pr.status === "PROCESSED") return bad("Already processed", 409);
+   296→        const wh = await P.warehouse.findFirst({ where: { code: "WH-RM" } });
+   297→        for (const l of pr.lines) {
+   298→          await postMovement({ itemId: l.itemId, warehouseId: wh.id, date: dateOf(pr.date), refType: "GRN_RETURN", refId: pr.id, refNo: pr.number, qtyOut: Number(l.qty) });
+   299→        }
+   300→        await P.purchaseReturn.update({ where: { id }, data: { status: "PROCESSED" } });
+   301→        await audit(user.email, "PROCESS", "PurchaseReturn", id);
+   302→        return ok({ id });
+   303→      }
+   304→      case "journals/post": {
+   305→        const je = await P.journalEntry.findUnique({ where: { id }, include: { lines: true } });
+   306→        if (je.status !== "DRAFT") return bad("Already posted", 409);
+   307→        const td = je.lines.reduce((s: number, l: any) => s + Number(l.debit), 0);
+   308→        const tc = je.lines.reduce((s: number, l: any) => s + Number(l.credit), 0);
+   309→        if (Math.abs(td - tc) > 0.01) return bad(`Journal is not balanced: Dr ${td.toFixed(2)} vs Cr ${tc.toFixed(2)}`);
+   310→        await P.journalEntry.update({ where: { id }, data: { status: "POSTED", totalDebit: td, totalCredit: tc } });
+   311→        await audit(user.email, "POST", "JournalEntry", id);
+   312→        return ok({ id });
+   313→      }
+   314→      case "stock-entries/post": {
+   315→        const se = await P.stockEntry.findUnique({ where: { id }, include: { lines: true } });
+   316→        if (se.status !== "DRAFT") return bad("Already posted", 409);
+   317→        for (const l of se.lines) {
+   318→          const qty = Number(l.qty);
+   319→          await postMovement({
+   320→            itemId: l.itemId, warehouseId: se.warehouseId, date: dateOf(se.date),
+   321→            refType: se.type, refId: se.id, refNo: se.number,
+   322→            qtyIn: qty > 0 ? qty : 0, qtyOut: qty < 0 ? -qty : 0,
+   323→          });
+   324→        }
+   325→        await P.stockEntry.update({ where: { id }, data: { status: "POSTED" } });
+   326→        await audit(user.email, "POST", "StockEntry", id);
+   327→        return ok({ id });
+   328→      }
+   329→      case "production/complete": {
+   330→        const pb = await P.productionBatch.findUnique({ where: { id }, include: { materials: true } });
+   331→        if (pb.status === "COMPLETED") return bad("Already completed", 409);
+   332→        const fg = await P.warehouse.findFirst({ where: { code: "WH-FG" } });
+   333→        const rm = await P.warehouse.findFirst({ where: { code: "WH-RM" } });
+   334→        const qtyProduced = num(body.qtyProduced) || Number(pb.qtyPlanned);
+   335→        await postMovement({ itemId: pb.itemId, warehouseId: fg.id, date: dateOf(pb.date), refType: "PRODUCTION_IN", refId: pb.id, refNo: pb.number, qtyIn: qtyProduced });
+   336→        for (const m of pb.materials) {
+   337→          const consumed = num(body.consumed?.[m.id]) || Number(m.qtyPlanned);
+   338→          await postMovement({ itemId: m.itemId, warehouseId: rm.id, date: dateOf(pb.date), refType: "PRODUCTION_CONSUME", refId: pb.id, refNo: pb.number, qtyOut: consumed });
+   339→          await P.productionMaterial.update({ where: { id: m.id }, data: { qtyConsumed: consumed } });
+   340→        }
+   341→        await P.productionBatch.update({ where: { id }, data: { status: "COMPLETED", qtyProduced, qtyRejected: num(body.qtyRejected) || 0 } });
+   342→        if (pb.jobcardId) {
+   343→          await P.jobcard.update({ where: { id: pb.jobcardId }, data: { qtyProduced: { increment: qtyProduced } } });
+   344→        }
+   345→        await audit(user.email, "COMPLETE", "ProductionBatch", id);
+   346→        return ok({ id });
+   347→      }
+   348→      case "quality/result": {
+   349→        const qc = await P.qualityCheck.findUnique({ where: { id }, include: { lines: true } });
+   350→        const result = body.result || "PASS";
+   351→        if (qc.lines.length) {
+   352→          await P.qualityCheckLine.updateMany({ where: { qcId: id }, data: { result: body.lineResult ?? result } });
+   353→        }
+   354→        await P.qualityCheck.update({ where: { id }, data: { result } });
+   355→        await audit(user.email, "RESULT", "QualityCheck", id);
+   356→        return ok({ id });
+   357→      }
+   358→      case "jobwork/receive": {
+   359→        const jw = await P.jobworkChallan.findUnique({ where: { id }, include: { lines: true } });
+   360→        if (jw.status === "RECEIVED") return bad("Already received", 409);
+   361→        const wh = await P.warehouse.findFirst({ where: { code: "WH-MAIN" } });
+   362→        for (const l of jw.lines) {
+   363→          const received = num(body.received?.[l.id]);
+   364→          if (received > 0) {
+   365→            await postMovement({ itemId: l.itemId, warehouseId: wh.id, date: new Date(), refType: "JOBWORK_IN", refId: jw.id, refNo: jw.number, qtyIn: received });
+   366→            await P.jobworkLine.update({ where: { id: l.id }, data: { qtyReceived: { increment: received } } });
+   367→          }
+   368→        }
+   369→        const fresh = await P.jobworkChallan.findUnique({ where: { id }, include: { lines: true } });
+   370→        const fully = fresh.lines.every((l: any) => Number(l.qtyReceived) >= Number(l.qtySent) - 0.001);
+   371→        await P.jobworkChallan.update({ where: { id }, data: { status: fully ? "RECEIVED" : "PARTIAL_RECEIVED" } });
+   372→        await audit(user.email, "RECEIVE", "JobworkChallan", id);
+   373→        return ok({ id });
+   374→      }
+   375→      case "leaves/approve": {
+   376→        if (!isManager(user)) return bad("Only Admin/Manager can approve leaves", 403);
+   377→        await P.leaveRequest.update({ where: { id }, data: { status: "APPROVED" } });
+   378→        await audit(user.email, "APPROVE", "LeaveRequest", id);
+   379→        return ok({ id });
+   380→      }
+   381→      case "leaves/reject": {
+   382→        if (!isManager(user)) return bad("Only Admin/Manager can reject leaves", 403);
+   383→        await P.leaveRequest.update({ where: { id }, data: { status: "REJECTED" } });
+   384→        return ok({ id });
+   385→      }
+   386→      case "leads/status": {
+   387→        await P.lead.update({ where: { id }, data: { status: body.status || "CONTACTED" } });
+   388→        await audit(user.email, "STATUS", "Lead", id);
+   389→        return ok({ id });
+   390→      }
+   391→      case "jobcards/status": {
+   392→        await P.jobcard.update({ where: { id }, data: { status: body.status || "IN_PROGRESS" } });
+   393→        await audit(user.email, "STATUS", "Jobcard", id);
+   394→        return ok({ id });
+   395→      }
+   396→      case "operations/status": {
+   397→        const opId = num(d);
+   398→        const st = body.status;
+   399→        const data: any = { status: st };
+   400→        if (st === "IN_PROGRESS") data.startedAt = new Date();
+   401→        if (st === "COMPLETED") data.completedAt = new Date();
+   402→        await P.jobcardOperation.update({ where: { id: opId }, data });
+   403→        const jc = await P.jobcard.findUnique({ where: { id }, include: { operations: true } });
+   404→        const allDone = jc.operations.every((o: any) => o.status === "COMPLETED" || o.status === "SKIPPED");
+   405→        if (allDone && jc.status !== "COMPLETED") {
+   406→          await P.jobcard.update({ where: { id }, data: { status: "COMPLETED" } });
+   407→        } else if (jc.status === "DRAFT") {
+   408→          await P.jobcard.update({ where: { id }, data: { status: "IN_PROGRESS" } });
+   409→        }
+   410→        await audit(user.email, "STATUS", "JobcardOperation", opId);
+   411→        return ok({ id: opId });
+   412→      }
+   413→      default:
+   414→        return bad(`Unknown action: /${path.join("/")}`, 404);
+   415→    }
+   416→  });
+   417→}
+   418→
+   419→/* ─────────────── document create ─────────────── */
+   420→
+   421→async function createDoc(a: string, body: any, user: any): Promise<Response> {
+   422→  const lines = await linesOf(body);
+   423→  const partyId = num(body.partyId);
+   424→  const date = dateOf(body.date);
+   425→
+   426→  switch (a) {
+   427→    case "quotations": {
+   428→      const ls = lines.map((l: any) => ({ itemId: l.itemId ? num(l.itemId) : null, description: l.description || "", qty: num(l.qty), rate: num(l.rate), amount: num(l.qty) * num(l.rate) }));
+   429→      const t = await computeTotals(partyId, ls.map((l: any) => ({ amount: l.amount, gstRate: 18 })), num(body.discount));
+   430→      const number = await nextNumber("QTN");
+   431→      const doc = await P.quotation.create({ data: { number, date, validTill: body.validTill ? new Date(body.validTill) : null, partyId, status: "SENT", subtotal: t.subtotal, cgst: t.cgst, sgst: t.sgst, igst: t.igst, discount: num(body.discount), total: t.total, notes: body.notes || null, lines: { create: ls } } });
+   432→      await audit(user.email, "CREATE", "Quotation", doc.id);
+   433→      return ok({ id: doc.id });
+   434→    }
+   435→    case "sales-orders": {
+   436→      const ls = lines.map((l: any) => ({ itemId: num(l.itemId), description: l.description || "", qty: num(l.qty), rate: num(l.rate), gstRate: 18, amount: num(l.qty) * num(l.rate) }));
+   437→      const t = await computeTotals(partyId, ls.map((l: any) => ({ amount: l.amount, gstRate: 18 })));
+   438→      const number = await nextNumber("SO");
+   439→      const doc = await P.salesOrder.create({ data: { number, date, partyId, status: "DRAFT", subtotal: t.subtotal, cgst: t.cgst, sgst: t.sgst, igst: t.igst, total: t.total, notes: body.notes || null, lines: { create: ls } } });
+   440→      await audit(user.email, "CREATE", "SalesOrder", doc.id);
+   441→      return ok({ id: doc.id });
+   442→    }
+   443→    case "invoices": {
+   444→      const ls = lines.map((l: any) => ({ itemId: num(l.itemId), description: l.description || "", qty: num(l.qty), rate: num(l.rate), gstRate: 18, amount: num(l.qty) * num(l.rate) }));
+   445→      const t = await computeTotals(partyId, ls.map((l: any) => ({ amount: l.amount, gstRate: 18 })));
+   446→      const number = await nextNumber("INV");
+   447→      const doc = await P.salesInvoice.create({ data: { number, date, dueDate: body.dueDate ? new Date(body.dueDate) : null, partyId, salesOrderId: body.salesOrderId ? num(body.salesOrderId) : null, status: "DRAFT", subtotal: t.subtotal, cgst: t.cgst, sgst: t.sgst, igst: t.igst, total: t.total, notes: body.notes || null, lines: { create: ls } } });
+   448→      await audit(user.email, "CREATE", "SalesInvoice", doc.id);
+   449→      return ok({ id: doc.id });
+   450→    }
+   451→    case "dispatch": {
+   452→      const ls = lines.filter((l: any) => l.itemId && num(l.qty) > 0).map((l: any) => ({ itemId: num(l.itemId), qty: num(l.qty) }));
+   453→      const number = await nextNumber("DC");
+   454→      const doc = await P.dispatchChallan.create({ data: { number, date, partyId, salesOrderId: body.salesOrderId ? num(body.salesOrderId) : null, vehicleNo: body.vehicleNo || null, status: "DRAFT", notes: body.notes || null, lines: { create: ls } } });
+   455→      await audit(user.email, "CREATE", "DispatchChallan", doc.id);
+   456→      return ok({ id: doc.id });
+   457→    }
+   458→    case "sales-returns": {
+   459→      const invoiceId = num(body.invoiceId);
+   460→      const inv = await P.salesInvoice.findUnique({ where: { id: invoiceId } });
+   461→      if (!inv) return bad("Invoice is required");
+   462→      const ls = lines.map((l: any) => ({ itemId: num(l.itemId), qty: num(l.qty), rate: num(l.rate), amount: num(l.qty) * num(l.rate) }));
+   463→      const t = await computeTotals(inv.partyId, ls.map((l: any) => ({ amount: l.amount, gstRate: 18 })));
+   464→      const number = await nextNumber("SR");
+   465→      const doc = await P.salesReturn.create({ data: { number, date, invoiceId, partyId: inv.partyId, status: "DRAFT", subtotal: t.subtotal, cgst: t.cgst, sgst: t.sgst, igst: t.igst, total: t.total, reason: body.reason || null, lines: { create: ls } } });
+   466→      await audit(user.email, "CREATE", "SalesReturn", doc.id);
+   467→      return ok({ id: doc.id });
+   468→    }
+   469→    case "purchase-orders": {
+   470→      const ls = lines.map((l: any) => ({ itemId: num(l.itemId), description: l.description || "", qty: num(l.qty), rate: num(l.rate), gstRate: 18, amount: num(l.qty) * num(l.rate) }));
+   471→      const subtotal = ls.reduce((s: number, l: any) => s + l.amount, 0);
+   472→      const gstTotal = Math.round(ls.reduce((s: number, l: any) => s + (l.amount * 18) / 100, 0) * 100) / 100;
+   473→      const number = await nextNumber("PO");
+   474→      const doc = await P.purchaseOrder.create({ data: { number, date, expectedDate: body.expectedDate ? new Date(body.expectedDate) : null, partyId, status: "DRAFT", subtotal, gstTotal, total: Math.round((subtotal + gstTotal) * 100) / 100, notes: body.notes || null, lines: { create: ls } } });
+   475→      await audit(user.email, "CREATE", "PurchaseOrder", doc.id);
+   476→      return ok({ id: doc.id });
+   477→    }
+   478→    case "grn": {
+   479→      const ls = lines.filter((l: any) => l.itemId && num(l.qty) > 0).map((l: any) => ({ itemId: num(l.itemId), qty: num(l.qty), rate: l.rate ? num(l.rate) : null }));
+   480→      const number = await nextNumber("GRN");
+   481→      const doc = await P.gRN.create({ data: { number, date, poId: body.poId ? num(body.poId) : null, partyId, status: "PENDING", vehicleNo: body.vehicleNo || null, notes: body.notes || null, lines: { create: ls } } });
+   482→      await audit(user.email, "CREATE", "GRN", doc.id);
+   483→      return ok({ id: doc.id });
+   484→    }
+   485→    case "purchase-returns": {
+   486→      const grnId = num(body.grnId);
+   487→      const grn = await P.gRN.findUnique({ where: { id: grnId } });
+   488→      if (!grn) return bad("GRN is required");
+   489→      const ls = lines.map((l: any) => ({ itemId: num(l.itemId), qty: num(l.qty), rate: num(l.rate), amount: num(l.qty) * num(l.rate) }));
+   490→      const t = await computeTotals(grn.partyId, ls.map((l: any) => ({ amount: l.amount, gstRate: 18 })));
+   491→      const number = await nextNumber("PR");
+   492→      const doc = await P.purchaseReturn.create({ data: { number, date, grnId, partyId: grn.partyId, status: "DRAFT", subtotal: t.subtotal, cgst: t.cgst, sgst: t.sgst, igst: t.igst, total: t.total, notes: body.notes || null, lines: { create: ls } } });
+   493→      await audit(user.email, "CREATE", "PurchaseReturn", doc.id);
+   494→      return ok({ id: doc.id });
+   495→    }
+   496→    case "journals": {
+   497→      const ls = lines.filter((l: any) => (l.accountId && (num(l.debit) > 0 || num(l.credit) > 0))).map((l: any) => ({ accountId: num(l.accountId), debit: num(l.debit), credit: num(l.credit), notes: l.notes || null }));
+   498→      const number = await nextNumber("JE");
+   499→      const doc = await P.journalEntry.create({ data: { number, date, narration: body.narration || null, status: "DRAFT", lines: { create: ls } } });
+   500→      await audit(user.email, "CREATE", "JournalEntry", doc.id);
+   501→      return ok({ id: doc.id });
+   502→    }
+   503→    case "payments": {
+   504→      const direction = body.direction === "PAYMENT" ? "PAYMENT" : "RECEIPT";
+   505→      const number = await nextNumber("PAY");
+   506→      const invoiceId = body.invoiceId ? num(body.invoiceId) : null;
+   507→      let invParty = partyId;
+   508→      if (invoiceId) {
+   509→        const inv = await P.salesInvoice.findUnique({ where: { id: invoiceId } });
+   510→        invParty = inv?.partyId ?? null;
+   511→      }
+   512→      const doc = await P.payment.create({ data: { number, date, direction, partyId: invParty, invoiceId, amount: num(body.amount), mode: body.mode || "BANK", reference: body.reference || null, notes: body.notes || null } });
+   513→      if (invoiceId) {
+   514→        await P.invoicePayment.create({ data: { invoiceId, date, amount: num(body.amount), mode: body.mode || "BANK", reference: body.reference || null } });
+   515→        await autoJournalPayment({ number, date, direction, amount: num(body.amount) });
+   516→        await recalcInvoiceStatus(invoiceId);
+   517→      }
+   518→      await audit(user.email, "CREATE", "Payment", doc.id);
+   519→      return ok({ id: doc.id });
+   520→    }
+   521→    case "stock-entries": {
+   522→      const warehouseId = num(body.warehouseId);
+   523→      const type = body.type === "OPENING" ? "OPENING" : "ADJUSTMENT";
+   524→      const ls = lines.filter((l: any) => l.itemId && num(l.qty) !== 0).map((l: any) => ({ itemId: num(l.itemId), qty: num(l.qty), rate: l.rate ? num(l.rate) : null }));
+   525→      const number = await nextNumber("SE");
+   526→      const doc = await P.stockEntry.create({ data: { number, date, warehouseId, type, status: "DRAFT", notes: body.notes || null, lines: { create: ls } } });
+   527→      await audit(user.email, "CREATE", "StockEntry", doc.id);
+   528→      return ok({ id: doc.id });
+   529→    }
+   530→    case "boms": {
+   531→      const finishedItemId = num(body.finishedItemId);
+   532→      const ls = lines.filter((l: any) => l.itemId && num(l.qty) > 0).map((l: any) => ({ itemId: num(l.itemId), qty: num(l.qty) }));
+   533→      const code = body.code || `BOM-${Date.now().toString().slice(-5)}`;
+   534→      const doc = await P.bom.create({ data: { code, name: body.name || "BOM", finishedItemId, notes: body.notes || null, items: { create: ls } } });
+   535→      await audit(user.email, "CREATE", "Bom", doc.id);
+   536→      return ok({ id: doc.id });
+   537→    }
+   538→    case "jobcards": {
+   539→      const ops = (Array.isArray(body.operations) ? body.operations : []).filter((o: any) => (o.processName || "").trim() !== "").map((o: any, i: number) => ({ sequence: i + 1, processName: o.processName, machineName: o.machineName || null, assignedTo: o.assignedTo || null, estimatedHours: o.estimatedHours ? num(o.estimatedHours) : null, status: "NOT_STARTED" }));
+   540→      const number = await nextNumber("JC");
+   541→      const doc = await P.jobcard.create({ data: { number, date, partyId, itemId: body.itemId ? num(body.itemId) : null, itemDescription: body.itemDescription || "Machining job", qtyOrdered: num(body.qtyOrdered), status: "DRAFT", priority: body.priority || "MEDIUM", remarks: body.remarks || null, operations: { create: ops } } });
+   542→      await audit(user.email, "CREATE", "Jobcard", doc.id);
+   543→      return ok({ id: doc.id });
+   544→    }
+   545→    case "production": {
+   546→      const ls = lines.filter((l: any) => l.itemId && num(l.qty) > 0).map((l: any) => ({ itemId: num(l.itemId), qtyPlanned: num(l.qty), qtyConsumed: 0 }));
+   547→      const number = await nextNumber("PB");
+   548→      const doc = await P.productionBatch.create({ data: { number, date, jobcardId: body.jobcardId ? num(body.jobcardId) : null, itemId: num(body.itemId), bomId: body.bomId ? num(body.bomId) : null, shift: body.shift || "General", status: "PLANNED", qtyPlanned: num(body.qtyPlanned), machineName: body.machineName || null, notes: body.notes || null, materials: { create: ls } } });
+   549→      await audit(user.email, "CREATE", "ProductionBatch", doc.id);
+   550→      return ok({ id: doc.id });
+   551→    }
+   552→    case "quality": {
+   553→      const ls = (Array.isArray(body.lines) ? body.lines : []).filter((l: any) => (l.parameter || "").trim() !== "").map((l: any) => ({ parameter: l.parameter, expected: l.expected || null, actual: l.actual || null, result: l.result || "PASS" }));
+   554→      const number = await nextNumber("QC");
+   555→      const doc = await P.qualityCheck.create({ data: { number, date, refType: body.refType || "JOBCARD", refNo: body.refNo || "", result: "PENDING", inspector: body.inspector || null, remarks: body.remarks || null, lines: { create: ls } } });
+   556→      await audit(user.email, "CREATE", "QualityCheck", doc.id);
+   557→      return ok({ id: doc.id });
+   558→    }
+   559→    case "jobwork": {
+   560→      const ls = lines.filter((l: any) => l.itemId && num(l.qtySent) > 0).map((l: any) => ({ itemId: num(l.itemId), qtySent: num(l.qtySent), rate: l.rate ? num(l.rate) : null }));
+   561→      const number = await nextNumber("JW");
+   562→      const wh = await P.warehouse.findFirst({ where: { code: "WH-MAIN" } });
+   563→      const doc = await P.jobworkChallan.create({ data: { number, date, partyId, status: "ISSUED", expectedReturnDate: body.expectedReturnDate ? new Date(body.expectedReturnDate) : null, notes: body.notes || null, lines: { create: ls } } });
+   564→      for (const l of ls) {
+   565→        await postMovement({ itemId: l.itemId, warehouseId: wh.id, date, refType: "JOBWORK_OUT", refId: doc.id, refNo: number, qtyOut: Number(l.qtySent) });
+   566→      }
+   567→      await audit(user.email, "CREATE", "JobworkChallan", doc.id);
+   568→      return ok({ id: doc.id });
+   569→    }
+   570→    default:
+   571→      return bad(`Cannot create unknown resource: ${a}`, 404);
+   572→  }
+   573→}
+   574→
+   575→/* ─────────────── PUT (updates) ─────────────── */
+   576→
+   577→export async function PUT(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+   578→  const { path } = await params;
+   579→  const body = await req.json().catch(() => ({}));
+   580→  return guard(async (user) => {
+   581→    const [a, b] = path;
+   582→    const id = num(b);
+   583→    switch (a) {
+   584→      case "company": {
+   585→        const cid = id || 1;
+   586→        await P.company.update({ where: { id: cid }, data: { ...docPayload(body, ["name", "gstin", "addressLine", "city", "pincode", "email", "phone"]), stateCode: body.stateCode ? num(body.stateCode) : undefined } });
+   587→        await audit(user.email, "UPDATE", "Company", cid);
+   588→        return ok({ id: cid });
+   589→      }
+   590→      case "parties": {
+   591→        await P.party.update({ where: { id }, data: { ...docPayload(body, ["name", "type", "email", "phone", "gstin", "addressLine", "city", "pincode", "creditLimit", "creditDays", "isActive"]), stateCode: body.stateCode ? num(body.stateCode) : undefined } });
+   592→        return ok({ id });
+   593→      }
+   594→      case "items": {
+   595→        await P.item.update({ where: { id }, data: docPayload(body, ["name", "description", "hsnCode", "metal", "shape", "isActive"]) });
+   596→        return ok({ id });
+   597→      }
+   598→      case "leads": {
+   599→        await P.lead.update({ where: { id }, data: docPayload(body, ["name", "company", "email", "phone", "source", "status", "notes"]) });
+   600→        return ok({ id });
+   601→      }
+   602→      default:
+   603→        return bad(`Unknown update: /${path.join("/")}`, 404);
+   604→    }
+   605→  });
+   606→}
+   607→
