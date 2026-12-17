@@ -3,9 +3,11 @@ import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 
 export const SESSION_COOKIE = "lastrivon_session";
-const secret = new TextEncoder().encode(
-  process.env.JWT_SECRET || "lastrivon-erp-dev-secret-change-in-production"
-);
+const jwtSecret = process.env.JWT_SECRET || (process.env.NODE_ENV === "production" ? "" : "local-only-development-secret-not-for-deployment");
+if (!jwtSecret || (process.env.NODE_ENV === "production" && new TextEncoder().encode(jwtSecret).length < 32)) {
+  throw new Error("JWT_SECRET must be configured with at least 32 bytes in production.");
+}
+const secret = new TextEncoder().encode(jwtSecret);
 
 export type RoleName =
   | "ADMIN"

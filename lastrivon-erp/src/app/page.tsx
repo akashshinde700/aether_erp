@@ -54,7 +54,7 @@ export default async function LandingPage() {
               Open the demo <ArrowRight className="h-4 w-4" />
             </Link>
             <span className="rounded-lg bg-white/5 px-4 py-2.5 text-xs text-slate-300 ring-1 ring-white/10">
-              admin@shreeforge.example.com / forge123
+              Use your organization-provided account
             </span>
           </div>
         </div>
