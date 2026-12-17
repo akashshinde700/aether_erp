@@ -14,6 +14,7 @@ export type AttAssignment = {
   assignedBy: { id: number; name: string } | null;
   dueDate: string | Date | null;
   pageNumbers: string | null;
+  parentAssignmentId?: number | null;
   instructions: string | null;
 };
 
@@ -146,10 +147,12 @@ export function AttachmentPanel({
                         href={`/api/attachments/file/${a.id}?dl=1`} download>
                         <Download className="h-3 w-3" /> Download
                       </a>
-                      <button className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-700 ring-1 ring-indigo-100 hover:bg-indigo-100"
-                        onClick={() => setAssigning(a)}>
-                        <UserPlus className="h-3 w-3" /> Assign
-                      </button>
+                      {["ADMIN", "MANAGER", "PROJECT_ENGINEER", "DEPARTMENT_HEAD"].includes(viewer.role) && (
+                        <button className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-700 ring-1 ring-indigo-100 hover:bg-indigo-100"
+                          onClick={() => setAssigning(a)}>
+                          <UserPlus className="h-3 w-3" /> Assign
+                        </button>
+                      )}
                       {canUpload && (
                         <button className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 text-[11px] font-medium text-rose-600 ring-1 ring-rose-100 hover:bg-rose-50"
                           onClick={() => remove(a)}>
@@ -202,18 +205,39 @@ function AssignDialog({ att, users, viewer, onClose, onDone }: {
   const [assignedToId, setAssignedToId] = useState("");
   const [instructions, setInstructions] = useState("");
   const [dueDate, setDueDate] = useState("");
+  const incoming = att.assignments.filter((a) => a.assignedToId === viewer.id && !["COMPLETED", "CANCELLED"].includes(a.status));
+  const initialIncoming = incoming.length === 1 ? incoming[0] : null;
+  const [parentAssignmentId, setParentAssignmentId] = useState(initialIncoming ? String(initialIncoming.id) : "");
   const [priority, setPriority] = useState("MEDIUM");
-  const [pages, setPages] = useState("");
+  const [wholeDocument, setWholeDocument] = useState(!initialIncoming?.pageNumbers);
+  const [pages, setPages] = useState(initialIncoming?.pageNumbers ? (JSON.parse(initialIncoming.pageNumbers) as number[]).join(", ") : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const selectedParent = incoming.find((a) => String(a.id) === parentAssignmentId);
+  const canDelegateWholeDocument = viewer.role !== "DEPARTMENT_HEAD" || !selectedParent?.pageNumbers;
 
   async function submit() {
     setBusy(true); setError("");
     try {
-      const pageNumbers = pages.trim() ? pages.split(/[,;\s]+/).map(Number).filter((n) => n > 0) : [];
+      let pageNumbers: number[] | null = null;
+      if (!wholeDocument) {
+        const tokens = pages.split(/[,;\s]+/).filter(Boolean);
+        if (!tokens.length) throw new Error("Enter page numbers or select the whole PDF.");
+        const expanded: number[] = [];
+        for (const token of tokens) {
+          const match = /^(\d+)(?:-(\d+))?$/.exec(token);
+          if (!match) throw new Error(`Invalid page/range "${token}". Use examples like 1, 3-5, 8.`);
+          const first = Number(match[1]);
+          const last = Number(match[2] || match[1]);
+          if (first < 1 || last < first) throw new Error("Page numbers start at 1 and ranges must go forwards.");
+          if (last - first > 5000 || expanded.length + last - first + 1 > 5000) throw new Error("Select no more than 5,000 pages at once.");
+          for (let p = first; p <= last; p++) expanded.push(p);
+        }
+        pageNumbers = [...new Set(expanded)].sort((x, y) => x - y);
+      }
       const res = await fetch("/api/assignments", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ attachmentId: att.id, assignedToId: Number(assignedToId), instructions, dueDate, priority, pageNumbers }),
+        body: JSON.stringify({ attachmentId: att.id, assignedToId: Number(assignedToId), instructions, dueDate, priority, pageNumbers, parentAssignmentId: parentAssignmentId ? Number(parentAssignmentId) : null }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Assignment failed");
@@ -258,10 +282,38 @@ function AssignDialog({ att, users, viewer, onClose, onDone }: {
               </select>
             </div>
           </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Pages (optional)</label>
-            <input type="text" placeholder="e.g. 3, 4, 5 — blank assigns the whole document" className="w-full rounded-md border-0 ring-1 ring-slate-200 px-3 py-2 text-sm"
-              value={pages} onChange={(e) => setPages(e.target.value)} />
+          {viewer.role === "DEPARTMENT_HEAD" && (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-slate-600">Delegate from incoming assignment</label>
+              <select className="w-full rounded-md border-0 ring-1 ring-slate-200 px-3 py-2 text-sm" value={parentAssignmentId}
+                onChange={(e) => {
+                const source = incoming.find((a) => String(a.id) === e.target.value);
+                setParentAssignmentId(e.target.value);
+                setWholeDocument(!source?.pageNumbers);
+                setPages(source?.pageNumbers ? (JSON.parse(source.pageNumbers) as number[]).join(", ") : "");
+              }}>
+                <option value="">Select source assignment…</option>
+                {incoming.map((a) => {
+                  const scope = a.pageNumbers ? `pages ${JSON.parse(a.pageNumbers).join(", ")}` : "whole PDF";
+                  return <option key={a.id} value={a.id}>#{a.id} · {scope} · {a.status.replace("_", " ")}</option>;
+                })}
+              </select>
+              <p className="mt-1 text-[11px] text-slate-400">You can only delegate pages included in the selected assignment from the Project Engineer.</p>
+            </div>
+          )}
+          <div className="rounded-md bg-slate-50 p-3 ring-1 ring-slate-200">
+            <div className="text-xs font-medium text-slate-700">What part of the PDF?</div>
+            <label className="mt-2 flex items-center gap-2 text-xs text-slate-700">
+              <input type="radio" checked={wholeDocument} disabled={!canDelegateWholeDocument} onChange={() => setWholeDocument(true)} /> Assign the whole PDF
+            </label>
+            <label className="mt-2 flex items-center gap-2 text-xs text-slate-700">
+              <input type="radio" checked={!wholeDocument} onChange={() => setWholeDocument(false)} /> Assign selected pages only
+            </label>
+            {!wholeDocument && <>
+              <input type="text" placeholder="e.g. 1, 3-5, 8" className="mt-2 w-full rounded-md border-0 bg-white ring-1 ring-slate-200 px-3 py-2 text-sm"
+                value={pages} onChange={(e) => setPages(e.target.value)} />
+              <p className="mt-1 text-[11px] text-slate-500">Use comma-separated pages and ranges. Page numbers start at 1; e.g. 2-4, 7.</p>
+            </>}
           </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">Instructions</label>
@@ -271,7 +323,7 @@ function AssignDialog({ att, users, viewer, onClose, onDone }: {
         </div>
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={submit} disabled={busy || !assignedToId}>{busy ? "Assigning…" : "Assign"}</Button>
+          <Button onClick={submit} disabled={busy || !assignedToId || (viewer.role === "DEPARTMENT_HEAD" && !parentAssignmentId)}>{busy ? "Assigning…" : "Assign"}</Button>
         </div>
       </div>
     </div>
