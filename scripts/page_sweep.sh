@@ -1,41 +1,51 @@
 #!/usr/bin/env bash
-# Full page sweep across roles after middleware RBAC changes
-BASE=http://localhost:3000
-J=/tmp/sweep; rm -rf $J; mkdir -p $J
-login() { curl -s -c "$J/$3" -X POST $BASE/api/auth/login -H 'content-type: application/json' \
-  -d "{\"email\":\"$1\",\"password\":\"$2\"}" >/dev/null; }
-login admin@shreeforge.example.com forge123 admin.jar
-login pe.rahul@shreeforge.example.com engineer123 pe.jar
-login dh.suresh@shreeforge.example.com dept123 dh.jar
-login op.kanesh@shreeforge.example.com operator123 - 2>/dev/null
-login op.kiran@shreeforge.example.com operator123 op.jar
+# Full page sweep across roles against a locally running Lastrivon ERP instance.
+# Pass demo passwords via env vars (matching prisma/seed.ts) before running:
+#   ADMIN_PW=... PE_PW=... DH_PW=... OP_PW=... ./scripts/page_sweep.sh
+set -euo pipefail
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BASE="${BASE:-http://localhost:3000}"
+: "${ADMIN_PW:?Set ADMIN_PW}"
+: "${PE_PW:?Set PE_PW}"
+: "${DH_PW:?Set DH_PW}"
+: "${OP_PW:?Set OP_PW}"
 
-# every dashboard route from the app tree
-PAGES=$(cd /home/z/my-project/lastrivon-erp/src/app/\(dashboard\) && \
-  find . -name "page.tsx" | sed -e 's|/page.tsx||' -e 's|^\./||' -e 's|^\.$|home|' -e 's|/new$|/new|' -e 's|/\[id\]$|/2|')
+J="$(mktemp -d /tmp/lastrivon-sweep.XXXXXX)"
+trap 'rm -rf "$J"' EXIT
+login() {
+  curl -sf -c "$J/$3" -X POST "$BASE/api/auth/login" -H 'content-type: application/json' \
+    -d "{\"email\":\"$1\",\"password\":\"$2\"}" >/dev/null
+}
+login admin@shreeforge.example.com "$ADMIN_PW" admin.jar
+login pe.rahul@shreeforge.example.com "$PE_PW" pe.jar
+login dh.suresh@shreeforge.example.com "$DH_PW" dh.jar
+login op.ganesh@shreeforge.example.com "$OP_PW" op.jar
 
-PASS=0; FAIL=0; FAILS=""
-for jar in admin pe op; do
-  case $jar in
-    admin) EXPECT_OK=1 ;;
-    pe)    EXPECT_OK=1 ;;
-    op)    EXPECT_OK=0 ;;
-  esac
+PAGES=$(cd "$ROOT_DIR/lastrivon-erp/src/app/(dashboard)" && \
+  find . -name "page.tsx" | sed -e 's|/page.tsx||' -e 's|^\./||' -e 's|^\.$|home|' -e 's|/\[id\]$|/1|')
+
+PASS=0
+FAIL=0
+FAILS=""
+for jar in admin pe dh op; do
   for p in $PAGES; do
     [ -z "$p" ] && continue
-    code=$(curl -s -b $J/$jar.jar -o /dev/null -w "%{http_code}" --max-time 60 "$BASE/$p")
-    # operator: expect 200 only on allowed pages, else 307/302 redirect
-    if [ "$jar" = "op" ]; then
-      case "$code" in
-        200|302|307) ;;
-        *) FAIL=$((FAIL+1)); FAILS="$FAILS\n$jar /$p -> $code" ;;
-      esac
-    else
-      if [ "$code" != "200" ]; then FAIL=$((FAIL+1)); FAILS="$FAILS\n$jar /$p -> $code"; else PASS=$((PASS+1)); fi
-    fi
+    code=$(curl -s -b "$J/$jar.jar" -o /dev/null -w "%{http_code}" --max-time 60 "$BASE/$p")
+    case "$jar" in
+      admin)
+        if [ "$code" = "200" ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); FAILS+="\n$jar /$p -> $code"; fi
+        ;;
+      pe|dh|op)
+        case "$code" in
+          200|302|307) PASS=$((PASS+1)) ;;
+          *) FAIL=$((FAIL+1)); FAILS+="\n$jar /$p -> $code" ;;
+        esac
+        ;;
+    esac
   done
 done
-echo "checked pages across admin/pe/op"
-echo "FAIL entries:"
-echo -e "$FAILS"
-echo "total non-200 (admin+pe): $FAIL | admin+pe 200 passes: $PASS"
+echo "Checked dashboard pages across admin/pe/dh/op: $PASS ok, $FAIL unexpected"
+if [ -n "$FAILS" ]; then
+  echo -e "$FAILS"
+  exit 1
+fi

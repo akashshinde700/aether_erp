@@ -1,47 +1,58 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
+import { isRoleName, type RoleName } from "./permissions";
+
+export type { RoleName } from "./permissions";
 
 export const SESSION_COOKIE = "lastrivon_session";
-const jwtSecret = process.env.JWT_SECRET || (process.env.NODE_ENV === "production" ? "" : "local-only-development-secret-not-for-deployment");
+export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
+
+const jwtSecret =
+  process.env.JWT_SECRET ||
+  (process.env.NODE_ENV === "production" ? "" : "local-only-development-secret-not-for-deployment");
+
 if (!jwtSecret || (process.env.NODE_ENV === "production" && new TextEncoder().encode(jwtSecret).length < 32)) {
   throw new Error("JWT_SECRET must be configured with at least 32 bytes in production.");
 }
 const secret = new TextEncoder().encode(jwtSecret);
-
-export type RoleName =
-  | "ADMIN"
-  | "MANAGER"
-  | "STAFF"
-  | "PROJECT_ENGINEER"
-  | "DEPARTMENT_HEAD"
-  | "OPERATOR";
 
 export type SessionUser = {
   id: number;
   email: string;
   name: string;
   role: RoleName;
-  /** Per-user HSN approval grant — stale in old tokens, so API gates re-read the DB row. */
+  /** Per-user HSN approval grant — always re-read from DB by getFreshSessionUser/requireUser. */
   canApproveHsn?: boolean;
+  departmentId?: number | null;
 };
 
 export async function signSession(user: SessionUser): Promise<string> {
-  return await new SignJWT({ ...user })
+  return await new SignJWT({
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    canApproveHsn: user.canApproveHsn === true,
+  })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("7d")
+    .setExpirationTime(`${SESSION_MAX_AGE_SECONDS}s`)
     .sign(secret);
 }
 
 export async function verifySessionToken(token: string): Promise<SessionUser | null> {
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, secret, { algorithms: ["HS256"] });
+    const id = Number(payload.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return null;
+    if (!isRoleName(payload.role)) return null;
+    if (typeof payload.email !== "string" || typeof payload.name !== "string") return null;
     return {
-      id: Number(payload.id),
-      email: String(payload.email),
-      name: String(payload.name),
-      role: payload.role as SessionUser["role"],
+      id,
+      email: payload.email,
+      name: payload.name,
+      role: payload.role,
       canApproveHsn: payload.canApproveHsn === true,
     };
   } catch {
@@ -49,7 +60,11 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
   }
 }
 
-/** Read the session user from the request cookie (server components + route handlers). */
+/**
+ * Read the signed session cookie (stateless check).
+ * Prefer `getFreshSessionUser()` in server components and API routes so
+ * deactivated accounts and role changes take effect immediately.
+ */
 export async function getSessionUser(): Promise<SessionUser | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
@@ -57,18 +72,48 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   return verifySessionToken(token);
 }
 
-export async function login(email: string, password: string) {
+/**
+ * Read the session cookie and validate the user is still active in SQLite,
+ * returning the live role, HSN grant, and department.
+ */
+export async function getFreshSessionUser(): Promise<SessionUser | null> {
+  const tokenUser = await getSessionUser();
+  if (!tokenUser) return null;
   const { prisma } = await import("./db");
-  const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
-  if (!user || !user.isActive) return null;
-  const ok = await bcrypt.compare(password, user.passwordHash);
-  if (!ok) return null;
-  return { id: user.id, email: user.email, name: user.name, role: user.role, canApproveHsn: user.canApproveHsn } as SessionUser;
+  const row = await prisma.user.findUnique({
+    where: { id: tokenUser.id },
+    select: { id: true, email: true, name: true, role: true, isActive: true, canApproveHsn: true, departmentId: true },
+  });
+  if (!row || !row.isActive || !isRoleName(row.role)) return null;
+  return {
+    id: row.id,
+    email: row.email,
+    name: row.name,
+    role: row.role,
+    canApproveHsn: row.canApproveHsn,
+    departmentId: row.departmentId,
+  };
 }
 
-/** Helper for route handlers: throws a Response when unauthorised. */
+export async function login(email: string, password: string): Promise<SessionUser | null> {
+  const { prisma } = await import("./db");
+  const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
+  if (!user || !user.isActive || !isRoleName(user.role)) return null;
+  const ok = await bcrypt.compare(password, user.passwordHash);
+  if (!ok) return null;
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    canApproveHsn: user.canApproveHsn,
+    departmentId: user.departmentId,
+  };
+}
+
+/** Helper for route handlers: throws a 401 Response when unauthenticated or deactivated. */
 export async function requireUser(): Promise<SessionUser> {
-  const user = await getSessionUser();
+  const user = await getFreshSessionUser();
   if (!user) {
     throw new Response(JSON.stringify({ error: "Unauthorized" }), {
       status: 401,
@@ -78,12 +123,30 @@ export async function requireUser(): Promise<SessionUser> {
   return user;
 }
 
-export function isManager(user: SessionUser) {
+export function isAdmin(user: { role: string }): boolean {
+  return user.role === "ADMIN";
+}
+
+export function isManager(user: { role: string }): boolean {
   return user.role === "ADMIN" || user.role === "MANAGER";
 }
 
-/** HSN approval right: the Admin role always holds it; any other user only
- *  when the admin has granted the access on the Users screen. */
-export function isHsnApprover(user: { role: string; canApproveHsn?: boolean | null }) {
+/**
+ * HSN approval right: requires an active account (when provided) and either
+ * the ADMIN role or an explicit `canApproveHsn` grant.
+ */
+export function isHsnApprover(user: { role: string; canApproveHsn?: boolean | null; isActive?: boolean | null }): boolean {
+  if (user.isActive === false) return false;
   return user.role === "ADMIN" || user.canApproveHsn === true;
+}
+
+/**
+ * Build a safe relative-path redirect without trusting forwarded Host headers
+ * on `request.url`. Honors `APP_ORIGIN` when explicitly configured.
+ */
+export function relativeRedirect(pathname: string, status: 302 | 303 | 307 = 307): Response {
+  const safePath = pathname.startsWith("/") && !pathname.startsWith("//") ? pathname : "/login";
+  const configuredOrigin = process.env.APP_ORIGIN?.trim();
+  const location = configuredOrigin ? new URL(safePath, configuredOrigin).toString() : safePath;
+  return new Response(null, { status, headers: { location } });
 }

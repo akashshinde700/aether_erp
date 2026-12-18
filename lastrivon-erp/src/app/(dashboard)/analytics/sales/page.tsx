@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { PageHeader, Card, Badge } from "@/components/ui";
 import { BarChart, StatTile } from "@/components/charts";
@@ -7,6 +8,7 @@ import { fmtMoney } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function SalesAnalyticsPage() {
+  await requirePageAccess("analytics");
   const invoices = await prisma.salesInvoice.findMany({
     where: { status: { notIn: ["DRAFT", "CANCELLED"] } },
     include: { party: true, lines: { include: { item: true } } },

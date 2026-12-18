@@ -1,3 +1,5 @@
+const path = require("node:path");
+const REPO_ROOT = process.env.REPO_ROOT || path.resolve(__dirname, "..");
 /* Lastrivon ERP — Full Audit & Playwright-Style Test Report (docx)
  * Combines: (1) full flow audit of all audited repos (utech deep-dive incl.
  * new assignment/vendor modules, erpnext, websites), (2) playwright-mcp study,
@@ -197,9 +199,9 @@ bodyChildren.push(...bullets([
   "API-level suites (re-run twice): the assignment-chain e2e script (PE upload → PE-to-DH assign → DH-to-operator delegation with page 2 → wrong-target refusals → start/complete → download bytes → complete/delete gates → role dashboard 200s) and the deep-audit script (RBAC denials for operator on invoices, row-scoped jobcard list, payment allocation guard, dispatch coverage guards, state-transition refusals, cancel-restores-stock arithmetic).",
   "Page sweep: every dashboard page (67 routes incl. new/detail/edit) fetched as admin, project engineer and operator; allowed pages must return 200, denied pages must redirect (302) and an operator must get 404 on an unassigned jobcard detail.",
 ]));
-bodyChildren.push(...shot("/home/z/my-project/test-evidence/02-quotation-created.png", 1280, "Evidence 1 — quotation created through the browser form; the convert-to-sales-order action is available."));
-bodyChildren.push(...shot("/home/z/my-project/test-evidence/03-jobcard-pdf-uploaded.png", 1280, "Evidence 2 — the PDF uploaded through the UI widget appears under Subassembly Drawings with its size and date."));
-bodyChildren.push(...shot("/home/z/my-project/test-evidence/05-operator-mywork-complete.png", 1280, "Evidence 3 — the operator's my-work queue: assignment started, completion confirm with remarks."));
+bodyChildren.push(...shot(path.join(REPO_ROOT, "download/test-evidence/02-quotation-created.png"), 1280, "Evidence 1 — quotation created through the browser form; the convert-to-sales-order action is available."));
+bodyChildren.push(...shot(path.join(REPO_ROOT, "download/test-evidence/03-jobcard-pdf-uploaded.png"), 1280, "Evidence 2 — the PDF uploaded through the UI widget appears under Subassembly Drawings with its size and date."));
+bodyChildren.push(...shot(path.join(REPO_ROOT, "download/test-evidence/05-operator-mywork-complete.png"), 1280, "Evidence 3 — the operator's my-work queue: assignment started, completion confirm with remarks."));
 
 bodyChildren.push(H2("6.2 Defects found and fixed during the run"));
 bodyChildren.push(P("Every defect below was found by the test run itself, diagnosed to root cause in the code, fixed, and re-verified with a dedicated re-test. This is the deliverable of a full test: not a pass/fail stamp, but the six real defects it surfaced.", { just: true }));
@@ -213,7 +215,7 @@ bodyChildren.push(table(["#", "Severity", "Defect", "Root cause", "Fix applied"]
 ], [4, 10, 30, 26, 30]));
 bodyChildren.push(GAP());
 bodyChildren.push(P("Two polish observations were recorded without code changes: the assignment dialog lists every user for admins (the PE-only-to-DH rule is enforced by the API and the PE's own dialog, but the admin dialog could pre-filter to a sensible target list), and the completion confirm row remains visible for the already-completed assignment until refresh.", { just: true }));
-bodyChildren.push(...shot("/home/z/my-project/test-evidence/07-trial-balance-balanced.png", 1280, "Evidence 4 — trial balance after BUG-4's fix: the Balanced flag with totals Dr = Cr."));
+bodyChildren.push(...shot(path.join(REPO_ROOT, "download/test-evidence/07-trial-balance-balanced.png"), 1280, "Evidence 4 — trial balance after BUG-4's fix: the Balanced flag with totals Dr = Cr."));
 
 bodyChildren.push(H2("6.3 Guard-rail verification results"));
 bodyChildren.push(table(["Guard", "Test", "Result"], [
@@ -277,6 +279,6 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then((buf) => {
-  fs.writeFileSync("/home/z/my-project/download/Lastrivon_ERP_Full_Audit_Test_Report.docx", buf);
+  fs.writeFileSync(path.join(REPO_ROOT, "download/Lastrivon_ERP_Full_Audit_Test_Report.docx"), buf);
   console.log("written", buf.length, "bytes");
 });

@@ -1,11 +1,12 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
-import { PageHeader, LinkButton, Badge } from "@/components/ui";
-import { fmtMoney, fmtDate } from "@/lib/format";
+import { PageHeader, LinkButton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function LeadsPage() {
+  await requirePageAccess("leads");
   const rows = await prisma.lead.findMany({ orderBy: { createdAt: "desc" } });
   const data = rows.map((l) => ({ id: l.id, name: l.name, company: l.company ?? "-", source: l.source ?? "-", value: Number(l.value ?? 0), status: l.status, createdAt: l.createdAt }));
   return (

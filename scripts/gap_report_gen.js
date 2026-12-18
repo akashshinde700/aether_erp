@@ -1,3 +1,5 @@
+const path = require("node:path");
+const REPO_ROOT = process.env.REPO_ROOT || path.resolve(__dirname, "..");
 /* Lastrivon ERP — Feature Gap Analysis & Upgrade Report (Round 2)
  * docx-js generator following the docx skill: R1 cover (DM-1 palette),
  * 3-section architecture (cover / roman TOC / arabic body), zebra tables,
@@ -260,7 +262,7 @@ const pgSize = { width: 11906, height: 16838 };
 const pgMargin = { top: 1440, bottom: 1440, left: 1701, right: 1417 };
 
 /* ══════════ content ══════════ */
-const EV = "/home/z/my-project/download/test-evidence";
+const EV = path.join(REPO_ROOT, "download/test-evidence");
 
 const mapsoftModules = [
   ["CRM", "Contacts, leads, deals, engagements, proposals, interactions, CRM dashboard", "Lead + pipeline only", "Leads module"],
@@ -355,7 +357,7 @@ const bodyChildren = [];
 bodyChildren.push(h1("1. Executive Summary"));
 bodyChildren.push(p("This report closes the feature-gap loop on Lastrivon ERP, the clean-room manufacturing ERP built for ShreeForge Industries from a full audit of UTech ERP (akashshinde700/utech), ERPNext (frappe/erpnext) and the Mapsoft ERP live demo. Round 1 delivered the core: 69 pages across selling, purchasing, inventory, accounting, manufacturing, HR and the UTech assignment flow. This round asked one question — jo features bache hain, what is still missing? — and answered it against three inventories: UTech's 35 routers and 233 route handlers, ERPNext's module set, and the complete page inventory of demo.mapsofterp.in, extracted mechanically from its application bundle."));
 bodyChildren.push(p("The audit found fourteen missing feature families. This round implements eleven of them outright and the most visible UX gaps of the audited products: a global command palette, a notification system, machines and processes masters, customer material tracking, vendor bills with double-entry postings, automatic back orders, three analytics dashboards, a projects register, a number-series administrator, printable GST documents and list-wide CSV export. Every addition is wired into the existing permission matrix, the middleware page gates and the race-free numbering system — none is an island."));
-bodyChildren.push(image("/home/z/my-project/download/chart-coverage.png", "Figure 1 — Footprint growth: 69 to 86 UI pages, 54 to 61 schema models, 33 to 41 RBAC module keys."));
+bodyChildren.push(image(path.join(REPO_ROOT, "download/chart-coverage.png"), "Figure 1 — Footprint growth: 69 to 86 UI pages, 54 to 61 schema models, 33 to 41 RBAC module keys."));
 
 bodyChildren.push(h1("2. Audit Scope and Method"));
 bodyChildren.push(p("Four repositories and three live sites were examined. UTech ERP was audited from its local clone (35 routers, 233 handlers, 77 frontend routes, Prisma schema with 60-plus models, and its own audit corpus: FEATURE_INVENTORY, UI/UX audit, PWA audit and the 2026-12 verification passes). ERPNext was audited at the module level: its app inventory defines the reference depth for accounting, stock and manufacturing. The Mapsoft ERP demo (demo.mapsofterp.in) is a single-page React application; its complete module inventory was recovered by downloading the production JS bundle (854 KB) and enumerating every lazily-loaded page chunk. That yielded the full page inventory reproduced in section 3 — CRM contacts, deals and engagements, RFQ, back orders, vendor bills, attendance and timesheets, service calls, POS, transaction series and more."));
@@ -471,6 +473,6 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then((buf) => {
-  fs.writeFileSync("/home/z/my-project/download/Lastrivon_ERP_Gap_Upgrade_Report.docx", buf);
+  fs.writeFileSync(path.join(REPO_ROOT, "download/Lastrivon_ERP_Gap_Upgrade_Report.docx"), buf);
   console.log("DOCX written:", buf.length, "bytes");
 });

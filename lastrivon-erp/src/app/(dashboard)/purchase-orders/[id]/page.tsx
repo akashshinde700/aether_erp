@@ -1,3 +1,5 @@
+import { posInt } from "@/lib/api";
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
@@ -8,8 +10,11 @@ import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function PurchaseOrderDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requirePageAccess("purchase-orders");
   const { id } = await params;
-  const o = await prisma.purchaseOrder.findUnique({ where: { id: Number(id) }, include: { party: true, lines: true, grns: true } });
+  const recordId = posInt(id);
+  if (!recordId) notFound();
+  const o = await prisma.purchaseOrder.findUnique({ where: { id: recordId }, include: { party: true, lines: true, grns: true } });
   if (!o) notFound();
   return (
     <div>

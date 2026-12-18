@@ -1,6 +1,7 @@
 #!/bin/bash
 # HSN approval-gate + report endpoints end-to-end verification
-BASE=http://localhost:3000
+BASE="${BASE:-http://localhost:3000}"
+: "${ADMIN_PW:?Set ADMIN_PW}" "${MANAGER_PW:?Set MANAGER_PW}" "${STAFF_PW:?Set STAFF_PW}"
 J1=/tmp/staff.jar; J2=/tmp/mgr.jar; J3=/tmp/admin.jar; J4=/tmp/hsnstaff.jar
 rm -f $J1 $J2 $J3 $J4
 
@@ -10,9 +11,9 @@ login() { # email pw jar
   echo "login $1 → $code"
 }
 
-login staff@shreeforge.example.com staff123 $J1
-login manager@shreeforge.example.com manager123 $J2
-login admin@shreeforge.example.com forge123 $J3
+login staff@shreeforge.example.com "$STAFF_PW" $J1
+login manager@shreeforge.example.com "$MANAGER_PW" $J2
+login admin@shreeforge.example.com "$ADMIN_PW" $J3
 
 echo "── 1) STAFF proposes HSN via item edit (item 27, task 1 was PENDING)"
 R=$(curl -s -b $J1 -X PUT $BASE/api/items/27 -H 'content-type: application/json' -d '{"hsnCode":"732619"}')

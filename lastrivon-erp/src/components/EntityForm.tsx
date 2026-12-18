@@ -7,10 +7,10 @@ import { Button, Input, Select, Textarea, Field, PageHeader } from "./ui";
 export type FormField = {
   key: string;
   label: string;
-  type: "text" | "email" | "number" | "date" | "select" | "textarea";
+  type: "text" | "email" | "password" | "number" | "date" | "select" | "textarea";
   opts?: { value: string | number; label: string }[];
   required?: boolean;
-  defaultValue?: any;
+  defaultValue?: string | number;
   placeholder?: string;
   col?: 1 | 2;
 };
@@ -23,18 +23,20 @@ export function EntityForm({
   title, subtitle, endpoint, fields, successHref, initial, method = "POST", back,
 }: {
   title: string; subtitle?: string; endpoint: string; fields: FormField[];
-  successHref: string; initial?: Record<string, any>; method?: "POST" | "PUT"; back?: string;
+  successHref: string; initial?: Record<string, string | number | null | undefined>; method?: "POST" | "PUT"; back?: string;
 }) {
   const router = useRouter();
-  const [values, setValues] = useState<Record<string, any>>(() => {
-    const v: Record<string, any> = {};
-    for (const f of fields) v[f.key] = initial?.[f.key] ?? f.defaultValue ?? (f.type === "select" ? f.opts?.[0]?.value ?? "" : "");
+  const [values, setValues] = useState<Record<string, string | number>>(() => {
+    const v: Record<string, string | number> = {};
+    for (const f of fields) {
+      v[f.key] = initial?.[f.key] ?? f.defaultValue ?? (f.type === "select" ? (f.required ? f.opts?.[0]?.value ?? "" : f.opts?.[0]?.value ?? "") : "");
+    }
     return v;
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  function set(k: string, val: any) { setValues((s) => ({ ...s, [k]: val })); }
+  function set(k: string, val: string | number) { setValues((s) => ({ ...s, [k]: val })); }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -49,8 +51,8 @@ export function EntityForm({
       if (!res.ok) throw new Error(data.error || "Save failed");
       router.push(successHref);
       router.refresh();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Save failed");
     } finally {
       setBusy(false);
     }

@@ -1,23 +1,24 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { fmtDate, fmtQty } from "@/lib/format";
+import { requirePageAccess } from "@/lib/scoping";
 
 export const dynamic = "force-dynamic";
 
 export default async function StockPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+  await requirePageAccess("stock");
   const sp = await searchParams;
   const [items, warehouses] = await Promise.all([prisma.item.findMany({ orderBy: { code: "asc" } }), prisma.warehouse.findMany()]);
   const itemId = sp.itemId ? Number(sp.itemId) : null;
   const warehouseId = sp.warehouseId ? Number(sp.warehouseId) : null;
-  const where: any = {};
+  const where: Prisma.StockLedgerWhereInput = {};
   if (itemId) where.itemId = itemId;
   if (warehouseId) where.warehouseId = warehouseId;
   const ledger = await prisma.stockLedger.findMany({
     where, orderBy: [{ date: "desc" }, { id: "desc" }], take: 200,
     include: { item: true, warehouse: true },
   });
-
-  async function opt(v: string | undefined, cur: string) { return v === cur ? "selected" : ""; }
 
   return (
     <div>

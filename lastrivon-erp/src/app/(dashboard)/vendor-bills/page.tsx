@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
@@ -5,6 +6,7 @@ import { PageHeader, LinkButton } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 export default async function VendorBillsPage() {
+  await requirePageAccess("vendor-bills");
   const rows = await prisma.vendorBill.findMany({ orderBy: { id: "desc" }, include: { party: true } });
   const data = rows.map((v) => ({
     id: v.id, number: v.number, date: v.date,

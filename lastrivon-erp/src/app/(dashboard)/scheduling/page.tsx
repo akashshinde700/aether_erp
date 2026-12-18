@@ -1,26 +1,35 @@
 import { prisma } from "@/lib/db";
 import { PageHeader, Badge } from "@/components/ui";
 import { fmtDate, fmtQty } from "@/lib/format";
+import { jobcardWhereForUser, requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import Link from "next/link";
-import { CalendarClock, AlertTriangle, Factory } from "lucide-react";
+import { CalendarClock, AlertTriangle, Factory, type LucideIcon } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-/** Shop-floor scheduling: a two-week board of jobcards by start/end dates
- *  (ERPNext work-order planning; UTech had batch rows but no board), plus
- *  today's batches and machine load. */
+/** Shop-floor scheduling: a two-week board of scoped jobcards by start/end dates. */
 export default async function SchedulingPage() {
+  const user = await requirePageAccess("scheduling");
+  const jcScope = await jobcardWhereForUser(user);
+  const canReadProduction = can(user.role, "production", "read");
+  const isRowScoped = user.role === "OPERATOR" || user.role === "PROJECT_ENGINEER" || user.role === "DEPARTMENT_HEAD";
   const [jobcards, batches] = await Promise.all([
     prisma.jobcard.findMany({
-      where: { status: { in: ["DRAFT", "IN_PROGRESS"] } },
+      where: { AND: [jcScope, { status: { in: ["DRAFT", "IN_PROGRESS"] } }] },
       include: { party: { select: { name: true } }, assignedOperator: { select: { name: true } } },
       orderBy: { startDate: "asc" },
     }),
-    prisma.productionBatch.findMany({
-      where: { status: { in: ["PLANNED", "IN_PROGRESS"] } },
-      include: { item: { select: { code: true, name: true } }, jobcard: { select: { number: true } } },
-      orderBy: { date: "asc" },
-    }),
+    canReadProduction
+      ? prisma.productionBatch.findMany({
+          where: {
+            status: { in: ["PLANNED", "IN_PROGRESS"] },
+            ...(isRowScoped ? { jobcard: { is: jcScope } } : {}),
+          },
+          include: { item: { select: { code: true, name: true } }, jobcard: { select: { number: true } } },
+          orderBy: { date: "asc" },
+        })
+      : Promise.resolve([]),
   ]);
 
   // 14-day board from today
@@ -42,7 +51,6 @@ export default async function SchedulingPage() {
   const overdue = jobcards.filter((j) => j.endDate && new Date(j.endDate) < today);
 
   // machine load for batches this week (qty by machine)
-  const weekEnd = new Date(today); weekEnd.setDate(today.getDate() + 7);
   const machineLoad = new Map<string, { planned: number; batches: number }>();
   for (const b of batches) {
     const key = b.machineName ?? "Unassigned machine";
@@ -114,10 +122,10 @@ export default async function SchedulingPage() {
           <div className="divide-y divide-slate-50">
             {batches.length === 0 && <p className="px-4 py-6 text-sm text-slate-400">No planned batches.</p>}
             {todayBatches.map((b) => (
-              <BatchRow key={`t${b.id}`} b={b as any} today />
+              <BatchRow key={`t${b.id}`} b={b} today />
             ))}
             {others.map((b) => (
-              <BatchRow key={b.id} b={b as any} />
+              <BatchRow key={b.id} b={b} />
             ))}
           </div>
         </div>
@@ -157,7 +165,18 @@ export default async function SchedulingPage() {
   );
 }
 
-function BatchRow({ b, today }: { b: any; today?: boolean }) {
+type BatchSummary = {
+  id: number;
+  date: Date;
+  number: string;
+  status: string;
+  qtyPlanned: unknown;
+  machineName: string | null;
+  item: { code: string; name: string };
+  jobcard: { number: string } | null;
+};
+
+function BatchRow({ b, today }: { b: BatchSummary; today?: boolean }) {
   return (
     <Link href={`/production/${b.id}`} className={`flex items-center gap-3 px-4 py-3 text-xs hover:bg-slate-50 ${today ? "bg-indigo-50/40" : ""}`}>
       <span className="w-24 shrink-0 text-slate-500">{fmtDate(b.date)}</span>
@@ -170,7 +189,7 @@ function BatchRow({ b, today }: { b: any; today?: boolean }) {
   );
 }
 
-function Stat({ icon: Icon, label, value, tone = "indigo" }: any) {
+function Stat({ icon: Icon, label, value, tone = "indigo" }: { icon: LucideIcon; label: string; value: number; tone?: string }) {
   const tones: Record<string, string> = {
     indigo: "bg-indigo-50 text-indigo-700", amber: "bg-amber-50 text-amber-700", rose: "bg-rose-50 text-rose-700",
   };

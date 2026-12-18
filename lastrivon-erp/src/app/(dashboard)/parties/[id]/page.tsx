@@ -1,3 +1,5 @@
+import { posInt } from "@/lib/api";
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
@@ -8,9 +10,12 @@ import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default async function PartyDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requirePageAccess("parties");
   const { id } = await params;
+  const recordId = posInt(id);
+  if (!recordId) notFound();
   const p = await prisma.party.findUnique({
-    where: { id: Number(id) },
+    where: { id: recordId },
     include: {
       invoices: { orderBy: { id: "desc" }, take: 8 },
       quotations: { orderBy: { id: "desc" }, take: 5 },

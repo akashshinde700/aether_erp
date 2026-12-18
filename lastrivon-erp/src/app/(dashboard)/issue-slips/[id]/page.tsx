@@ -1,33 +1,33 @@
+import { posInt } from "@/lib/api";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
 import { DetailGrid, LineTable } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
-import { getSessionUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
+import { requirePageAccess } from "@/lib/scoping";
 import { fmtDate, fmtQty } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function IssueSlipDetail({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requirePageAccess("issue-slips");
   const { id } = await params;
-  const [s, user] = await Promise.all([
-    prisma.issueSlip.findUnique({
-      where: { id: Number(id) },
-      include: { warehouse: true, jobcard: true, bom: true, lines: { include: { item: true } } },
-    }),
-    getSessionUser(),
-  ]);
+  const recordId = posInt(id);
+  if (!recordId) notFound();
+  const s = await prisma.issueSlip.findUnique({
+    where: { id: recordId },
+    include: { warehouse: true, jobcard: true, bom: true, lines: { include: { item: true } } },
+  });
   if (!s) notFound();
-  const role = (user?.role ?? "STAFF") as any;
-  const canManage = can(role, "issue-slips", "write");
+  const canManage = can(user.role, "issue-slips", "write");
 
   return (
     <div>
       <PageHeader title={`Issue Slip ${s.number}`} subtitle={`Store → ${s.bay}${s.equipment ? ` · ${s.equipment}` : ""}`}
         actions={
           <DocActions backHref="/issue-slips" actions={[
-            { label: "Mark consumed at bay", endpoint: `/api/issue-slips/${s.id}/consume`, variant: "success", hidden: s.status !== "ISSUED",
+            { label: "Mark consumed at bay", endpoint: `/api/issue-slips/${s.id}/consume`, variant: "success", hidden: !canManage || s.status !== "ISSUED",
               confirm: `Mark ${s.number} consumed at ${s.bay}? The bay stock is written off (BAY_CONSUME ledger entries).` },
           ]} />
         } />

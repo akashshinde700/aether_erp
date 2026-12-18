@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
@@ -5,6 +6,7 @@ import { PageHeader, LinkButton } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 export default async function ProcessesPage() {
+  await requirePageAccess("processes");
   const rows = await prisma.process.findMany({ orderBy: { code: "asc" } });
   const data = rows.map((p) => ({
     id: p.id, code: p.code, name: p.name, description: p.description ?? "-",

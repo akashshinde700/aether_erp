@@ -1,20 +1,23 @@
+import { posInt } from "@/lib/api";
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
 import { DetailGrid, LineTable } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
-import { fmtDate, fmtQty, fmtMoney } from "@/lib/format";
-import { getSessionUser } from "@/lib/auth";
+import { fmtDate, fmtQty } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
 export default async function DispatchDetail({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requirePageAccess("dispatch");
   const { id } = await params;
-  const user = await getSessionUser();
+  const recordId = posInt(id);
+  if (!recordId) notFound();
   const d = await prisma.dispatchChallan.findUnique({
-    where: { id: Number(id) },
+    where: { id: recordId },
     include: {
       party: true,
       lines: { include: { item: true } },

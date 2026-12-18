@@ -1,9 +1,11 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { EntityForm } from "@/components/EntityForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewCustomerMaterialPage() {
+  await requirePageAccess("customer-material", "write");
   const [parties, jobcards] = await Promise.all([
     prisma.party.findMany({ where: { type: { in: ["CUSTOMER", "BOTH"] }, isActive: true }, orderBy: { name: "asc" } }),
     prisma.jobcard.findMany({ where: { status: { not: "CANCELLED" } }, orderBy: { id: "desc" }, take: 50, select: { id: true, number: true, itemDescription: true } }),

@@ -1,6 +1,10 @@
 import { EntityForm } from "@/components/EntityForm";
+import { requirePageAccess } from "@/lib/scoping";
 
-export default function NewProcessPage() {
+export const dynamic = "force-dynamic";
+
+export default async function NewProcessPage() {
+  await requirePageAccess("processes", "write");
   return (
     <EntityForm title="New Process" subtitle="e.g. Turning, Milling, Grinding, Welding, Assembly, Inspection"
       endpoint="/api/processes" successHref="/processes" back="/processes"

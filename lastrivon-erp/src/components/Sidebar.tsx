@@ -54,7 +54,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     group: "Inventory",
     items: [
       { href: "/items", label: "Items", icon: Boxes, area: "items" },
-      { href: "/hsn-approvals", label: "HSN Approvals", icon: ListChecks, area: "approvals" },
+      { href: "/hsn-approvals", label: "HSN Approvals", icon: ListChecks, area: "hsn-approvals" },
       { href: "/warehouses", label: "Warehouses", icon: Warehouse, area: "warehouses" },
       { href: "/stock", label: "Stock Ledger", icon: Layers, area: "stock" },
       { href: "/stock-entries", label: "Stock Entries", icon: ArrowLeftRight, area: "stock-entries" },
@@ -123,6 +123,9 @@ const NAV: { group: string; items: NavItem[] }[] = [
 function SidebarContent({ user, onNavigate }: { user: { name: string; email: string; role: string }; onNavigate?: () => void }) {
   const pathname = usePathname();
   const role = user.role as Role;
+  const activeHref = NAV.flatMap((g) => g.items)
+    .filter((it) => pathname === it.href || (it.href !== "/" && pathname.startsWith(`${it.href}/`)))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
     <div className="flex h-full min-h-0 flex-col bg-slate-900 text-slate-300">
       <div className="flex shrink-0 items-center gap-2 px-5 py-5">
@@ -140,7 +143,7 @@ function SidebarContent({ user, onNavigate }: { user: { name: string; email: str
             <div key={g.group} className="mb-1">
               {g.group && <div className="mt-3 px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">{g.group}</div>}
               {items.map((it) => {
-                const active = pathname === it.href || (it.href !== "/" && pathname.startsWith(it.href));
+                const active = it.href === activeHref;
                 const Icon = it.icon;
                 return (
                   <Link key={it.href} href={it.href} onClick={onNavigate} aria-current={active ? "page" : undefined}
@@ -238,7 +241,11 @@ export function Sidebar({ user }: { user: { name: string; email: string; role: s
         <SidebarContent user={user} />
       </aside>
 
-      <nav aria-label="Quick navigation" className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-slate-200 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-6px_20px_rgba(15,23,42,.08)] backdrop-blur md:hidden">
+      <nav
+        aria-label="Quick navigation"
+        style={{ gridTemplateColumns: `repeat(${Math.max(1, quickLinks.length)}, minmax(0, 1fr))` }}
+        className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 grid border-t border-slate-200 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-6px_20px_rgba(15,23,42,.08)] backdrop-blur md:hidden"
+      >
         {quickLinks.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={clsx("flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[10px] font-medium", active ? "text-indigo-700" : "text-slate-500 hover:text-slate-800")}>

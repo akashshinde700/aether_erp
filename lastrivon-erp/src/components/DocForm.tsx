@@ -19,7 +19,7 @@ export type HeaderField = {
   key: string; label: string;
   type: "date" | "select" | "text" | "number" | "textarea";
   opts?: Option[];
-  required?: boolean; defaultValue?: any; placeholder?: string; wide?: boolean; hint?: string;
+  required?: boolean; defaultValue?: string | number; placeholder?: string; wide?: boolean; hint?: string;
   fromParty?: "stateCode"; // internal: track selected party
 };
 export type LineCol = {
@@ -37,33 +37,40 @@ export type LineCol = {
  */
 export function DocForm({
   title, subtitle, endpoint, headers, lineCols, lineInit, items,
-  parties, accounts, companyState = 27, taxMode = "gst", usePurchaseRate = false,
+  parties, companyState = 27, taxMode = "gst", usePurchaseRate = false,
   successBase, submitLabel = "Create", back,
 }: {
   title: string; subtitle?: string; endpoint: string;
-  headers: HeaderField[]; lineCols: LineCol[]; lineInit: Record<string, any>;
+  headers: HeaderField[]; lineCols: LineCol[]; lineInit: Record<string, string | number>;
   items?: ItemOpt[]; parties?: PartyOpt[]; accounts?: AccountOpt[];
   companyState?: number; taxMode?: "gst" | "plain"; usePurchaseRate?: boolean;
   successBase: string; submitLabel?: string; back?: string;
 }) {
   const router = useRouter();
-  const [hv, setHv] = useState<Record<string, any>>(() => {
-    const v: Record<string, any> = {};
+  const [hv, setHv] = useState<Record<string, string | number>>(() => {
+    const v: Record<string, string | number> = {};
     for (const f of headers) {
       if (f.type === "date" && !f.defaultValue) v[f.key] = new Date().toISOString().slice(0, 10);
-      else if (f.type === "select") v[f.key] = f.defaultValue ?? f.opts?.[0]?.value ?? "";
+      // Do not silently pre-select the first option; callers set defaultValue explicitly when desired.
+      else if (f.type === "select") v[f.key] = f.defaultValue ?? "";
       else v[f.key] = f.defaultValue ?? "";
     }
     return v;
   });
-  const [lines, setLines] = useState<Record<string, any>[]>([initLine()]);
+  const [lines, setLines] = useState<Record<string, string | number>[]>(() => {
+    const l: Record<string, string | number> = { ...lineInit };
+    for (const c of lineCols) {
+      if (l[c.key] === undefined) l[c.key] = "";
+    }
+    return [l];
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  function initLine(): Record<string, any> {
-    const l = { ...lineInit };
+  function initLine(): Record<string, string | number> {
+    const l: Record<string, string | number> = { ...lineInit };
     for (const c of lineCols) {
-      if (l[c.key] === undefined) l[c.key] = c.kind === "item" || c.kind === "select" || c.kind === "account" ? "" : "";
+      if (l[c.key] === undefined) l[c.key] = "";
     }
     return l;
   }
@@ -83,23 +90,29 @@ export function DocForm({
       const rate = rateKey ? Number(l[rateKey] ?? 0) || 0 : 0;
       return s + qty * rate;
     }, 0);
-    if (taxMode !== "gst" || !parties) return { subtotal, cgst: 0, sgst: 0, igst: 0, total: subtotal };
+    const discount = Math.min(Math.max(Number(hv.discount ?? 0) || 0, 0), Math.max(subtotal, 0));
+    const taxableTotal = Math.max(0, subtotal - discount);
+    if (taxMode !== "gst" || !parties) return { subtotal, discount, cgst: 0, sgst: 0, igst: 0, total: taxableTotal };
     const party = parties.find((p) => String(p.id) === String(hv.partyId));
     const intra = (party?.stateCode ?? companyState) === companyState;
+    const factor = subtotal > 0 ? taxableTotal / subtotal : 0;
     let cgst = 0, sgst = 0, igst = 0;
     for (const l of lines) {
       const qty = Number(l[qtyKey] ?? 0) || 0;
       const rate = rateKey ? Number(l[rateKey] ?? 0) || 0 : 0;
       const item = itemMap.get(Number(l.itemId));
       const gstRate = Number(item?.gstRate ?? l.gstRate ?? 0) || 0;
-      const tax = qty * rate * (gstRate / 100);
+      const tax = qty * rate * factor * (gstRate / 100);
       if (intra) { cgst += tax / 2; sgst += tax / 2; } else igst += tax;
     }
-    const total = subtotal + cgst + sgst + igst;
-    return { subtotal, cgst: Math.round(cgst * 100) / 100, sgst: Math.round(sgst * 100) / 100, igst: Math.round(igst * 100) / 100, total };
-  }, [lines, hv.partyId, parties, companyState, taxMode, itemMap, qtyKey, rateKey]);
+    const c = Math.round(cgst * 100) / 100;
+    const s = Math.round(sgst * 100) / 100;
+    const ig = Math.round(igst * 100) / 100;
+    const total = taxableTotal + c + s + ig;
+    return { subtotal, discount, cgst: c, sgst: s, igst: ig, total };
+  }, [lines, hv.partyId, hv.discount, parties, companyState, taxMode, itemMap, qtyKey, rateKey]);
 
-  function setLine(i: number, key: string, value: any) {
+  function setLine(i: number, key: string, value: string | number) {
     setLines((ls) => ls.map((l, idx) => {
       if (idx !== i) return l;
       const next = { ...l, [key]: value };
@@ -128,16 +141,17 @@ export function DocForm({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Save failed");
-      router.push(`${successBase}/${data.id ?? data.doc?.id ?? ""}`);
+      const createdId = data.id ?? data.doc?.id;
+      router.push(createdId ? `${successBase}/${createdId}` : successBase);
       router.refresh();
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Save failed");
     } finally {
       setBusy(false);
     }
   }
 
-  function hasContent(l: Record<string, any>) {
+  function hasContent(l: Record<string, string | number>) {
     return lineCols.some((c) => String(l[c.key] ?? "").trim() !== "");
   }
 

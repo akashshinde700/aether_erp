@@ -2,22 +2,30 @@ import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader } from "@/components/ui";
 import { BackOrderActions } from "./BackOrderActions";
-import { getSessionUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
+import { requirePageAccess } from "@/lib/scoping";
+import type { ReactNode } from "react";
 
 export const dynamic = "force-dynamic";
 
-/** Mapsoft BackOrderList + UTech back-orders parity: shortfalls created
- *  automatically when a dispatch ships less than the order line; admins can
- *  edit the figures to track partial receipts (100 ordered, 50 + 10 in). */
+type BackOrderRow = {
+  id: number;
+  so: string;
+  party: string;
+  item: string;
+  qtyOrdered: number;
+  qtyShipped: number;
+  qtyShort: number;
+  status: string;
+  createdAt: Date;
+  actions: ReactNode;
+};
+
 export default async function BackOrdersPage() {
-  const [rows, user] = await Promise.all([
-    prisma.backOrder.findMany({ orderBy: { id: "desc" }, include: { salesOrder: { include: { party: true } }, item: true } }),
-    getSessionUser(),
-  ]);
-  const role = (user?.role ?? "STAFF") as any;
-  const canEdit = can(role, "back-orders", "write");
-  const data = rows.map((b) => ({
+  const user = await requirePageAccess("back-orders");
+  const rows = await prisma.backOrder.findMany({ orderBy: { id: "desc" }, include: { salesOrder: { include: { party: true } }, item: true } });
+  const canEdit = can(user.role, "back-orders", "write");
+  const data: BackOrderRow[] = rows.map((b) => ({
     id: b.id, so: b.salesOrder.number, party: b.salesOrder.party.name,
     item: b.item?.name ?? b.description, qtyOrdered: Number(b.qtyOrdered),
     qtyShipped: Number(b.qtyShipped), qtyShort: Number(b.qtyShort),
@@ -34,7 +42,7 @@ export default async function BackOrdersPage() {
   );
 }
 
-function BackOrderActionsMap({ rows }: { rows: any[] }) {
+function BackOrderActionsMap({ rows }: { rows: BackOrderRow[] }) {
   const view = rows.map((r) => ({
     ...r,
     createdAt: new Date(r.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),

@@ -1,9 +1,11 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DocForm } from "@/components/DocForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewProductionBatchPage() {
+  await requirePageAccess("production", "write");
   const [items, boms, jobcards] = await Promise.all([
     prisma.item.findMany({ where: { type: { in: ["SEMI_FINISHED", "FINISHED"] } }, orderBy: { code: "asc" } }),
     prisma.bom.findMany({ include: { finishedItem: true } }),

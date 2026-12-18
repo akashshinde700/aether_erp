@@ -1,9 +1,11 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DocForm } from "@/components/DocForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewJournalPage() {
+  await requirePageAccess("journals", "write");
   const accounts = await prisma.account.findMany({ where: { isGroup: false, isActive: true }, orderBy: { code: "asc" } });
   return (
     <DocForm title="New Journal Entry" subtitle="Balanced double-entry — Dr must equal Cr before posting"

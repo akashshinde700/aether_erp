@@ -1,3 +1,5 @@
+import { posInt } from "@/lib/api";
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
@@ -8,8 +10,11 @@ import { fmtMoney, fmtDate } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function JournalDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requirePageAccess("journals");
   const { id } = await params;
-  const j = await prisma.journalEntry.findUnique({ where: { id: Number(id) }, include: { lines: { include: { account: true } } } });
+  const recordId = posInt(id);
+  if (!recordId) notFound();
+  const j = await prisma.journalEntry.findUnique({ where: { id: recordId }, include: { lines: { include: { account: true } } } });
   if (!j) notFound();
   const dr = j.lines.reduce((s, l) => s + Number(l.debit), 0);
   const cr = j.lines.reduce((s, l) => s + Number(l.credit), 0);

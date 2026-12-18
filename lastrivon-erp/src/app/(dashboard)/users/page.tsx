@@ -1,10 +1,9 @@
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
-import { redirect } from "next/navigation";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, Badge } from "@/components/ui";
 import { MiniForm } from "@/components/MiniForm";
 import { can } from "@/lib/permissions";
+import { requirePageAccess } from "@/lib/scoping";
 import { HsnGrantPanel } from "./HsnGrantPanel";
 
 export const dynamic = "force-dynamic";
@@ -19,8 +18,7 @@ const ROLE_OPTS = [
 ];
 
 export default async function UsersPage() {
-  const me = await getSessionUser();
-  if (!me) redirect("/login");
+  const me = await requirePageAccess("users");
   const rows = await prisma.user.findMany({
     orderBy: { id: "asc" },
     include: { department: { select: { name: true } } },
@@ -44,13 +42,13 @@ export default async function UsersPage() {
           <MiniForm label="New user" endpoint="/api/users" title="New User"
             fields={[
               { key: "name", label: "Name", type: "text", required: true },
-              { key: "email", label: "Email", type: "text", required: true },
+              { key: "email", label: "Email", type: "email", required: true },
               { key: "role", label: "Role", type: "select", defaultValue: "STAFF", opts: ROLE_OPTS },
               { key: "canApproveHsn", label: "HSN approval access", type: "select", defaultValue: "false", hint: "granted users can approve HSN codes like an admin", opts: [
                 { value: "false", label: "No — propose only" },
                 { value: "true", label: "Yes — can approve HSN codes" },
               ] },
-              { key: "password", label: "Password", type: "text", required: true, hint: "default: changeme123" },
+              { key: "password", label: "Password", type: "password", required: true, minLength: 8, hint: "minimum 8 characters" },
             ]} />
         ) : undefined} />
       <DataTable rows={data} searchKeys={["name", "email", "role", "department"]}

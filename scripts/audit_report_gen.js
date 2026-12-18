@@ -1,3 +1,5 @@
+const path = require("node:path");
+const REPO_ROOT = process.env.REPO_ROOT || path.resolve(__dirname, "..");
 /* Lastrivon ERP Audit Report — docx generator
  * 3-section architecture: Cover (R1/DM-1) / Front matter (TOC, Roman) / Body (Arabic).
  * English document — Profile A formal (Times New Roman). */
@@ -356,7 +358,7 @@ S.push(p("The login page presents UTech ERP, a Smart Manufacturing Suite by U-Te
 S.push(h2("6.3 Mapsoft ERP (demo.mapsofterp.in)"));
 S.push(p("The demo application was reachable and an authenticated session was opened with the requester-supplied demonstration administrator account. The demonstration company is STEELFAB ENGINEERING AND MFG CO. The navigation map comprises 13 top-level module groups and 65 screens: Home (5 role dashboards), HRMS (6), Services (2), Project (7), Purchase (3), Inventory (9), Sales (7), Manufacturing (2), Accounting (7), Administration (5), Tax Settings (3), Application Settings (8) and Reports (1). The dashboard observed (Figure 1) reports 322 customers, 590 vendors, 3 salespersons, 1 bill requiring immediate action, 3 overdue invoices, 3 draft sales orders and 0 pending payment confirmations, with attention-required and pending-actions panels, quick links (create invoice, new customer, new purchase order, create sales order, material request, view reports), announcements and a recent-updates feed."));
 S.push(p("Network tracing during the session identified the stack: the frontend is a Vite-built React single-page application with code-split chunks and PrimeNG component modules, and the backend is a Python REST API exposed under /mapsofterp-api-python/api/, with the login POST to api/Users/login followed by role-scoped calls to getUserMenuTree and GetNotifications. The server-driven menu tree explains the application's clean per-role navigation."));
-S.push(...figure("/home/z/my-project/audit-evidence/mapsoft-dashboard.png", 560, 252,
+S.push(...figure(path.join(REPO_ROOT, "audit-evidence/mapsoft-dashboard.png"), 560, 252,
   "Figure 1: Mapsoft ERP demonstration dashboard (STEELFAB ENGINEERING AND MFG CO.) captured during the authenticated live audit."));
 S.push(p("Credentials for all three live applications were supplied by the requester for their own evaluation accounts and are intentionally masked in this report."));
 
@@ -383,7 +385,7 @@ S.push(makeTable(
   [22, 26, 26, 26]
 ));
 S.push(p("Figure 2 visualises the documented functional groups per source. The counts use each source's own unit of organisation (UTech API route modules, ERPNext application modules, Mapsoft menu module groups) and are therefore indicative of breadth rather than a like-for-like measure."));
-S.push(...figure("/home/z/my-project/audit-evidence/module-coverage.png", 560, 330,
+S.push(...figure(path.join(REPO_ROOT, "audit-evidence/module-coverage.png"), 560, 330,
   "Figure 2: Functional module groups documented per audited source (units differ per source)."));
 S.push(p("The diagnosis is that no single source covers the requested scope. UTech leads in manufacturing depth and India-specific compliance, ERPNext leads in accounting breadth and overall maturity, and Mapsoft leads in dashboard design and information architecture. The combined design in Section 8 therefore takes each source's strongest layer rather than cloning any one of them."));
 
@@ -547,6 +549,6 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then(buf => {
-  fs.writeFileSync("/home/z/my-project/download/Lastrivon_ERP_Audit_Report.docx", buf);
+  fs.writeFileSync(path.join(REPO_ROOT, "download/Lastrivon_ERP_Audit_Report.docx"), buf);
   console.log("docx written:", buf.length, "bytes");
 });

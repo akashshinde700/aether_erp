@@ -1,11 +1,12 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
-import { PageHeader, LinkButton, Badge } from "@/components/ui";
-import { fmtDate, fmtQty } from "@/lib/format";
+import { PageHeader, LinkButton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProductionPage() {
+  await requirePageAccess("production");
   const rows = await prisma.productionBatch.findMany({ orderBy: { id: "desc" }, include: { item: true, jobcard: true } });
   const data = rows.map((b) => ({
     id: b.id, number: b.number, date: b.date, item: b.item.name,

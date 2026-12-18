@@ -1,3 +1,5 @@
+import { posInt } from "@/lib/api";
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
@@ -8,8 +10,11 @@ import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function SalesReturnDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requirePageAccess("sales-returns");
   const { id } = await params;
-  const r = await prisma.salesReturn.findUnique({ where: { id: Number(id) }, include: { party: true, invoice: true, lines: { include: { item: true } } } });
+  const recordId = posInt(id);
+  if (!recordId) notFound();
+  const r = await prisma.salesReturn.findUnique({ where: { id: recordId }, include: { party: true, invoice: true, lines: { include: { item: true } } } });
   if (!r) notFound();
   return (
     <div>

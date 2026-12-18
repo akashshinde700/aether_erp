@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
+import { jobcardWhereForUser, requirePageAccess } from "@/lib/scoping";
 import { stockByItem } from "@/lib/stock";
 import { fmtMoney, fmtDate } from "@/lib/format";
 import { Badge } from "@/components/ui";
@@ -12,8 +13,10 @@ import {
 
 export const dynamic = "force-dynamic";
 
-function Kpi({ label, value, icon, tone = "indigo" }: any) {
-  const tones: any = {
+type Tone = "indigo" | "emerald" | "amber" | "rose";
+
+function Kpi({ label, value, icon, tone = "indigo" }: { label: string; value: string | number; icon: ReactNode; tone?: Tone }) {
+  const tones: Record<Tone, string> = {
     indigo: "bg-indigo-50 text-indigo-600",
     emerald: "bg-emerald-50 text-emerald-600",
     amber: "bg-amber-50 text-amber-600",
@@ -31,35 +34,44 @@ function Kpi({ label, value, icon, tone = "indigo" }: any) {
 }
 
 export default async function DashboardPage() {
-  const user = await getSessionUser();
-  const role = (user?.role ?? "STAFF") as Parameters<typeof can>[0];
+  const user = await requirePageAccess("dashboard");
+  const role = user.role;
   const showFinance = can(role, "invoices", "read");
   const showParties = can(role, "parties", "read");
   const showApprovals = can(role, "approvals", "read");
+  const showItems = can(role, "items", "read");
+  const showSalesOrders = can(role, "sales-orders", "read");
+  const showAllAudit = role === "ADMIN" || role === "MANAGER";
   const today = new Date();
   const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  const jcScope = await jobcardWhereForUser(user);
 
-  const [invoices, parties, items, pos, salesOrders, jobcards, auditLogs, stockMap, myOpenCards, myDrawings] =
+  const [company, invoices, parties, items, pos, salesOrders, jobcards, auditLogs, stockMap, myOpenCards, myDrawings] =
     await Promise.all([
-      // finance data only for roles allowed to see it (RBAC on the dashboard too)
+      prisma.company.findFirst({ select: { name: true } }),
+      // finance data only for roles allowed to see it (exclude DRAFT and CANCELLED)
       showFinance ? prisma.salesInvoice.findMany({
-        where: { status: { not: "CANCELLED" } },
+        where: { status: { in: ["ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE"] } },
         include: { party: { select: { name: true } } },
         orderBy: { date: "desc" },
-      }) : Promise.resolve([] as any[]),
-      showParties ? prisma.party.findMany({ select: { type: true } }) : Promise.resolve([] as any[]),
-      prisma.item.findMany({ select: { id: true, code: true, name: true, minStock: true } }),
-      showApprovals ? prisma.purchaseOrder.findMany({ where: { status: "PENDING_APPROVAL" }, include: { party: true }, orderBy: { date: "desc" } }) : Promise.resolve([] as any[]),
-      can(role, "sales-orders", "read") ? prisma.salesOrder.findMany({ where: { status: "DRAFT" } }) : Promise.resolve([] as any[]),
-      prisma.jobcard.findMany({ where: { status: "IN_PROGRESS" }, orderBy: { date: "desc" } }),
-      prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
-      stockByItem(),
+      }) : Promise.resolve([]),
+      showParties ? prisma.party.findMany({ select: { type: true } }) : Promise.resolve([]),
+      showItems ? prisma.item.findMany({ select: { id: true, code: true, name: true, minStock: true } }) : Promise.resolve([]),
+      showApprovals ? prisma.purchaseOrder.findMany({ where: { status: "PENDING_APPROVAL" }, include: { party: true }, orderBy: { date: "desc" } }) : Promise.resolve([]),
+      showSalesOrders ? prisma.salesOrder.findMany({ where: { status: "DRAFT" } }) : Promise.resolve([]),
+      prisma.jobcard.findMany({ where: { AND: [jcScope, { status: "IN_PROGRESS" }] }, orderBy: { date: "desc" } }),
+      // Scope recent activity to caller unless Admin/Manager
+      prisma.auditLog.findMany({
+        where: showAllAudit ? undefined : { userEmail: user.email },
+        orderBy: { createdAt: "desc" },
+        take: 8,
+      }),
+      showItems ? stockByItem() : Promise.resolve({} as Record<number, number>),
       // operator/PE floor KPIs
-      user ? prisma.jobcard.count({
-        where: { status: { in: ["DRAFT", "IN_PROGRESS", "ON_HOLD"] },
-          OR: [{ assignedOperatorId: user.id }, { projectEngineerId: user.id }] },
-      }) : Promise.resolve(0),
-      user ? prisma.assignment.count({ where: { assignedToId: user.id, status: { notIn: ["COMPLETED", "CANCELLED"] } } }) : Promise.resolve(0),
+      prisma.jobcard.count({
+        where: { AND: [jcScope, { status: { in: ["DRAFT", "IN_PROGRESS", "ON_HOLD"] } }] },
+      }),
+      prisma.assignment.count({ where: { assignedToId: user.id, status: { notIn: ["COMPLETED", "CANCELLED"] } } }),
     ]);
 
   const salesThisMonth = invoices
@@ -92,7 +104,7 @@ export default async function DashboardPage() {
     <div>
       <div className="mb-5 flex items-end justify-between">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">ShreeForge Industries</h1>
+          <h1 className="text-xl font-bold text-slate-900">{company?.name ?? "Lastrivon ERP"}</h1>
           <p className="mt-0.5 text-sm text-slate-500">ERP control centre · {fmtDate(today)}</p>
         </div>
         <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
@@ -167,10 +179,12 @@ export default async function DashboardPage() {
                 {p.number} · {p.party.name} · {fmtMoney(Number(p.total))}
               </Link>
             ))}
-            <Link href="/sales-orders" className="flex items-center justify-between px-4 py-2.5 hover:bg-indigo-50/40">
-              <div className="text-sm text-slate-700">Sales orders in draft</div>
-              <div className="text-sm font-bold text-indigo-600">{salesOrders.length}</div>
-            </Link>
+            {showSalesOrders && (
+              <Link href="/sales-orders" className="flex items-center justify-between px-4 py-2.5 hover:bg-indigo-50/40">
+                <div className="text-sm text-slate-700">Sales orders in draft</div>
+                <div className="text-sm font-bold text-indigo-600">{salesOrders.length}</div>
+              </Link>
+            )}
             <Link href="/jobcards" className="flex items-center justify-between px-4 py-2.5 hover:bg-indigo-50/40">
               <div className="text-sm text-slate-700">Jobcards in progress</div>
               <div className="text-sm font-bold text-indigo-600">{jobcards.length}</div>

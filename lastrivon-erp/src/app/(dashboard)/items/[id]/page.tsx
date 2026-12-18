@@ -1,25 +1,29 @@
+import { posInt } from "@/lib/api";
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
-import { PageHeader, Badge } from "@/components/ui";
+import { PageHeader, Badge, LinkButton } from "@/components/ui";
 import { DetailGrid } from "@/components/DocDetail";
 import { MiniForm } from "@/components/MiniForm";
 import { fmtMoney, fmtQty, fmtDate } from "@/lib/format";
-import { LinkButton } from "@/components/ui";
-import { getSessionUser, isHsnApprover } from "@/lib/auth";
+import { isHsnApprover } from "@/lib/auth";
 import { can } from "@/lib/permissions";
+import { requirePageAccess } from "@/lib/scoping";
+import { itemStock } from "@/lib/stock";
 
 export const dynamic = "force-dynamic";
 
 export default async function ItemDetail({ params }: { params: Promise<{ id: string }> }) {
+  const me = await requirePageAccess("items");
   const { id } = await params;
-  const token = await getSessionUser();
-  const me = token ? await prisma.user.findUnique({ where: { id: token.id } }) : null;
+  const recordId = posInt(id);
+  if (!recordId) notFound();
   const item = await prisma.item.findUnique({
-    where: { id: Number(id) },
+    where: { id: recordId },
     include: { uom: true, category: true },
   });
   if (!item) notFound();
-  const [ledger, rateHistory, openHsn, users] = await Promise.all([
+  const [ledger, rateHistory, openHsn, users, balance] = await Promise.all([
     prisma.stockLedger.findMany({
       where: { itemId: item.id },
       orderBy: [{ date: "desc" }, { id: "desc" }],
@@ -33,16 +37,16 @@ export default async function ItemDetail({ params }: { params: Promise<{ id: str
     }),
     prisma.hsnTask.findFirst({ where: { itemId: item.id, status: { in: ["PENDING", "SUBMITTED"] } } }),
     prisma.user.findMany({ select: { id: true, name: true } }),
+    itemStock(item.id),
   ]);
-  const balance = ledger.length ? Number(ledger[0].balance) : 0;
-  const approver = isHsnApprover(me ?? { role: token?.role ?? "none", canApproveHsn: me?.canApproveHsn });
+  const approver = isHsnApprover({ role: me.role, canApproveHsn: me.canApproveHsn ?? false });
   const proposer = openHsn?.requestedById ? users.find((u) => u.id === openHsn.requestedById)?.name : null;
 
   return (
     <div>
       <PageHeader title={`${item.code} · ${item.name}`} subtitle={item.description ?? undefined}
         actions={<>
-          {token && token.role && can(token.role, "items", "write") && (
+          {can(me.role, "items", "write") && (
             <MiniForm label="Edit item" endpoint={`/api/items/${item.id}`} title="Edit Item" method="PUT"
               fields={[
                 { key: "name", label: "Name", type: "text", required: true, defaultValue: item.name },
@@ -61,7 +65,7 @@ export default async function ItemDetail({ params }: { params: Promise<{ id: str
         </>} />
       {openHsn?.status === "SUBMITTED" && openHsn.hsn && (
         <div className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">
-          HSN <b>{openHsn.hsn}</b> proposed{proposer ? <> by <b>{proposer}</b></> : null} — the item keeps <b>{item.hsnCode ?? "no code"}</b> until an approver accepts it on the <a href="/hsn-approvals" className="font-semibold underline">HSN Approvals</a> screen.
+          HSN <b>{openHsn.hsn}</b> proposed{proposer ? <> by <b>{proposer}</b></> : null} — the item keeps <b>{item.hsnCode ?? "no code"}</b> until an approver accepts it on the <Link href="/hsn-approvals" className="font-semibold underline">HSN Approvals</Link> screen.
         </div>
       )}
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">

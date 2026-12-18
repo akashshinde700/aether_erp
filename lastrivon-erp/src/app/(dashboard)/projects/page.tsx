@@ -1,24 +1,36 @@
 import { prisma } from "@/lib/db";
 import { PageHeader, Card } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
-import { fmtMoney } from "@/lib/format";
+import { jobcardWhereForUser, requirePageAccess } from "@/lib/scoping";
 
 export const dynamic = "force-dynamic";
 
-/** Mapsoft/ERPNext Projects parity, the lean way: every jobcard carries a
- *  project number — this register groups them into one project view with
- *  progress, value and parties, without a heavyweight project module. */
+type ProjectGroup = {
+  id: string;
+  project: string;
+  cards: number;
+  qtyOrdered: number;
+  qtyProduced: number;
+  completed: number;
+  inProgress: number;
+  parties: Set<string>;
+  firstDate: Date | null;
+};
+
+/** Groups scoped jobcards sharing a project number into a single register. */
 export default async function ProjectsPage() {
+  const user = await requirePageAccess("projects");
+  const scope = await jobcardWhereForUser(user);
   const jobcards = await prisma.jobcard.findMany({
-    where: { projectNumber: { not: null } },
+    where: { AND: [scope, { projectNumber: { not: null } }] },
     include: { party: true, operations: true },
   });
-  const grouped = new Map<string, any>();
+  const grouped = new Map<string, ProjectGroup>();
   for (const j of jobcards) {
     const key = j.projectNumber!;
-    const g = grouped.get(key) ?? {
+    const g: ProjectGroup = grouped.get(key) ?? {
       id: key, project: key, cards: 0, qtyOrdered: 0, qtyProduced: 0,
-      completed: 0, inProgress: 0, parties: new Set<string>(), value: 0, next: null as any,
+      completed: 0, inProgress: 0, parties: new Set<string>(), firstDate: null,
     };
     g.cards += 1;
     g.qtyOrdered += Number(j.qtyOrdered);
@@ -26,7 +38,7 @@ export default async function ProjectsPage() {
     if (j.status === "COMPLETED") g.completed += 1;
     else if (j.status === "IN_PROGRESS" || j.workStatus === "IN_PROGRESS") g.inProgress += 1;
     if (j.party) g.parties.add(j.party.name);
-    if (!g.next || new Date(j.date) < new Date(g.next.date)) g.next = j;
+    if (!g.firstDate || new Date(j.date) < g.firstDate) g.firstDate = new Date(j.date);
     grouped.set(key, g);
   }
   const rows = [...grouped.values()].map((g) => ({
@@ -35,11 +47,11 @@ export default async function ProjectsPage() {
     cards: g.cards,
     progress: g.qtyOrdered > 0 ? Math.round((g.qtyProduced / g.qtyOrdered) * 100) : 0,
     done: `${g.completed}/${g.cards}`,
-    started: g.next ? new Date(g.next.date).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-",
+    started: g.firstDate ? g.firstDate.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-",
     qtyOrdered: g.qtyOrdered, qtyProduced: g.qtyProduced,
   }));
 
-  const orphans = await prisma.jobcard.count({ where: { projectNumber: null } });
+  const orphans = await prisma.jobcard.count({ where: { AND: [scope, { projectNumber: null }] } });
 
   return (
     <div>

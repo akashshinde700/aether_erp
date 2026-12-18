@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { fmtMoney } from "@/lib/format";
@@ -7,6 +8,7 @@ export const dynamic = "force-dynamic";
 /** Trial balance over POSTED journal lines — ERPNext Financial Statements /
  *  the report UTech only offered as raw XLSX export. */
 export default async function TrialBalancePage() {
+  await requirePageAccess("reports");
   const [accounts, lines] = await Promise.all([
     prisma.account.findMany({ where: { isGroup: false, isActive: true }, orderBy: { code: "asc" } }),
     prisma.journalLine.findMany({

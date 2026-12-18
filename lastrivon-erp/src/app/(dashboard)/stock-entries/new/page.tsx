@@ -1,9 +1,11 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DocForm } from "@/components/DocForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewStockEntryPage() {
+  await requirePageAccess("stock-entries", "write");
   const [items, warehouses] = await Promise.all([
     prisma.item.findMany({ orderBy: { code: "asc" } }),
     prisma.warehouse.findMany(),
