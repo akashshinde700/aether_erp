@@ -1,0 +1,107 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T19:35:44.378Z",
+  "finishedAt": "2026-12-18T19:35:52.122Z",
+  "dbBefore": "1e010c377b08f863900b7a57bac767cae2dc8b409059f42e78eec7883940112c",
+  "dbAfter": "0a8bf587bda64074489e3e869c458b44cb86250d8b35afacc8734a437e69c797",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "vwo-action-audit-role-scope"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "vwo-action-audit-role-scope",
+      "module": "Vendor Portal",
+      "title": "Verify vendor read-only and project-scope denials without mutation",
+      "ok": true,
+      "seconds": 7.385,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/grn/10",
+        "/login",
+        "/home",
+        "/vendor-portal"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/grn/10",
+        "heading": "Goods Receipt GRN-26-00010",
+        "text": "Goods Receipt GRN-26-00010\n\nSupplier: Mahavir Metals & Alloys · accepted quantity only posts available stock\n\n← Back\nSTATUS\nAccepted\nDATE\n19 Dec 2026\nAGAINST PO\n-\nVENDOR WORK ORDER\nVWO-26-00004\nVENDOR DELIVERY\nVDC-26-00008\nVEHICLE\nMH12AUDITRETURNG6AM\nGSTIN\n27AAQCM3311J1ZU\nNOTES\nAuto-created from vendor delivery VDC-26-00008\nITEM\tCODE\tQTY\tACCEPTED\tREJECTED\tRATE\nSS304 Round Bar 40mm G6AM\tRM-SS304-G6AM\t4\t1\t3\t₹240.00"
+      },
+      "evidence": {
+        "vwoId": 4,
+        "visibleVendorControls": {
+          "issue": 0,
+          "delivery": 0,
+          "submit": 0,
+          "sourceWarehouse": 0
+        },
+        "vendorIssue": {
+          "status": 403,
+          "error": "Your role (VENDOR) cannot write vendor-work-orders"
+        },
+        "vendorGrn": {
+          "status": 403,
+          "error": "Your role (VENDOR) cannot write grn"
+        },
+        "vendorDisposition": {
+          "status": 403,
+          "error": "Your role (VENDOR) cannot write vendor-rejections"
+        },
+        "repeatDelivery": {
+          "status": 409,
+          "error": "Cannot submit delivery for a SUBMITTED work order"
+        },
+        "projectEngineer": {
+          "listedOutsideScope": false,
+          "issue": {
+            "status": 403,
+            "error": "This work order is outside your department/project scope"
+          }
+        },
+        "expectedBusinessMutation": false
+      },
+      "after": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 19 Dec 2026\n\nAll systems operational\nMy open jobcards\n5\nDrawings waiting on me\n0\nCustomers\n17\nSuppliers\n9\nAttention Required\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nStock 7 ≤ min 10\nLOW STOCK\nPending Actions\nSales orders in draft\n2\nJobcards in progress\n4\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves G6AM · 50 pcsJC-26-00011 · Customer-supplied valve bodies G6AM · 5 pcsJC-26-00008 · Flange DN50 lot 80 · 80 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nRecent Activity\nLOGIN · User #5\n[email-redacted] · 19 Dec 2026\nLOGIN · User #5\n[email-redacted] · 19 Dec 2026\nLOGIN · User #5\n[email-redacted] · 19 Dec 2026\nAPPROVE · Assignment #12\n[email-redacted] · 18 Dec 2026\nLOGIN · User #5\n[email-redacted] · 18 Dec 2026\nASSIGN · Assignment #12\n[email-redacted] · 18 Dec 2026\nUPLOAD · Attachment:JOBCARD #10\n[email-redacted] · 18 Dec 2026\nLOGIN · User #5\n[email-redacted] · 18 Dec 2026\nGo to my work"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

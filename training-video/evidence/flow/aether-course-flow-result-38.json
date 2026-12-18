@@ -1,0 +1,88 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T19:34:21.552Z",
+  "finishedAt": "2026-12-18T19:34:45.830Z",
+  "dbBefore": "3a580c700252d3fe33ec6fd59eda5df17ad0448593de712098a4f5bcb8542181",
+  "dbAfter": "0757877b86483fe720248df73b2e62fdaa912419e0e176e662f2f0e7a09207bc",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "vwo-action-audit-create"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "vwo-action-audit-create",
+      "module": "Vendor Work Orders",
+      "title": "Create an isolated four kg vendor-action audit order",
+      "ok": true,
+      "seconds": 23.231,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-work-orders",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/quality/6/print",
+        "/login",
+        "/home",
+        "/vendor-work-orders/new",
+        "/vendor-work-orders/4"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/quality/6/print",
+        "heading": "",
+        "text": "Back to document\nPrint / Save as PDF\nSHREEFORGE INDUSTRIES\nPlot 42, MIDC Bhosari, Pune 411026 · GSTIN: 27ABCDE1234F1Z5\nQUALITY CERTIFICATE\nCertificate No.: QC-26-00006\nDate: 18/12/2026\nInspection against\nPRODUCTION PB-26-00005\nInspector\nRahul Patil\nOverall result\nPASSED\n#\tParameter\tExpected\tActual\tResult\n1\tBore diameter\t40.00 ±0.05 mm\t40.02 mm\tPASS\nRemarks: Dimensional + hydro test OK\nInspected by:\nRahul Patil\nAuthorised signatory:\n \n\nThis certificate is generated from the recorded inspection results and is valid for the referenced lot only.\n\nInstall help\nHide\nOnline"
+      },
+      "evidence": {
+        "vwoId": 4,
+        "workOrderLineId": 4,
+        "initial": {
+          "id": 4,
+          "number": "VWO-26-00004",
+          "status": "DRAFT",
+          "submittedAt": null,
+          "lines": [
+            {
+              "id": 4,
+              "qtyOrdered": 4,
+              "qtySent": 0,
+              "qtyReceived": 0,
+              "qtyRejected": 0,
+              "warehouseId": null
+            }
+          ],
+          "deliveries": [],
+          "jobworkChallans": []
+        },
+        "isolatedFromJobcardAssignmentAndPo": true
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-work-orders/4",
+        "heading": "Vendor Work Order VWO-26-00004",
+        "text": "Vendor Work Order VWO-26-00004\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00004\nDraft\n\nMahavir Metals & Alloys · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VWO-ACTION-G6AM\n\nIsolated field-level vendor action audit G6AM\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-G6AM · Vendor action audit G6AM\nSS304 Round Bar 40mm G6AM\n\t4\t0\t0\t0\t0\tSet on first issue\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-G6AM · Valve Line Store G6AM\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRM-SS304-G6AM · Vendor action audit G6AM\nIssue balance 4; sent 0/4\nNotes\nIssue selected quantities"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

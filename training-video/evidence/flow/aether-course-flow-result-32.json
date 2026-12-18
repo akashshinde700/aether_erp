@@ -1,0 +1,261 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T19:16:05.493Z",
+  "finishedAt": "2026-12-18T19:17:09.286Z",
+  "dbBefore": "e108eaac801caadd869231102d20297c8c166b8eec1b0b274533b6e54506b423",
+  "dbAfter": "dafa2142f532020aef6dccabdefff031d7d4b6b38b3a62de369120b50a1ea2dc",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "printbar-window-print",
+    "topbar-create-search-shortcuts",
+    "topbar-bell-online-offline"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "printbar-window-print",
+      "module": "Printing",
+      "title": "PrintBar invokes window.print and print CSS; native dialog remains manual",
+      "ok": true,
+      "seconds": 23.876,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobcards/11",
+        "/login",
+        "/home",
+        "/invoices/16/print",
+        "/invoices/16"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/11",
+        "heading": "Jobcard JC-26-00011",
+        "text": "Jobcard JC-26-00011\n\nCustomer-supplied valve bodies G6AM · Sahyadri Valves G6AM\n\n🖨 Print\nStart jobcard\nComplete project\n← Back\nDraft\nHigh\nIn Progress\n0% complete\nPROJECT NO.\nPRJ-LINK-G6AM\nDRAWING NO.\nDRG-LINK-G6AM\nASSEMBLY NO.\n-\nDATE\n18 Dec 2026\nTRANSACTION\nJTX-26-00001\nINWARD PARTY / ID\nSahyadri Valves G6AM · #4\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nBILL TO / ORIGINAL PARTY\nPrecision Auto Components Pvt Ltd / Sahyadri Valves G6AM\nLOT / BATCH\nCUST-LOT-G6AM\nITEM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nQTY ORDERED\n5\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n5\nSTART / END\n18 Dec 2026 → 25 Dec 2026\nOPERATOR\nKiran Shinde\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nLinked customer-material training jobcard\n\nShop-floor checklist\n1/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nLinked inspection\nHydro Test Bench HT-1 · Ganesh Patil · est 1h\nNot Started\nStart\nActivity & notes\nRajesh Forge (Admin)\n· 19 Dec 2026, 12:39 am\nwork update\n\nCollaboration work update G6AM\n\nComment\nWork update\nPost"
+      },
+      "evidence": {
+        "invoiceId": 16,
+        "backToDocument": true,
+        "windowPrint": {
+          "wrapperCalls": 1,
+          "nativeCalls": 1,
+          "error": null
+        },
+        "printBarHiddenInPrintCss": true,
+        "pdf": {
+          "path": "[local-workspace]/",
+          "bytes": 58907,
+          "header": "%PDF"
+        },
+        "nativePrintDialogAutomated": false,
+        "coverage": "handler-and-print-css-verified-native-dialog-manual-required"
+      },
+      "after": {
+        "url": "[local-training-server]/invoices/16/print",
+        "heading": "",
+        "text": "Back to document\nPrint / Save as PDF\nSHREEFORGE INDUSTRIES\nPlot 42, MIDC Bhosari, Pune 411026 · GSTIN: 27ABCDE1234F1Z5\nTAX INVOICE\nInvoice No.: INV-26-00016\nDate: 18/12/2026\nDue: 17/1/2027\nBILL TO\nSahyadri Valves G6AM\nPlot 18, MIDC Chakan Phase 2, Pune 410501 · GSTIN: 27AAKCS4821M1Z3 · State: 27\nPLACE OF SUPPLY / TAX MODE\nState code 27 · CGST + SGST\nStatus: PAID\n#\tDescription\tHSN\tQty\tRate\tAmount\n1\tBall valve body DN40, SS304, hydro-tested\t84819090\t40.00\t1,850.00\t74,000.00\nAmount in words\nRupees Eighty Seven Thousand Three Hundred Twenty Only\nDeclaration: We declare that this invoice shows the actual price of the goods/services described and that all particulars are true and correct.\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPaid\n₹87,320.00\nProcessed returns\n-₹4,366.00\nBalance due\n₹0.00\nCustomer credit / refund pending\n₹4,366.00\nBank transfer / cheque payable to ShreeForge Industries\nUPI accepted · subject to realization\nFor ShreeForge Industries\nAuthorised signatory\nInstall help\nHide\nOnline"
+      }
+    },
+    {
+      "id": "topbar-create-search-shortcuts",
+      "module": "Shared Navigation",
+      "title": "TopBar quick-create, remote search, Cancel and keyboard shortcuts",
+      "ok": true,
+      "seconds": 28.336,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/search",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/search",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/parties/new",
+        "/parties",
+        "/invoices/16"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/invoices/16/print",
+        "heading": "",
+        "text": "Back to document\nPrint / Save as PDF\nSHREEFORGE INDUSTRIES\nPlot 42, MIDC Bhosari, Pune 411026 · GSTIN: 27ABCDE1234F1Z5\nTAX INVOICE\nInvoice No.: INV-26-00016\nDate: 18/12/2026\nDue: 17/1/2027\nBILL TO\nSahyadri Valves G6AM\nPlot 18, MIDC Chakan Phase 2, Pune 410501 · GSTIN: 27AAKCS4821M1Z3 · State: 27\nPLACE OF SUPPLY / TAX MODE\nState code 27 · CGST + SGST\nStatus: PAID\n#\tDescription\tHSN\tQty\tRate\tAmount\n1\tBall valve body DN40, SS304, hydro-tested\t84819090\t40.00\t1,850.00\t74,000.00\nAmount in words\nRupees Eighty Seven Thousand Three Hundred Twenty Only\nDeclaration: We declare that this invoice shows the actual price of the goods/services described and that all particulars are true and correct.\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPaid\n₹87,320.00\nProcessed returns\n-₹4,366.00\nBalance due\n₹0.00\nCustomer credit / refund pending\n₹4,366.00\nBank transfer / cheque payable to ShreeForge Industries\nUPI accepted · subject to realization\nFor ShreeForge Industries\nAuthorised signatory\nInstall help\nHide\nOnline"
+      },
+      "evidence": {
+        "quickCreate": {
+          "rendered": [
+            "/parties/new",
+            "/quotations/new",
+            "/sales-orders/new",
+            "/invoices/new",
+            "/dispatch/new",
+            "/purchase-orders/new",
+            "/grn/new",
+            "/vendor-bills/new"
+          ],
+          "definedButNotRendered": [
+            "/items/new",
+            "/stock-entries/new",
+            "/jobcards/new",
+            "/jobwork-transactions/new",
+            "/production/new",
+            "/payments/new",
+            "/expenses/new"
+          ],
+          "newPartyCancel": {
+            "before": 26,
+            "after": 26,
+            "mutation": false
+          }
+        },
+        "shortcuts": {
+          "helpOpenEscape": true,
+          "gThenH": true,
+          "controlK": true,
+          "escapeClosesPalette": true
+        },
+        "remoteSearch": {
+          "query": "INV-26-00016",
+          "status": 200,
+          "openedInvoiceId": 16,
+          "noMatch": true
+        }
+      },
+      "after": {
+        "url": "[local-training-server]/invoices/16",
+        "heading": "Invoice INV-26-00016",
+        "text": "Invoice INV-26-00016\n\nCustomer: Sahyadri Valves G6AM\n\n🖨 Print\ne-Invoice JSON\n← Back\nSTATUS\nPaid\nINVOICE DATE\n18 Dec 2026\nDUE DATE\n17 Jan 2027\nFROM SO\n-\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\n-\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nJOBCARD / INWARD\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nAMOUNT PAID\n₹87,320.00\nPROCESSED RETURNS\n₹4,366.00\nBALANCE\n₹0.00\nCUSTOMER CREDIT / REFUND PENDING\n₹4,366.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t₹1,850.00\t18\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPayments\n18 Dec 2026 · BANK\n₹87,320.00\nRef: HDFCRG6AM88231\n\nAgainst PO SV/G6AM/26\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      }
+    },
+    {
+      "id": "topbar-bell-online-offline",
+      "module": "Shared Navigation",
+      "title": "TopBar notification bell online persistence and offline limitation",
+      "ok": true,
+      "seconds": 11.48,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/notifications/read-all",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/invoices/16",
+        "heading": "Invoice INV-26-00016",
+        "text": "Invoice INV-26-00016\n\nCustomer: Sahyadri Valves G6AM\n\n🖨 Print\ne-Invoice JSON\n← Back\nSTATUS\nPaid\nINVOICE DATE\n18 Dec 2026\nDUE DATE\n17 Jan 2027\nFROM SO\n-\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\n-\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nJOBCARD / INWARD\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nAMOUNT PAID\n₹87,320.00\nPROCESSED RETURNS\n₹4,366.00\nBALANCE\n₹0.00\nCUSTOMER CREDIT / REFUND PENDING\n₹4,366.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t₹1,850.00\t18\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPayments\n18 Dec 2026 · BANK\n₹87,320.00\nRef: HDFCRG6AM88231\n\nAgainst PO SV/G6AM/26\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      },
+      "evidence": {
+        "beforeUnread": 4,
+        "offline": {
+          "notificationId": 41,
+          "uiClaimedRead": true,
+          "serverRead": false,
+          "serverChanges": 0,
+          "reopenedShowsUnread": true
+        },
+        "online": {
+          "status": 200,
+          "finalUnread": 0,
+          "persistedAfterReopen": true
+        },
+        "functionality": "incomplete-as-wired",
+        "limitation": "The TopBar bell also clears its unread styling offline without server confirmation; reload restores unread state."
+      },
+      "after": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 19 Dec 2026\n\nAll systems operational\nSales this month\n₹3,76,243.00\nOpen invoice value\n₹2,68,506.50\nCustomers\n17\nSuppliers\n9\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n4 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n8 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n6 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n28 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n18 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nStock 7 ≤ min 10\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n3\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves G6AM · 50 pcsJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nLOGIN · User #2\n[email-redacted] · 19 Dec 2026\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nLOGIN · User #3\n[email-redacted] · 19 Dec 2026\nDELETE · Attachment:JOBCARD #11\n[email-redacted] · 19 Dec 2026\nUPLOAD · Attachment:JOBCARD #11\n[email-redacted] · 19 Dec 2026\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nLOGIN · User #3\n[email-redacted] · 19 Dec 2026\nGo to invoicing"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

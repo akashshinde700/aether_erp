@@ -1,0 +1,258 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:52:46.557Z",
+  "finishedAt": "2026-12-18T18:53:26.125Z",
+  "dbBefore": "e5b73b8d65ac423696388f1a2fe73b604d87c4634f2310ce8181d0ce59302c68",
+  "dbAfter": "2881c37a4e8dbad76d210f88f363a71e2b79eb46445b0f4eba7c0a09cad92a50",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "form-sweep-1"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "form-sweep-1",
+      "module": "Validation and Cancel",
+      "title": "Required-field and Cancel sweep 1 of 6",
+      "ok": true,
+      "seconds": 39.5,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/warehouses",
+        "/login",
+        "/home",
+        "/boms/new",
+        "/boms",
+        "/invoices/new",
+        "/invoices",
+        "/journals/new",
+        "/journals",
+        "/processes/new",
+        "/processes",
+        "/sales-orders/new",
+        "/sales-orders",
+        "/warehouses/new"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/warehouses",
+        "heading": "Warehouses",
+        "text": "Warehouses\n\nPhysical stock locations\n\nNew Warehouse\nExport CSV\nCODE\tNAME\tTOTAL QTY ON HAND\tMOVEMENTS\nWH-BAY\tShop Floor Bays\t100\t4\nWH-DISP\tDispatch Area\t0\t0\nWH-FG\tFinished Goods Store\t329\t27\nWH-G6AM\tValve Line Store G6AM\t120\t1\nWH-MAIN\tMain Store\t160\t4\nWH-RM\tRaw Material Store\t5,194.8\t42"
+      },
+      "evidence": {
+        "checks": [
+          {
+            "route": "/boms/new",
+            "invalid": [
+              {
+                "label": "BOM code",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              },
+              {
+                "label": "Name",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              },
+              {
+                "label": "Finished item\nSelect…\nCON-COOLANT · Cutting Coolant 20L\nCON-DRAWING-INK · Drawing Ink (blueprint)\nCON-GLOVES · Safety Gloves (pair)\nFG-BRACKET-QT · Quenched & Tempered Bracket\nFG-COUPLING-DN50 · Machi",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please fill out this field.",
+            "cancelFound": true,
+            "cancelFinalPath": "/boms",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/invoices/new",
+            "invalid": [
+              {
+                "label": "Bill To Party (latest confirmed)\nSelect…\nAnand Marine Engineering · 27AACFA3355G1ZL · Chakan\nAurangabad Auto Ancillaries · 27AAJCA9988F1ZM · Aurangabad\nBharat Forge Equipment · 27AABCB1429P1ZQ · Pune\n",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/invoices",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/journals/new",
+            "invalid": [],
+            "emptySubmit": "not-attempted-no-native-invalid-control",
+            "validationHttp": null,
+            "activeValidationMessage": "",
+            "cancelFound": true,
+            "cancelFinalPath": "/journals",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/processes/new",
+            "invalid": [
+              {
+                "label": "Code",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              },
+              {
+                "label": "Process name",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please fill out this field.",
+            "cancelFound": true,
+            "cancelFinalPath": "/processes",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/sales-orders/new",
+            "invalid": [
+              {
+                "label": "Customer\nSelect…\nAnand Marine Engineering\nAurangabad Auto Ancillaries\nBharat Forge Equipment\nDeccan Thermal Systems\nGujarat Forge Works LLP\nHyderabad Pumps Co\nKarnataka Machine Tools\nKirloskar Hydraul",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/sales-orders",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/warehouses/new",
+            "invalid": [
+              {
+                "label": "Code",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              },
+              {
+                "label": "Name",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please fill out this field.",
+            "cancelFound": true,
+            "cancelFinalPath": "/warehouses",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          }
+        ],
+        "nativeInvalidForms": 5,
+        "cancelFound": 6,
+        "serverRejected": 0
+      },
+      "after": {
+        "url": "[local-training-server]/warehouses/new",
+        "heading": "New Warehouse",
+        "text": "New Warehouse\nCancel\nSave\nCode\nName"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

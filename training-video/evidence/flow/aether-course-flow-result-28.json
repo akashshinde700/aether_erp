@@ -1,0 +1,192 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T19:02:35.291Z",
+  "finishedAt": "2026-12-18T19:03:26.496Z",
+  "dbBefore": "26d29780bdf7e4715db06e63b138f46fd24c44c973b77848c56e20321b1d8ff3",
+  "dbAfter": "913a14a909dbac5ad9d5cfd4089a32c2e982f927ce346d7bab0efa88a22ecc49",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "user-grant-revoke",
+    "notification-actions-offline"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "user-grant-revoke",
+      "module": "Users and Permissions",
+      "title": "Grant and revoke HSN approval with login proof",
+      "ok": true,
+      "seconds": 29.55,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "PUT",
+          "path": "/api/users/13",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/hsn-approvals/4/approve",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "PUT",
+          "path": "/api/users/13",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/hsn-approvals",
+        "/login",
+        "/home",
+        "/users"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/hsn-approvals",
+        "heading": "HSN Approvals",
+        "text": "HSN Approvals\n\nItems whose HSN code was not known at creation — authorized users may propose the code from the dropdown, and only the Admin or a user granted HSN approval access (Users screen) can approve it onto the item. The reminder notification fires one week after the item was created, then weekly until closed\n\nITEM\tURGENCY\tSTATUS\tPROPOSED BY\tOPENED\tREMINDER DUE\tSEND HSN (DROPDOWN)\t\nFG-BRACKET-QT\nQuenched & Tempered Bracket\n\toptional ⇄\tawaiting approval\t—\nproposed 732619\n\t13/12/2026\t20/12/2026 · in 2d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\n\nCON-DRAWING-INK\nDrawing Ink (blueprint)\n\toptional ⇄\tawaiting approval\tSunil Pawar (Staff)\nproposed 732690\n\t18/12/2026\t25/12/2026 · in 7d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nClosed tasks\nITEM\tSTATUS\tHSN\tAPPROVED BY\tCLOSED\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\tclosed\t-\t-\t-\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\tapproved\t721420\tRajesh Forge (Admin)\t16/12/2026"
+      },
+      "evidence": {
+        "userId": 13,
+        "grantStatus": 200,
+        "grantedCanApprove": true,
+        "grantedApproveStatus": 200,
+        "grantedTaskStatus": "APPROVED",
+        "revokeStatus": 200,
+        "revokedCanApprove": false,
+        "revokedClose": {
+          "status": 403,
+          "error": "Only the Admin or a user granted HSN approval access can close HSN tasks"
+        },
+        "finalTaskStatus": "SUBMITTED"
+      },
+      "after": {
+        "url": "[local-training-server]/hsn-approvals",
+        "heading": "HSN Approvals",
+        "text": "HSN Approvals\n\nItems whose HSN code was not known at creation — authorized users may propose the code from the dropdown, and only the Admin or a user granted HSN approval access (Users screen) can approve it onto the item. The reminder notification fires one week after the item was created, then weekly until closed\n\nITEM\tURGENCY\tSTATUS\tPROPOSED BY\tOPENED\tREMINDER DUE\tSEND HSN (DROPDOWN)\t\nCON-DRAWING-INK\nDrawing Ink (blueprint)\n\toptional ⇄\tawaiting approval\tSunil Pawar (Staff)\nproposed 732690\n\t18/12/2026\t25/12/2026 · in 7d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nClosed tasks\nITEM\tSTATUS\tHSN\tAPPROVED BY\tCLOSED\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\tclosed\t-\t-\t-\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\tapproved\t721420\tRajesh Forge (Admin)\t16/12/2026\nFG-BRACKET-QT · Quenched & Tempered Bracket\tapproved\t732619\tSwati Jagtap G6AM\t20/12/2026"
+      }
+    },
+    {
+      "id": "notification-actions-offline",
+      "module": "Notifications",
+      "title": "Mark one/all read and offline server-confirmation boundary",
+      "ok": false,
+      "seconds": 21.583,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/notifications"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/hsn-approvals",
+        "heading": "HSN Approvals",
+        "text": "HSN Approvals\n\nItems whose HSN code was not known at creation — authorized users may propose the code from the dropdown, and only the Admin or a user granted HSN approval access (Users screen) can approve it onto the item. The reminder notification fires one week after the item was created, then weekly until closed\n\nITEM\tURGENCY\tSTATUS\tPROPOSED BY\tOPENED\tREMINDER DUE\tSEND HSN (DROPDOWN)\t\nCON-DRAWING-INK\nDrawing Ink (blueprint)\n\toptional ⇄\tawaiting approval\tSunil Pawar (Staff)\nproposed 732690\n\t18/12/2026\t25/12/2026 · in 7d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nClosed tasks\nITEM\tSTATUS\tHSN\tAPPROVED BY\tCLOSED\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\tclosed\t-\t-\t-\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\tapproved\t721420\tRajesh Forge (Admin)\t16/12/2026\nFG-BRACKET-QT · Quenched & Tempered Bracket\tapproved\t732619\tSwati Jagtap G6AM\t20/12/2026"
+      },
+      "error": "page.waitForResponse: Timeout 15000ms exceeded while waiting for event \"response\"",
+      "after": {
+        "url": "[local-training-server]/notifications",
+        "heading": "Notifications",
+        "text": "Notifications\n\n10 unread of 10 — assignment, approval and workflow events\n\n10 unread\nMark all read\nHSN proposed for CON-DRAWING-INK — approval needed\nSunil Pawar (Staff) proposed HSN 732690 for Drawing Ink (blueprint). Only an approver can write it onto the item.\nAPPROVAL\n·\n19 Dec 2026, 12:31 am\nMark read\nHSN proposed for FG-COUPLING-DN50 — approval needed\nRajesh Forge (Admin) proposed HSN 721420 for Machined Coupling DN50 EN9. Only an approver can write it onto the item.\nAPPROVAL\n·\n19 Dec 2026, 12:31 am\nMark read\nVendor delivery GRN-26-00009 awaits GRN/QC\nAccepted quantity alone will enter available stock; rejected quantity needs disposition.\nAPPROVAL\n·\n19 Dec 2026, 12:00 am\nMark read\nLeave request from Swati Jagtap G6AM needs review\nAPPROVAL\n·\n18 Dec 2026, 11:56 pm\nMark read\nPurchase order PO-26-00007 awaits approval\nAPPROVAL\n·\n18 Dec 2026, 11:54 pm\nMark read\nPurchase order PO-26-00004 awaits approval\nSunrise Hardware & Fasteners\nAPPROVAL\n·\n18 Dec 2026, 11:52 pm\nMark read\nLeave request from Sunil Pawar needs review\nAPPROVAL\n·\n18 Dec 2026, 11:52 pm\nMark read\nTwo HSN approval tasks are overdue\nINFO\n·\n18 Dec 2026, 11:52 pm\nMark read\nVendor delivery GRN-26-00006 awaits GRN/QC\nAccept good quantity only; record a reason for every rejected piece.\nAPPROVAL\n·\n18 Dec 2026, 11:52 pm\nMark read\nVREJ-26-00001 awaits disposition\nTwo rejected hubs are quarantined; choose rework, return or scrap.\nAPPROVAL\n·\n18 Dec 2026, 11:52 pm\nMark read"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

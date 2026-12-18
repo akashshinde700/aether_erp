@@ -1,0 +1,146 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T19:26:10.414Z",
+  "finishedAt": "2026-12-18T19:26:38.487Z",
+  "dbBefore": "2a4229a69655736590ec95145e3c91d3cd5140e40008c6cdd465f85802055c89",
+  "dbAfter": "3a580c700252d3fe33ec6fd59eda5df17ad0448593de712098a4f5bcb8542181",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "printbar-window-print"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "printbar-window-print",
+      "module": "Printing",
+      "title": "All four PrintBars invoke window.print and print CSS; native dialog remains manual",
+      "ok": true,
+      "seconds": 27.996,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobwork/4",
+        "/login",
+        "/home",
+        "/quotations/7/print",
+        "/quotations/7",
+        "/invoices/16/print",
+        "/invoices/16",
+        "/jobcards/10/print",
+        "/jobcards/10",
+        "/quality/6/print",
+        "/quality/6"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork/4",
+        "heading": "Jobwork Challan JW-26-00004",
+        "text": "Jobwork Challan JW-26-00004\n\nSupplier: Deccan Metals G6AM · legacy challan: good quantity alone enters available stock\n\nSTATUS\nReceived\nISSUED\n18 Dec 2026\nSTORE\nFinished Goods Store\nEXPECTED BACK\n22 Dec 2026\nDRAWING REF\nDRG-VB40-G6AM\nGSTIN\n24AAHFD7712Q1ZK\nMSEB NO.\n-\nPENDING RETURN TOTAL\n0\n\nElectroless nickel plating, 25 micron\n\nVendor balance — sent / used / back\nITEM\tSENT\tUSED AT VENDOR\tGOOD BACK\tREJECTED\tREJECTED RETURNED (SUBSET; QUARANTINE)\tREJECTED LOCATION\tPENDING RETURN\tRATE\nFG-VALVE-G6AM\nBall Valve Body DN40 G6AM\n\t10\t0\t10\t0\t0\t-\t0\t₹85.00\n\nPending = sent − used − good − total rejected. Rejected returned is a subset of rejected and stays in quarantine; it never creates available stock. Example: 100 sent, 60 used, 30 good, 4 rejected → 6 unaccounted.\n\nVendor calculation sheets & drawings\n0\nUpload calculation\n\nNo vendor calculation or drawing uploaded for this challan yet."
+      },
+      "evidence": {
+        "invoiceId": 16,
+        "documents": [
+          {
+            "kind": "quotation",
+            "id": 7,
+            "printPath": "/quotations/7/print",
+            "backToDocument": true,
+            "windowPrint": {
+              "wrapperCalls": 1,
+              "nativeCalls": 1,
+              "error": null
+            },
+            "printBarHiddenInPrintCss": true,
+            "pdf": {
+              "path": "[local-workspace]/",
+              "bytes": 55653,
+              "header": "%PDF"
+            }
+          },
+          {
+            "kind": "invoice",
+            "id": 16,
+            "printPath": "/invoices/16/print",
+            "backToDocument": true,
+            "windowPrint": {
+              "wrapperCalls": 1,
+              "nativeCalls": 1,
+              "error": null
+            },
+            "printBarHiddenInPrintCss": true,
+            "pdf": {
+              "path": "[local-workspace]/",
+              "bytes": 58907,
+              "header": "%PDF"
+            }
+          },
+          {
+            "kind": "jobcard",
+            "id": 10,
+            "printPath": "/jobcards/10/print",
+            "backToDocument": true,
+            "windowPrint": {
+              "wrapperCalls": 1,
+              "nativeCalls": 1,
+              "error": null
+            },
+            "printBarHiddenInPrintCss": true,
+            "pdf": {
+              "path": "[local-workspace]/",
+              "bytes": 49992,
+              "header": "%PDF"
+            }
+          },
+          {
+            "kind": "quality",
+            "id": 6,
+            "printPath": "/quality/6/print",
+            "backToDocument": true,
+            "windowPrint": {
+              "wrapperCalls": 1,
+              "nativeCalls": 1,
+              "error": null
+            },
+            "printBarHiddenInPrintCss": true,
+            "pdf": {
+              "path": "[local-workspace]/",
+              "bytes": 43361,
+              "header": "%PDF"
+            }
+          }
+        ],
+        "nativePrintDialogAutomated": false,
+        "coverage": "all-four-handlers-and-print-css-verified-native-dialog-manual-required"
+      },
+      "after": {
+        "url": "[local-training-server]/quality/6/print",
+        "heading": "",
+        "text": "Back to document\nPrint / Save as PDF\nSHREEFORGE INDUSTRIES\nPlot 42, MIDC Bhosari, Pune 411026 · GSTIN: 27ABCDE1234F1Z5\nQUALITY CERTIFICATE\nCertificate No.: QC-26-00006\nDate: 18/12/2026\nInspection against\nPRODUCTION PB-26-00005\nInspector\nRahul Patil\nOverall result\nPASSED\n#\tParameter\tExpected\tActual\tResult\n1\tBore diameter\t40.00 ±0.05 mm\t40.02 mm\tPASS\nRemarks: Dimensional + hydro test OK\nInspected by:\nRahul Patil\nAuthorised signatory:\n \n\nThis certificate is generated from the recorded inspection results and is valid for the referenced lot only.\n\nInstall help\nHide\nOnline"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

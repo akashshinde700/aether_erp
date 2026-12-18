@@ -1,0 +1,918 @@
+{
+  "generatedBy": "training-video/scripts/verify-vendor-action-postconditions.py",
+  "scope": "One fresh isolated four kg VWO through results 38\u201342; not every vendor role, multi-line/concurrency boundary, disposition, or release gate.",
+  "allPassed": true,
+  "checks": [
+    {
+      "id": "result-38-isolated-draft",
+      "passed": true,
+      "details": {
+        "id": 4,
+        "number": "VWO-26-00004",
+        "status": "DRAFT",
+        "partyId": 17,
+        "departmentId": 1,
+        "jobcardId": null,
+        "assignmentId": null,
+        "poId": null
+      }
+    },
+    {
+      "id": "result-38-initial-quantities",
+      "passed": true,
+      "details": {
+        "id": 4,
+        "workOrderId": 4,
+        "itemId": 31,
+        "qtyOrdered": 4,
+        "qtySent": 0,
+        "qtyReceived": 0,
+        "qtyRejected": 0,
+        "warehouseId": null
+      }
+    },
+    {
+      "id": "result-38-VendorWorkOrder-exact-additions",
+      "passed": true,
+      "details": {
+        "expected": {
+          "added": [
+            4
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "actual": {
+          "added": [
+            4
+          ],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    {
+      "id": "result-38-VendorWorkOrderLine-exact-additions",
+      "passed": true,
+      "details": {
+        "expected": {
+          "added": [
+            4
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "actual": {
+          "added": [
+            4
+          ],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    {
+      "id": "result-38-StockLedger-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-38-JobworkChallan-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-38-JobworkLine-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-38-VendorDeliveryChallan-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-38-VendorDeliveryLine-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-38-GRN-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-38-GRNLine-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-38-JournalEntry-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-38-JournalLine-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-39-issue-guards",
+      "passed": true,
+      "details": {
+        "duplicate": {
+          "status": 422,
+          "error": "Combine duplicate work-order lines before issuing"
+        },
+        "overIssue": {
+          "status": 422,
+          "error": "Issue exceeds remaining quantity 4 on line 4"
+        },
+        "repeat": {
+          "status": 422,
+          "error": "Issue exceeds remaining quantity 0 on line 4"
+        }
+      }
+    },
+    {
+      "id": "result-39-issued-quantities",
+      "passed": true,
+      "details": {
+        "workOrder": {
+          "id": 4,
+          "status": "ISSUED"
+        },
+        "line": {
+          "id": 4,
+          "qtyOrdered": 4,
+          "qtySent": 4,
+          "qtyReceived": 0,
+          "qtyRejected": 0,
+          "warehouseId": 2
+        }
+      }
+    },
+    {
+      "id": "result-39-JobworkChallan-exact-additions",
+      "passed": true,
+      "details": {
+        "expected": {
+          "added": [
+            6
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "actual": {
+          "added": [
+            6
+          ],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    {
+      "id": "result-39-VendorDeliveryChallan-exact-additions",
+      "passed": true,
+      "details": {
+        "expected": {
+          "added": [
+            7
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "actual": {
+          "added": [
+            7
+          ],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    {
+      "id": "result-39-jobwork-fields",
+      "passed": true,
+      "details": {
+        "jobwork": {
+          "id": 6,
+          "number": "JW-26-00006",
+          "status": "ISSUED",
+          "vendorWorkOrderId": 4,
+          "warehouseId": 2
+        },
+        "lines": [
+          {
+            "id": 6,
+            "challanId": 6,
+            "itemId": 31,
+            "qtySent": 4,
+            "qtyReceived": 0,
+            "qtyUsed": 0,
+            "qtyRejected": 0,
+            "qtyReturned": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "result-39-outgoing-delivery-fields",
+      "passed": true,
+      "details": {
+        "delivery": {
+          "id": 7,
+          "workOrderId": 4,
+          "jobworkChallanId": 6,
+          "direction": "TO_VENDOR",
+          "status": "SENT"
+        },
+        "lines": [
+          {
+            "id": 7,
+            "deliveryId": 7,
+            "workOrderLineId": 4,
+            "qty": 4,
+            "qtyAccepted": 0,
+            "qtyRejected": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "result-39-StockLedger-exact-additions",
+      "passed": true,
+      "details": {
+        "expected": {
+          "added": [
+            79
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "actual": {
+          "added": [
+            79
+          ],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    {
+      "id": "result-39-exactly-one-stock-out",
+      "passed": true,
+      "details": [
+        {
+          "id": 79,
+          "itemId": 31,
+          "warehouseId": 2,
+          "refType": "JOBWORK_OUT",
+          "refId": 6,
+          "qtyIn": 0,
+          "qtyOut": 4
+        }
+      ]
+    },
+    {
+      "id": "result-39-GRN-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-39-GRNLine-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-39-JournalEntry-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-39-JournalLine-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-40-delivery-submit-guards",
+      "passed": true,
+      "details": {
+        "earlySubmit": {
+          "status": 409,
+          "error": "Work order is not in your party scope or has no return delivery / is already submitted"
+        },
+        "overDelivery": {
+          "status": 422,
+          "error": "Delivery exceeds returnable balance 4 on line 4 (sent \u2212 used \u2212 delivered)"
+        },
+        "repeatSubmit": {
+          "status": 409,
+          "error": "Work order is not in your party scope or has no return delivery / is already submitted"
+        }
+      }
+    },
+    {
+      "id": "result-40-VendorDeliveryChallan-exact-additions",
+      "passed": true,
+      "details": {
+        "expected": {
+          "added": [
+            8
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "actual": {
+          "added": [
+            8
+          ],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    {
+      "id": "result-40-GRN-exact-additions",
+      "passed": true,
+      "details": {
+        "expected": {
+          "added": [
+            10
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "actual": {
+          "added": [
+            10
+          ],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    {
+      "id": "result-40-pending-return-grn",
+      "passed": true,
+      "details": {
+        "delivery": {
+          "id": 8,
+          "workOrderId": 4,
+          "direction": "FROM_VENDOR",
+          "status": "SUBMITTED",
+          "submittedAt": "2026-12-18T19:35:15.684+00:00",
+          "receivedAt": null
+        },
+        "deliveryLines": [
+          {
+            "id": 8,
+            "deliveryId": 8,
+            "workOrderLineId": 4,
+            "qty": 4,
+            "qtyAccepted": 0,
+            "qtyRejected": 0
+          }
+        ],
+        "grn": {
+          "id": 10,
+          "number": "GRN-26-00010",
+          "status": "PENDING",
+          "vendorWorkOrderId": 4,
+          "vendorDeliveryChallanId": 8
+        },
+        "grnLines": [
+          {
+            "id": 12,
+            "grnId": 10,
+            "qty": 4,
+            "qtyAccepted": 0,
+            "qtyRejected": 0,
+            "vendorWorkOrderLineId": 4,
+            "vendorDeliveryLineId": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "result-40-submit-persisted",
+      "passed": true,
+      "details": {
+        "workOrder": {
+          "id": 4,
+          "status": "SUBMITTED",
+          "submittedAt": "2026-12-18T19:35:16.510+00:00",
+          "completedAt": null
+        },
+        "line": {
+          "id": 4,
+          "qtySent": 4,
+          "qtyReceived": 0,
+          "qtyRejected": 0
+        }
+      }
+    },
+    {
+      "id": "result-40-StockLedger-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-40-JobworkChallan-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-40-JobworkLine-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-40-JournalEntry-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-40-JournalLine-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-41-grn-guards",
+      "passed": true,
+      "details": {
+        "overQuantity": {
+          "status": 422,
+          "error": "Accepted quantity (5) must be between 0 and received quantity (4)",
+          "grnLineId": 12
+        },
+        "missingReason": {
+          "status": 422,
+          "error": "A rejection reason is required for every rejected vendor GRN line"
+        },
+        "disabledMissingReasonRequests": 0,
+        "pendingAfterRejected": true
+      }
+    },
+    {
+      "id": "result-41-accepted-and-quarantined-quantities",
+      "passed": true,
+      "details": {
+        "grn": {
+          "id": 10,
+          "number": "GRN-26-00010",
+          "status": "ACCEPTED"
+        },
+        "grnLine": {
+          "id": 12,
+          "qty": 4,
+          "qtyAccepted": 1,
+          "qtyRejected": 3,
+          "warehouseId": 2
+        },
+        "workOrder": {
+          "id": 4,
+          "status": "SUBMITTED",
+          "completedAt": null
+        },
+        "workOrderLine": {
+          "id": 4,
+          "qtyOrdered": 4,
+          "qtySent": 4,
+          "qtyReceived": 1,
+          "qtyRejected": 3,
+          "qtyReturned": 0
+        }
+      }
+    },
+    {
+      "id": "result-41-related-delivery-jobwork",
+      "passed": true,
+      "details": {
+        "delivery": {
+          "id": 8,
+          "status": "RECEIVED",
+          "receivedAt": "2026-12-18T19:35:34.916+00:00"
+        },
+        "deliveryLine": {
+          "id": 8,
+          "qty": 4,
+          "qtyAccepted": 1,
+          "qtyRejected": 3
+        },
+        "jobwork": {
+          "id": 6,
+          "status": "RECEIVED"
+        },
+        "jobworkLine": {
+          "id": 6,
+          "qtySent": 4,
+          "qtyReceived": 1,
+          "qtyUsed": 0,
+          "qtyRejected": 3,
+          "qtyReturned": 0,
+          "rejectLocation": "VENDOR_QC_QUARANTINE"
+        }
+      }
+    },
+    {
+      "id": "result-41-VendorRejection-exact-additions",
+      "passed": true,
+      "details": {
+        "expected": {
+          "added": [
+            3
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "actual": {
+          "added": [
+            3
+          ],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    {
+      "id": "result-41-open-rejection",
+      "passed": true,
+      "details": {
+        "id": 3,
+        "number": "VREJ-26-00003",
+        "grnLineId": 12,
+        "workOrderLineId": 4,
+        "qty": 3,
+        "qtyResolved": 0,
+        "status": "PENDING",
+        "reason": "Isolated vendor QC rejection G6AM"
+      }
+    },
+    {
+      "id": "result-41-VendorRejectionDisposition-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-41-only-accepted-stock",
+      "passed": true,
+      "details": {
+        "diff": {
+          "added": [
+            80
+          ],
+          "removed": [],
+          "changed": []
+        },
+        "acceptedStock": [
+          {
+            "id": 80,
+            "itemId": 31,
+            "warehouseId": 2,
+            "refType": "GRN",
+            "refId": 10,
+            "qtyIn": 1,
+            "qtyOut": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "result-41-balanced-accepted-value-journal",
+      "passed": true,
+      "details": {
+        "journal": [
+          {
+            "id": 53,
+            "number": "JE-26-00053",
+            "narration": "Goods receipt GRN-26-00010 accepted",
+            "status": "POSTED",
+            "totalDebit": 240,
+            "totalCredit": 240
+          }
+        ],
+        "lines": [
+          {
+            "id": 143,
+            "code": "1300",
+            "debit": 240,
+            "credit": 0
+          },
+          {
+            "id": 144,
+            "code": "2110",
+            "debit": 0,
+            "credit": 240
+          }
+        ]
+      }
+    },
+    {
+      "id": "result-41-Item-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-41-ItemRateHistory-unchanged",
+      "passed": true,
+      "details": {
+        "added": [],
+        "removed": [],
+        "changed": []
+      }
+    },
+    {
+      "id": "result-42-role-and-repeat-guards",
+      "passed": true,
+      "details": {
+        "vwoId": 4,
+        "visibleVendorControls": {
+          "issue": 0,
+          "delivery": 0,
+          "submit": 0,
+          "sourceWarehouse": 0
+        },
+        "vendorIssue": {
+          "status": 403,
+          "error": "Your role (VENDOR) cannot write vendor-work-orders"
+        },
+        "vendorGrn": {
+          "status": 403,
+          "error": "Your role (VENDOR) cannot write grn"
+        },
+        "vendorDisposition": {
+          "status": 403,
+          "error": "Your role (VENDOR) cannot write vendor-rejections"
+        },
+        "repeatDelivery": {
+          "status": 409,
+          "error": "Cannot submit delivery for a SUBMITTED work order"
+        },
+        "projectEngineer": {
+          "listedOutsideScope": false,
+          "issue": {
+            "status": 403,
+            "error": "This work order is outside your department/project scope"
+          }
+        },
+        "expectedBusinessMutation": false
+      }
+    },
+    {
+      "id": "result-42-business-data-unchanged",
+      "passed": true,
+      "details": {
+        "changedTables": []
+      }
+    },
+    {
+      "id": "result-42-login-audit-only",
+      "passed": true,
+      "details": {
+        "newAuditEvents": [
+          {
+            "action": "LOGIN",
+            "entity": "User",
+            "entityId": 11
+          },
+          {
+            "action": "LOGIN",
+            "entity": "User",
+            "entityId": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "result-38-report-and-hashes",
+      "passed": true,
+      "details": {
+        "stepId": "vwo-action-audit-create",
+        "ok": true,
+        "serverErrors": []
+      }
+    },
+    {
+      "id": "result-39-report-and-hashes",
+      "passed": true,
+      "details": {
+        "stepId": "vwo-action-audit-issue",
+        "ok": true,
+        "serverErrors": []
+      }
+    },
+    {
+      "id": "result-40-report-and-hashes",
+      "passed": true,
+      "details": {
+        "stepId": "vwo-action-audit-delivery",
+        "ok": true,
+        "serverErrors": []
+      }
+    },
+    {
+      "id": "result-41-report-and-hashes",
+      "passed": true,
+      "details": {
+        "stepId": "vwo-action-audit-grn",
+        "ok": true,
+        "serverErrors": []
+      }
+    },
+    {
+      "id": "result-42-report-and-hashes",
+      "passed": true,
+      "details": {
+        "stepId": "vwo-action-audit-role-scope",
+        "ok": true,
+        "serverErrors": []
+      }
+    },
+    {
+      "id": "snapshot-chain-38-to-39",
+      "passed": true
+    },
+    {
+      "id": "snapshot-chain-39-to-40",
+      "passed": true
+    },
+    {
+      "id": "snapshot-chain-40-to-41",
+      "passed": true
+    },
+    {
+      "id": "snapshot-chain-41-to-42",
+      "passed": true
+    },
+    {
+      "id": "original-db-unchanged",
+      "passed": true,
+      "details": {
+        "sha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79"
+      }
+    }
+  ],
+  "resultReviews": [
+    {
+      "result": 38,
+      "stepId": "vwo-action-audit-create",
+      "beforeSha256": "3a580c700252d3fe33ec6fd59eda5df17ad0448593de712098a4f5bcb8542181",
+      "afterSha256": "0757877b86483fe720248df73b2e62fdaa912419e0e176e662f2f0e7a09207bc",
+      "changedTables": [
+        "AuditLog",
+        "Notification",
+        "NumberSequence",
+        "VendorWorkOrder",
+        "VendorWorkOrderLine"
+      ]
+    },
+    {
+      "result": 39,
+      "stepId": "vwo-action-audit-issue",
+      "beforeSha256": "0757877b86483fe720248df73b2e62fdaa912419e0e176e662f2f0e7a09207bc",
+      "afterSha256": "9f201b024962c4453b7e001e48eefe92510469b439718f367c63026cf86d1fce",
+      "changedTables": [
+        "AuditLog",
+        "JobworkChallan",
+        "JobworkLine",
+        "Notification",
+        "NumberSequence",
+        "StockLedger",
+        "VendorDeliveryChallan",
+        "VendorDeliveryLine",
+        "VendorWorkOrder",
+        "VendorWorkOrderLine"
+      ]
+    },
+    {
+      "result": 40,
+      "stepId": "vwo-action-audit-delivery",
+      "beforeSha256": "9f201b024962c4453b7e001e48eefe92510469b439718f367c63026cf86d1fce",
+      "afterSha256": "54079c8552d52d4ba2a3a313fdf15aa180c21c69eb5acfa250be3c30edea3631",
+      "changedTables": [
+        "AuditLog",
+        "GRN",
+        "GrnLine",
+        "Notification",
+        "NumberSequence",
+        "VendorDeliveryChallan",
+        "VendorDeliveryLine",
+        "VendorWorkOrder"
+      ]
+    },
+    {
+      "result": 41,
+      "stepId": "vwo-action-audit-grn",
+      "beforeSha256": "54079c8552d52d4ba2a3a313fdf15aa180c21c69eb5acfa250be3c30edea3631",
+      "afterSha256": "1e010c377b08f863900b7a57bac767cae2dc8b409059f42e78eec7883940112c",
+      "changedTables": [
+        "AuditLog",
+        "GRN",
+        "GrnLine",
+        "JobworkChallan",
+        "JobworkLine",
+        "JournalEntry",
+        "JournalLine",
+        "NumberSequence",
+        "StockLedger",
+        "VendorDeliveryChallan",
+        "VendorDeliveryLine",
+        "VendorRejection",
+        "VendorWorkOrderLine"
+      ]
+    },
+    {
+      "result": 42,
+      "stepId": "vwo-action-audit-role-scope",
+      "beforeSha256": "1e010c377b08f863900b7a57bac767cae2dc8b409059f42e78eec7883940112c",
+      "afterSha256": "0a8bf587bda64074489e3e869c458b44cb86250d8b35afacc8734a437e69c797",
+      "changedTables": [
+        "AuditLog"
+      ]
+    }
+  ],
+  "originalDbSha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+  "interpretation": "Scoped disposable before/after evidence for create/issue/delivery/submit/GRN and selected denials. It does not certify all 179 inventory entries, every role, native printing, Hindi approval, or final media."
+}

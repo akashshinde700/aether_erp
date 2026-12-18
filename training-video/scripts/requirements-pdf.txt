@@ -1,0 +1,2 @@
+# External verification tooling only; not an ERP application dependency.
+pypdf==7.4.1

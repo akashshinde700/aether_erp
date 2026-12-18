@@ -1,0 +1,194 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:22:56.917Z",
+  "finishedAt": "2026-12-18T18:23:31.661Z",
+  "dbBefore": "0d20d638366e1e57061a31dc54e934c5c5d9968fed992c1a289ef61edab6404e",
+  "dbAfter": "071800082c204f46bc38861745ac70666cc08523601e63d5c881f499dcf2e3bb",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "login",
+    "home",
+    "customer",
+    "supplier",
+    "warehouse"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "login",
+      "module": "Login",
+      "title": "Admin login",
+      "ok": true,
+      "seconds": 21.281,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "about:blank",
+        "heading": "",
+        "text": ""
+      },
+      "after": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 18 Dec 2026\n\nAll systems operational\nSales this month\n₹2,82,374.00\nOpen invoice value\n₹2,57,591.50\nCustomers\n16\nSuppliers\n8\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n4 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n8 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n6 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n28 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n18 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n2\nJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nLOGIN · User #1\n[email-redacted] · 18 Dec 2026\nSEED · Database\n[email-redacted] · 18 Dec 2026\nGo to invoicing"
+      }
+    },
+    {
+      "id": "home",
+      "module": "Dashboard",
+      "title": "Dashboard overview",
+      "ok": true,
+      "seconds": 1.843,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/home"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 18 Dec 2026\n\nAll systems operational\nSales this month\n₹2,82,374.00\nOpen invoice value\n₹2,57,591.50\nCustomers\n16\nSuppliers\n8\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n4 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n8 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n6 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n28 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n18 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n2\nJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nLOGIN · User #1\n[email-redacted] · 18 Dec 2026\nSEED · Database\n[email-redacted] · 18 Dec 2026\nGo to invoicing"
+      },
+      "after": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 18 Dec 2026\n\nAll systems operational\nSales this month\n₹2,82,374.00\nOpen invoice value\n₹2,57,591.50\nCustomers\n16\nSuppliers\n8\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n4 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n8 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n6 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n28 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n18 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n2\nJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nLOGIN · User #1\n[email-redacted] · 18 Dec 2026\nSEED · Database\n[email-redacted] · 18 Dec 2026\nGo to invoicing"
+      }
+    },
+    {
+      "id": "customer",
+      "module": "Parties",
+      "title": "New customer",
+      "ok": true,
+      "seconds": 4.745,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/parties",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/parties/new",
+        "/parties"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 18 Dec 2026\n\nAll systems operational\nSales this month\n₹2,82,374.00\nOpen invoice value\n₹2,57,591.50\nCustomers\n16\nSuppliers\n8\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n4 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n8 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n6 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n28 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n18 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n2\nJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nLOGIN · User #1\n[email-redacted] · 18 Dec 2026\nSEED · Database\n[email-redacted] · 18 Dec 2026\nGo to invoicing"
+      },
+      "after": {
+        "url": "[local-training-server]/parties",
+        "heading": "Customers & Suppliers",
+        "text": "Customers & Suppliers\n\nParty master — customers, suppliers and both\n\nNew Party\nExport CSV\nCODE\tNAME\tTYPE\tGSTIN\tSTATE\tCITY\tMSEB NO.\tCREDIT LIMIT\nC-0008\tAnand Marine Engineering\tCUSTOMER\t27AACFA3355G1ZL\t27\tChakan\t\t₹5,00,000.00\nC-0016\tAurangabad Auto Ancillaries\tCUSTOMER\t27AAJCA9988F1ZM\t27\tAurangabad\t\t₹5,00,000.00\nS-0007\tBhagwati Lubricants\tSUPPLIER\t27AAHBB6677C1ZL\t27\tPune\t\t₹0.00\nC-0003\tBharat Forge Equipment\tCUSTOMER\t27AABCB1429P1ZQ\t27\tPune\t\t₹5,00,000.00\nC-0011\tDeccan Thermal Systems\tCUSTOMER\t27AAFCD7789E1ZW\t27\tPune\t\t₹5,00,000.00\nC-0004\tGujarat Forge Works LLP\tCUSTOMER\t24AAHFG1234R1ZK\t24\tAhmedabad\t\t₹5,00,000.00\nC-0015\tHyderabad Pumps Co\tCUSTOMER\t36AAGCH6677S1ZB\t36\tHyderabad\t\t₹5,00,000.00\nS-0002\tJindal Steel Distribution\tSUPPLIER\t27AAACJ7788K1ZN\t27\tPune\t\t₹0.00\nS-0005\tKamdhenu Ispat Ltd\tSUPPLIER\t27AAKCK5678L1ZP\t27\tPune\t\t₹0.00\nC-0006\tKarnataka Machine Tools\tCUSTOMER\t29AAGCK7788N1ZT\t29\tBangalore\t\t₹5,00,000.00\nC-0002\tKirloskar Hydraulics Ltd\tCUSTOMER\t27AAACK5555M1Z7\t27\tPune\t041239876543\t₹5,00,000.00\nS-0001\tMahavir Metals & Alloys\tSUPPLIER\t27AAQCM3311J1ZU\t27\tPune\t041271234567\t₹0.00\n25 records · page 1 of 3"
+      }
+    },
+    {
+      "id": "supplier",
+      "module": "Parties",
+      "title": "New supplier (Gujarat, IGST)",
+      "ok": true,
+      "seconds": 4.241,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/parties",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/parties/new",
+        "/parties"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/parties",
+        "heading": "Customers & Suppliers",
+        "text": "Customers & Suppliers\n\nParty master — customers, suppliers and both\n\nNew Party\nExport CSV\nCODE\tNAME\tTYPE\tGSTIN\tSTATE\tCITY\tMSEB NO.\tCREDIT LIMIT\nC-0008\tAnand Marine Engineering\tCUSTOMER\t27AACFA3355G1ZL\t27\tChakan\t\t₹5,00,000.00\nC-0016\tAurangabad Auto Ancillaries\tCUSTOMER\t27AAJCA9988F1ZM\t27\tAurangabad\t\t₹5,00,000.00\nS-0007\tBhagwati Lubricants\tSUPPLIER\t27AAHBB6677C1ZL\t27\tPune\t\t₹0.00\nC-0003\tBharat Forge Equipment\tCUSTOMER\t27AABCB1429P1ZQ\t27\tPune\t\t₹5,00,000.00\nC-0011\tDeccan Thermal Systems\tCUSTOMER\t27AAFCD7789E1ZW\t27\tPune\t\t₹5,00,000.00\nC-0004\tGujarat Forge Works LLP\tCUSTOMER\t24AAHFG1234R1ZK\t24\tAhmedabad\t\t₹5,00,000.00\nC-0015\tHyderabad Pumps Co\tCUSTOMER\t36AAGCH6677S1ZB\t36\tHyderabad\t\t₹5,00,000.00\nS-0002\tJindal Steel Distribution\tSUPPLIER\t27AAACJ7788K1ZN\t27\tPune\t\t₹0.00\nS-0005\tKamdhenu Ispat Ltd\tSUPPLIER\t27AAKCK5678L1ZP\t27\tPune\t\t₹0.00\nC-0006\tKarnataka Machine Tools\tCUSTOMER\t29AAGCK7788N1ZT\t29\tBangalore\t\t₹5,00,000.00\nC-0002\tKirloskar Hydraulics Ltd\tCUSTOMER\t27AAACK5555M1Z7\t27\tPune\t041239876543\t₹5,00,000.00\nS-0001\tMahavir Metals & Alloys\tSUPPLIER\t27AAQCM3311J1ZU\t27\tPune\t041271234567\t₹0.00\n25 records · page 1 of 3"
+      },
+      "after": {
+        "url": "[local-training-server]/parties",
+        "heading": "Customers & Suppliers",
+        "text": "Customers & Suppliers\n\nParty master — customers, suppliers and both\n\nNew Party\nExport CSV\nCODE\tNAME\tTYPE\tGSTIN\tSTATE\tCITY\tMSEB NO.\tCREDIT LIMIT\nC-0008\tAnand Marine Engineering\tCUSTOMER\t27AACFA3355G1ZL\t27\tChakan\t\t₹5,00,000.00\nC-0016\tAurangabad Auto Ancillaries\tCUSTOMER\t27AAJCA9988F1ZM\t27\tAurangabad\t\t₹5,00,000.00\nS-0007\tBhagwati Lubricants\tSUPPLIER\t27AAHBB6677C1ZL\t27\tPune\t\t₹0.00\nC-0003\tBharat Forge Equipment\tCUSTOMER\t27AABCB1429P1ZQ\t27\tPune\t\t₹5,00,000.00\nP-206916\tDeccan Metals G6AM\tSUPPLIER\t24AAHFD7712Q1ZK\t24\tAhmedabad\t-\t₹0.00\nC-0011\tDeccan Thermal Systems\tCUSTOMER\t27AAFCD7789E1ZW\t27\tPune\t\t₹5,00,000.00\nC-0004\tGujarat Forge Works LLP\tCUSTOMER\t24AAHFG1234R1ZK\t24\tAhmedabad\t\t₹5,00,000.00\nC-0015\tHyderabad Pumps Co\tCUSTOMER\t36AAGCH6677S1ZB\t36\tHyderabad\t\t₹5,00,000.00\nS-0002\tJindal Steel Distribution\tSUPPLIER\t27AAACJ7788K1ZN\t27\tPune\t\t₹0.00\nS-0005\tKamdhenu Ispat Ltd\tSUPPLIER\t27AAKCK5678L1ZP\t27\tPune\t\t₹0.00\nC-0006\tKarnataka Machine Tools\tCUSTOMER\t29AAGCK7788N1ZT\t29\tBangalore\t\t₹5,00,000.00\nC-0002\tKirloskar Hydraulics Ltd\tCUSTOMER\t27AAACK5555M1Z7\t27\tPune\t041239876543\t₹5,00,000.00\n26 records · page 1 of 3"
+      }
+    },
+    {
+      "id": "warehouse",
+      "module": "Warehouses",
+      "title": "New warehouse",
+      "ok": true,
+      "seconds": 2.542,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/warehouses",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/warehouses/new",
+        "/warehouses"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/parties",
+        "heading": "Customers & Suppliers",
+        "text": "Customers & Suppliers\n\nParty master — customers, suppliers and both\n\nNew Party\nExport CSV\nCODE\tNAME\tTYPE\tGSTIN\tSTATE\tCITY\tMSEB NO.\tCREDIT LIMIT\nC-0008\tAnand Marine Engineering\tCUSTOMER\t27AACFA3355G1ZL\t27\tChakan\t\t₹5,00,000.00\nC-0016\tAurangabad Auto Ancillaries\tCUSTOMER\t27AAJCA9988F1ZM\t27\tAurangabad\t\t₹5,00,000.00\nS-0007\tBhagwati Lubricants\tSUPPLIER\t27AAHBB6677C1ZL\t27\tPune\t\t₹0.00\nC-0003\tBharat Forge Equipment\tCUSTOMER\t27AABCB1429P1ZQ\t27\tPune\t\t₹5,00,000.00\nP-206916\tDeccan Metals G6AM\tSUPPLIER\t24AAHFD7712Q1ZK\t24\tAhmedabad\t-\t₹0.00\nC-0011\tDeccan Thermal Systems\tCUSTOMER\t27AAFCD7789E1ZW\t27\tPune\t\t₹5,00,000.00\nC-0004\tGujarat Forge Works LLP\tCUSTOMER\t24AAHFG1234R1ZK\t24\tAhmedabad\t\t₹5,00,000.00\nC-0015\tHyderabad Pumps Co\tCUSTOMER\t36AAGCH6677S1ZB\t36\tHyderabad\t\t₹5,00,000.00\nS-0002\tJindal Steel Distribution\tSUPPLIER\t27AAACJ7788K1ZN\t27\tPune\t\t₹0.00\nS-0005\tKamdhenu Ispat Ltd\tSUPPLIER\t27AAKCK5678L1ZP\t27\tPune\t\t₹0.00\nC-0006\tKarnataka Machine Tools\tCUSTOMER\t29AAGCK7788N1ZT\t29\tBangalore\t\t₹5,00,000.00\nC-0002\tKirloskar Hydraulics Ltd\tCUSTOMER\t27AAACK5555M1Z7\t27\tPune\t041239876543\t₹5,00,000.00\n26 records · page 1 of 3"
+      },
+      "after": {
+        "url": "[local-training-server]/warehouses",
+        "heading": "Warehouses",
+        "text": "Warehouses\n\nPhysical stock locations\n\nNew Warehouse\nExport CSV\nCODE\tNAME\tTOTAL QTY ON HAND\tMOVEMENTS\nWH-BAY\tShop Floor Bays\t100\t2\nWH-DISP\tDispatch Area\t0\t0\nWH-FG\tFinished Goods Store\t330\t16\nWH-G6AM\tValve Line Store G6AM\t0\t0\nWH-MAIN\tMain Store\t160\t4\nWH-RM\tRaw Material Store\t4,983\t35"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

@@ -1,0 +1,474 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:29:09.260Z",
+  "finishedAt": "2026-12-18T18:30:09.745Z",
+  "dbBefore": "11751c497e464e5ac86a9c8d4b0148422fc505586e27ca92c9e157ff72c9ce32",
+  "dbAfter": "538acf9dfd9b4c18939e1ed46de0d240aa12088601a27db5f7666581dc7562cf",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "transaction-create",
+    "transaction-inward",
+    "transaction-jobcard",
+    "transaction-outward-material",
+    "billto-request",
+    "billto-confirm",
+    "billto-reverse-request",
+    "billto-reverse-cancel",
+    "transaction-invoice",
+    "transaction-dispatch"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "transaction-create",
+      "module": "Inward Outward",
+      "title": "Create a transaction with three independent party roles",
+      "ok": true,
+      "seconds": 5.136,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobwork-transactions",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/notifications",
+        "/jobwork-transactions/new",
+        "/jobwork-transactions",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/notifications",
+        "heading": "Notifications",
+        "text": "Notifications\n\n7 unread of 7 — assignment, approval and workflow events\n\n7 unread\nMark all read\nLeave request from Swati Jagtap G6AM needs review\nAPPROVAL\n·\n18 Dec 2026, 11:56 pm\nMark read\nPurchase order PO-26-00007 awaits approval\nAPPROVAL\n·\n18 Dec 2026, 11:54 pm\nMark read\nPurchase order PO-26-00004 awaits approval\nSunrise Hardware & Fasteners\nAPPROVAL\n·\n18 Dec 2026, 11:52 pm\nMark read\nLeave request from Sunil Pawar needs review\nAPPROVAL\n·\n18 Dec 2026, 11:52 pm\nMark read\nTwo HSN approval tasks are overdue\nINFO\n·\n18 Dec 2026, 11:52 pm\nMark read\nVendor delivery GRN-26-00006 awaits GRN/QC\nAccept good quantity only; record a reason for every rejected piece.\nAPPROVAL\n·\n18 Dec 2026, 11:52 pm\nMark read\nVREJ-26-00001 awaits disposition\nTwo rejected hubs are quarantined; choose rework, return or scrap.\nAPPROVAL\n·\n18 Dec 2026, 11:52 pm\nMark read"
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves G6AM\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n0\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves G6AM · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nView Shift History (0)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\nNo IN customer-material rows linked yet. Record an Inward movement with this transaction ID.\nJob Cards\n\nNo Jobcard linked. Create one from the Inward ID; do not create a duplicate during Bill To shift.\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "transaction-inward",
+      "module": "Inward Outward",
+      "title": "Receive customer material against the exact transaction",
+      "ok": true,
+      "seconds": 4.208,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/customer-material",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/customer-material/new",
+        "/customer-material",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves G6AM\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n0\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves G6AM · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nView Shift History (0)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\nNo IN customer-material rows linked yet. Record an Inward movement with this transaction ID.\nJob Cards\n\nNo Jobcard linked. Create one from the Inward ID; do not create a duplicate during Bill To shift.\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves G6AM\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves G6AM · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nView Shift History (0)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\n\nNo Jobcard linked. Create one from the Inward ID; do not create a duplicate during Bill To shift.\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "transaction-jobcard",
+      "module": "Inward Outward",
+      "title": "Link a jobcard to the transaction and exact Inward ID",
+      "ok": true,
+      "seconds": 3.184,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobcards/new",
+        "/jobcards/11"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves G6AM\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves G6AM · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nView Shift History (0)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\n\nNo Jobcard linked. Create one from the Inward ID; do not create a duplicate during Bill To shift.\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/11",
+        "heading": "Jobcard JC-26-00011",
+        "text": "Jobcard JC-26-00011\n\nCustomer-supplied valve bodies G6AM · Sahyadri Valves G6AM\n\n🖨 Print\nStart jobcard\nComplete project\n← Back\nDraft\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-LINK-G6AM\nDRAWING NO.\nDRG-LINK-G6AM\nASSEMBLY NO.\n-\nDATE\n18 Dec 2026\nTRANSACTION\nJTX-26-00001\nINWARD PARTY / ID\nSahyadri Valves G6AM · #4\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nBILL TO / ORIGINAL PARTY\nSahyadri Valves G6AM / Sahyadri Valves G6AM\nLOT / BATCH\nCUST-LOT-G6AM\nITEM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nQTY ORDERED\n5\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n5\nSTART / END\n18 Dec 2026 → 25 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nLinked customer-material training jobcard\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap G6AM\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\nUpload PDF\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nLinked inspection\nHydro Test Bench HT-1 · Ganesh Patil · est 1h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "transaction-outward-material",
+      "module": "Inward Outward",
+      "title": "Issue customer material against the same Inward ID and jobcard",
+      "ok": true,
+      "seconds": 3.855,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/customer-material",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/customer-material/new",
+        "/customer-material",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/11",
+        "heading": "Jobcard JC-26-00011",
+        "text": "Jobcard JC-26-00011\n\nCustomer-supplied valve bodies G6AM · Sahyadri Valves G6AM\n\n🖨 Print\nStart jobcard\nComplete project\n← Back\nDraft\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-LINK-G6AM\nDRAWING NO.\nDRG-LINK-G6AM\nASSEMBLY NO.\n-\nDATE\n18 Dec 2026\nTRANSACTION\nJTX-26-00001\nINWARD PARTY / ID\nSahyadri Valves G6AM · #4\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nBILL TO / ORIGINAL PARTY\nSahyadri Valves G6AM / Sahyadri Valves G6AM\nLOT / BATCH\nCUST-LOT-G6AM\nITEM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nQTY ORDERED\n5\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n5\nSTART / END\n18 Dec 2026 → 25 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nLinked customer-material training jobcard\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap G6AM\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\nUpload PDF\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nLinked inspection\nHydro Test Bench HT-1 · Ganesh Patil · est 1h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves G6AM\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves G6AM · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nView Shift History (0)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-G6AM\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "billto-request",
+      "module": "Inward Outward",
+      "title": "Staff requests a Bill To shift without changing the current party",
+      "ok": true,
+      "seconds": 9.241,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobwork-transactions/1/shift-request",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves G6AM\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves G6AM · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nView Shift History (0)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-G6AM\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves G6AM\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves G6AM · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nHide Shift History (1)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nShift requested and is awaiting confirmation.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nSahyadri Valves G6AM\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto G6AM\t18/12/2026\nSunil Pawar (Staff)\tPending\tCancel Shift\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-G6AM\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "billto-confirm",
+      "module": "Inward Outward",
+      "title": "Admin confirms the shift for future invoices only",
+      "ok": true,
+      "seconds": 8.044,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobwork-transactions/1/shift-confirm",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves G6AM\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves G6AM · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nHide Shift History (1)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nShift requested and is awaiting confirmation.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nSahyadri Valves G6AM\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto G6AM\t18/12/2026\nSunil Pawar (Staff)\tPending\tCancel Shift\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-G6AM\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nHide Shift History (1)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nShift confirmed. Existing invoices and accounting were not changed.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nSahyadri Valves G6AM\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto G6AM\t18/12/2026\nSunil Pawar (Staff) · confirmed by Rajesh Forge (Admin)\tConfirmed\t\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-G6AM\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "billto-reverse-request",
+      "module": "Inward Outward",
+      "title": "Request a reverse shift to demonstrate cancellation",
+      "ok": true,
+      "seconds": 9.304,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobwork-transactions/1/shift-request",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nHide Shift History (1)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nShift confirmed. Existing invoices and accounting were not changed.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nSahyadri Valves G6AM\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto G6AM\t18/12/2026\nSunil Pawar (Staff) · confirmed by Rajesh Forge (Admin)\tConfirmed\t\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-G6AM\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nHide Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nShift requested and is awaiting confirmation.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nPrecision Auto Components Pvt Ltd\tSahyadri Valves G6AM\tReverse shift cancellation training G6AM\t18/12/2026\nSunil Pawar (Staff)\tPending\tCancel Shift\nSahyadri Valves G6AM\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto G6AM\t18/12/2026\nSunil Pawar (Staff) · confirmed by Rajesh Forge (Admin)\tConfirmed\t\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-G6AM\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "billto-reverse-cancel",
+      "module": "Inward Outward",
+      "title": "Cancel the pending reverse shift and preserve the confirmed party",
+      "ok": true,
+      "seconds": 2.455,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobwork-transactions/1/shift-cancel",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nHide Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nShift requested and is awaiting confirmation.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nPrecision Auto Components Pvt Ltd\tSahyadri Valves G6AM\tReverse shift cancellation training G6AM\t18/12/2026\nSunil Pawar (Staff)\tPending\tCancel Shift\nSahyadri Valves G6AM\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto G6AM\t18/12/2026\nSunil Pawar (Staff) · confirmed by Rajesh Forge (Admin)\tConfirmed\t\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-G6AM\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nHide Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending shift cancelled; current Bill To Party is unchanged.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nPrecision Auto Components Pvt Ltd\tSahyadri Valves G6AM\tReverse shift cancellation training G6AM · Cancel: Cancelled from Shift History\t18/12/2026\nSunil Pawar (Staff)\tCancelled\t\nSahyadri Valves G6AM\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto G6AM\t18/12/2026\nSunil Pawar (Staff) · confirmed by Rajesh Forge (Admin)\tConfirmed\t\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-G6AM\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "transaction-invoice",
+      "module": "Inward Outward",
+      "title": "Invoice the linked jobcard to the latest confirmed Bill To party",
+      "ok": true,
+      "seconds": 9.538,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/invoices",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/invoices/17/issue",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/invoices/new",
+        "/invoices/17"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nHide Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending shift cancelled; current Bill To Party is unchanged.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nPrecision Auto Components Pvt Ltd\tSahyadri Valves G6AM\tReverse shift cancellation training G6AM · Cancel: Cancelled from Shift History\t18/12/2026\nSunil Pawar (Staff)\tCancelled\t\nSahyadri Valves G6AM\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto G6AM\t18/12/2026\nSunil Pawar (Staff) · confirmed by Rajesh Forge (Admin)\tConfirmed\t\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-G6AM\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/invoices/17",
+        "heading": "Invoice INV-26-00017",
+        "text": "Invoice INV-26-00017\n\nCustomer: Precision Auto Components Pvt Ltd\n\n🖨 Print\ne-Invoice JSON\nRecord Payment\n← Back\nSTATUS\nIssued\nINVOICE DATE\n19 Dec 2026\nDUE DATE\n17 Jan 2027\nFROM SO\n-\nTRANSACTION\nJTX-26-00001\nINWARD PARTY\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nJOBCARD / INWARD\nJC-26-00011 · Inward #4\nGSTIN\n27AAFCP9876K1Z2\nSTATE\n27\nAMOUNT PAID\n₹0.00\nPROCESSED RETURNS\n₹0.00\nBALANCE\n₹10,915.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-G6AM\tLinked customer-material billing G6AM\t5\t₹1,850.00\t18\t₹9,250.00\nSubtotal\n₹9,250.00\nCGST\n₹832.50\nSGST\n₹832.50\nTotal\n₹10,915.00\nPayments\n\nNo payments recorded.\n\nFuture invoice after confirmed Bill To shift G6AM\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nView Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      }
+    },
+    {
+      "id": "transaction-dispatch",
+      "module": "Inward Outward",
+      "title": "Dispatch to the Outward party using the same transaction and jobcard",
+      "ok": true,
+      "seconds": 5.409,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch/7/dispatch",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch/7/deliver",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/dispatch/new",
+        "/dispatch/7",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/invoices/17",
+        "heading": "Invoice INV-26-00017",
+        "text": "Invoice INV-26-00017\n\nCustomer: Precision Auto Components Pvt Ltd\n\n🖨 Print\ne-Invoice JSON\nRecord Payment\n← Back\nSTATUS\nIssued\nINVOICE DATE\n19 Dec 2026\nDUE DATE\n17 Jan 2027\nFROM SO\n-\nTRANSACTION\nJTX-26-00001\nINWARD PARTY\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nJOBCARD / INWARD\nJC-26-00011 · Inward #4\nGSTIN\n27AAFCP9876K1Z2\nSTATE\n27\nAMOUNT PAID\n₹0.00\nPROCESSED RETURNS\n₹0.00\nBALANCE\n₹10,915.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-G6AM\tLinked customer-material billing G6AM\t5\t₹1,850.00\t18\t₹9,250.00\nSubtotal\n₹9,250.00\nCGST\n₹832.50\nSGST\n₹832.50\nTotal\n₹10,915.00\nPayments\n\nNo payments recorded.\n\nFuture invoice after confirmed Bill To shift G6AM\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nView Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nBilled\nTRANSACTION / DATE\nJTX-26-00001 · 18 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves G6AM\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction G6AM; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves G6AM\n\nShift Bill To Party\nView Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies G6AM\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-G6AM\n\t10\t0\t5\t5\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-G6AM\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\nDC-26-00007\nKirloskar Hydraulics Ltd · Jobcard JC-26-00011 · 19 Dec 2026\nDelivered\nBilling / Invoices\nINV-26-00017\nBill To: Precision Auto Components Pvt Ltd · Jobcard JC-26-00011 · 19 Dec 2026\nIssued\n\nShift #1 applied at creation"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

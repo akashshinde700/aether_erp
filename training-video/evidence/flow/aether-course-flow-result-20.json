@@ -1,0 +1,976 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:51:19.251Z",
+  "finishedAt": "2026-12-18T18:52:37.889Z",
+  "dbBefore": "8766683fd35dc1a3f8ebc832e8ffef28f2cba04a339d40ad22329d58375014a7",
+  "dbAfter": "e5b73b8d65ac423696388f1a2fe73b604d87c4634f2310ce8181d0ce59302c68",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "all-export-controls"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "all-export-controls",
+      "module": "List Controls",
+      "title": "Download every exposed Export CSV button and link",
+      "ok": true,
+      "seconds": 78.507,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-3b",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/receivables-aging",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/receivables-aging",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/home",
+        "/login",
+        "/accounts",
+        "/analytics/inventory",
+        "/analytics/production",
+        "/analytics/sales",
+        "/approvals",
+        "/back-orders",
+        "/boms",
+        "/credit-notes",
+        "/customer-material",
+        "/department",
+        "/departments",
+        "/dispatch",
+        "/employees",
+        "/expenses",
+        "/grn",
+        "/gst-returns",
+        "/hsn-approvals",
+        "/invoices",
+        "/issue-slips",
+        "/items",
+        "/jobcards",
+        "/jobwork-transactions",
+        "/jobwork",
+        "/journals",
+        "/leads",
+        "/leaves",
+        "/machines",
+        "/my-projects",
+        "/my-work",
+        "/notifications",
+        "/parties",
+        "/payments",
+        "/processes",
+        "/production",
+        "/projects",
+        "/purchase-orders",
+        "/purchase-returns",
+        "/purchase-suggestions",
+        "/quality",
+        "/quotations",
+        "/reports/general-ledger",
+        "/reports/party-ledger",
+        "/reports/pnl",
+        "/reports/receivables-aging",
+        "/reports/trial-balance",
+        "/sales-orders",
+        "/sales-returns",
+        "/scheduling",
+        "/settings/numbering",
+        "/settings",
+        "/stock-entries",
+        "/stock",
+        "/tools/metal-calculator",
+        "/users",
+        "/vendor-bills",
+        "/vendor-rejections",
+        "/vendor-work-orders",
+        "/warehouses"
+      ],
+      "downloads": [
+        {
+          "suggestedFilename": "reorder-list-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "abc-analysis-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "production-batches-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "top-customers-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "top-products-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "back-orders-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "credit-debit-notes-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "linked-inward-pending-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "customer-material-balances-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "customer-material-movements-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "issue-slips-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "items-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "jobwork-transactions-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "machines-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "processes-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "projects-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "receivables-aging-2026-12-18.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "vendor-bills-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        }
+      ],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 19 Dec 2026\n\nAll systems operational\nSales this month\n₹3,76,243.00\nOpen invoice value\n₹2,68,506.50\nCustomers\n17\nSuppliers\n9\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n4 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n8 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n6 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n28 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n18 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nStock 7 ≤ min 10\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n3\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves G6AM · 50 pcsJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nCANCEL · BackOrder #3\n[email-redacted] · 19 Dec 2026\nDISPATCH · DispatchChallan #10\n[email-redacted] · 19 Dec 2026\nCREATE · DispatchChallan #10\n[email-redacted] · 19 Dec 2026\nPROCESS · SalesOrder #13\n[email-redacted] · 19 Dec 2026\nCONFIRM · SalesOrder #13\n[email-redacted] · 19 Dec 2026\nCREATE · SalesOrder #13\n[email-redacted] · 19 Dec 2026\nGo to invoicing"
+      },
+      "evidence": {
+        "routesVisited": 59,
+        "controlCount": 42,
+        "emptyExports": [],
+        "controls": [
+          {
+            "route": "/analytics/inventory",
+            "kind": "button",
+            "index": 1,
+            "filename": "reorder-list-2026-12-19.csv",
+            "bytes": 594,
+            "lines": 11,
+            "dataRows": 10
+          },
+          {
+            "route": "/analytics/inventory",
+            "kind": "button",
+            "index": 2,
+            "filename": "abc-analysis-2026-12-19.csv",
+            "bytes": 1183,
+            "lines": 16,
+            "dataRows": 15
+          },
+          {
+            "route": "/analytics/production",
+            "kind": "button",
+            "index": 1,
+            "filename": "production-batches-2026-12-19.csv",
+            "bytes": 603,
+            "lines": 7,
+            "dataRows": 6
+          },
+          {
+            "route": "/analytics/sales",
+            "kind": "button",
+            "index": 1,
+            "filename": "top-customers-2026-12-19.csv",
+            "bytes": 310,
+            "lines": 9,
+            "dataRows": 8
+          },
+          {
+            "route": "/analytics/sales",
+            "kind": "button",
+            "index": 2,
+            "filename": "top-products-2026-12-19.csv",
+            "bytes": 318,
+            "lines": 8,
+            "dataRows": 7
+          },
+          {
+            "route": "/back-orders",
+            "kind": "button",
+            "index": 1,
+            "filename": "back-orders-2026-12-19.csv",
+            "bytes": 389,
+            "lines": 4,
+            "dataRows": 3
+          },
+          {
+            "route": "/boms",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 693,
+            "lines": 9,
+            "dataRows": 8
+          },
+          {
+            "route": "/credit-notes",
+            "kind": "button",
+            "index": 1,
+            "filename": "credit-debit-notes-2026-12-19.csv",
+            "bytes": 870,
+            "lines": 5,
+            "dataRows": 4
+          },
+          {
+            "route": "/customer-material",
+            "kind": "button",
+            "index": 1,
+            "filename": "linked-inward-pending-2026-12-19.csv",
+            "bytes": 550,
+            "lines": 2,
+            "dataRows": 1
+          },
+          {
+            "route": "/customer-material",
+            "kind": "button",
+            "index": 2,
+            "filename": "customer-material-balances-2026-12-19.csv",
+            "bytes": 230,
+            "lines": 3,
+            "dataRows": 2
+          },
+          {
+            "route": "/customer-material",
+            "kind": "button",
+            "index": 3,
+            "filename": "customer-material-movements-2026-12-19.csv",
+            "bytes": 1252,
+            "lines": 6,
+            "dataRows": 5
+          },
+          {
+            "route": "/dispatch",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1430,
+            "lines": 11,
+            "dataRows": 10
+          },
+          {
+            "route": "/employees",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1717,
+            "lines": 12,
+            "dataRows": 11
+          },
+          {
+            "route": "/expenses",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1035,
+            "lines": 7,
+            "dataRows": 6
+          },
+          {
+            "route": "/grn",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1219,
+            "lines": 10,
+            "dataRows": 9
+          },
+          {
+            "route": "/invoices",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 3627,
+            "lines": 18,
+            "dataRows": 17
+          },
+          {
+            "route": "/issue-slips",
+            "kind": "button",
+            "index": 1,
+            "filename": "issue-slips-2026-12-19.csv",
+            "bytes": 424,
+            "lines": 3,
+            "dataRows": 2
+          },
+          {
+            "route": "/items",
+            "kind": "button",
+            "index": 1,
+            "filename": "items-2026-12-19.csv",
+            "bytes": 3159,
+            "lines": 33,
+            "dataRows": 32
+          },
+          {
+            "route": "/jobcards",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 2227,
+            "lines": 12,
+            "dataRows": 11
+          },
+          {
+            "route": "/jobwork-transactions",
+            "kind": "button",
+            "index": 1,
+            "filename": "jobwork-transactions-2026-12-19.csv",
+            "bytes": 476,
+            "lines": 2,
+            "dataRows": 1
+          },
+          {
+            "route": "/jobwork",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1084,
+            "lines": 6,
+            "dataRows": 5
+          },
+          {
+            "route": "/journals",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 7272,
+            "lines": 52,
+            "dataRows": 51
+          },
+          {
+            "route": "/leads",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1561,
+            "lines": 12,
+            "dataRows": 11
+          },
+          {
+            "route": "/leaves",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1720,
+            "lines": 10,
+            "dataRows": 9
+          },
+          {
+            "route": "/machines",
+            "kind": "button",
+            "index": 1,
+            "filename": "machines-2026-12-19.csv",
+            "bytes": 632,
+            "lines": 8,
+            "dataRows": 7
+          },
+          {
+            "route": "/parties",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 2473,
+            "lines": 27,
+            "dataRows": 26
+          },
+          {
+            "route": "/payments",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1805,
+            "lines": 13,
+            "dataRows": 12
+          },
+          {
+            "route": "/processes",
+            "kind": "button",
+            "index": 1,
+            "filename": "processes-2026-12-19.csv",
+            "bytes": 608,
+            "lines": 11,
+            "dataRows": 10
+          },
+          {
+            "route": "/production",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 939,
+            "lines": 7,
+            "dataRows": 6
+          },
+          {
+            "route": "/projects",
+            "kind": "button",
+            "index": 1,
+            "filename": "projects-2026-12-19.csv",
+            "bytes": 591,
+            "lines": 7,
+            "dataRows": 6
+          },
+          {
+            "route": "/purchase-orders",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1411,
+            "lines": 8,
+            "dataRows": 7
+          },
+          {
+            "route": "/purchase-returns",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 330,
+            "lines": 3,
+            "dataRows": 2
+          },
+          {
+            "route": "/quality",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 833,
+            "lines": 7,
+            "dataRows": 6
+          },
+          {
+            "route": "/quotations",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1404,
+            "lines": 8,
+            "dataRows": 7
+          },
+          {
+            "route": "/reports/receivables-aging",
+            "kind": "link",
+            "index": 1,
+            "filename": "receivables-aging-2026-12-18.csv",
+            "bytes": 1170,
+            "lines": 11,
+            "dataRows": 10
+          },
+          {
+            "route": "/sales-orders",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1817,
+            "lines": 14,
+            "dataRows": 13
+          },
+          {
+            "route": "/sales-returns",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 351,
+            "lines": 3,
+            "dataRows": 2
+          },
+          {
+            "route": "/stock-entries",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 306,
+            "lines": 3,
+            "dataRows": 2
+          },
+          {
+            "route": "/users",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1371,
+            "lines": 14,
+            "dataRows": 13
+          },
+          {
+            "route": "/vendor-bills",
+            "kind": "button",
+            "index": 1,
+            "filename": "vendor-bills-2026-12-19.csv",
+            "bytes": 679,
+            "lines": 4,
+            "dataRows": 3
+          },
+          {
+            "route": "/vendor-work-orders",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 605,
+            "lines": 4,
+            "dataRows": 3
+          },
+          {
+            "route": "/warehouses",
+            "kind": "button",
+            "index": 1,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 287,
+            "lines": 7,
+            "dataRows": 6
+          }
+        ],
+        "withoutExport": [
+          "/accounts",
+          "/approvals",
+          "/department",
+          "/departments",
+          "/gst-returns",
+          "/home",
+          "/hsn-approvals",
+          "/my-projects",
+          "/my-work",
+          "/notifications",
+          "/purchase-suggestions",
+          "/reports/general-ledger",
+          "/reports/party-ledger",
+          "/reports/pnl",
+          "/reports/trial-balance",
+          "/scheduling",
+          "/settings/numbering",
+          "/settings",
+          "/stock",
+          "/tools/metal-calculator",
+          "/vendor-rejections"
+        ],
+        "skipped": [
+          {
+            "route": "/vendor-portal",
+            "finalPath": "/home"
+          }
+        ]
+      },
+      "after": {
+        "url": "[local-training-server]/warehouses",
+        "heading": "Warehouses",
+        "text": "Warehouses\n\nPhysical stock locations\n\nNew Warehouse\nExport CSV\nCODE\tNAME\tTOTAL QTY ON HAND\tMOVEMENTS\nWH-BAY\tShop Floor Bays\t100\t4\nWH-DISP\tDispatch Area\t0\t0\nWH-FG\tFinished Goods Store\t329\t27\nWH-G6AM\tValve Line Store G6AM\t120\t1\nWH-MAIN\tMain Store\t160\t4\nWH-RM\tRaw Material Store\t5,194.8\t42"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}
