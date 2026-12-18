@@ -1,0 +1,539 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:25:45.277Z",
+  "finishedAt": "2026-12-18T18:26:28.948Z",
+  "dbBefore": "4df65a3c8ca2d2f1197c47b77f0e4edc840c3aa4ffe859d05839ab4f06a722c3",
+  "dbAfter": "d5a966e32744c66235674d734f9900125b179351a3ba94e6fee2ef1d3f6dc11d",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "sales-return",
+    "credit-note",
+    "expense",
+    "journal",
+    "reports",
+    "gst",
+    "lead",
+    "employee",
+    "leave",
+    "purchase-return",
+    "suggestions",
+    "hsn",
+    "back-orders"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "sales-return",
+      "module": "Sales Returns",
+      "title": "Sales return for 2 damaged pieces",
+      "ok": true,
+      "seconds": 5.663,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/sales-returns",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/sales-returns/2/process",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/invoices/16",
+        "/sales-returns/new",
+        "/sales-returns/2"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/invoices/16",
+        "heading": "Invoice INV-26-00016",
+        "text": "Invoice INV-26-00016\n\nCustomer: Sahyadri Valves G6AM\n\n🖨 Print\ne-Invoice JSON\n← Back\nSTATUS\nPaid\nINVOICE DATE\n18 Dec 2026\nDUE DATE\n17 Jan 2027\nFROM SO\n-\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\n-\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nJOBCARD / INWARD\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nAMOUNT PAID\n₹87,320.00\nPROCESSED RETURNS\n₹0.00\nBALANCE\n₹0.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t₹1,850.00\t18\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPayments\n18 Dec 2026 · BANK\n₹87,320.00\nRef: HDFCRG6AM88231\n\nAgainst PO SV/G6AM/26\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      },
+      "after": {
+        "url": "[local-training-server]/sales-returns/2",
+        "heading": "Sales Return SR-26-00002",
+        "text": "Sales Return SR-26-00002\n\nCustomer: Sahyadri Valves G6AM\n\n← Back\nSTATUS\nProcessed\nDATE\n18 Dec 2026\nAGAINST INVOICE\nINV-26-00016\nREASON\nTraining return with source-derived rate, GST and warehouse\nDISCOUNT / ROUND-OFF\n₹0.00 / ₹0.00\nLINKED CREDIT NOTE\nCN-26-00002\nITEM\tSOURCE LINES\tWAREHOUSE\tQTY\tRATE\tGST\tAMOUNT\nBall Valve Body DN40 G6AM\tInvoice 17 / Dispatch 8\tFinished Goods Store\t2\t₹1,850.00\t18%\t₹3,700.00\nSubtotal\n₹3,700.00\nCGST\n₹333.00\nSGST\n₹333.00\nTotal\n₹4,366.00"
+      }
+    },
+    {
+      "id": "credit-note",
+      "module": "Credit Notes",
+      "title": "Credit note for the return",
+      "ok": true,
+      "seconds": 2.657,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/credit-notes",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/credit-notes"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/sales-returns/2",
+        "heading": "Sales Return SR-26-00002",
+        "text": "Sales Return SR-26-00002\n\nCustomer: Sahyadri Valves G6AM\n\n← Back\nSTATUS\nProcessed\nDATE\n18 Dec 2026\nAGAINST INVOICE\nINV-26-00016\nREASON\nTraining return with source-derived rate, GST and warehouse\nDISCOUNT / ROUND-OFF\n₹0.00 / ₹0.00\nLINKED CREDIT NOTE\nCN-26-00002\nITEM\tSOURCE LINES\tWAREHOUSE\tQTY\tRATE\tGST\tAMOUNT\nBall Valve Body DN40 G6AM\tInvoice 17 / Dispatch 8\tFinished Goods Store\t2\t₹1,850.00\t18%\t₹3,700.00\nSubtotal\n₹3,700.00\nCGST\n₹333.00\nSGST\n₹333.00\nTotal\n₹4,366.00"
+      },
+      "after": {
+        "url": "[local-training-server]/credit-notes",
+        "heading": "Credit & Debit Notes",
+        "text": "Credit & Debit Notes\n\nRejections and adjustments — jobwork rejections raise these automatically (vendor credit note); manual notes post a balanced journal instantly\n\nNew Note\nExport CSV\nNOTE\tKIND\tDATE\tPARTY\tAGAINST\tREF NO.\tQTY\tAMOUNT\tREASON\tSTATUS\nCN-26-00002\tCREDIT\t18 Dec 2026\tSahyadri Valves G6AM\tSALES_RETURN\tSR-26-00002\t2\t₹4,366.00\tTraining return with source-derived rate, GST and warehouse\tPosted\nCN-26-00001\tCREDIT\t15 Dec 2026\tPrecision Tool Room Services\tJOBWORK\tJW-26-00001\t4\t₹88.00\tRejected pieces on jobwork JW-26-00001\tPosted"
+      }
+    },
+    {
+      "id": "expense",
+      "module": "Expenses",
+      "title": "Expense with input GST",
+      "ok": true,
+      "seconds": 2.984,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/expenses",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/expenses/new",
+        "/expenses"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/credit-notes",
+        "heading": "Credit & Debit Notes",
+        "text": "Credit & Debit Notes\n\nRejections and adjustments — jobwork rejections raise these automatically (vendor credit note); manual notes post a balanced journal instantly\n\nNew Note\nExport CSV\nNOTE\tKIND\tDATE\tPARTY\tAGAINST\tREF NO.\tQTY\tAMOUNT\tREASON\tSTATUS\nCN-26-00003\tCREDIT\t18 Dec 2026\tSahyadri Valves G6AM\tOTHER\tSR-G6AM\t2\t₹4,366.00\tTransit damage\tPosted\nCN-26-00002\tCREDIT\t18 Dec 2026\tSahyadri Valves G6AM\tSALES_RETURN\tSR-26-00002\t2\t₹4,366.00\tTraining return with source-derived rate, GST and warehouse\tPosted\nCN-26-00001\tCREDIT\t15 Dec 2026\tPrecision Tool Room Services\tJOBWORK\tJW-26-00001\t4\t₹88.00\tRejected pieces on jobwork JW-26-00001\tPosted"
+      },
+      "after": {
+        "url": "[local-training-server]/expenses",
+        "heading": "Expenses",
+        "text": "Expenses\n\nUTech-style expense register with a balanced GL posting behind every entry · total ₹85,709.00\n\nNew Expense\nExport CSV\nNUMBER\tDATE\tCATEGORY\tDESCRIPTION\tPARTY\tAMOUNT (INCL. TAX)\tMODE\tREFERENCE\nEXP-26-00006\t18 Dec 2026\tUtility\tMSEB electricity bill Dec 2026\t-\t₹48,000.00\tBANK\tMSEB-G6AM\nEXP-26-00005\t15 Dec 2026\tTax\tProfessional tax + PF admin charges\t-\t₹6,200.00\tBANK\t-\nEXP-26-00004\t12 Dec 2026\tOffice\tPrinter toner + stationery restock\t-\t₹1,450.00\tUPI\t-\nEXP-26-00003\t07 Dec 2026\tTravel\tSite visit — customer inspection at Vikrant Pumps\t-\t₹2,860.00\tBANK\t-\nEXP-26-00002\t30 Nov 2026\tMaterial\tCutting wheels & coolant drums (monthly store)\t-\t₹5,133.00\tCASH\t-\nEXP-26-00001\t24 Nov 2026\tUtility\tCompressor power unit 3 phase billing\t-\t₹22,066.00\tBANK\t-"
+      }
+    },
+    {
+      "id": "journal",
+      "module": "Journals",
+      "title": "Manual journal, balanced and posted",
+      "ok": true,
+      "seconds": 4.666,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/journals",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/journals/48/post",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/journals/new",
+        "/journals/48"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/expenses",
+        "heading": "Expenses",
+        "text": "Expenses\n\nUTech-style expense register with a balanced GL posting behind every entry · total ₹85,709.00\n\nNew Expense\nExport CSV\nNUMBER\tDATE\tCATEGORY\tDESCRIPTION\tPARTY\tAMOUNT (INCL. TAX)\tMODE\tREFERENCE\nEXP-26-00006\t18 Dec 2026\tUtility\tMSEB electricity bill Dec 2026\t-\t₹48,000.00\tBANK\tMSEB-G6AM\nEXP-26-00005\t15 Dec 2026\tTax\tProfessional tax + PF admin charges\t-\t₹6,200.00\tBANK\t-\nEXP-26-00004\t12 Dec 2026\tOffice\tPrinter toner + stationery restock\t-\t₹1,450.00\tUPI\t-\nEXP-26-00003\t07 Dec 2026\tTravel\tSite visit — customer inspection at Vikrant Pumps\t-\t₹2,860.00\tBANK\t-\nEXP-26-00002\t30 Nov 2026\tMaterial\tCutting wheels & coolant drums (monthly store)\t-\t₹5,133.00\tCASH\t-\nEXP-26-00001\t24 Nov 2026\tUtility\tCompressor power unit 3 phase billing\t-\t₹22,066.00\tBANK\t-"
+      },
+      "after": {
+        "url": "[local-training-server]/journals/48",
+        "heading": "Journal JE-26-00048",
+        "text": "Journal JE-26-00048\n\nBank charges for December\n\n← Back\nSTATUS\nPosted\nDATE\n18 Dec 2026\nBALANCE CHECK\nBALANCED\nACCOUNT\tDEBIT\tCREDIT\tNOTES\n5700 · Miscellaneous Expenses\t₹1,180.00\t-\tNEFT/RTGS charges for December\n1200 · Bank — HDFC A/C 5021\t-\t₹1,180.00\tDebited by HDFC bank\nSubtotal\n₹1,180.00\nTotal credits\n₹1,180.00\nTotal\n₹1,180.00"
+      }
+    },
+    {
+      "id": "reports",
+      "module": "Reports",
+      "title": "Trial balance, P&L, ledgers, aging",
+      "ok": true,
+      "seconds": 7.304,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/reports/trial-balance",
+        "/reports/pnl",
+        "/reports/general-ledger",
+        "/reports/party-ledger",
+        "/reports/receivables-aging"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/journals/48",
+        "heading": "Journal JE-26-00048",
+        "text": "Journal JE-26-00048\n\nBank charges for December\n\n← Back\nSTATUS\nPosted\nDATE\n18 Dec 2026\nBALANCE CHECK\nBALANCED\nACCOUNT\tDEBIT\tCREDIT\tNOTES\n5700 · Miscellaneous Expenses\t₹1,180.00\t-\tNEFT/RTGS charges for December\n1200 · Bank — HDFC A/C 5021\t-\t₹1,180.00\tDebited by HDFC bank\nSubtotal\n₹1,180.00\nTotal credits\n₹1,180.00\nTotal\n₹1,180.00"
+      },
+      "after": {
+        "url": "[local-training-server]/reports/trial-balance",
+        "heading": "Trial Balance",
+        "text": "Trial Balance\n\nMovement of every account across posted journals — Dr must equal Cr\n\nBalanced\nCODE\tACCOUNT\tTYPE\tDEBIT\tCREDIT\tCLOSING (DR − CR)\n1005\tCash in Hand\tASSET\t₹50,000.00\t₹5,133.00\t₹44,867.00\n1100\tSundry Debtors\tASSET\t₹10,91,323.00\t₹8,49,248.50\t₹2,42,074.50\n1200\tBank — HDFC A/C 5021\tASSET\t₹32,83,731.50\t₹7,63,356.00\t₹25,20,375.50\n1300\tStock in Hand\tASSET\t₹2,45,550.00\t₹2,950.00\t₹2,42,600.00\n1305\tInput GST Credit\tASSET\t₹25,749.00\t-\t₹25,749.00\n2100\tSundry Creditors\tLIABILITY\t₹1,41,688.00\t₹1,41,600.00\t₹88.00\n2110\tGRN Clearing (Unbilled Purchases)\tLIABILITY\t₹1,22,950.00\t₹2,45,550.00\t₹-1,22,600.00\n2210\tOutput CGST Payable\tLIABILITY\t₹850.50\t₹73,129.50\t₹-72,279.00\n2220\tOutput SGST Payable\tLIABILITY\t₹850.50\t₹73,129.50\t₹-72,279.00\n2230\tOutput IGST Payable\tLIABILITY\t-\t₹20,214.00\t₹-20,214.00\n3100\tShare Capital\tEQUITY\t-\t₹25,00,000.00\t₹-25,00,000.00\n4100\tSales — Forged Goods\tINCOME\t₹13,816.00\t₹9,24,850.00\t₹-9,11,034.00\n5100\tPurchases — Raw Material\tEXPENSE\t₹4,350.00\t-\t₹4,350.00\n5110\tJobwork Charges\tEXPENSE\t-\t₹88.00\t₹-88.00\n5200\tSalaries & Wages\tEXPENSE\t₹4,55,000.00\t-\t₹4,55,000.00\n5300\tRent\tEXPENSE\t₹85,000.00\t-\t₹85,000.00\n5400\tElectricity & Fuel\tEXPENSE\t₹66,700.00\t-\t₹66,700.00\n5500\tTravelling & Conveyance\tEXPENSE\t₹2,860.00\t-\t₹2,860.00\n5600\tOffice & Administrative\tEXPENSE\t₹1,450.00\t-\t₹1,450.00\n5700\tMiscellaneous Expenses\tEXPENSE\t₹1,180.00\t-\t₹1,180.00\n5900\tTaxes & Statutory\tEXPENSE\t₹6,200.00\t-\t₹6,200.00\nTotal\t₹55,99,248.50\t₹55,99,248.50\t₹0.00"
+      }
+    },
+    {
+      "id": "gst",
+      "module": "GST Returns",
+      "title": "GSTR-1 / 3B and Tally exports",
+      "ok": true,
+      "seconds": 1.832,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-3b",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/gst-returns"
+      ],
+      "downloads": [
+        {
+          "suggestedFilename": "gstr1-2026-12.json"
+        }
+      ],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/reports/trial-balance",
+        "heading": "Trial Balance",
+        "text": "Trial Balance\n\nMovement of every account across posted journals — Dr must equal Cr\n\nBalanced\nCODE\tACCOUNT\tTYPE\tDEBIT\tCREDIT\tCLOSING (DR − CR)\n1005\tCash in Hand\tASSET\t₹50,000.00\t₹5,133.00\t₹44,867.00\n1100\tSundry Debtors\tASSET\t₹10,91,323.00\t₹8,49,248.50\t₹2,42,074.50\n1200\tBank — HDFC A/C 5021\tASSET\t₹32,83,731.50\t₹7,63,356.00\t₹25,20,375.50\n1300\tStock in Hand\tASSET\t₹2,45,550.00\t₹2,950.00\t₹2,42,600.00\n1305\tInput GST Credit\tASSET\t₹25,749.00\t-\t₹25,749.00\n2100\tSundry Creditors\tLIABILITY\t₹1,41,688.00\t₹1,41,600.00\t₹88.00\n2110\tGRN Clearing (Unbilled Purchases)\tLIABILITY\t₹1,22,950.00\t₹2,45,550.00\t₹-1,22,600.00\n2210\tOutput CGST Payable\tLIABILITY\t₹850.50\t₹73,129.50\t₹-72,279.00\n2220\tOutput SGST Payable\tLIABILITY\t₹850.50\t₹73,129.50\t₹-72,279.00\n2230\tOutput IGST Payable\tLIABILITY\t-\t₹20,214.00\t₹-20,214.00\n3100\tShare Capital\tEQUITY\t-\t₹25,00,000.00\t₹-25,00,000.00\n4100\tSales — Forged Goods\tINCOME\t₹13,816.00\t₹9,24,850.00\t₹-9,11,034.00\n5100\tPurchases — Raw Material\tEXPENSE\t₹4,350.00\t-\t₹4,350.00\n5110\tJobwork Charges\tEXPENSE\t-\t₹88.00\t₹-88.00\n5200\tSalaries & Wages\tEXPENSE\t₹4,55,000.00\t-\t₹4,55,000.00\n5300\tRent\tEXPENSE\t₹85,000.00\t-\t₹85,000.00\n5400\tElectricity & Fuel\tEXPENSE\t₹66,700.00\t-\t₹66,700.00\n5500\tTravelling & Conveyance\tEXPENSE\t₹2,860.00\t-\t₹2,860.00\n5600\tOffice & Administrative\tEXPENSE\t₹1,450.00\t-\t₹1,450.00\n5700\tMiscellaneous Expenses\tEXPENSE\t₹1,180.00\t-\t₹1,180.00\n5900\tTaxes & Statutory\tEXPENSE\t₹6,200.00\t-\t₹6,200.00\nTotal\t₹55,99,248.50\t₹55,99,248.50\t₹0.00"
+      },
+      "after": {
+        "url": "[local-training-server]/gst-returns",
+        "heading": "GST Returns & Exports",
+        "text": "GST Returns & Exports\n\nGSTR-1 / GSTR-3B draft files, e-invoice JSON and Tally XML masters+vouchers — for review and manual upload; nothing here files a return\n\nReturn period\nRebuild\nDownload GSTR-1 JSON\nDownload GSTR-3B JSON\nINVOICES IN PERIOD\n5\nTAXABLE VALUE\n₹ 3,13,300.00\nCGST + SGST\n₹ 56,394.00\nIGST\n₹ 0.00\nCREDIT NOTES NETTED (3B)\n₹ 8,732.00\nB2B — registered buyers (5)\nBUYER GSTIN\tINVOICES\tVALUE\n27AAFCD7789E1ZW\tINV-26-00005\t68,440.00\n27AABCS1122D1ZY\tINV-26-00008\t1,67,560.00\n27AACFN8890H1ZV\tINV-26-00013\t29,264.00\n27AADCV2233L1Z9\tINV-26-00015\t17,110.00\n27AAKCS4821M1Z3\tINV-26-00016\t87,320.00\nHSN summary\nHSN\tUQC\tQTY\tTAXABLE\tCGST\tSGST\tIGST\n7307\tPCS\t148\t2,24,800.00\t20,232.00\t20,232.00\t0.00\n8483\tPCS\t10\t14,500.00\t1,305.00\t1,305.00\t0.00\n84819090\tPCS\t40\t74,000.00\t6,660.00\t6,660.00\t0.00\nGSTR-3B worksheet · 122026\nOutward taxable value (net of credit notes)\n₹ 3,04,568.00\nCGST\n₹ 28,197.00\nSGST\n₹ 28,197.00\nIGST\n₹ 0.00\n\nDraft worksheet only: only customer outward credit notes are netted. Input tax credit, tax adjustments on credit notes, reverse charge, interest, and prior-period adjustments must be verified by an accountant before filing.\n\nTally XML exports\n\nDownload XML for manual import, or push directly to Tally over your private LAN. Required ledgers (Sales Account, Output CGST/SGST/IGST, Round Off) must already exist in the Tally company.\n\nDownload parties XML\nPush parties to Tally\nDownload items XML\nPush items to Tally\nFrom\nTo\nDownload vouchers XML\nPush vouchers to Tally\n\nDirect push requires Tally’s HTTP server enabled on port 9000 and TALLY_ENDPOINT set on the ERP server to a private LAN address. Only Admin/Manager can push. Always confirm imports in Tally before retrying; XML is also available for manual import."
+      }
+    },
+    {
+      "id": "lead",
+      "module": "Leads",
+      "title": "New lead",
+      "ok": true,
+      "seconds": 2.484,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/leads",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/leads/new",
+        "/leads"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/gst-returns",
+        "heading": "GST Returns & Exports",
+        "text": "GST Returns & Exports\n\nGSTR-1 / GSTR-3B draft files, e-invoice JSON and Tally XML masters+vouchers — for review and manual upload; nothing here files a return\n\nReturn period\nRebuild\nDownload GSTR-1 JSON\nDownload GSTR-3B JSON\nINVOICES IN PERIOD\n5\nTAXABLE VALUE\n₹ 3,13,300.00\nCGST + SGST\n₹ 56,394.00\nIGST\n₹ 0.00\nCREDIT NOTES NETTED (3B)\n₹ 8,732.00\nB2B — registered buyers (5)\nBUYER GSTIN\tINVOICES\tVALUE\n27AAFCD7789E1ZW\tINV-26-00005\t68,440.00\n27AABCS1122D1ZY\tINV-26-00008\t1,67,560.00\n27AACFN8890H1ZV\tINV-26-00013\t29,264.00\n27AADCV2233L1Z9\tINV-26-00015\t17,110.00\n27AAKCS4821M1Z3\tINV-26-00016\t87,320.00\nHSN summary\nHSN\tUQC\tQTY\tTAXABLE\tCGST\tSGST\tIGST\n7307\tPCS\t148\t2,24,800.00\t20,232.00\t20,232.00\t0.00\n8483\tPCS\t10\t14,500.00\t1,305.00\t1,305.00\t0.00\n84819090\tPCS\t40\t74,000.00\t6,660.00\t6,660.00\t0.00\nGSTR-3B worksheet · 122026\nOutward taxable value (net of credit notes)\n₹ 3,04,568.00\nCGST\n₹ 28,197.00\nSGST\n₹ 28,197.00\nIGST\n₹ 0.00\n\nDraft worksheet only: only customer outward credit notes are netted. Input tax credit, tax adjustments on credit notes, reverse charge, interest, and prior-period adjustments must be verified by an accountant before filing.\n\nTally XML exports\n\nDownload XML for manual import, or push directly to Tally over your private LAN. Required ledgers (Sales Account, Output CGST/SGST/IGST, Round Off) must already exist in the Tally company.\n\nDownload parties XML\nPush parties to Tally\nDownload items XML\nPush items to Tally\nFrom\nTo\nDownload vouchers XML\nPush vouchers to Tally\n\nDirect push requires Tally’s HTTP server enabled on port 9000 and TALLY_ENDPOINT set on the ERP server to a private LAN address. Only Admin/Manager can push. Always confirm imports in Tally before retrying; XML is also available for manual import."
+      },
+      "after": {
+        "url": "[local-training-server]/leads",
+        "heading": "Leads",
+        "text": "Leads\n\nCRM pipeline — NEW → CONTACTED → QUALIFIED → PROPOSAL → WON/LOST\n\nNew Lead\nExport CSV\nLEAD\tCOMPANY\tSOURCE\tVALUE\tCREATED\tSTATUS\nPradeep Kulkarni\tKolhapur Pumps G6AM\tEXHIBITION\t₹4,50,000.00\t18 Dec 2026\tNew\nGirish Nair\tPrecision Auto Components\tREFERRAL\t₹14,50,000.00\t18 Dec 2026\tWon\nFarhan Ali\tRajkot Engineering Works\tCOLD_CALL\t₹3,00,000.00\t18 Dec 2026\tLost\nSameer Joshi\tShakti Gearboxes India\tWEBSITE\t₹21,00,000.00\t18 Dec 2026\tProposal\nVikas Chaudhari\tAurangabad Auto Ancillaries\tEXHIBITION\t₹17,50,000.00\t18 Dec 2026\tQualified\nAmit Verma\tHyderabad Pumps Co\tREFERRAL\t₹9,80,000.00\t18 Dec 2026\tContacted\nRekha Iyer\tTamil Nadu Agro Machinery\tCOLD_CALL\t₹4,30,000.00\t18 Dec 2026\tNew\nNilesh Kulkarni\tDeccan Thermal Systems\tWEBSITE\t₹5,60,000.00\t18 Dec 2026\tProposal\nPratik Shah\tGujarat Forge Works\tEXHIBITION\t₹24,00,000.00\t18 Dec 2026\tQualified\nDr. Ashwin Rao\tKarnataka Machine Tools\tREFERRAL\t₹12,00,000.00\t18 Dec 2026\tContacted\nSanjay Mehta\tMumbai Port Fabricators\tWEBSITE\t₹8,50,000.00\t18 Dec 2026\tNew\n3\nNEW\n2\nCONTACTED\n2\nQUALIFIED\n2\nPROPOSAL\n1\nWON\n1\nLOST"
+      }
+    },
+    {
+      "id": "employee",
+      "module": "Employees",
+      "title": "New employee",
+      "ok": true,
+      "seconds": 3.017,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/employees",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/employees/new",
+        "/employees"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/leads",
+        "heading": "Leads",
+        "text": "Leads\n\nCRM pipeline — NEW → CONTACTED → QUALIFIED → PROPOSAL → WON/LOST\n\nNew Lead\nExport CSV\nLEAD\tCOMPANY\tSOURCE\tVALUE\tCREATED\tSTATUS\nPradeep Kulkarni\tKolhapur Pumps G6AM\tEXHIBITION\t₹4,50,000.00\t18 Dec 2026\tNew\nGirish Nair\tPrecision Auto Components\tREFERRAL\t₹14,50,000.00\t18 Dec 2026\tWon\nFarhan Ali\tRajkot Engineering Works\tCOLD_CALL\t₹3,00,000.00\t18 Dec 2026\tLost\nSameer Joshi\tShakti Gearboxes India\tWEBSITE\t₹21,00,000.00\t18 Dec 2026\tProposal\nVikas Chaudhari\tAurangabad Auto Ancillaries\tEXHIBITION\t₹17,50,000.00\t18 Dec 2026\tQualified\nAmit Verma\tHyderabad Pumps Co\tREFERRAL\t₹9,80,000.00\t18 Dec 2026\tContacted\nRekha Iyer\tTamil Nadu Agro Machinery\tCOLD_CALL\t₹4,30,000.00\t18 Dec 2026\tNew\nNilesh Kulkarni\tDeccan Thermal Systems\tWEBSITE\t₹5,60,000.00\t18 Dec 2026\tProposal\nPratik Shah\tGujarat Forge Works\tEXHIBITION\t₹24,00,000.00\t18 Dec 2026\tQualified\nDr. Ashwin Rao\tKarnataka Machine Tools\tREFERRAL\t₹12,00,000.00\t18 Dec 2026\tContacted\nSanjay Mehta\tMumbai Port Fabricators\tWEBSITE\t₹8,50,000.00\t18 Dec 2026\tNew\n3\nNEW\n2\nCONTACTED\n2\nQUALIFIED\n2\nPROPOSAL\n1\nWON\n1\nLOST"
+      },
+      "after": {
+        "url": "[local-training-server]/employees",
+        "heading": "Employees",
+        "text": "Employees\n\nWorkforce master\n\nNew Employee\nExport CSV\nCODE\tNAME\tDEPARTMENT\tDESIGNATION\tJOINED\tPHONE\tSTATUS\nEMP-009\tAnita Deshmukh\tAccounts\tAccounts Executive\t01 Apr 2023\t+91 9822000109\tActive\nEMP-003\tDattatray Salunkhe\tProduction\tMachine Operator\t01 Apr 2023\t+91 9822000103\tActive\nEMP-004\tKiran More\tProduction\tGrinding Specialist\t01 Apr 2023\t+91 9822000104\tActive\nEMP-010\tMahesh Forge\tManagement\tProprietor\t01 Apr 2023\t+91 9822000110\tActive\nEMP-006\tMeera Joshi\tOperations\tProduction Manager\t01 Apr 2023\t+91 9822000106\tActive\nEMP-008\tPrakash Kamble\tStores\tStore Keeper\t01 Apr 2023\t+91 9822000108\tActive\nEMP-002\tRahul Patil\tQuality\tQC Inspector\t01 Apr 2023\t+91 9822000102\tActive\nEMP-007\tRiyaz Shaikh\tProduction\tHeat Treatment Operator\t01 Apr 2023\t+91 9822000107\tActive\nEMP-001\tSunil Pawar\tProduction\tSenior Machine Operator\t01 Apr 2023\t+91 9822000101\tActive\nEMP-G6AM\tSwati Jagtap G6AM\tQuality\tQC Engineer\t18 Dec 2026\t9922011223\tActive\nEMP-005\tVaibhav Jadhav\tProduction\tMachine Operator\t01 Apr 2023\t+91 9822000105\tActive"
+      }
+    },
+    {
+      "id": "leave",
+      "module": "Leaves",
+      "title": "Leave request and approval",
+      "ok": true,
+      "seconds": 5.689,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/leaves",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/leaves/9/approve",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/leaves/new",
+        "/leaves"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/employees",
+        "heading": "Employees",
+        "text": "Employees\n\nWorkforce master\n\nNew Employee\nExport CSV\nCODE\tNAME\tDEPARTMENT\tDESIGNATION\tJOINED\tPHONE\tSTATUS\nEMP-009\tAnita Deshmukh\tAccounts\tAccounts Executive\t01 Apr 2023\t+91 9822000109\tActive\nEMP-003\tDattatray Salunkhe\tProduction\tMachine Operator\t01 Apr 2023\t+91 9822000103\tActive\nEMP-004\tKiran More\tProduction\tGrinding Specialist\t01 Apr 2023\t+91 9822000104\tActive\nEMP-010\tMahesh Forge\tManagement\tProprietor\t01 Apr 2023\t+91 9822000110\tActive\nEMP-006\tMeera Joshi\tOperations\tProduction Manager\t01 Apr 2023\t+91 9822000106\tActive\nEMP-008\tPrakash Kamble\tStores\tStore Keeper\t01 Apr 2023\t+91 9822000108\tActive\nEMP-002\tRahul Patil\tQuality\tQC Inspector\t01 Apr 2023\t+91 9822000102\tActive\nEMP-007\tRiyaz Shaikh\tProduction\tHeat Treatment Operator\t01 Apr 2023\t+91 9822000107\tActive\nEMP-001\tSunil Pawar\tProduction\tSenior Machine Operator\t01 Apr 2023\t+91 9822000101\tActive\nEMP-G6AM\tSwati Jagtap G6AM\tQuality\tQC Engineer\t18 Dec 2026\t9922011223\tActive\nEMP-005\tVaibhav Jadhav\tProduction\tMachine Operator\t01 Apr 2023\t+91 9822000105\tActive"
+      },
+      "after": {
+        "url": "[local-training-server]/leaves",
+        "heading": "Leave Requests",
+        "text": "Leave Requests\n\nApprove or reject (Admin and Manager roles)\n\nNew Leave Request\nExport CSV\nEMPLOYEE\tDEPARTMENT\tFROM\tTO\tREASON\tSTATUS\nSwati Jagtap G6AM\tQuality\t28 Dec 2026\t29 Dec 2026\tFamily function\tApproved\nPrakash Kamble\tStores\t08 Nov 2026\t09 Nov 2026\tSick leave\tApproved\nRiyaz Shaikh\tProduction\t30 Dec 2026\t31 Dec 2026\tNikah ceremony\tPending\nMeera Joshi\tOperations\t24 Dec 2026\t25 Dec 2026\tHoliday travel\tApproved\nVaibhav Jadhav\tProduction\t20 Nov 2026\t21 Nov 2026\tPersonal\tRejected\nKiran More\tProduction\t28 Dec 2026\t30 Dec 2026\tYear-end leave\tPending\nDattatray Salunkhe\tProduction\t14 Nov 2026\t15 Nov 2026\tVillage visit\tApproved\nRahul Patil\tQuality\t18 Dec 2026\t19 Dec 2026\tMedical\tApproved\nSunil Pawar\tProduction\t22 Dec 2026\t24 Dec 2026\tFamily function\tPending\nRiyaz Shaikh · Nikah ceremony\nApprove\nReject\nKiran More · Year-end leave\nApprove\nReject\nSunil Pawar · Family function\nApprove\nReject"
+      }
+    },
+    {
+      "id": "purchase-return",
+      "module": "Purchase Returns",
+      "title": "Return 20 kg to the supplier",
+      "ok": true,
+      "seconds": 3.291,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/purchase-returns",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/purchase-returns/2/process",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/purchase-returns/new",
+        "/purchase-returns/2"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/leaves",
+        "heading": "Leave Requests",
+        "text": "Leave Requests\n\nApprove or reject (Admin and Manager roles)\n\nNew Leave Request\nExport CSV\nEMPLOYEE\tDEPARTMENT\tFROM\tTO\tREASON\tSTATUS\nSwati Jagtap G6AM\tQuality\t28 Dec 2026\t29 Dec 2026\tFamily function\tApproved\nPrakash Kamble\tStores\t08 Nov 2026\t09 Nov 2026\tSick leave\tApproved\nRiyaz Shaikh\tProduction\t30 Dec 2026\t31 Dec 2026\tNikah ceremony\tPending\nMeera Joshi\tOperations\t24 Dec 2026\t25 Dec 2026\tHoliday travel\tApproved\nVaibhav Jadhav\tProduction\t20 Nov 2026\t21 Nov 2026\tPersonal\tRejected\nKiran More\tProduction\t28 Dec 2026\t30 Dec 2026\tYear-end leave\tPending\nDattatray Salunkhe\tProduction\t14 Nov 2026\t15 Nov 2026\tVillage visit\tApproved\nRahul Patil\tQuality\t18 Dec 2026\t19 Dec 2026\tMedical\tApproved\nSunil Pawar\tProduction\t22 Dec 2026\t24 Dec 2026\tFamily function\tPending\nRiyaz Shaikh · Nikah ceremony\nApprove\nReject\nKiran More · Year-end leave\nApprove\nReject\nSunil Pawar · Family function\nApprove\nReject"
+      },
+      "after": {
+        "url": "[local-training-server]/purchase-returns/2",
+        "heading": "Purchase Return PR-26-00002",
+        "text": "Purchase Return PR-26-00002\n\nSupplier: Deccan Metals G6AM\n\n← Back\nSTATUS\nProcessed\nDATE\n18 Dec 2026\nAGAINST GRN\nGRN-26-00008\nVENDOR BILL\nVB-26-00003\nNOTES\nTraining return with source-derived rate, GST and warehouse\nLINKED SUPPLIER CREDIT NOTE\nCN-26-00004\nITEM\tGRN LINE\tWAREHOUSE\tQTY\tRATE\tGST\tAMOUNT\nSS304 Round Bar 40mm G6AM\t10\tRaw Material Store\t20\t₹240.00\t18%\t₹4,800.00\nSubtotal\n₹4,800.00\nIGST\n₹864.00\nTotal\n₹5,664.00"
+      }
+    },
+    {
+      "id": "suggestions",
+      "module": "Purchase Suggestions",
+      "title": "Reorder suggestions to a draft PO",
+      "ok": true,
+      "seconds": 1.323,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/purchase-suggestions"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/purchase-returns/2",
+        "heading": "Purchase Return PR-26-00002",
+        "text": "Purchase Return PR-26-00002\n\nSupplier: Deccan Metals G6AM\n\n← Back\nSTATUS\nProcessed\nDATE\n18 Dec 2026\nAGAINST GRN\nGRN-26-00008\nVENDOR BILL\nVB-26-00003\nNOTES\nTraining return with source-derived rate, GST and warehouse\nLINKED SUPPLIER CREDIT NOTE\nCN-26-00004\nITEM\tGRN LINE\tWAREHOUSE\tQTY\tRATE\tGST\tAMOUNT\nSS304 Round Bar 40mm G6AM\t10\tRaw Material Store\t20\t₹240.00\t18%\t₹4,800.00\nSubtotal\n₹4,800.00\nIGST\n₹864.00\nTotal\n₹5,664.00"
+      },
+      "after": {
+        "url": "[local-training-server]/purchase-suggestions",
+        "heading": "Purchase Suggestions",
+        "text": "Purchase Suggestions\n\nItems at or below their minimum stock, with the last purchase rate and vendor — tick and raise one draft PO per vendor\n\n\tITEM\tSTOCK\tMIN\tSUGGESTED QTY\tLAST RATE\tLAST VENDOR\nNothing to reorder — every stocked item is above its minimum level."
+      }
+    },
+    {
+      "id": "hsn",
+      "module": "HSN Approvals",
+      "title": "HSN approval queue",
+      "ok": true,
+      "seconds": 1.32,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/hsn-approvals"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/purchase-suggestions",
+        "heading": "Purchase Suggestions",
+        "text": "Purchase Suggestions\n\nItems at or below their minimum stock, with the last purchase rate and vendor — tick and raise one draft PO per vendor\n\n\tITEM\tSTOCK\tMIN\tSUGGESTED QTY\tLAST RATE\tLAST VENDOR\nNothing to reorder — every stocked item is above its minimum level."
+      },
+      "after": {
+        "url": "[local-training-server]/hsn-approvals",
+        "heading": "HSN Approvals",
+        "text": "HSN Approvals\n\nItems whose HSN code was not known at creation — authorized users may propose the code from the dropdown, and only the Admin or a user granted HSN approval access (Users screen) can approve it onto the item. The reminder notification fires one week after the item was created, then weekly until closed\n\nITEM\tURGENCY\tSTATUS\tPROPOSED BY\tOPENED\tREMINDER DUE\tSEND HSN (DROPDOWN)\t\nFG-SPROCKET-EN9\nSprocket Blank EN9 32T\n\tURGENT ⇄\tpending\t—\t7/12/2026\treminder firing now (weekly until closed)\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose\n\nFG-COUPLING-DN50\nMachined Coupling DN50 EN9\n\toptional ⇄\tpending\t—\t9/12/2026\treminder firing now (weekly until closed)\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose\n\nFG-BRACKET-QT\nQuenched & Tempered Bracket\n\toptional ⇄\tawaiting approval\t—\nproposed 732619\n\t13/12/2026\t20/12/2026 · in 2d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose\n\nCON-DRAWING-INK\nDrawing Ink (blueprint)\n\toptional ⇄\tpending\t—\t18/12/2026\t25/12/2026 · in 7d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose"
+      }
+    },
+    {
+      "id": "back-orders",
+      "module": "Back Orders",
+      "title": "Back orders list",
+      "ok": true,
+      "seconds": 1.305,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/back-orders"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/hsn-approvals",
+        "heading": "HSN Approvals",
+        "text": "HSN Approvals\n\nItems whose HSN code was not known at creation — authorized users may propose the code from the dropdown, and only the Admin or a user granted HSN approval access (Users screen) can approve it onto the item. The reminder notification fires one week after the item was created, then weekly until closed\n\nITEM\tURGENCY\tSTATUS\tPROPOSED BY\tOPENED\tREMINDER DUE\tSEND HSN (DROPDOWN)\t\nFG-SPROCKET-EN9\nSprocket Blank EN9 32T\n\tURGENT ⇄\tpending\t—\t7/12/2026\treminder firing now (weekly until closed)\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose\n\nFG-COUPLING-DN50\nMachined Coupling DN50 EN9\n\toptional ⇄\tpending\t—\t9/12/2026\treminder firing now (weekly until closed)\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose\n\nFG-BRACKET-QT\nQuenched & Tempered Bracket\n\toptional ⇄\tawaiting approval\t—\nproposed 732619\n\t13/12/2026\t20/12/2026 · in 2d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose\n\nCON-DRAWING-INK\nDrawing Ink (blueprint)\n\toptional ⇄\tpending\t—\t18/12/2026\t25/12/2026 · in 7d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose"
+      },
+      "after": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nNo records yet.\nNo back orders — every sales order line has shipped complete."
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

@@ -1,0 +1,458 @@
+{
+  "roles": [
+    "ADMIN",
+    "MANAGER",
+    "STAFF",
+    "PROJECT_ENGINEER",
+    "DEPARTMENT_HEAD",
+    "OPERATOR",
+    "VENDOR"
+  ],
+  "modules": {
+    "dashboard": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "read",
+      "VENDOR": "read"
+    },
+    "vendor-portal": {
+      "VENDOR": "read"
+    },
+    "vendor-work-orders": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "write",
+      "DEPARTMENT_HEAD": "write"
+    },
+    "vendor-rejections": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "VENDOR": "read"
+    },
+    "my-work": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "read"
+    },
+    "my-projects": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "none",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "department": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "none",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "approvals": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "none",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "hsn-approvals": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "parties": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "quotations": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "write",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "sales-orders": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "invoices": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "dispatch": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "sales-returns": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "purchase-orders": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "grn": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "purchase-returns": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "vendor-bills": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "credit-notes": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "none",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "items": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "read"
+    },
+    "warehouses": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "stock": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "stock-entries": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "issue-slips": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "read"
+    },
+    "customer-material": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "write",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "back-orders": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "accounts": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "journals": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "payments": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "expenses": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "reports": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "boms": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "write",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "jobcards": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "write",
+      "DEPARTMENT_HEAD": "write",
+      "OPERATOR": "read"
+    },
+    "production": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "write",
+      "DEPARTMENT_HEAD": "write",
+      "OPERATOR": "read"
+    },
+    "quality": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "write",
+      "DEPARTMENT_HEAD": "write",
+      "OPERATOR": "write"
+    },
+    "jobwork": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "none",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "jobwork-transactions": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "scheduling": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "read"
+    },
+    "machines": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "processes": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "projects": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "analytics": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "analytics-sales": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "analytics-inventory": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "analytics-production": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "employees": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "departments": {
+      "ADMIN": "write",
+      "MANAGER": "read",
+      "STAFF": "none",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "leaves": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "leads": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "jobcardFlow": {
+      "ADMIN": "write",
+      "MANAGER": "write",
+      "STAFF": "write",
+      "PROJECT_ENGINEER": "write",
+      "DEPARTMENT_HEAD": "write",
+      "OPERATOR": "write"
+    },
+    "users": {
+      "ADMIN": "write",
+      "MANAGER": "read",
+      "STAFF": "none",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "none"
+    },
+    "settings": {
+      "ADMIN": "write",
+      "MANAGER": "read",
+      "STAFF": "none",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "numbering": {
+      "ADMIN": "write",
+      "MANAGER": "read",
+      "STAFF": "none",
+      "PROJECT_ENGINEER": "none",
+      "DEPARTMENT_HEAD": "none",
+      "OPERATOR": "none"
+    },
+    "notifications": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "read",
+      "VENDOR": "read"
+    },
+    "tools": {
+      "ADMIN": "read",
+      "MANAGER": "read",
+      "STAFF": "read",
+      "PROJECT_ENGINEER": "read",
+      "DEPARTMENT_HEAD": "read",
+      "OPERATOR": "read"
+    }
+  },
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

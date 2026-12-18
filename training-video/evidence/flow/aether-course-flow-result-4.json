@@ -1,0 +1,253 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:25:12.180Z",
+  "finishedAt": "2026-12-18T18:25:37.929Z",
+  "dbBefore": "f50db20f79360dbfab388f3dad6e06139239ccadbfd359048e6b6b1cbe423e8a",
+  "dbAfter": "4df65a3c8ca2d2f1197c47b77f0e4edc840c3aa4ffe859d05839ab4f06a722c3",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "quotation",
+    "quotation-convert",
+    "so-confirm",
+    "invoice",
+    "dispatch",
+    "payment"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "quotation",
+      "module": "Quotations",
+      "title": "Quotation to the customer",
+      "ok": true,
+      "seconds": 5.132,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/quotations",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobwork/4",
+        "/quotations/new",
+        "/quotations/7"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork/4",
+        "heading": "Jobwork Challan JW-26-00004",
+        "text": "Jobwork Challan JW-26-00004\n\nSupplier: Deccan Metals G6AM · legacy challan: good quantity alone enters available stock\n\nSTATUS\nReceived\nISSUED\n18 Dec 2026\nSTORE\nFinished Goods Store\nEXPECTED BACK\n22 Dec 2026\nDRAWING REF\nDRG-VB40-G6AM\nGSTIN\n24AAHFD7712Q1ZK\nMSEB NO.\n-\nPENDING RETURN TOTAL\n0\n\nElectroless nickel plating, 25 micron\n\nVendor balance — sent / used / back\nITEM\tSENT\tUSED AT VENDOR\tGOOD BACK\tREJECTED\tREJECTED RETURNED (SUBSET; QUARANTINE)\tREJECTED LOCATION\tPENDING RETURN\tRATE\nFG-VALVE-G6AM\nBall Valve Body DN40 G6AM\n\t10\t0\t10\t0\t0\t-\t0\t₹85.00\n\nPending = sent − used − good − total rejected. Rejected returned is a subset of rejected and stays in quarantine; it never creates available stock. Example: 100 sent, 60 used, 30 good, 4 rejected → 6 unaccounted.\n\nVendor calculation sheets & drawings\n0\nUpload calculation\n\nNo vendor calculation or drawing uploaded for this challan yet."
+      },
+      "after": {
+        "url": "[local-training-server]/quotations/7",
+        "heading": "Quotation QTN-26-00007",
+        "text": "Quotation QTN-26-00007\n\nCustomer: Sahyadri Valves G6AM\n\n🖨 Print\nConvert to Sales Order\n← Back\nSTATUS\nSent\nDATE\n18 Dec 2026\nVALID TILL\n02 Jan 2027\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nCONVERTED TO\n-\nITEM\tDESCRIPTION\tQTY\tRATE\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t₹1,850.00\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\n\nPrices ex-works Pune, delivery 2 weeks"
+      }
+    },
+    {
+      "id": "quotation-convert",
+      "module": "Quotations",
+      "title": "Convert quotation to sales order",
+      "ok": true,
+      "seconds": 2.762,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/quotations/7/convert",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/quotations/7",
+        "/sales-orders/11"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/quotations/7",
+        "heading": "Quotation QTN-26-00007",
+        "text": "Quotation QTN-26-00007\n\nCustomer: Sahyadri Valves G6AM\n\n🖨 Print\nConvert to Sales Order\n← Back\nSTATUS\nSent\nDATE\n18 Dec 2026\nVALID TILL\n02 Jan 2027\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nCONVERTED TO\n-\nITEM\tDESCRIPTION\tQTY\tRATE\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t₹1,850.00\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\n\nPrices ex-works Pune, delivery 2 weeks"
+      },
+      "after": {
+        "url": "[local-training-server]/sales-orders/11",
+        "heading": "Sales Order SO-26-00011",
+        "text": "Sales Order SO-26-00011\n\nCustomer: Sahyadri Valves G6AM\n\nStart Processing\n← Back\nSTATUS\nConfirmed\nDATE\n18 Dec 2026\nFROM QUOTATION\nQTN-26-00007\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nINVOICES\n-\nDISPATCHES\n-\nITEM\tDESCRIPTION\tQTY\tDISPATCHED\tRATE\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t0\t₹1,850.00\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00"
+      }
+    },
+    {
+      "id": "so-confirm",
+      "module": "Sales Orders",
+      "title": "Confirm and start the sales order",
+      "ok": true,
+      "seconds": 1.424,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/sales-orders/11/process",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/sales-orders/11"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/sales-orders/11",
+        "heading": "Sales Order SO-26-00011",
+        "text": "Sales Order SO-26-00011\n\nCustomer: Sahyadri Valves G6AM\n\nStart Processing\n← Back\nSTATUS\nConfirmed\nDATE\n18 Dec 2026\nFROM QUOTATION\nQTN-26-00007\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nINVOICES\n-\nDISPATCHES\n-\nITEM\tDESCRIPTION\tQTY\tDISPATCHED\tRATE\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t0\t₹1,850.00\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00"
+      },
+      "after": {
+        "url": "[local-training-server]/sales-orders/11",
+        "heading": "Sales Order SO-26-00011",
+        "text": "Sales Order SO-26-00011\n\nCustomer: Sahyadri Valves G6AM\n\n← Back\nSTATUS\nProcessing\nDATE\n18 Dec 2026\nFROM QUOTATION\nQTN-26-00007\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nINVOICES\n-\nDISPATCHES\n-\nITEM\tDESCRIPTION\tQTY\tDISPATCHED\tRATE\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t0\t₹1,850.00\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00"
+      }
+    },
+    {
+      "id": "invoice",
+      "module": "Invoices",
+      "title": "GST invoice (CGST + SGST)",
+      "ok": true,
+      "seconds": 4.841,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/invoices",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/invoices/16/issue",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/invoices/new",
+        "/invoices/16"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/sales-orders/11",
+        "heading": "Sales Order SO-26-00011",
+        "text": "Sales Order SO-26-00011\n\nCustomer: Sahyadri Valves G6AM\n\n← Back\nSTATUS\nProcessing\nDATE\n18 Dec 2026\nFROM QUOTATION\nQTN-26-00007\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nINVOICES\n-\nDISPATCHES\n-\nITEM\tDESCRIPTION\tQTY\tDISPATCHED\tRATE\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t0\t₹1,850.00\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00"
+      },
+      "after": {
+        "url": "[local-training-server]/invoices/16",
+        "heading": "Invoice INV-26-00016",
+        "text": "Invoice INV-26-00016\n\nCustomer: Sahyadri Valves G6AM\n\n🖨 Print\ne-Invoice JSON\nRecord Payment\n← Back\nSTATUS\nIssued\nINVOICE DATE\n18 Dec 2026\nDUE DATE\n17 Jan 2027\nFROM SO\n-\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\n-\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nJOBCARD / INWARD\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nAMOUNT PAID\n₹0.00\nPROCESSED RETURNS\n₹0.00\nBALANCE\n₹87,320.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t₹1,850.00\t18\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPayments\n\nNo payments recorded.\n\nAgainst PO SV/G6AM/26\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      }
+    },
+    {
+      "id": "dispatch",
+      "module": "Dispatch",
+      "title": "Dispatch challan, stock out, delivered",
+      "ok": true,
+      "seconds": 6.053,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch/6/dispatch",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch/6/deliver",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/dispatch/new",
+        "/dispatch/6"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/invoices/16",
+        "heading": "Invoice INV-26-00016",
+        "text": "Invoice INV-26-00016\n\nCustomer: Sahyadri Valves G6AM\n\n🖨 Print\ne-Invoice JSON\nRecord Payment\n← Back\nSTATUS\nIssued\nINVOICE DATE\n18 Dec 2026\nDUE DATE\n17 Jan 2027\nFROM SO\n-\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\n-\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nJOBCARD / INWARD\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nAMOUNT PAID\n₹0.00\nPROCESSED RETURNS\n₹0.00\nBALANCE\n₹87,320.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t₹1,850.00\t18\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPayments\n\nNo payments recorded.\n\nAgainst PO SV/G6AM/26\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      },
+      "after": {
+        "url": "[local-training-server]/dispatch/6",
+        "heading": "Dispatch Challan DC-26-00006",
+        "text": "Dispatch Challan DC-26-00006\n\nCustomer: Sahyadri Valves G6AM\n\n← Back\nDelivered\ndelivered 18 Dec 2026\nDATE\n18 Dec 2026\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\nSahyadri Valves G6AM\nBILL TO PARTY\n-\nORIGINAL PARTY\n-\nJOBCARD / INWARD\n-\nSALES ORDER\nSO-26-00011\nINVOICE\nINV-26-00016\nVEHICLE\nMH12QW7788\nDRIVER\nSantosh Gaikwad · 9881234567\nE-WAY BILL\n331009876543\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nITEM\tCODE\tQTY\tVS INVOICE\nBall Valve Body DN40 G6AM\tFG-VALVE-G6AM\t40\t40 shipped\n\nPack in wooden crates\n\nOrder coverage: 40/40 dispatched\n\nLifecycle: DRAFT → DISPATCHED (stock OUT, order qty tracked) → DELIVERED · CANCEL restores stock and the order. Dispatch is refused when it exceeds the linked sales order or invoice (UTech guards)."
+      }
+    },
+    {
+      "id": "payment",
+      "module": "Payments",
+      "title": "Customer payment received",
+      "ok": true,
+      "seconds": 5.437,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/payments",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/payments/new",
+        "/payments",
+        "/invoices/16"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/dispatch/6",
+        "heading": "Dispatch Challan DC-26-00006",
+        "text": "Dispatch Challan DC-26-00006\n\nCustomer: Sahyadri Valves G6AM\n\n← Back\nDelivered\ndelivered 18 Dec 2026\nDATE\n18 Dec 2026\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\nSahyadri Valves G6AM\nBILL TO PARTY\n-\nORIGINAL PARTY\n-\nJOBCARD / INWARD\n-\nSALES ORDER\nSO-26-00011\nINVOICE\nINV-26-00016\nVEHICLE\nMH12QW7788\nDRIVER\nSantosh Gaikwad · 9881234567\nE-WAY BILL\n331009876543\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nITEM\tCODE\tQTY\tVS INVOICE\nBall Valve Body DN40 G6AM\tFG-VALVE-G6AM\t40\t40 shipped\n\nPack in wooden crates\n\nOrder coverage: 40/40 dispatched\n\nLifecycle: DRAFT → DISPATCHED (stock OUT, order qty tracked) → DELIVERED · CANCEL restores stock and the order. Dispatch is refused when it exceeds the linked sales order or invoice (UTech guards)."
+      },
+      "after": {
+        "url": "[local-training-server]/invoices/16",
+        "heading": "Invoice INV-26-00016",
+        "text": "Invoice INV-26-00016\n\nCustomer: Sahyadri Valves G6AM\n\n🖨 Print\ne-Invoice JSON\n← Back\nSTATUS\nPaid\nINVOICE DATE\n18 Dec 2026\nDUE DATE\n17 Jan 2027\nFROM SO\n-\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\n-\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nJOBCARD / INWARD\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nAMOUNT PAID\n₹87,320.00\nPROCESSED RETURNS\n₹0.00\nBALANCE\n₹0.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t₹1,850.00\t18\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPayments\n18 Dec 2026 · BANK\n₹87,320.00\nRef: HDFCRG6AM88231\n\nAgainst PO SV/G6AM/26\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

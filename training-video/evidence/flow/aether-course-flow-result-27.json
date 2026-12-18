@@ -1,0 +1,372 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T19:01:05.917Z",
+  "finishedAt": "2026-12-18T19:01:53.626Z",
+  "dbBefore": "2bc6b31ab71d1b9b759e6d9edc18d370f2a3ced6466be1aedfbb14f0bc9699a7",
+  "dbAfter": "26d29780bdf7e4715db06e63b138f46fd24c44c973b77848c56e20321b1d8ff3",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "gst-remaining-actions",
+    "numbering-actions",
+    "hsn-actions"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "gst-remaining-actions",
+      "module": "GST Exports",
+      "title": "Rebuild, remaining Tally push buttons and STAFF denial",
+      "ok": true,
+      "seconds": 17.27,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-3b",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-3b",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/reports/tally-sync",
+          "status": 503
+        },
+        {
+          "method": "POST",
+          "path": "/api/reports/tally-sync",
+          "status": 503
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-3b",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/stock",
+        "/login",
+        "/home",
+        "/gst-returns"
+      ],
+      "downloads": [],
+      "expectedHttp": [
+        {
+          "method": "POST",
+          "path": "/api/reports/tally-sync",
+          "status": 503
+        },
+        {
+          "method": "POST",
+          "path": "/api/reports/tally-sync",
+          "status": 503
+        }
+      ],
+      "before": {
+        "url": "[local-training-server]/stock?itemId=31&warehouseId=",
+        "heading": "Stock Ledger",
+        "text": "Stock Ledger\n\nEvery movement posts qty-in / qty-out with a running balance per item and warehouse\n\nItem\nAll items\nCON-COOLANT · Cutting Coolant 20L\nCON-DRAWING-INK · Drawing Ink (blueprint)\nCON-GLOVES · Safety Gloves (pair)\nFG-BRACKET-QT · Quenched & Tempered Bracket\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304\nFG-FLANGE-DN80-SS316 · Machined Flange DN80 SS316\nFG-GEAR-BLANK-EN19 · Gear Blank EN19\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nFG-SHAFT-EN8-40 · Machined Shaft EN8 40mm\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\nFG-STUD-BOLT-KIT · Stud Bolt Kit ASTM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nFL-BLK-DN50 · Flange Blank DN50\nFL-BLK-DN80 · Flange Blank DN80\nHW-BOLT-M16 · Hex Bolt M16 x 60\nHW-NUT-M16 · Hex Nut M16\nPL-12-SS304 · SS 304 Plate 12mm\nPL-20-MS · MS Plate 20mm\nPL-25-SS316 · SS 316 Plate 25mm\nPP-100-MS · MS Pipe 100 NB\nPP-50-SS304 · SS 304 Pipe 50 NB Sch 40\nPP-80-SS316 · SS 316 Pipe 80 NB Sch 40\nRB-20-SS304 · SS 304 Round Bar 20mm\nRB-25-EN8 · EN8 Round Bar 25mm\nRB-30-EN19 · EN19 Round Bar 30mm\nRB-40-SS316 · SS 316 Round Bar 40mm\nRB-50-EN8 · EN8 Round Bar 50mm\nRB-60-MS · MS Round Bar 60mm\nRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\nSF-SHAFT-ROUGH · Rough Turned Shaft\nSRV-MACHINING · CNC Machining Service\nWarehouse\nAll warehouses\nMain Store\nRaw Material Store\nFinished Goods Store\nDispatch Area\nShop Floor Bays\nValve Line Store G6AM\nApply\nDATE\tITEM\tWAREHOUSE\tREF\tTYPE\tQTY IN\tQTY OUT\tBALANCE\n19 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tPB-26-00006\tPRODUCTION_REWORK_CONSUME\t\t5.2\t211.8\n19 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tGRN-26-00009\tGRN\t3\t\t217\n19 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tJW-26-00005\tJOBWORK_OUT\t\t6\t214\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tPR-26-00002\tGRN_RETURN\t\t20\t220\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tPB-26-00005\tPRODUCTION_CONSUME\t\t130\t240\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tShop Floor Bays\tIS-26-00002\tBAY_CONSUME\t\t130\t0\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tShop Floor Bays\tIS-26-00002\tISSUE_SLIP_IN\t130\t\t130\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tIS-26-00002\tISSUE_SLIP_OUT\t\t130\t370\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tValve Line Store G6AM\tSE-26-00002\tOPENING\t120\t\t120\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tGRN-26-00008\tGRN\t500\t\t500"
+      },
+      "evidence": {
+        "rebuild": [
+          {
+            "path": "/api/reports/gstr-1",
+            "status": 200
+          },
+          {
+            "path": "/api/reports/gstr-3b",
+            "status": 200
+          }
+        ],
+        "pushes": [
+          {
+            "type": "items",
+            "status": 503,
+            "error": "Direct Tally connection is not configured. Set TALLY_ENDPOINT on the ERP server; use the XML downloads meanwhile."
+          },
+          {
+            "type": "vouchers",
+            "status": 503,
+            "error": "Direct Tally connection is not configured. Set TALLY_ENDPOINT on the ERP server; use the XML downloads meanwhile."
+          }
+        ],
+        "staffPushButtons": 0,
+        "staffDirectPush": {
+          "status": 403,
+          "error": "Your role (STAFF) cannot send data directly to Tally"
+        }
+      },
+      "after": {
+        "url": "[local-training-server]/gst-returns",
+        "heading": "GST Returns & Exports",
+        "text": "GST Returns & Exports\n\nGSTR-1 / GSTR-3B draft files, e-invoice JSON and Tally XML masters+vouchers — for review and manual upload; nothing here files a return\n\nReturn period\nRebuild\nDownload GSTR-1 JSON\nDownload GSTR-3B JSON\nINVOICES IN PERIOD\n6\nTAXABLE VALUE\n₹ 3,22,550.00\nCGST + SGST\n₹ 58,059.00\nIGST\n₹ 0.00\nCREDIT NOTES NETTED (3B)\n₹ 8,732.00\nB2B — registered buyers (6)\nBUYER GSTIN\tINVOICES\tVALUE\n27AAFCD7789E1ZW\tINV-26-00005\t68,440.00\n27AABCS1122D1ZY\tINV-26-00008\t1,67,560.00\n27AACFN8890H1ZV\tINV-26-00013\t29,264.00\n27AADCV2233L1Z9\tINV-26-00015\t17,110.00\n27AAKCS4821M1Z3\tINV-26-00016\t87,320.00\n27AAFCP9876K1Z2\tINV-26-00017\t10,915.00\nHSN summary\nHSN\tUQC\tQTY\tTAXABLE\tCGST\tSGST\tIGST\n7307\tPCS\t148\t2,24,800.00\t20,232.00\t20,232.00\t0.00\n8483\tPCS\t10\t14,500.00\t1,305.00\t1,305.00\t0.00\n84819090\tPCS\t45\t83,250.00\t7,492.50\t7,492.50\t0.00\nGSTR-3B worksheet · 122026\nOutward taxable value (net of credit notes)\n₹ 3,13,818.00\nCGST\n₹ 29,029.50\nSGST\n₹ 29,029.50\nIGST\n₹ 0.00\n\nDraft worksheet only: only customer outward credit notes are netted. Input tax credit, tax adjustments on credit notes, reverse charge, interest, and prior-period adjustments must be verified by an accountant before filing.\n\nTally XML exports\n\nDownload XML for manual import, or push directly to Tally over your private LAN. Required ledgers (Sales Account, Output CGST/SGST/IGST, Round Off) must already exist in the Tally company.\n\nDownload parties XML\nDownload items XML\nFrom\nTo\nDownload vouchers XML\n\nDirect push requires Tally’s HTTP server enabled on port 9000 and TALLY_ENDPOINT set on the ERP server to a private LAN address. Only Admin/Manager can push. Always confirm imports in Tally before retrying; XML is also available for manual import."
+      }
+    },
+    {
+      "id": "numbering-actions",
+      "module": "Settings",
+      "title": "Advance a number series and reject rewind",
+      "ok": true,
+      "seconds": 8.64,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "PUT",
+          "path": "/api/numbering/SE-26",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/settings/numbering"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/gst-returns",
+        "heading": "GST Returns & Exports",
+        "text": "GST Returns & Exports\n\nGSTR-1 / GSTR-3B draft files, e-invoice JSON and Tally XML masters+vouchers — for review and manual upload; nothing here files a return\n\nReturn period\nRebuild\nDownload GSTR-1 JSON\nDownload GSTR-3B JSON\nINVOICES IN PERIOD\n6\nTAXABLE VALUE\n₹ 3,22,550.00\nCGST + SGST\n₹ 58,059.00\nIGST\n₹ 0.00\nCREDIT NOTES NETTED (3B)\n₹ 8,732.00\nB2B — registered buyers (6)\nBUYER GSTIN\tINVOICES\tVALUE\n27AAFCD7789E1ZW\tINV-26-00005\t68,440.00\n27AABCS1122D1ZY\tINV-26-00008\t1,67,560.00\n27AACFN8890H1ZV\tINV-26-00013\t29,264.00\n27AADCV2233L1Z9\tINV-26-00015\t17,110.00\n27AAKCS4821M1Z3\tINV-26-00016\t87,320.00\n27AAFCP9876K1Z2\tINV-26-00017\t10,915.00\nHSN summary\nHSN\tUQC\tQTY\tTAXABLE\tCGST\tSGST\tIGST\n7307\tPCS\t148\t2,24,800.00\t20,232.00\t20,232.00\t0.00\n8483\tPCS\t10\t14,500.00\t1,305.00\t1,305.00\t0.00\n84819090\tPCS\t45\t83,250.00\t7,492.50\t7,492.50\t0.00\nGSTR-3B worksheet · 122026\nOutward taxable value (net of credit notes)\n₹ 3,13,818.00\nCGST\n₹ 29,029.50\nSGST\n₹ 29,029.50\nIGST\n₹ 0.00\n\nDraft worksheet only: only customer outward credit notes are netted. Input tax credit, tax adjustments on credit notes, reverse charge, interest, and prior-period adjustments must be verified by an accountant before filing.\n\nTally XML exports\n\nDownload XML for manual import, or push directly to Tally over your private LAN. Required ledgers (Sales Account, Output CGST/SGST/IGST, Round Off) must already exist in the Tally company.\n\nDownload parties XML\nDownload items XML\nFrom\nTo\nDownload vouchers XML\n\nDirect push requires Tally’s HTTP server enabled on port 9000 and TALLY_ENDPOINT set on the ERP server to a private LAN address. Only Admin/Manager can push. Always confirm imports in Tally before retrying; XML is also available for manual import."
+      },
+      "evidence": {
+        "series": "SE-26",
+        "before": 3,
+        "after": 8,
+        "saveStatus": 200,
+        "uiRewindRequestSent": false,
+        "serverRewind": {
+          "status": 422,
+          "error": "Next number cannot rewind below the current position (8)"
+        },
+        "finalCurrent": 8
+      },
+      "after": {
+        "url": "[local-training-server]/settings/numbering",
+        "heading": "Number Series",
+        "text": "Number Series\n\nTransaction series for every document type — the next number a document draws (INV-26-00013 → INV-26-00014)\n\nSequences in use\nSE-26 next number set to 8\nSERIES\tNEXT DRAW\tNEXT NUMBER LOOKS LIKE\tSET NEXT\nCN-26\t4\tCN-26-00004\t\nSave\n\nDC-26\t10\tDC-26-00010\t\nSave\n\nEXP-26\t6\tEXP-26-00006\t\nSave\n\nGRN-26\t9\tGRN-26-00009\t\nSave\n\nINV-26\t17\tINV-26-00017\t\nSave\n\nIS-26\t2\tIS-26-00002\t\nSave\n\nJC-26\t11\tJC-26-00011\t\nSave\n\nJE-26\t52\tJE-26-00052\t\nSave\n\nJTX-26\t1\tJTX-26-00001\t\nSave\n\nJW-26\t5\tJW-26-00005\t\nSave\n\nPAY-26\t12\tPAY-26-00012\t\nSave\n\nPB-26\t6\tPB-26-00006\t\nSave\n\nPO-26\t7\tPO-26-00007\t\nSave\n\nPR-26\t2\tPR-26-00002\t\nSave\n\nQC-26\t6\tQC-26-00006\t\nSave\n\nQTN-26\t7\tQTN-26-00007\t\nSave\n\nSE-26\t8\tSE-26-00008\t\nSave\n\nSO-26\t13\tSO-26-00013\t\nSave\n\nSR-26\t2\tSR-26-00002\t\nSave\n\nVB-26\t3\tVB-26-00003\t\nSave\n\nVDC-26\t6\tVDC-26-00006\t\nSave\n\nVREJ-26\t2\tVREJ-26-00002\t\nSave\n\nVWO-26\t3\tVWO-26-00003\t\nSave\nHow it works: each document draw is transactional (race-free). Setting the next number forward lets you align with a financial-year restart; it cannot rewind below the current position."
+      }
+    },
+    {
+      "id": "hsn-actions",
+      "module": "HSN Approvals",
+      "title": "Urgency, Send, Approve, Close and non-approver denial",
+      "ok": true,
+      "seconds": 21.716,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/hsn-approvals/1/urgency",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/hsn-approvals/1/urgency",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/hsn-approvals/1/submit",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/hsn-approvals/1/approve",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/hsn-approvals/2/close",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/hsn-approvals/3/submit",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/hsn-approvals"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/settings/numbering",
+        "heading": "Number Series",
+        "text": "Number Series\n\nTransaction series for every document type — the next number a document draws (INV-26-00013 → INV-26-00014)\n\nSequences in use\nSE-26 next number set to 8\nSERIES\tNEXT DRAW\tNEXT NUMBER LOOKS LIKE\tSET NEXT\nCN-26\t4\tCN-26-00004\t\nSave\n\nDC-26\t10\tDC-26-00010\t\nSave\n\nEXP-26\t6\tEXP-26-00006\t\nSave\n\nGRN-26\t9\tGRN-26-00009\t\nSave\n\nINV-26\t17\tINV-26-00017\t\nSave\n\nIS-26\t2\tIS-26-00002\t\nSave\n\nJC-26\t11\tJC-26-00011\t\nSave\n\nJE-26\t52\tJE-26-00052\t\nSave\n\nJTX-26\t1\tJTX-26-00001\t\nSave\n\nJW-26\t5\tJW-26-00005\t\nSave\n\nPAY-26\t12\tPAY-26-00012\t\nSave\n\nPB-26\t6\tPB-26-00006\t\nSave\n\nPO-26\t7\tPO-26-00007\t\nSave\n\nPR-26\t2\tPR-26-00002\t\nSave\n\nQC-26\t6\tQC-26-00006\t\nSave\n\nQTN-26\t7\tQTN-26-00007\t\nSave\n\nSE-26\t8\tSE-26-00008\t\nSave\n\nSO-26\t13\tSO-26-00013\t\nSave\n\nSR-26\t2\tSR-26-00002\t\nSave\n\nVB-26\t3\tVB-26-00003\t\nSave\n\nVDC-26\t6\tVDC-26-00006\t\nSave\n\nVREJ-26\t2\tVREJ-26-00002\t\nSave\n\nVWO-26\t3\tVWO-26-00003\t\nSave\nHow it works: each document draw is transactional (race-free). Setting the next number forward lets you align with a financial-year restart; it cannot rewind below the current position."
+      },
+      "evidence": {
+        "urgency": [
+          "URGENT",
+          "OPTIONAL"
+        ],
+        "submitted": {
+          "id": 1,
+          "status": "SUBMITTED",
+          "hsn": "721420"
+        },
+        "approved": {
+          "id": 1,
+          "status": "APPROVED",
+          "itemHsn": "721420"
+        },
+        "closed": {
+          "id": 2,
+          "status": "CLOSED",
+          "itemHsn": null
+        },
+        "staff": {
+          "id": 3,
+          "status": "SUBMITTED",
+          "itemHsn": null,
+          "approveDenied": {
+            "status": 403,
+            "error": "Only the Admin or a user granted HSN approval access can approve HSN codes"
+          },
+          "closeDenied": {
+            "status": 403,
+            "error": "Only the Admin or a user granted HSN approval access can close HSN tasks"
+          }
+        },
+        "grantTaskId": 4
+      },
+      "after": {
+        "url": "[local-training-server]/hsn-approvals",
+        "heading": "HSN Approvals",
+        "text": "HSN Approvals\n\nItems whose HSN code was not known at creation — authorized users may propose the code from the dropdown, and only the Admin or a user granted HSN approval access (Users screen) can approve it onto the item. The reminder notification fires one week after the item was created, then weekly until closed\n\nITEM\tURGENCY\tSTATUS\tPROPOSED BY\tOPENED\tREMINDER DUE\tSEND HSN (DROPDOWN)\t\nFG-BRACKET-QT\nQuenched & Tempered Bracket\n\toptional ⇄\tawaiting approval\t—\nproposed 732619\n\t13/12/2026\t20/12/2026 · in 2d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\n\nCON-DRAWING-INK\nDrawing Ink (blueprint)\n\toptional ⇄\tawaiting approval\tSunil Pawar (Staff)\nproposed 732690\n\t18/12/2026\t25/12/2026 · in 7d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nClosed tasks\nITEM\tSTATUS\tHSN\tAPPROVED BY\tCLOSED\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\tclosed\t-\t-\t-\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\tapproved\t721420\tRajesh Forge (Admin)\t16/12/2026"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

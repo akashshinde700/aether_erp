@@ -1,0 +1,5271 @@
+{
+  "source": "lastrivon-erp",
+  "routes": [
+    {
+      "route": "/accounts",
+      "file": "src/app/(dashboard)/accounts/page.tsx"
+    },
+    {
+      "route": "/analytics/inventory",
+      "file": "src/app/(dashboard)/analytics/inventory/page.tsx"
+    },
+    {
+      "route": "/analytics/production",
+      "file": "src/app/(dashboard)/analytics/production/page.tsx"
+    },
+    {
+      "route": "/analytics/sales",
+      "file": "src/app/(dashboard)/analytics/sales/page.tsx"
+    },
+    {
+      "route": "/approvals",
+      "file": "src/app/(dashboard)/approvals/page.tsx"
+    },
+    {
+      "route": "/back-orders",
+      "file": "src/app/(dashboard)/back-orders/page.tsx"
+    },
+    {
+      "route": "/boms/[id]",
+      "file": "src/app/(dashboard)/boms/[id]/page.tsx"
+    },
+    {
+      "route": "/boms/new",
+      "file": "src/app/(dashboard)/boms/new/page.tsx"
+    },
+    {
+      "route": "/boms",
+      "file": "src/app/(dashboard)/boms/page.tsx"
+    },
+    {
+      "route": "/credit-notes",
+      "file": "src/app/(dashboard)/credit-notes/page.tsx"
+    },
+    {
+      "route": "/customer-material/new",
+      "file": "src/app/(dashboard)/customer-material/new/page.tsx"
+    },
+    {
+      "route": "/customer-material",
+      "file": "src/app/(dashboard)/customer-material/page.tsx"
+    },
+    {
+      "route": "/department",
+      "file": "src/app/(dashboard)/department/page.tsx"
+    },
+    {
+      "route": "/departments",
+      "file": "src/app/(dashboard)/departments/page.tsx"
+    },
+    {
+      "route": "/dispatch/[id]",
+      "file": "src/app/(dashboard)/dispatch/[id]/page.tsx"
+    },
+    {
+      "route": "/dispatch/new",
+      "file": "src/app/(dashboard)/dispatch/new/page.tsx"
+    },
+    {
+      "route": "/dispatch",
+      "file": "src/app/(dashboard)/dispatch/page.tsx"
+    },
+    {
+      "route": "/employees/new",
+      "file": "src/app/(dashboard)/employees/new/page.tsx"
+    },
+    {
+      "route": "/employees",
+      "file": "src/app/(dashboard)/employees/page.tsx"
+    },
+    {
+      "route": "/expenses/new",
+      "file": "src/app/(dashboard)/expenses/new/page.tsx"
+    },
+    {
+      "route": "/expenses",
+      "file": "src/app/(dashboard)/expenses/page.tsx"
+    },
+    {
+      "route": "/grn/[id]",
+      "file": "src/app/(dashboard)/grn/[id]/page.tsx"
+    },
+    {
+      "route": "/grn/new",
+      "file": "src/app/(dashboard)/grn/new/page.tsx"
+    },
+    {
+      "route": "/grn",
+      "file": "src/app/(dashboard)/grn/page.tsx"
+    },
+    {
+      "route": "/gst-returns",
+      "file": "src/app/(dashboard)/gst-returns/page.tsx"
+    },
+    {
+      "route": "/home",
+      "file": "src/app/(dashboard)/home/page.tsx"
+    },
+    {
+      "route": "/hsn-approvals",
+      "file": "src/app/(dashboard)/hsn-approvals/page.tsx"
+    },
+    {
+      "route": "/invoices/[id]",
+      "file": "src/app/(dashboard)/invoices/[id]/page.tsx"
+    },
+    {
+      "route": "/invoices/new",
+      "file": "src/app/(dashboard)/invoices/new/page.tsx"
+    },
+    {
+      "route": "/invoices",
+      "file": "src/app/(dashboard)/invoices/page.tsx"
+    },
+    {
+      "route": "/issue-slips/[id]",
+      "file": "src/app/(dashboard)/issue-slips/[id]/page.tsx"
+    },
+    {
+      "route": "/issue-slips/new",
+      "file": "src/app/(dashboard)/issue-slips/new/page.tsx"
+    },
+    {
+      "route": "/issue-slips",
+      "file": "src/app/(dashboard)/issue-slips/page.tsx"
+    },
+    {
+      "route": "/items/[id]",
+      "file": "src/app/(dashboard)/items/[id]/page.tsx"
+    },
+    {
+      "route": "/items/new",
+      "file": "src/app/(dashboard)/items/new/page.tsx"
+    },
+    {
+      "route": "/items",
+      "file": "src/app/(dashboard)/items/page.tsx"
+    },
+    {
+      "route": "/jobcards/[id]",
+      "file": "src/app/(dashboard)/jobcards/[id]/page.tsx"
+    },
+    {
+      "route": "/jobcards/new",
+      "file": "src/app/(dashboard)/jobcards/new/page.tsx"
+    },
+    {
+      "route": "/jobcards",
+      "file": "src/app/(dashboard)/jobcards/page.tsx"
+    },
+    {
+      "route": "/jobwork-transactions/[id]",
+      "file": "src/app/(dashboard)/jobwork-transactions/[id]/page.tsx"
+    },
+    {
+      "route": "/jobwork-transactions/new",
+      "file": "src/app/(dashboard)/jobwork-transactions/new/page.tsx"
+    },
+    {
+      "route": "/jobwork-transactions",
+      "file": "src/app/(dashboard)/jobwork-transactions/page.tsx"
+    },
+    {
+      "route": "/jobwork/[id]",
+      "file": "src/app/(dashboard)/jobwork/[id]/page.tsx"
+    },
+    {
+      "route": "/jobwork/new",
+      "file": "src/app/(dashboard)/jobwork/new/page.tsx"
+    },
+    {
+      "route": "/jobwork",
+      "file": "src/app/(dashboard)/jobwork/page.tsx"
+    },
+    {
+      "route": "/journals/[id]",
+      "file": "src/app/(dashboard)/journals/[id]/page.tsx"
+    },
+    {
+      "route": "/journals/new",
+      "file": "src/app/(dashboard)/journals/new/page.tsx"
+    },
+    {
+      "route": "/journals",
+      "file": "src/app/(dashboard)/journals/page.tsx"
+    },
+    {
+      "route": "/leads/new",
+      "file": "src/app/(dashboard)/leads/new/page.tsx"
+    },
+    {
+      "route": "/leads",
+      "file": "src/app/(dashboard)/leads/page.tsx"
+    },
+    {
+      "route": "/leaves/new",
+      "file": "src/app/(dashboard)/leaves/new/page.tsx"
+    },
+    {
+      "route": "/leaves",
+      "file": "src/app/(dashboard)/leaves/page.tsx"
+    },
+    {
+      "route": "/machines/new",
+      "file": "src/app/(dashboard)/machines/new/page.tsx"
+    },
+    {
+      "route": "/machines",
+      "file": "src/app/(dashboard)/machines/page.tsx"
+    },
+    {
+      "route": "/my-projects",
+      "file": "src/app/(dashboard)/my-projects/page.tsx"
+    },
+    {
+      "route": "/my-work",
+      "file": "src/app/(dashboard)/my-work/page.tsx"
+    },
+    {
+      "route": "/notifications",
+      "file": "src/app/(dashboard)/notifications/page.tsx"
+    },
+    {
+      "route": "/parties/[id]",
+      "file": "src/app/(dashboard)/parties/[id]/page.tsx"
+    },
+    {
+      "route": "/parties/new",
+      "file": "src/app/(dashboard)/parties/new/page.tsx"
+    },
+    {
+      "route": "/parties",
+      "file": "src/app/(dashboard)/parties/page.tsx"
+    },
+    {
+      "route": "/payments/new",
+      "file": "src/app/(dashboard)/payments/new/page.tsx"
+    },
+    {
+      "route": "/payments",
+      "file": "src/app/(dashboard)/payments/page.tsx"
+    },
+    {
+      "route": "/processes/new",
+      "file": "src/app/(dashboard)/processes/new/page.tsx"
+    },
+    {
+      "route": "/processes",
+      "file": "src/app/(dashboard)/processes/page.tsx"
+    },
+    {
+      "route": "/production/[id]",
+      "file": "src/app/(dashboard)/production/[id]/page.tsx"
+    },
+    {
+      "route": "/production/new",
+      "file": "src/app/(dashboard)/production/new/page.tsx"
+    },
+    {
+      "route": "/production",
+      "file": "src/app/(dashboard)/production/page.tsx"
+    },
+    {
+      "route": "/projects",
+      "file": "src/app/(dashboard)/projects/page.tsx"
+    },
+    {
+      "route": "/purchase-orders/[id]",
+      "file": "src/app/(dashboard)/purchase-orders/[id]/page.tsx"
+    },
+    {
+      "route": "/purchase-orders/new",
+      "file": "src/app/(dashboard)/purchase-orders/new/page.tsx"
+    },
+    {
+      "route": "/purchase-orders",
+      "file": "src/app/(dashboard)/purchase-orders/page.tsx"
+    },
+    {
+      "route": "/purchase-returns/[id]",
+      "file": "src/app/(dashboard)/purchase-returns/[id]/page.tsx"
+    },
+    {
+      "route": "/purchase-returns/new",
+      "file": "src/app/(dashboard)/purchase-returns/new/page.tsx"
+    },
+    {
+      "route": "/purchase-returns",
+      "file": "src/app/(dashboard)/purchase-returns/page.tsx"
+    },
+    {
+      "route": "/purchase-suggestions",
+      "file": "src/app/(dashboard)/purchase-suggestions/page.tsx"
+    },
+    {
+      "route": "/quality/[id]",
+      "file": "src/app/(dashboard)/quality/[id]/page.tsx"
+    },
+    {
+      "route": "/quality/new",
+      "file": "src/app/(dashboard)/quality/new/page.tsx"
+    },
+    {
+      "route": "/quality",
+      "file": "src/app/(dashboard)/quality/page.tsx"
+    },
+    {
+      "route": "/quotations/[id]",
+      "file": "src/app/(dashboard)/quotations/[id]/page.tsx"
+    },
+    {
+      "route": "/quotations/new",
+      "file": "src/app/(dashboard)/quotations/new/page.tsx"
+    },
+    {
+      "route": "/quotations",
+      "file": "src/app/(dashboard)/quotations/page.tsx"
+    },
+    {
+      "route": "/reports/general-ledger",
+      "file": "src/app/(dashboard)/reports/general-ledger/page.tsx"
+    },
+    {
+      "route": "/reports/party-ledger",
+      "file": "src/app/(dashboard)/reports/party-ledger/page.tsx"
+    },
+    {
+      "route": "/reports/pnl",
+      "file": "src/app/(dashboard)/reports/pnl/page.tsx"
+    },
+    {
+      "route": "/reports/receivables-aging",
+      "file": "src/app/(dashboard)/reports/receivables-aging/page.tsx"
+    },
+    {
+      "route": "/reports/trial-balance",
+      "file": "src/app/(dashboard)/reports/trial-balance/page.tsx"
+    },
+    {
+      "route": "/sales-orders/[id]",
+      "file": "src/app/(dashboard)/sales-orders/[id]/page.tsx"
+    },
+    {
+      "route": "/sales-orders/new",
+      "file": "src/app/(dashboard)/sales-orders/new/page.tsx"
+    },
+    {
+      "route": "/sales-orders",
+      "file": "src/app/(dashboard)/sales-orders/page.tsx"
+    },
+    {
+      "route": "/sales-returns/[id]",
+      "file": "src/app/(dashboard)/sales-returns/[id]/page.tsx"
+    },
+    {
+      "route": "/sales-returns/new",
+      "file": "src/app/(dashboard)/sales-returns/new/page.tsx"
+    },
+    {
+      "route": "/sales-returns",
+      "file": "src/app/(dashboard)/sales-returns/page.tsx"
+    },
+    {
+      "route": "/scheduling",
+      "file": "src/app/(dashboard)/scheduling/page.tsx"
+    },
+    {
+      "route": "/settings/numbering",
+      "file": "src/app/(dashboard)/settings/numbering/page.tsx"
+    },
+    {
+      "route": "/settings",
+      "file": "src/app/(dashboard)/settings/page.tsx"
+    },
+    {
+      "route": "/stock-entries/[id]",
+      "file": "src/app/(dashboard)/stock-entries/[id]/page.tsx"
+    },
+    {
+      "route": "/stock-entries/new",
+      "file": "src/app/(dashboard)/stock-entries/new/page.tsx"
+    },
+    {
+      "route": "/stock-entries",
+      "file": "src/app/(dashboard)/stock-entries/page.tsx"
+    },
+    {
+      "route": "/stock",
+      "file": "src/app/(dashboard)/stock/page.tsx"
+    },
+    {
+      "route": "/tools/metal-calculator",
+      "file": "src/app/(dashboard)/tools/metal-calculator/page.tsx"
+    },
+    {
+      "route": "/users",
+      "file": "src/app/(dashboard)/users/page.tsx"
+    },
+    {
+      "route": "/vendor-bills/[id]",
+      "file": "src/app/(dashboard)/vendor-bills/[id]/page.tsx"
+    },
+    {
+      "route": "/vendor-bills/new",
+      "file": "src/app/(dashboard)/vendor-bills/new/page.tsx"
+    },
+    {
+      "route": "/vendor-bills",
+      "file": "src/app/(dashboard)/vendor-bills/page.tsx"
+    },
+    {
+      "route": "/vendor-portal",
+      "file": "src/app/(dashboard)/vendor-portal/page.tsx"
+    },
+    {
+      "route": "/vendor-rejections",
+      "file": "src/app/(dashboard)/vendor-rejections/page.tsx"
+    },
+    {
+      "route": "/vendor-work-orders/[id]",
+      "file": "src/app/(dashboard)/vendor-work-orders/[id]/page.tsx"
+    },
+    {
+      "route": "/vendor-work-orders/new",
+      "file": "src/app/(dashboard)/vendor-work-orders/new/page.tsx"
+    },
+    {
+      "route": "/vendor-work-orders",
+      "file": "src/app/(dashboard)/vendor-work-orders/page.tsx"
+    },
+    {
+      "route": "/warehouses/new",
+      "file": "src/app/(dashboard)/warehouses/new/page.tsx"
+    },
+    {
+      "route": "/warehouses",
+      "file": "src/app/(dashboard)/warehouses/page.tsx"
+    },
+    {
+      "route": "/invoices/[id]/print",
+      "file": "src/app/(print)/invoices/[id]/print/page.tsx"
+    },
+    {
+      "route": "/jobcards/[id]/print",
+      "file": "src/app/(print)/jobcards/[id]/print/page.tsx"
+    },
+    {
+      "route": "/quality/[id]/print",
+      "file": "src/app/(print)/quality/[id]/print/page.tsx"
+    },
+    {
+      "route": "/quotations/[id]/print",
+      "file": "src/app/(print)/quotations/[id]/print/page.tsx"
+    },
+    {
+      "route": "/login",
+      "file": "src/app/login/page.tsx"
+    },
+    {
+      "route": "/offline",
+      "file": "src/app/offline/page.tsx"
+    },
+    {
+      "route": "/",
+      "file": "src/app/page.tsx"
+    }
+  ],
+  "componentUsage": [
+    {
+      "file": "src/app/(dashboard)/approvals/page.tsx",
+      "route": "/approvals",
+      "component": "DocActions",
+      "props": {
+        "actions": "{[\n                { label: \"Approve\", endpoint: `/api/purchase-orders/${po.id}/approve`, variant: \"success\" },\n                { label: \"Reject\", endpoint: `/api/purchase-orders/${po.id}/reject`, variant: \"danger\" },\n              ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Approve",
+          "endpoint": "`/api/purchase-orders/${po.id}/approve`",
+          "variant": "success"
+        },
+        {
+          "label": "Reject",
+          "endpoint": "`/api/purchase-orders/${po.id}/reject`",
+          "variant": "danger"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/approvals/page.tsx",
+      "route": "/approvals",
+      "component": "DocActions",
+      "props": {
+        "actions": "{[\n                { label: \"Approve\", endpoint: `/api/leaves/${l.id}/approve`, variant: \"success\" },\n                { label: \"Reject\", endpoint: `/api/leaves/${l.id}/reject`, variant: \"danger\" },\n              ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Approve",
+          "endpoint": "`/api/leaves/${l.id}/approve`",
+          "variant": "success"
+        },
+        {
+          "label": "Reject",
+          "endpoint": "`/api/leaves/${l.id}/reject`",
+          "variant": "danger"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/boms/new/page.tsx",
+      "route": "/boms/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New BOM\"",
+        "subtitle": "\"Pick the finished item and list its components\"",
+        "endpoint": "\"/api/boms\"",
+        "successBase": "\"/boms\"",
+        "back": "\"/boms\"",
+        "taxMode": "\"plain\"",
+        "items": "{itemOpts}",
+        "headers": "{[\n        { key: \"code\", label: \"BOM code\", type: \"text\", placeholder: \"BOM-FL-DN50\", required: true },\n        { key: \"name\", label: \"Name\", type: \"text\", placeholder: \"Flange DN50 SS304\", required: true },\n        { key: \"finishedItemId\", label: \"Finished item\", type: \"select\", required: true, opts: items.map((i) => ({ value: i.id, label: `${i.code} · ${i.name}` })) },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"itemId\", label: \"Component item\", kind: \"item\" },\n        { key: \"qty\", label: \"Qty per unit\", kind: \"number\" },\n      ]}",
+        "lineInit": "{{ itemId: \"\", qty: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "code",
+          "label": "BOM code",
+          "type": "text",
+          "placeholder": "BOM-FL-DN50",
+          "required": true
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "placeholder": "Flange DN50 SS304",
+          "required": true
+        },
+        {
+          "key": "finishedItemId",
+          "label": "Finished item",
+          "type": "select",
+          "required": true,
+          "opts": "items.map((i) => ({ value: i.id, label: `${i.code} · ${i.name}` }))"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "itemId",
+          "label": "Component item",
+          "kind": "item"
+        },
+        {
+          "key": "qty",
+          "label": "Qty per unit",
+          "kind": "number"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/credit-notes/page.tsx",
+      "route": "/credit-notes",
+      "component": "MiniForm",
+      "props": {
+        "label": "\"New Note\"",
+        "title": "\"Raise credit / debit note\"",
+        "endpoint": "\"/api/credit-notes\"",
+        "fields": "{[\n              { key: \"kind\", label: \"Kind\", type: \"select\", opts: [{ value: \"CREDIT\", label: \"Credit note\" }, { value: \"DEBIT\", label: \"Debit note\" }] },\n              { key: \"partyId\", label: \"Party\", type: \"select\", required: true, opts: parties.map((p) => ({ value: p.id, label: p.name })) },\n              { key: \"qty\", label: \"Qty involved\", type: \"number\", defaultValue: 0 },\n              { key: \"amount\", label: \"Amount (₹)\", type: \"number\", required: true },\n              { key: \"refNo\", label: \"Reference no.\", type: \"text\" },\n              { key: \"reason\", label: \"Reason\", type: \"text\" },\n            ]}",
+        "submitLabel": "\"Post note + journal\""
+      },
+      "fields": [
+        {
+          "key": "kind",
+          "label": "Kind",
+          "type": "select",
+          "opts": "[{ value: \"CREDIT\", label: \"Credit note\" }, { value: \"DEBIT\", label: \"Debit note\" }]"
+        },
+        {
+          "key": "partyId",
+          "label": "Party",
+          "type": "select",
+          "required": true,
+          "opts": "parties.map((p) => ({ value: p.id, label: p.name }))"
+        },
+        {
+          "key": "qty",
+          "label": "Qty involved",
+          "type": "number",
+          "defaultValue": "0"
+        },
+        {
+          "key": "amount",
+          "label": "Amount (₹)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "key": "refNo",
+          "label": "Reference no.",
+          "type": "text"
+        },
+        {
+          "key": "reason",
+          "label": "Reason",
+          "type": "text"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/customer-material/new/page.tsx",
+      "route": "/customer-material/new",
+      "component": "EntityForm",
+      "props": {
+        "title": "\"Record Customer Material Movement\"",
+        "subtitle": "\"IN = material received from the Inward Party · OUT/RETURN = linked by exact Inward ID · linked rows never use party-name balance closure\"",
+        "endpoint": "\"/api/customer-material\"",
+        "successHref": "\"/customer-material\"",
+        "back": "\"/customer-material\"",
+        "fields": "{[\n        { key: \"transactionId\", label: \"Jobwork Transaction (optional for legacy)\", type: \"select\", col: 1,\n          opts: [{ value: \"\", label: \"— Unlinked legacy movement —\" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Inward ${transaction.inwardParty.name}` }))] },\n        { key: \"partyId\", label: \"Inward Party / material owner\", type: \"select\", required: true,\n          opts: [{ value: \"\", label: \"— Select customer —\" }, ...parties.map((p) => ({ value: p.id, label: `${p.name}${p.gstin ? ` · ${p.gstin}` : \"\"}${p.city ? ` · ${p.city}` : \"\"}` }))] },\n        { key: \"kind\", label: \"Movement\", type: \"select\", required: true,\n          opts: [\n            { value: \"IN\", label: \"IN — received from customer\" },\n            { value: \"OUT\", label: \"OUT — issued to jobcard\" },\n            { value: \"RETURN\", label: \"RETURN — back to customer\" },\n          ] },\n        { key: \"inwardMovementId\", label: \"Against exact Inward ID (required for linked OUT/RETURN)\", type: \"select\", col: 1,\n          opts: [{ value: \"\", label: \"— None / root IN row —\" }, ...inwardOptions] },\n        { key: \"date\", label: \"Date\", type: \"date\", required: true },\n        { key: \"itemId\", label: \"Material ID (where available)\", type: \"select\", opts: [{ value: \"\", label: \"— No Item master / description only —\" }, ...items.map((item) => ({ value: item.id, label: `${item.code} · ${item.name}` }))] },\n        { key: \"itemDescription\", label: \"Material description\", type: \"text\", required: true, placeholder: \"MS Sheet 12mm — batch A7\" },\n        { key: \"lotBatchNo\", label: \"Lot / Batch ID\", type: \"text\", placeholder: \"LOT-A7\" },\n        { key: \"qty\", label: \"Quantity\", type: \"number\", required: true },\n        { key: \"uom\", label: \"UoM\", type: \"select\", opts: [\n          { value: \"KG\", label: \"KG\" }, { value: \"NOS\", label: \"NOS\" }, { value: \"MTR\", label: \"MTR\" }, { value: \"SQM\", label: \"SQM\" },\n        ] },\n        { key: \"jobcardId\", label: \"Against jobcard (for OUT)\", type: \"select\", col: 1,\n          opts: [{ value: \"\", label: \"— None —\" }, ...jobcards.map((j) => ({ value: j.id, label: `${j.number} · ${j.itemDescription}${j.inwardMovementId ? ` · Inward #${j.inwardMovementId}` : \"\"}` }))] },\n        { key: \"refNo\", label: \"Challan / reference no.\", type: \"text\", placeholder: \"DC-1021\" },\n        { key: \"remarks\", label: \"Remarks\", type: \"textarea\" },\n      ]}"
+      },
+      "fields": [
+        {
+          "key": "transactionId",
+          "label": "Jobwork Transaction (optional for legacy)",
+          "type": "select",
+          "col": "1",
+          "opts": "[{ value: \"\", label: \"— Unlinked legacy movement —\" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Inward ${transaction.inwardParty.name}` }))]"
+        },
+        {
+          "key": "partyId",
+          "label": "Inward Party / material owner",
+          "type": "select",
+          "required": true,
+          "opts": "[{ value: \"\", label: \"— Select customer —\" }, ...parties.map((p) => ({ value: p.id, label: `${p.name}${p.gstin ? ` · ${p.gstin}` : \"\"}${p.city ? ` · ${p.city}` : \"\"}` }))]"
+        },
+        {
+          "key": "kind",
+          "label": "Movement",
+          "type": "select",
+          "required": true,
+          "opts": "[\n            { value: \"IN\", label: \"IN — received from customer\" },\n            { value: \"OUT\", label: \"OUT — issued to jobcard\" },\n            { value: \"RETURN\", label: \"RETURN — back to customer\" },\n          ]"
+        },
+        {
+          "key": "inwardMovementId",
+          "label": "Against exact Inward ID (required for linked OUT/RETURN)",
+          "type": "select",
+          "col": "1",
+          "opts": "[{ value: \"\", label: \"— None / root IN row —\" }, ...inwardOptions]"
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "itemId",
+          "label": "Material ID (where available)",
+          "type": "select",
+          "opts": "[{ value: \"\", label: \"— No Item master / description only —\" }, ...items.map((item) => ({ value: item.id, label: `${item.code} · ${item.name}` }))]"
+        },
+        {
+          "key": "itemDescription",
+          "label": "Material description",
+          "type": "text",
+          "required": true,
+          "placeholder": "MS Sheet 12mm — batch A7"
+        },
+        {
+          "key": "lotBatchNo",
+          "label": "Lot / Batch ID",
+          "type": "text",
+          "placeholder": "LOT-A7"
+        },
+        {
+          "key": "qty",
+          "label": "Quantity",
+          "type": "number",
+          "required": true
+        },
+        {
+          "key": "uom",
+          "label": "UoM",
+          "type": "select",
+          "opts": "[\n          { value: \"KG\", label: \"KG\" }, { value: \"NOS\", label: \"NOS\" }, { value: \"MTR\", label: \"MTR\" }, { value: \"SQM\", label: \"SQM\" },\n        ]"
+        },
+        {
+          "key": "jobcardId",
+          "label": "Against jobcard (for OUT)",
+          "type": "select",
+          "col": "1",
+          "opts": "[{ value: \"\", label: \"— None —\" }, ...jobcards.map((j) => ({ value: j.id, label: `${j.number} · ${j.itemDescription}${j.inwardMovementId ? ` · Inward #${j.inwardMovementId}` : \"\"}` }))]"
+        },
+        {
+          "key": "refNo",
+          "label": "Challan / reference no.",
+          "type": "text",
+          "placeholder": "DC-1021"
+        },
+        {
+          "key": "remarks",
+          "label": "Remarks",
+          "type": "textarea"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/departments/page.tsx",
+      "route": "/departments",
+      "component": "MiniForm",
+      "props": {
+        "label": "\"New department\"",
+        "endpoint": "\"/api/departments\"",
+        "title": "\"New Department\"",
+        "fields": "{[\n              { key: \"name\", label: \"Name\", type: \"text\", required: true, hint: \"e.g. Machining\" },\n              { key: \"code\", label: \"Code\", type: \"text\", required: true, hint: \"e.g. MCH\" },\n              { key: \"description\", label: \"Description\", type: \"text\" },\n              { key: \"headUserId\", label: \"Department head\", type: \"select\",\n                opts: [{ value: \"\", label: \"— none —\" }, ...users.map((u) => ({ value: u.id, label: `${u.name} · ${u.role.replace(\"_\", \" \").toLowerCase()}` }))] },\n            ]}"
+      },
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "hint": "e.g. Machining"
+        },
+        {
+          "key": "code",
+          "label": "Code",
+          "type": "text",
+          "required": true,
+          "hint": "e.g. MCH"
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "text"
+        },
+        {
+          "key": "headUserId",
+          "label": "Department head",
+          "type": "select",
+          "opts": "[{ value: \"\", label: \"— none —\" }, ...users.map((u) => ({ value: u.id, label: `${u.name} · ${u.role.replace(\"_\", \" \").toLowerCase()}` }))]"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/dispatch/[id]/page.tsx",
+      "route": "/dispatch/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/dispatch\"",
+        "actions": "{[\n          { label: \"Dispatch (stock OUT)\", endpoint: `/api/dispatch/${d.id}/dispatch`, variant: \"primary\",\n            hidden: !canAct || d.status !== \"DRAFT\", confirm: `Dispatch ${d.number}? Stock goes OUT from Main Store.` },\n          { label: \"Mark delivered\", endpoint: `/api/dispatch/${d.id}/deliver`, variant: \"success\",\n            hidden: !canAct || d.status !== \"DISPATCHED\" },\n          { label: \"Cancel\", endpoint: `/api/dispatch/${d.id}/cancel`, variant: \"danger\",\n            hidden: !canAct || ![\"DRAFT\", \"DISPATCHED\"].includes(d.status),\n            confirm: d.status === \"DISPATCHED\" ? `Cancel ${d.number}? Stock returns IN and the sales order is restored.` : `Cancel ${d.number}?` },\n        ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Dispatch (stock OUT)",
+          "endpoint": "`/api/dispatch/${d.id}/dispatch`",
+          "variant": "primary",
+          "hidden": "!canAct || d.status !== \"DRAFT\"",
+          "confirm": "`Dispatch ${d.number}? Stock goes OUT from Main Store.`"
+        },
+        {
+          "label": "Mark delivered",
+          "endpoint": "`/api/dispatch/${d.id}/deliver`",
+          "variant": "success",
+          "hidden": "!canAct || d.status !== \"DISPATCHED\""
+        },
+        {
+          "label": "Cancel",
+          "endpoint": "`/api/dispatch/${d.id}/cancel`",
+          "variant": "danger",
+          "hidden": "!canAct || ![\"DRAFT\", \"DISPATCHED\"].includes(d.status)",
+          "confirm": "d.status === \"DISPATCHED\" ? `Cancel ${d.number}? Stock returns IN and the sales order is restored.` : `Cancel ${d.number}?`"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/dispatch/new/page.tsx",
+      "route": "/dispatch/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Dispatch Challan\"",
+        "subtitle": "\"Outward Party is independent from Bill To · linked dispatches use Transaction + Jobcard + Inward IDs and post stock OUT once\"",
+        "endpoint": "\"/api/dispatch\"",
+        "successBase": "\"/dispatch\"",
+        "back": "\"/dispatch\"",
+        "taxMode": "\"plain\"",
+        "parties": "{parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}",
+        "items": "{items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}",
+        "headers": "{[\n        { key: \"transactionId\", label: \"Jobwork Transaction (optional)\", type: \"select\", opts: [{ value: \"\", label: \"— Unlinked legacy dispatch —\" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Outward ${transaction.outwardParty.name} · Bill To ${transaction.billToParty.name}` }))] },\n        { key: \"jobcardId\", label: \"Jobcard / Inward link (required with transaction)\", type: \"select\", opts: [{ value: \"\", label: \"— Select linked Jobcard —\" }, ...jobcards.map((jobcard) => ({ value: jobcard.id, label: `${jobcard.number} · ${jobcard.transaction?.number ?? \"\"} · Inward #${jobcard.inwardMovementId ?? jobcard.inwardMovement?.id ?? \"-\"} · ${jobcard.inwardMovement?.itemDescription ?? jobcard.itemDescription}` }))] },\n        { key: \"partyId\", label: \"Outward Party (not necessarily Bill To)\", type: \"select\", required: true, opts: parties.map((p) => ({ value: p.id, label: p.name })) },\n        { key: \"date\", label: \"Date\", type: \"date\", required: true },\n        { key: \"salesOrderId\", label: \"Sales order (optional)\", type: \"select\", opts: sos.map((s) => ({ value: s.id, label: `${s.number} · ${s.party.name}` })) },\n        { key: \"invoiceId\", label: \"Invoice (optional; same transaction/Jobcard required when linked)\", type: \"select\", hint: \"Bill To may differ from Outward only inside the same explicit transaction\",\n          opts: invoices.map((i) => ({ value: i.id, label: `${i.number} · Bill To ${i.party.name} · ₹${Number(i.total)}${i.transactionId ? ` · Txn #${i.transactionId}` : \"\"}` })) },\n        { key: \"vehicleNo\", label: \"Vehicle no\", type: \"text\", placeholder: \"MH12 AB 1234\" },\n        { key: \"driverName\", label: \"Driver name\", type: \"text\", placeholder: \"Ramesh Yadav\" },\n        { key: \"driverPhone\", label: \"Driver phone\", type: \"text\", placeholder: \"98XX XXXXXX\" },\n        { key: \"ewayBillNo\", label: \"E-way bill no\", type: \"text\", placeholder: \"from NIC portal\" },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"itemId\", label: \"Item / Material ID\", kind: \"item\" },\n        { key: \"qty\", label: \"Qty to dispatch\", kind: \"number\" },\n      ]}",
+        "lineInit": "{{ itemId: \"\", qty: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "transactionId",
+          "label": "Jobwork Transaction (optional)",
+          "type": "select",
+          "opts": "[{ value: \"\", label: \"— Unlinked legacy dispatch —\" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Outward ${transaction.outwardParty.name} · Bill To ${transaction.billToParty.name}` }))]"
+        },
+        {
+          "key": "jobcardId",
+          "label": "Jobcard / Inward link (required with transaction)",
+          "type": "select",
+          "opts": "[{ value: \"\", label: \"— Select linked Jobcard —\" }, ...jobcards.map((jobcard) => ({ value: jobcard.id, label: `${jobcard.number} · ${jobcard.transaction?.number ?? \"\"} · Inward #${jobcard.inwardMovementId ?? jobcard.inwardMovement?.id ?? \"-\"} · ${jobcard.inwardMovement?.itemDescription ?? jobcard.itemDescription}` }))]"
+        },
+        {
+          "key": "partyId",
+          "label": "Outward Party (not necessarily Bill To)",
+          "type": "select",
+          "required": true,
+          "opts": "parties.map((p) => ({ value: p.id, label: p.name }))"
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "salesOrderId",
+          "label": "Sales order (optional)",
+          "type": "select",
+          "opts": "sos.map((s) => ({ value: s.id, label: `${s.number} · ${s.party.name}` }))"
+        },
+        {
+          "key": "invoiceId",
+          "label": "Invoice (optional; same transaction/Jobcard required when linked)",
+          "type": "select",
+          "hint": "Bill To may differ from Outward only inside the same explicit transaction",
+          "opts": "invoices.map((i) => ({ value: i.id, label: `${i.number} · Bill To ${i.party.name} · ₹${Number(i.total)}${i.transactionId ? ` · Txn #${i.transactionId}` : \"\"}` }))"
+        },
+        {
+          "key": "vehicleNo",
+          "label": "Vehicle no",
+          "type": "text",
+          "placeholder": "MH12 AB 1234"
+        },
+        {
+          "key": "driverName",
+          "label": "Driver name",
+          "type": "text",
+          "placeholder": "Ramesh Yadav"
+        },
+        {
+          "key": "driverPhone",
+          "label": "Driver phone",
+          "type": "text",
+          "placeholder": "98XX XXXXXX"
+        },
+        {
+          "key": "ewayBillNo",
+          "label": "E-way bill no",
+          "type": "text",
+          "placeholder": "from NIC portal"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "itemId",
+          "label": "Item / Material ID",
+          "kind": "item"
+        },
+        {
+          "key": "qty",
+          "label": "Qty to dispatch",
+          "kind": "number"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/employees/new/page.tsx",
+      "route": "/employees/new",
+      "component": "EntityForm",
+      "props": {
+        "title": "\"New Employee\"",
+        "endpoint": "\"/api/employees\"",
+        "successHref": "\"/employees\"",
+        "back": "\"/employees\"",
+        "fields": "{[\n        { key: \"code\", label: \"Code\", type: \"text\", placeholder: \"EMP-011\" },\n        { key: \"name\", label: \"Name\", type: \"text\", required: true },\n        { key: \"department\", label: \"Department\", type: \"text\", placeholder: \"Production\" },\n        { key: \"designation\", label: \"Designation\", type: \"text\", placeholder: \"Machine Operator\" },\n        { key: \"email\", label: \"Email\", type: \"email\" },\n        { key: \"phone\", label: \"Phone\", type: \"text\" },\n        { key: \"joinDate\", label: \"Join date\", type: \"date\", required: true },\n        { key: \"salary\", label: \"Salary (₹/month)\", type: \"number\" },\n      ]}"
+      },
+      "fields": [
+        {
+          "key": "code",
+          "label": "Code",
+          "type": "text",
+          "placeholder": "EMP-011"
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "department",
+          "label": "Department",
+          "type": "text",
+          "placeholder": "Production"
+        },
+        {
+          "key": "designation",
+          "label": "Designation",
+          "type": "text",
+          "placeholder": "Machine Operator"
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "email"
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "type": "text"
+        },
+        {
+          "key": "joinDate",
+          "label": "Join date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "salary",
+          "label": "Salary (₹/month)",
+          "type": "number"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/expenses/new/page.tsx",
+      "route": "/expenses/new",
+      "component": "EntityForm",
+      "props": {
+        "title": "\"New Expense\"",
+        "subtitle": "\"Posts a balanced GL journal automatically: Dr category expense account (+ Input GST) / Cr cash or bank\"",
+        "endpoint": "\"/api/expenses\"",
+        "successHref": "\"/expenses\"",
+        "back": "\"/expenses\"",
+        "fields": "{[\n        { key: \"date\", label: \"Date\", type: \"date\", required: true, defaultValue: today },\n        {\n          key: \"category\", label: \"Category\", type: \"select\", defaultValue: \"Material\",\n          opts: [\"Material\", \"Travel\", \"Salary\", \"Utility\", \"Office\", \"Tax\", \"Other\"].map((c) => ({ value: c, label: c })),\n        },\n        { key: \"description\", label: \"Description\", type: \"text\", required: true, placeholder: \"Coolant drums 20L x 4\", col: 2 },\n        { key: \"amount\", label: \"Amount (₹)\", type: \"number\", required: true },\n        { key: \"taxAmount\", label: \"Tax amount (₹)\", type: \"number\", defaultValue: 0 },\n        {\n          key: \"partyId\", label: \"Party (optional)\", type: \"select\", defaultValue: \"\",\n          opts: [{ value: \"\", label: \"— none —\" }, ...parties.map((p) => ({ value: p.id, label: p.name }))],\n        },\n        {\n          key: \"mode\", label: \"Paid by\", type: \"select\", defaultValue: \"CASH\",\n          opts: [\n            { value: \"CASH\", label: \"Cash\" },\n            { value: \"BANK\", label: \"Bank\" },\n            { value: \"UPI\", label: \"UPI\" },\n            { value: \"CHEQUE\", label: \"Cheque\" },\n          ],\n        },\n        { key: \"reference\", label: \"Reference\", type: \"text\", placeholder: \"bill / UTR no\" },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", col: 2 },\n      ]}"
+      },
+      "fields": [
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true,
+          "defaultValue": "today"
+        },
+        {
+          "key": "category",
+          "label": "Category",
+          "type": "select",
+          "defaultValue": "Material",
+          "opts": "[\"Material\", \"Travel\", \"Salary\", \"Utility\", \"Office\", \"Tax\", \"Other\"].map((c) => ({ value: c, label: c }))"
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "text",
+          "required": true,
+          "placeholder": "Coolant drums 20L x 4",
+          "col": "2"
+        },
+        {
+          "key": "amount",
+          "label": "Amount (₹)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "key": "taxAmount",
+          "label": "Tax amount (₹)",
+          "type": "number",
+          "defaultValue": "0"
+        },
+        {
+          "key": "partyId",
+          "label": "Party (optional)",
+          "type": "select",
+          "defaultValue": "",
+          "opts": "[{ value: \"\", label: \"— none —\" }, ...parties.map((p) => ({ value: p.id, label: p.name }))]"
+        },
+        {
+          "key": "mode",
+          "label": "Paid by",
+          "type": "select",
+          "defaultValue": "CASH",
+          "opts": "[\n            { value: \"CASH\", label: \"Cash\" },\n            { value: \"BANK\", label: \"Bank\" },\n            { value: \"UPI\", label: \"UPI\" },\n            { value: \"CHEQUE\", label: \"Cheque\" },\n          ]"
+        },
+        {
+          "key": "reference",
+          "label": "Reference",
+          "type": "text",
+          "placeholder": "bill / UTR no"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "col": "2"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/grn/[id]/page.tsx",
+      "route": "/grn/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/grn\"",
+        "actions": "{[\n          { label: \"Reject\", endpoint: `/api/grn/${g.id}/reject`, variant: \"danger\", hidden: !canWrite || g.status !== \"PENDING\" || Boolean(g.vendorWorkOrderId), confirm: `Reject ${g.number}?` },\n        ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Reject",
+          "endpoint": "`/api/grn/${g.id}/reject`",
+          "variant": "danger",
+          "hidden": "!canWrite || g.status !== \"PENDING\" || Boolean(g.vendorWorkOrderId)",
+          "confirm": "`Reject ${g.number}?`"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/grn/new/page.tsx",
+      "route": "/grn/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Goods Receipt\"",
+        "subtitle": "\"Accept posts stock IN to RM Store and a Dr Stock / Cr GRN Clearing (2110) journal\"",
+        "endpoint": "\"/api/grn\"",
+        "successBase": "\"/grn\"",
+        "back": "\"/grn\"",
+        "taxMode": "\"plain\"",
+        "usePurchaseRate": true,
+        "parties": "{parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}",
+        "items": "{items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}",
+        "headers": "{[\n        { key: \"partyId\", label: \"Supplier\", type: \"select\", required: true, opts: parties.map((p) => ({ value: p.id, label: p.name })) },\n        { key: \"date\", label: \"Receipt date\", type: \"date\", required: true },\n        { key: \"poId\", label: \"Against PO (optional)\", type: \"select\", opts: pos.map((p) => ({ value: p.id, label: `${p.number} · ${p.party.name}` })) },\n        { key: \"vehicleNo\", label: \"Vehicle no\", type: \"text\" },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"itemId\", label: \"Item\", kind: \"item\" },\n        { key: \"qty\", label: \"Qty received\", kind: \"number\" },\n        { key: \"rate\", label: \"Rate\", kind: \"number\" },\n      ]}",
+        "lineInit": "{{ itemId: \"\", qty: \"\", rate: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "partyId",
+          "label": "Supplier",
+          "type": "select",
+          "required": true,
+          "opts": "parties.map((p) => ({ value: p.id, label: p.name }))"
+        },
+        {
+          "key": "date",
+          "label": "Receipt date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "poId",
+          "label": "Against PO (optional)",
+          "type": "select",
+          "opts": "pos.map((p) => ({ value: p.id, label: `${p.number} · ${p.party.name}` }))"
+        },
+        {
+          "key": "vehicleNo",
+          "label": "Vehicle no",
+          "type": "text"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "item"
+        },
+        {
+          "key": "qty",
+          "label": "Qty received",
+          "kind": "number"
+        },
+        {
+          "key": "rate",
+          "label": "Rate",
+          "kind": "number"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/invoices/[id]/page.tsx",
+      "route": "/invoices/[id]",
+      "component": "DocActions",
+      "props": {
+        "actions": "{[\n                { label: \"Issue Invoice\", endpoint: `/api/invoices/${inv.id}/issue`, variant: \"primary\",\n                  confirm: `Issue ${inv.number}? A sales journal posts to the GL.` },\n              ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Issue Invoice",
+          "endpoint": "`/api/invoices/${inv.id}/issue`",
+          "variant": "primary",
+          "confirm": "`Issue ${inv.number}? A sales journal posts to the GL.`"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/invoices/[id]/page.tsx",
+      "route": "/invoices/[id]",
+      "component": "MiniForm",
+      "props": {
+        "label": "\"Record Payment\"",
+        "title": "{`Record payment — ${inv.number}`}",
+        "endpoint": "{`/api/invoices/${inv.id}/payments`}",
+        "fields": "{[\n                  { key: \"date\", label: \"Date\", type: \"date\", required: true },\n                  { key: \"amount\", label: `Amount (balance ${fmtMoney(outstanding)})`, type: \"number\", required: true, defaultValue: outstanding },\n                  { key: \"mode\", label: \"Mode\", type: \"select\", opts: [\n                    { value: \"BANK\", label: \"Bank transfer\" }, { value: \"UPI\", label: \"UPI\" },\n                    { value: \"CASH\", label: \"Cash\" }, { value: \"CHEQUE\", label: \"Cheque\" }] },\n                  { key: \"reference\", label: \"Reference\", type: \"text\" },\n                ]}"
+      },
+      "fields": [
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "amount",
+          "label": "`Amount (balance ${fmtMoney(outstanding)})`",
+          "type": "number",
+          "required": true,
+          "defaultValue": "outstanding"
+        },
+        {
+          "key": "mode",
+          "label": "Mode",
+          "type": "select",
+          "opts": "[\n                    { value: \"BANK\", label: \"Bank transfer\" }, { value: \"UPI\", label: \"UPI\" },\n                    { value: \"CASH\", label: \"Cash\" }, { value: \"CHEQUE\", label: \"Cheque\" }]"
+        },
+        {
+          "key": "reference",
+          "label": "Reference",
+          "type": "text"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/invoices/[id]/page.tsx",
+      "route": "/invoices/[id]",
+      "component": "DocActions",
+      "props": {
+        "actions": "{[]}",
+        "backHref": "\"/invoices\""
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/invoices/new/page.tsx",
+      "route": "/invoices/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Sales Invoice\"",
+        "subtitle": "\"Bill To is independent from Inward and Outward · linked invoices use the latest confirmed Bill To Party and its state/GSTIN · Issue posts the existing balanced GL journal\"",
+        "endpoint": "\"/api/invoices\"",
+        "successBase": "\"/invoices\"",
+        "back": "\"/invoices\"",
+        "parties": "{parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}",
+        "items": "{items.map((i) => ({\n        id: i.id, code: i.code, name: i.name,\n        saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate),\n      }))}",
+        "taxMode": "\"gst\"",
+        "headers": "{[\n        { key: \"transactionId\", label: \"Jobwork Transaction (optional)\", type: \"select\", opts: [{ value: \"\", label: \"— Unlinked legacy invoice —\" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Bill To ${transaction.billToParty.name} · Outward ${transaction.outwardParty.name}` }))] },\n        { key: \"jobcardId\", label: \"Jobcard / Inward link (required with transaction)\", type: \"select\", opts: [{ value: \"\", label: \"— Select linked Jobcard —\" }, ...jobcards.map((jobcard) => ({ value: jobcard.id, label: `${jobcard.number} · ${jobcard.transaction?.number ?? \"\"} · Inward #${jobcard.inwardMovementId ?? jobcard.inwardMovement?.id ?? \"-\"} · ${jobcard.inwardMovement?.itemDescription ?? jobcard.itemDescription}` }))] },\n        { key: \"partyId\", label: \"Bill To Party (latest confirmed)\", type: \"select\", required: true, opts: parties.map((p) => ({ value: p.id, label: `${p.name}${p.gstin ? ` · ${p.gstin}` : \"\"}${p.city ? ` · ${p.city}` : \"\"}` })) },\n        { key: \"date\", label: \"Invoice date\", type: \"date\", required: true },\n        { key: \"dueDate\", label: \"Due date\", type: \"date\" },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"itemId\", label: \"Item / Material ID\", kind: \"item\" },\n        { key: \"description\", label: \"Description\", kind: \"text\" },\n        { key: \"qty\", label: \"Qty\", kind: \"number\" },\n        { key: \"rate\", label: \"Rate\", kind: \"number\" },\n      ]}",
+        "lineInit": "{{ itemId: \"\", description: \"\", qty: \"\", rate: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "transactionId",
+          "label": "Jobwork Transaction (optional)",
+          "type": "select",
+          "opts": "[{ value: \"\", label: \"— Unlinked legacy invoice —\" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Bill To ${transaction.billToParty.name} · Outward ${transaction.outwardParty.name}` }))]"
+        },
+        {
+          "key": "jobcardId",
+          "label": "Jobcard / Inward link (required with transaction)",
+          "type": "select",
+          "opts": "[{ value: \"\", label: \"— Select linked Jobcard —\" }, ...jobcards.map((jobcard) => ({ value: jobcard.id, label: `${jobcard.number} · ${jobcard.transaction?.number ?? \"\"} · Inward #${jobcard.inwardMovementId ?? jobcard.inwardMovement?.id ?? \"-\"} · ${jobcard.inwardMovement?.itemDescription ?? jobcard.itemDescription}` }))]"
+        },
+        {
+          "key": "partyId",
+          "label": "Bill To Party (latest confirmed)",
+          "type": "select",
+          "required": true,
+          "opts": "parties.map((p) => ({ value: p.id, label: `${p.name}${p.gstin ? ` · ${p.gstin}` : \"\"}${p.city ? ` · ${p.city}` : \"\"}` }))"
+        },
+        {
+          "key": "date",
+          "label": "Invoice date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "dueDate",
+          "label": "Due date",
+          "type": "date"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "itemId",
+          "label": "Item / Material ID",
+          "kind": "item"
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "kind": "text"
+        },
+        {
+          "key": "qty",
+          "label": "Qty",
+          "kind": "number"
+        },
+        {
+          "key": "rate",
+          "label": "Rate",
+          "kind": "number"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/issue-slips/[id]/page.tsx",
+      "route": "/issue-slips/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/issue-slips\"",
+        "actions": "{[\n            { label: \"Mark consumed at bay\", endpoint: `/api/issue-slips/${s.id}/consume`, variant: \"success\", hidden: !canManage || s.status !== \"ISSUED\",\n              confirm: `Mark ${s.number} consumed at ${s.bay}? The bay stock is written off (BAY_CONSUME ledger entries).` },\n          ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Mark consumed at bay",
+          "endpoint": "`/api/issue-slips/${s.id}/consume`",
+          "variant": "success",
+          "hidden": "!canManage || s.status !== \"ISSUED\"",
+          "confirm": "`Mark ${s.number} consumed at ${s.bay}? The bay stock is written off (BAY_CONSUME ledger entries).`"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/issue-slips/new/page.tsx",
+      "route": "/issue-slips/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Issue Slip\"",
+        "subtitle": "\"Issue material from the Main Store to a bay for a project's BOM — stock transfers to the Bay location\"",
+        "endpoint": "\"/api/issue-slips\"",
+        "successBase": "\"/issue-slips\"",
+        "back": "\"/issue-slips\"",
+        "taxMode": "\"plain\"",
+        "items": "{items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}",
+        "headers": "{[\n        { key: \"date\", label: \"Date\", type: \"date\", required: true },\n        { key: \"warehouseId\", label: \"Issue from\", type: \"select\", required: true, opts: warehouses.map((w) => ({ value: w.id, label: w.name })) },\n        { key: \"bay\", label: \"Bay\", type: \"select\", required: true, defaultValue: \"BAY-01\", opts: BAYS.map((b) => ({ value: b, label: b })) },\n        { key: \"equipment\", label: \"Equipment at bay\", type: \"text\", placeholder: \"2500T press / LATHE-01\" },\n        { key: \"jobcardId\", label: \"Jobcard (project)\", type: \"select\",\n          opts: jobcards.map((j) => ({ value: j.id, label: `${j.number} · ${j.itemDescription}${j.projectNumber ? ` · ${j.projectNumber}` : \"\"}` })) },\n        { key: \"bomId\", label: \"BOM\", type: \"select\", opts: boms.map((b) => ({ value: b.id, label: `${b.code} → ${b.finishedItem.name}` })) },\n        { key: \"issuedTo\", label: \"Issued to\", type: \"text\", placeholder: \"Operator name\" },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"itemId\", label: \"Material item\", kind: \"item\" },\n        { key: \"qty\", label: \"Qty issued\", kind: \"number\" },\n        { key: \"remarks\", label: \"Remarks\", kind: \"text\", width: \"w-40\" },\n      ]}",
+        "lineInit": "{{ itemId: \"\", qty: \"\", remarks: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "warehouseId",
+          "label": "Issue from",
+          "type": "select",
+          "required": true,
+          "opts": "warehouses.map((w) => ({ value: w.id, label: w.name }))"
+        },
+        {
+          "key": "bay",
+          "label": "Bay",
+          "type": "select",
+          "required": true,
+          "defaultValue": "BAY-01",
+          "opts": "BAYS.map((b) => ({ value: b, label: b }))"
+        },
+        {
+          "key": "equipment",
+          "label": "Equipment at bay",
+          "type": "text",
+          "placeholder": "2500T press / LATHE-01"
+        },
+        {
+          "key": "jobcardId",
+          "label": "Jobcard (project)",
+          "type": "select",
+          "opts": "jobcards.map((j) => ({ value: j.id, label: `${j.number} · ${j.itemDescription}${j.projectNumber ? ` · ${j.projectNumber}` : \"\"}` }))"
+        },
+        {
+          "key": "bomId",
+          "label": "BOM",
+          "type": "select",
+          "opts": "boms.map((b) => ({ value: b.id, label: `${b.code} → ${b.finishedItem.name}` }))"
+        },
+        {
+          "key": "issuedTo",
+          "label": "Issued to",
+          "type": "text",
+          "placeholder": "Operator name"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "itemId",
+          "label": "Material item",
+          "kind": "item"
+        },
+        {
+          "key": "qty",
+          "label": "Qty issued",
+          "kind": "number"
+        },
+        {
+          "key": "remarks",
+          "label": "Remarks",
+          "kind": "text",
+          "width": "w-40"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/items/[id]/page.tsx",
+      "route": "/items/[id]",
+      "component": "MiniForm",
+      "props": {
+        "label": "\"Edit item\"",
+        "endpoint": "{`/api/items/${item.id}`}",
+        "title": "\"Edit Item\"",
+        "method": "\"PUT\"",
+        "fields": "{[\n                { key: \"name\", label: \"Name\", type: \"text\", required: true, defaultValue: item.name },\n                { key: \"hsnCode\", label: \"HSN code\", type: \"text\", defaultValue: item.hsnCode ?? \"\", hint: approver ? \"you hold approval access — the code is written directly\" : \"changing the code sends it for approval: only the Admin or a granted user can write it onto the item\" },\n                { key: \"metal\", label: \"Material\", type: \"text\", defaultValue: item.metal ?? \"\" },\n                { key: \"size\", label: \"Size\", type: \"text\", defaultValue: item.size ?? \"\" },\n                { key: \"shape\", label: \"Shape\", type: \"text\", defaultValue: item.shape ?? \"\" },\n                { key: \"purchaseRate\", label: \"Purchase rate\", type: \"number\", defaultValue: Number(item.purchaseRate ?? 0) },\n                { key: \"saleRate\", label: \"Sale rate\", type: \"number\", defaultValue: Number(item.saleRate ?? 0) },\n                { key: \"minStock\", label: \"Min stock\", type: \"number\", defaultValue: Number(item.minStock ?? 0) },\n                { key: \"weightKg\", label: \"Weight/pc (kg)\", type: \"number\", defaultValue: Number(item.weightKg ?? 0) },\n              ]}"
+      },
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "defaultValue": "item.name"
+        },
+        {
+          "key": "hsnCode",
+          "label": "HSN code",
+          "type": "text",
+          "defaultValue": "item.hsnCode ?? \"\"",
+          "hint": "approver ? \"you hold approval access — the code is written directly\" : \"changing the code sends it for approval: only the Admin or a granted user can write it onto the item\""
+        },
+        {
+          "key": "metal",
+          "label": "Material",
+          "type": "text",
+          "defaultValue": "item.metal ?? \"\""
+        },
+        {
+          "key": "size",
+          "label": "Size",
+          "type": "text",
+          "defaultValue": "item.size ?? \"\""
+        },
+        {
+          "key": "shape",
+          "label": "Shape",
+          "type": "text",
+          "defaultValue": "item.shape ?? \"\""
+        },
+        {
+          "key": "purchaseRate",
+          "label": "Purchase rate",
+          "type": "number",
+          "defaultValue": "Number(item.purchaseRate ?? 0)"
+        },
+        {
+          "key": "saleRate",
+          "label": "Sale rate",
+          "type": "number",
+          "defaultValue": "Number(item.saleRate ?? 0)"
+        },
+        {
+          "key": "minStock",
+          "label": "Min stock",
+          "type": "number",
+          "defaultValue": "Number(item.minStock ?? 0)"
+        },
+        {
+          "key": "weightKg",
+          "label": "Weight/pc (kg)",
+          "type": "number",
+          "defaultValue": "Number(item.weightKg ?? 0)"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/items/new/page.tsx",
+      "route": "/items/new",
+      "component": "EntityForm",
+      "props": {
+        "title": "\"New Item\"",
+        "subtitle": "\"Item master with inventory defaults\"",
+        "endpoint": "\"/api/items\"",
+        "successHref": "\"/items\"",
+        "back": "\"/items\"",
+        "fields": "{[\n        { key: \"code\", label: \"Code\", type: \"text\", placeholder: \"RB-25MM-SS304\" },\n        { key: \"name\", label: \"Name\", type: \"text\", required: true, col: 2 },\n        { key: \"type\", label: \"Type\", type: \"select\", defaultValue: \"RAW_MATERIAL\",\n          opts: [\n            { value: \"RAW_MATERIAL\", label: \"Raw material\" }, { value: \"SEMI_FINISHED\", label: \"Semi-finished\" },\n            { value: \"FINISHED\", label: \"Finished good\" }, { value: \"CONSUMABLE\", label: \"Consumable\" },\n            { value: \"SERVICE\", label: \"Service\" },\n          ] },\n        { key: \"categoryId\", label: \"Category\", type: \"select\", defaultValue: \"\",\n          opts: cats.map((c) => ({ value: c.id, label: c.name })) },\n        { key: \"uomId\", label: \"UOM\", type: \"select\", defaultValue: \"\",\n          opts: uoms.map((u) => ({ value: u.id, label: `${u.code} — ${u.name}` })) },\n        { key: \"hsnCode\", label: \"HSN code\", type: \"text\", placeholder: \"7218 (blank = opens an approval task that reminds you in a week)\" },\n        { key: \"gstRate\", label: \"GST %\", type: \"number\", defaultValue: 18 },\n        { key: \"purchaseRate\", label: \"Purchase rate (₹)\", type: \"number\", defaultValue: 0 },\n        { key: \"saleRate\", label: \"Sale rate (₹)\", type: \"number\", defaultValue: 0 },\n        { key: \"minStock\", label: \"Min stock\", type: \"number\", defaultValue: 0 },\n        { key: \"weightKg\", label: \"Weight per piece (kg)\", type: \"number\" },\n        { key: \"metal\", label: \"Metal\", type: \"text\", placeholder: \"SS 304\" },\n        { key: \"shape\", label: \"Shape\", type: \"text\", placeholder: \"roundbar\" },\n        { key: \"size\", label: \"Size\", type: \"text\", placeholder: \"25mm / 2×4 in\" },\n        { key: \"hsnUrgency\", label: \"HSN urgency (if HSN unknown)\", type: \"select\", defaultValue: \"OPTIONAL\",\n          opts: [{ value: \"OPTIONAL\", label: \"Optional\" }, { value: \"URGENT\", label: \"Urgent\" }] },\n        { key: \"description\", label: \"Description\", type: \"textarea\", col: 2 },\n      ]}"
+      },
+      "fields": [
+        {
+          "key": "code",
+          "label": "Code",
+          "type": "text",
+          "placeholder": "RB-25MM-SS304"
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "col": "2"
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "type": "select",
+          "defaultValue": "RAW_MATERIAL",
+          "opts": "[\n            { value: \"RAW_MATERIAL\", label: \"Raw material\" }, { value: \"SEMI_FINISHED\", label: \"Semi-finished\" },\n            { value: \"FINISHED\", label: \"Finished good\" }, { value: \"CONSUMABLE\", label: \"Consumable\" },\n            { value: \"SERVICE\", label: \"Service\" },\n          ]"
+        },
+        {
+          "key": "categoryId",
+          "label": "Category",
+          "type": "select",
+          "defaultValue": "",
+          "opts": "cats.map((c) => ({ value: c.id, label: c.name }))"
+        },
+        {
+          "key": "uomId",
+          "label": "UOM",
+          "type": "select",
+          "defaultValue": "",
+          "opts": "uoms.map((u) => ({ value: u.id, label: `${u.code} — ${u.name}` }))"
+        },
+        {
+          "key": "hsnCode",
+          "label": "HSN code",
+          "type": "text",
+          "placeholder": "7218 (blank = opens an approval task that reminds you in a week)"
+        },
+        {
+          "key": "gstRate",
+          "label": "GST %",
+          "type": "number",
+          "defaultValue": "18"
+        },
+        {
+          "key": "purchaseRate",
+          "label": "Purchase rate (₹)",
+          "type": "number",
+          "defaultValue": "0"
+        },
+        {
+          "key": "saleRate",
+          "label": "Sale rate (₹)",
+          "type": "number",
+          "defaultValue": "0"
+        },
+        {
+          "key": "minStock",
+          "label": "Min stock",
+          "type": "number",
+          "defaultValue": "0"
+        },
+        {
+          "key": "weightKg",
+          "label": "Weight per piece (kg)",
+          "type": "number"
+        },
+        {
+          "key": "metal",
+          "label": "Metal",
+          "type": "text",
+          "placeholder": "SS 304"
+        },
+        {
+          "key": "shape",
+          "label": "Shape",
+          "type": "text",
+          "placeholder": "roundbar"
+        },
+        {
+          "key": "size",
+          "label": "Size",
+          "type": "text",
+          "placeholder": "25mm / 2×4 in"
+        },
+        {
+          "key": "hsnUrgency",
+          "label": "HSN urgency (if HSN unknown)",
+          "type": "select",
+          "defaultValue": "OPTIONAL",
+          "opts": "[{ value: \"OPTIONAL\", label: \"Optional\" }, { value: \"URGENT\", label: \"Urgent\" }]"
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "textarea",
+          "col": "2"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/[id]/page.tsx",
+      "route": "/jobcards/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/jobcards\"",
+        "actions": "{[\n          { label: \"Start jobcard\", endpoint: `/api/jobcards/${j.id}/status`, body: { status: \"IN_PROGRESS\" }, hidden: !canWriteCard || j.status !== \"DRAFT\", variant: \"primary\" },\n          { label: \"Complete project\", endpoint: `/api/jobcards/${j.id}/complete`,\n            hidden: !canWriteCard || j.status === \"COMPLETED\" || j.status === \"CANCELLED\", variant: \"success\",\n            confirm: `Complete this project? Good ${Number(j.qtyProduced)} of ${Number(j.qtyOrdered)}; pending ${Math.max(0, Number(j.qtyOrdered) - Number(j.qtyProduced))}. Existing gate: at least one good batch, all operations/drawings approved, and no open vendor orders.` },\n        ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Start jobcard",
+          "endpoint": "`/api/jobcards/${j.id}/status`",
+          "body": "{ status: \"IN_PROGRESS\" }",
+          "hidden": "!canWriteCard || j.status !== \"DRAFT\"",
+          "variant": "primary"
+        },
+        {
+          "label": "Complete project",
+          "endpoint": "`/api/jobcards/${j.id}/complete`",
+          "hidden": "!canWriteCard || j.status === \"COMPLETED\" || j.status === \"CANCELLED\"",
+          "variant": "success",
+          "confirm": "`Complete this project? Good ${Number(j.qtyProduced)} of ${Number(j.qtyOrdered)}; pending ${Math.max(0, Number(j.qtyOrdered) - Number(j.qtyProduced))}. Existing gate: at least one good batch, all operations/drawings approved, and no open vendor orders.`"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/[id]/page.tsx",
+      "route": "/jobcards/[id]",
+      "component": "DocActions",
+      "props": {
+        "actions": "{nextStatuses.map((st) => ({\n      label: labels[st] ?? st,\n      endpoint: `/api/jobcards/${jobcardId}/operations/${opId}/status`,\n      body: { status: st },\n      variant: st === \"COMPLETED\" ? \"success\" : st === \"SKIPPED\" ? \"danger\" : \"secondary\",\n      prompt: st === \"SKIPPED\" ? { key: \"reason\", message: \"Reason for skipping this operation (required for audit)\", required: true } : undefined,\n      confirm: st === \"COMPLETED\" ? `Mark operation ${opId} complete?` : st === \"SKIPPED\" ? \"Skip this operation? A reason and manager approval are required.\" : undefined,\n    }))}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/new/page.tsx",
+      "route": "/jobcards/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Jobcard\"",
+        "subtitle": "\"Project with operator + project-engineer assignment, operations and drawing attachments\"",
+        "endpoint": "\"/api/jobcards\"",
+        "successBase": "\"/jobcards\"",
+        "back": "\"/jobcards\"",
+        "taxMode": "\"plain\"",
+        "parties": "{parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}",
+        "items": "{items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}",
+        "headers": "{[\n        { key: \"date\", label: \"Date\", type: \"date\", required: true },\n        { key: \"transactionId\", label: \"Jobwork Transaction (optional)\", type: \"select\", opts: [{ value: \"\", label: \"— Unlinked / internal Jobcard —\" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Inward ${transaction.inwardParty.name}` }))] },\n        { key: \"inwardMovementId\", label: \"Inward ID (required with transaction)\", type: \"select\", opts: [{ value: \"\", label: \"— Select exact IN row —\" }, ...inwardOptions] },\n        { key: \"partyId\", label: \"Original Inward Party (preserved)\", type: \"select\", opts: parties.map((p) => ({ value: p.id, label: p.name })) },\n        { key: \"itemId\", label: \"Material / Item (optional)\", type: \"select\", opts: items.map((i) => ({ value: i.id, label: `${i.code} · ${i.name}` })) },\n        { key: \"lotBatchNo\", label: \"Lot / Batch ID\", type: \"text\", placeholder: \"Must match linked Inward lot when present\" },\n        { key: \"itemDescription\", label: \"Job description\", type: \"text\", placeholder: \"Flange DN50 machining lot\", required: true },\n        { key: \"qtyOrdered\", label: \"Qty ordered\", type: \"number\", required: true },\n        { key: \"priority\", label: \"Priority\", type: \"select\", defaultValue: \"MEDIUM\",\n          opts: [{ value: \"LOW\", label: \"Low\" }, { value: \"MEDIUM\", label: \"Medium\" }, { value: \"HIGH\", label: \"High\" }, { value: \"URGENT\", label: \"Urgent\" }] },\n        { key: \"projectNumber\", label: \"Project number\", type: \"text\", placeholder: \"PRJ-2026-014\" },\n        { key: \"drawingNumber\", label: \"Drawing number\", type: \"text\", placeholder: \"DRG-A-4582\" },\n        { key: \"assemblyNumber\", label: \"Assembly number\", type: \"text\", placeholder: \"ASM-07\" },\n        { key: \"startDate\", label: \"Start date\", type: \"date\" },\n        { key: \"endDate\", label: \"Target end date\", type: \"date\" },\n        { key: \"assignedOperatorId\", label: \"Assigned operator\", type: \"select\",\n          opts: [{ value: \"\", label: \"— unassigned —\" }, ...operators.map((u) => ({ value: u.id, label: `${u.name} · ${u.role === \"OPERATOR\" ? \"operator\" : \"staff\"}${u.department ? ` (${u.department.name})` : \"\"}` }))] },\n        { key: \"projectEngineerId\", label: \"Project engineer\", type: \"select\",\n          opts: [{ value: \"\", label: \"— unassigned —\" }, ...engineers.map((u) => ({ value: u.id, label: u.name }))] },\n        { key: \"remarks\", label: \"Remarks\", type: \"textarea\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"processName\", label: \"Operation (process)\", kind: \"text\", placeholder: \"OD Turning\", suggest: processes.map((p) => p.name) },\n        { key: \"machineName\", label: \"Machine\", kind: \"text\", placeholder: \"CNC Vertical Mill VMC-850\", suggest: machines.map((m) => m.name) },\n        { key: \"assignedTo\", label: \"Operator\", kind: \"text\", suggest: operators.map((o) => o.name) },\n        { key: \"estimatedHours\", label: \"Est. hours\", kind: \"number\" },\n      ]}",
+        "lineInit": "{{ processName: \"\", machineName: \"\", assignedTo: \"\", estimatedHours: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "transactionId",
+          "label": "Jobwork Transaction (optional)",
+          "type": "select",
+          "opts": "[{ value: \"\", label: \"— Unlinked / internal Jobcard —\" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Inward ${transaction.inwardParty.name}` }))]"
+        },
+        {
+          "key": "inwardMovementId",
+          "label": "Inward ID (required with transaction)",
+          "type": "select",
+          "opts": "[{ value: \"\", label: \"— Select exact IN row —\" }, ...inwardOptions]"
+        },
+        {
+          "key": "partyId",
+          "label": "Original Inward Party (preserved)",
+          "type": "select",
+          "opts": "parties.map((p) => ({ value: p.id, label: p.name }))"
+        },
+        {
+          "key": "itemId",
+          "label": "Material / Item (optional)",
+          "type": "select",
+          "opts": "items.map((i) => ({ value: i.id, label: `${i.code} · ${i.name}` }))"
+        },
+        {
+          "key": "lotBatchNo",
+          "label": "Lot / Batch ID",
+          "type": "text",
+          "placeholder": "Must match linked Inward lot when present"
+        },
+        {
+          "key": "itemDescription",
+          "label": "Job description",
+          "type": "text",
+          "placeholder": "Flange DN50 machining lot",
+          "required": true
+        },
+        {
+          "key": "qtyOrdered",
+          "label": "Qty ordered",
+          "type": "number",
+          "required": true
+        },
+        {
+          "key": "priority",
+          "label": "Priority",
+          "type": "select",
+          "defaultValue": "MEDIUM",
+          "opts": "[{ value: \"LOW\", label: \"Low\" }, { value: \"MEDIUM\", label: \"Medium\" }, { value: \"HIGH\", label: \"High\" }, { value: \"URGENT\", label: \"Urgent\" }]"
+        },
+        {
+          "key": "projectNumber",
+          "label": "Project number",
+          "type": "text",
+          "placeholder": "PRJ-2026-014"
+        },
+        {
+          "key": "drawingNumber",
+          "label": "Drawing number",
+          "type": "text",
+          "placeholder": "DRG-A-4582"
+        },
+        {
+          "key": "assemblyNumber",
+          "label": "Assembly number",
+          "type": "text",
+          "placeholder": "ASM-07"
+        },
+        {
+          "key": "startDate",
+          "label": "Start date",
+          "type": "date"
+        },
+        {
+          "key": "endDate",
+          "label": "Target end date",
+          "type": "date"
+        },
+        {
+          "key": "assignedOperatorId",
+          "label": "Assigned operator",
+          "type": "select",
+          "opts": "[{ value: \"\", label: \"— unassigned —\" }, ...operators.map((u) => ({ value: u.id, label: `${u.name} · ${u.role === \"OPERATOR\" ? \"operator\" : \"staff\"}${u.department ? ` (${u.department.name})` : \"\"}` }))]"
+        },
+        {
+          "key": "projectEngineerId",
+          "label": "Project engineer",
+          "type": "select",
+          "opts": "[{ value: \"\", label: \"— unassigned —\" }, ...engineers.map((u) => ({ value: u.id, label: u.name }))]"
+        },
+        {
+          "key": "remarks",
+          "label": "Remarks",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "processName",
+          "label": "Operation (process)",
+          "kind": "text",
+          "placeholder": "OD Turning",
+          "suggest": "processes.map((p) => p.name)"
+        },
+        {
+          "key": "machineName",
+          "label": "Machine",
+          "kind": "text",
+          "placeholder": "CNC Vertical Mill VMC-850",
+          "suggest": "machines.map((m) => m.name)"
+        },
+        {
+          "key": "assignedTo",
+          "label": "Operator",
+          "kind": "text",
+          "suggest": "operators.map((o) => o.name)"
+        },
+        {
+          "key": "estimatedHours",
+          "label": "Est. hours",
+          "kind": "number"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/jobwork-transactions/new/page.tsx",
+      "route": "/jobwork-transactions/new",
+      "component": "EntityForm",
+      "props": {
+        "title": "\"New Inward / Outward Transaction\"",
+        "subtitle": "\"Select the three party roles independently. The original Inward and Bill To parties are retained for audit; same GSTIN at a different address remains a valid separate party.\"",
+        "endpoint": "\"/api/jobwork-transactions\"",
+        "successHref": "\"/jobwork-transactions\"",
+        "back": "\"/jobwork-transactions\"",
+        "fields": "{[\n        { key: \"date\", label: \"Transaction Date\", type: \"date\", required: true },\n        { key: \"inwardPartyId\", label: \"Inward Party (material owner)\", type: \"select\", required: true, opts: [{ value: \"\", label: \"— Select Inward Party —\" }, ...options] },\n        { key: \"outwardPartyId\", label: \"Outward Party (dispatch customer)\", type: \"select\", required: true, opts: [{ value: \"\", label: \"— Select Outward Party —\" }, ...options] },\n        { key: \"billToPartyId\", label: \"Bill To Party (invoice customer)\", type: \"select\", required: true, opts: [{ value: \"\", label: \"— Select Bill To Party —\" }, ...options] },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", col: 2 },\n      ]}"
+      },
+      "fields": [
+        {
+          "key": "date",
+          "label": "Transaction Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "inwardPartyId",
+          "label": "Inward Party (material owner)",
+          "type": "select",
+          "required": true,
+          "opts": "[{ value: \"\", label: \"— Select Inward Party —\" }, ...options]"
+        },
+        {
+          "key": "outwardPartyId",
+          "label": "Outward Party (dispatch customer)",
+          "type": "select",
+          "required": true,
+          "opts": "[{ value: \"\", label: \"— Select Outward Party —\" }, ...options]"
+        },
+        {
+          "key": "billToPartyId",
+          "label": "Bill To Party (invoice customer)",
+          "type": "select",
+          "required": true,
+          "opts": "[{ value: \"\", label: \"— Select Bill To Party —\" }, ...options]"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "col": "2"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/jobwork/new/page.tsx",
+      "route": "/jobwork/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Jobwork Challan\"",
+        "subtitle": "\"Creating issues the material OUT of the chosen store immediately; returns come back to the same store\"",
+        "endpoint": "\"/api/jobwork\"",
+        "successBase": "\"/jobwork\"",
+        "back": "\"/jobwork\"",
+        "taxMode": "\"plain\"",
+        "parties": "{parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}",
+        "items": "{items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}",
+        "headers": "{[\n        { key: \"partyId\", label: \"Vendor (processor)\", type: \"select\", required: true, opts: parties.map((p) => ({ value: p.id, label: p.name })) },\n        { key: \"date\", label: \"Issue date\", type: \"date\", required: true },\n        { key: \"warehouseId\", label: \"Send from warehouse\", type: \"select\", required: true, defaultValue: mainStore?.id, opts: warehouses.map((w) => ({ value: w.id, label: w.name })) },\n        { key: \"expectedReturnDate\", label: \"Expected return\", type: \"date\", hint: \"A return-pending reminder fires 3 days after this date if material is still outstanding\" },\n        { key: \"drawingRef\", label: \"Drawing ref\", type: \"text\", placeholder: \"DRG-1042 / Rev B\" },\n        { key: \"notes\", label: \"Instructions to vendor\", type: \"textarea\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"itemId\", label: \"Item\", kind: \"item\" },\n        { key: \"qtySent\", label: \"Qty sent\", kind: \"number\" },\n        { key: \"rate\", label: \"Processing rate\", kind: \"number\" },\n      ]}",
+        "lineInit": "{{ itemId: \"\", qtySent: \"\", rate: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "partyId",
+          "label": "Vendor (processor)",
+          "type": "select",
+          "required": true,
+          "opts": "parties.map((p) => ({ value: p.id, label: p.name }))"
+        },
+        {
+          "key": "date",
+          "label": "Issue date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "warehouseId",
+          "label": "Send from warehouse",
+          "type": "select",
+          "required": true,
+          "defaultValue": "mainStore?.id",
+          "opts": "warehouses.map((w) => ({ value: w.id, label: w.name }))"
+        },
+        {
+          "key": "expectedReturnDate",
+          "label": "Expected return",
+          "type": "date",
+          "hint": "A return-pending reminder fires 3 days after this date if material is still outstanding"
+        },
+        {
+          "key": "drawingRef",
+          "label": "Drawing ref",
+          "type": "text",
+          "placeholder": "DRG-1042 / Rev B"
+        },
+        {
+          "key": "notes",
+          "label": "Instructions to vendor",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "item"
+        },
+        {
+          "key": "qtySent",
+          "label": "Qty sent",
+          "kind": "number"
+        },
+        {
+          "key": "rate",
+          "label": "Processing rate",
+          "kind": "number"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/journals/[id]/page.tsx",
+      "route": "/journals/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/journals\"",
+        "actions": "{[\n          { label: \"Post journal\", endpoint: `/api/journals/${j.id}/post`, variant: \"success\", hidden: !canWrite || j.status !== \"DRAFT\", confirm: `Post ${j.number}? Debits must equal credits.` },\n        ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Post journal",
+          "endpoint": "`/api/journals/${j.id}/post`",
+          "variant": "success",
+          "hidden": "!canWrite || j.status !== \"DRAFT\"",
+          "confirm": "`Post ${j.number}? Debits must equal credits.`"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/journals/new/page.tsx",
+      "route": "/journals/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Journal Entry\"",
+        "subtitle": "\"Balanced double-entry — Dr must equal Cr before posting\"",
+        "endpoint": "\"/api/journals\"",
+        "successBase": "\"/journals\"",
+        "back": "\"/journals\"",
+        "taxMode": "\"plain\"",
+        "accounts": "{accounts.map((a) => ({ id: a.id, code: a.code, name: a.name }))}",
+        "headers": "{[\n        { key: \"date\", label: \"Date\", type: \"date\", required: true },\n        { key: \"narration\", label: \"Narration\", type: \"text\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"accountId\", label: \"Account\", kind: \"account\", opts: accounts.map((a) => ({ value: a.id, label: `${a.code} · ${a.name}` })) },\n        { key: \"debit\", label: \"Debit\", kind: \"number\" },\n        { key: \"credit\", label: \"Credit\", kind: \"number\" },\n        { key: \"notes\", label: \"Notes\", kind: \"text\" },\n      ]}",
+        "lineInit": "{{ accountId: \"\", debit: \"\", credit: \"\", notes: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "narration",
+          "label": "Narration",
+          "type": "text",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "accountId",
+          "label": "Account",
+          "kind": "account",
+          "opts": "accounts.map((a) => ({ value: a.id, label: `${a.code} · ${a.name}` }))"
+        },
+        {
+          "key": "debit",
+          "label": "Debit",
+          "kind": "number"
+        },
+        {
+          "key": "credit",
+          "label": "Credit",
+          "kind": "number"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "kind": "text"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/leads/new/page.tsx",
+      "route": "/leads/new",
+      "component": "EntityForm",
+      "props": {
+        "title": "\"New Lead\"",
+        "endpoint": "\"/api/leads\"",
+        "successHref": "\"/leads\"",
+        "back": "\"/leads\"",
+        "fields": "{[\n        { key: \"name\", label: \"Contact name\", type: \"text\", required: true },\n        { key: \"company\", label: \"Company\", type: \"text\" },\n        { key: \"email\", label: \"Email\", type: \"email\" },\n        { key: \"phone\", label: \"Phone\", type: \"text\" },\n        { key: \"source\", label: \"Source\", type: \"select\", defaultValue: \"WEBSITE\",\n          opts: [{ value: \"WEBSITE\", label: \"Website\" }, { value: \"REFERRAL\", label: \"Referral\" }, { value: \"EXHIBITION\", label: \"Exhibition\" }, { value: \"COLD_CALL\", label: \"Cold call\" }] },\n        { key: \"value\", label: \"Opportunity value (₹)\", type: \"number\" },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", col: 2 },\n      ]}"
+      },
+      "fields": [
+        {
+          "key": "name",
+          "label": "Contact name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "company",
+          "label": "Company",
+          "type": "text"
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "email"
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "type": "text"
+        },
+        {
+          "key": "source",
+          "label": "Source",
+          "type": "select",
+          "defaultValue": "WEBSITE",
+          "opts": "[{ value: \"WEBSITE\", label: \"Website\" }, { value: \"REFERRAL\", label: \"Referral\" }, { value: \"EXHIBITION\", label: \"Exhibition\" }, { value: \"COLD_CALL\", label: \"Cold call\" }]"
+        },
+        {
+          "key": "value",
+          "label": "Opportunity value (₹)",
+          "type": "number"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "col": "2"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/leaves/new/page.tsx",
+      "route": "/leaves/new",
+      "component": "EntityForm",
+      "props": {
+        "title": "\"New Leave Request\"",
+        "endpoint": "\"/api/leaves\"",
+        "successHref": "\"/leaves\"",
+        "back": "\"/leaves\"",
+        "fields": "{[\n        { key: \"employeeId\", label: \"Employee\", type: \"select\", required: true, opts: emps.map((e) => ({ value: e.id, label: `${e.name} (${e.department ?? \"—\"})` })) },\n        { key: \"fromDate\", label: \"From\", type: \"date\", required: true },\n        { key: \"toDate\", label: \"To\", type: \"date\", required: true },\n        { key: \"reason\", label: \"Reason\", type: \"text\", required: true, col: 2 },\n      ]}"
+      },
+      "fields": [
+        {
+          "key": "employeeId",
+          "label": "Employee",
+          "type": "select",
+          "required": true,
+          "opts": "emps.map((e) => ({ value: e.id, label: `${e.name} (${e.department ?? \"—\"})` }))"
+        },
+        {
+          "key": "fromDate",
+          "label": "From",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "toDate",
+          "label": "To",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "reason",
+          "label": "Reason",
+          "type": "text",
+          "required": true,
+          "col": "2"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/leaves/page.tsx",
+      "route": "/leaves",
+      "component": "DocActions",
+      "props": {
+        "actions": "{[\n      { label: \"Approve\", endpoint: `/api/leaves/${id}/approve`, variant: \"success\" },\n      { label: \"Reject\", endpoint: `/api/leaves/${id}/reject`, variant: \"danger\" },\n    ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Approve",
+          "endpoint": "`/api/leaves/${id}/approve`",
+          "variant": "success"
+        },
+        {
+          "label": "Reject",
+          "endpoint": "`/api/leaves/${id}/reject`",
+          "variant": "danger"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/machines/new/page.tsx",
+      "route": "/machines/new",
+      "component": "EntityForm",
+      "props": {
+        "title": "\"New Machine\"",
+        "subtitle": "\"Machines appear on the scheduling board and in production batches\"",
+        "endpoint": "\"/api/machines\"",
+        "successHref": "\"/machines\"",
+        "back": "\"/machines\"",
+        "fields": "{[\n        { key: \"code\", label: \"Code\", type: \"text\", placeholder: \"MC-01\", required: true },\n        { key: \"name\", label: \"Machine name\", type: \"text\", placeholder: \"CNC Vertical Mill VMC-850\", required: true },\n        { key: \"departmentId\", label: \"Department\", type: \"select\", col: 1,\n          opts: [{ value: \"\", label: \"— Unassigned —\" }, ...departments.map((d) => ({ value: d.id, label: d.name }))] },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", placeholder: \"Specs, spindle, tonnage…\" },\n      ]}"
+      },
+      "fields": [
+        {
+          "key": "code",
+          "label": "Code",
+          "type": "text",
+          "placeholder": "MC-01",
+          "required": true
+        },
+        {
+          "key": "name",
+          "label": "Machine name",
+          "type": "text",
+          "placeholder": "CNC Vertical Mill VMC-850",
+          "required": true
+        },
+        {
+          "key": "departmentId",
+          "label": "Department",
+          "type": "select",
+          "col": "1",
+          "opts": "[{ value: \"\", label: \"— Unassigned —\" }, ...departments.map((d) => ({ value: d.id, label: d.name }))]"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "placeholder": "Specs, spindle, tonnage…"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/parties/new/page.tsx",
+      "route": "/parties/new",
+      "component": "EntityForm",
+      "props": {
+        "title": "\"New Party\"",
+        "subtitle": "\"Customer, supplier or both\"",
+        "endpoint": "\"/api/parties\"",
+        "successHref": "\"/parties\"",
+        "back": "\"/parties\"",
+        "fields": "{[\n        { key: \"name\", label: \"Name\", type: \"text\", required: true, col: 2 },\n        { key: \"type\", label: \"Type\", type: \"select\", defaultValue: \"CUSTOMER\",\n          opts: [{ value: \"CUSTOMER\", label: \"Customer\" }, { value: \"SUPPLIER\", label: \"Supplier\" }, { value: \"BOTH\", label: \"Customer & Supplier\" }] },\n        { key: \"gstin\", label: \"GSTIN\", type: \"text\", placeholder: \"27ABCDE1234F1Z5\" },\n        { key: \"stateCode\", label: \"GST state code\", type: \"number\", placeholder: \"27 = Maharashtra\", defaultValue: 27 },\n        { key: \"email\", label: \"Email\", type: \"email\" },\n        { key: \"phone\", label: \"Phone\", type: \"text\" },\n        { key: \"addressLine\", label: \"Address\", type: \"text\", col: 2 },\n        { key: \"city\", label: \"City\", type: \"text\" },\n        { key: \"pincode\", label: \"Pincode\", type: \"text\" },\n        { key: \"msebNo\", label: \"MSEB consumer no.\", type: \"text\", placeholder: \"041234567890\", col: 1 },\n        { key: \"creditLimit\", label: \"Credit limit (₹)\", type: \"number\", defaultValue: 0 },\n        { key: \"creditDays\", label: \"Credit days\", type: \"number\", defaultValue: 30 },\n      ]}"
+      },
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true,
+          "col": "2"
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "type": "select",
+          "defaultValue": "CUSTOMER",
+          "opts": "[{ value: \"CUSTOMER\", label: \"Customer\" }, { value: \"SUPPLIER\", label: \"Supplier\" }, { value: \"BOTH\", label: \"Customer & Supplier\" }]"
+        },
+        {
+          "key": "gstin",
+          "label": "GSTIN",
+          "type": "text",
+          "placeholder": "27ABCDE1234F1Z5"
+        },
+        {
+          "key": "stateCode",
+          "label": "GST state code",
+          "type": "number",
+          "placeholder": "27 = Maharashtra",
+          "defaultValue": "27"
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "email"
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "type": "text"
+        },
+        {
+          "key": "addressLine",
+          "label": "Address",
+          "type": "text",
+          "col": "2"
+        },
+        {
+          "key": "city",
+          "label": "City",
+          "type": "text"
+        },
+        {
+          "key": "pincode",
+          "label": "Pincode",
+          "type": "text"
+        },
+        {
+          "key": "msebNo",
+          "label": "MSEB consumer no.",
+          "type": "text",
+          "placeholder": "041234567890",
+          "col": "1"
+        },
+        {
+          "key": "creditLimit",
+          "label": "Credit limit (₹)",
+          "type": "number",
+          "defaultValue": "0"
+        },
+        {
+          "key": "creditDays",
+          "label": "Credit days",
+          "type": "number",
+          "defaultValue": "30"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/processes/new/page.tsx",
+      "route": "/processes/new",
+      "component": "EntityForm",
+      "props": {
+        "title": "\"New Process\"",
+        "subtitle": "\"e.g. Turning, Milling, Grinding, Welding, Assembly, Inspection\"",
+        "endpoint": "\"/api/processes\"",
+        "successHref": "\"/processes\"",
+        "back": "\"/processes\"",
+        "fields": "{[\n        { key: \"code\", label: \"Code\", type: \"text\", placeholder: \"TURN\", required: true },\n        { key: \"name\", label: \"Process name\", type: \"text\", placeholder: \"Turning\", required: true },\n        { key: \"description\", label: \"Description\", type: \"textarea\", placeholder: \"What this routing step covers\" },\n      ]}"
+      },
+      "fields": [
+        {
+          "key": "code",
+          "label": "Code",
+          "type": "text",
+          "placeholder": "TURN",
+          "required": true
+        },
+        {
+          "key": "name",
+          "label": "Process name",
+          "type": "text",
+          "placeholder": "Turning",
+          "required": true
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "type": "textarea",
+          "placeholder": "What this routing step covers"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/production/new/page.tsx",
+      "route": "/production/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Production Batch\"",
+        "subtitle": "\"Pick a BOM and leave material lines empty to explode every subassembly to leaf materials. At completion, enter actual consumption; only good output enters finished stock.\"",
+        "endpoint": "\"/api/production\"",
+        "successBase": "\"/production\"",
+        "back": "\"/production\"",
+        "taxMode": "\"plain\"",
+        "items": "{allItems.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}",
+        "headers": "{[\n        { key: \"date\", label: \"Date\", type: \"date\", required: true },\n        { key: \"itemId\", label: \"Producing item\", type: \"select\", required: true, defaultValue: selectedBom?.finishedItemId ?? \"\", opts: producibleItems.map((i) => ({ value: i.id, label: `${i.code} · ${i.name}` })) },\n        { key: \"bomId\", label: \"BOM\", type: \"select\", defaultValue: selectedBom?.id ?? \"\", opts: boms.map((b) => ({ value: b.id, label: `${b.code} → ${b.finishedItem.name}` })) },\n        { key: \"jobcardId\", label: \"Jobcard\", type: \"select\", required: requireJobcard, opts: jobcards.map((j) => ({ value: j.id, label: `${j.number} · ${j.itemDescription}` })) },\n        { key: \"qtyPlanned\", label: \"Qty planned\", type: \"number\", required: true, defaultValue: Number.isFinite(requestedQty) && requestedQty > 0 ? requestedQty : \"\" },\n        { key: \"machineName\", label: \"Machine\", type: \"text\", placeholder: \"LATHE-01\" },\n        { key: \"finishedWarehouseId\", label: \"Produce into warehouse\", type: \"select\", opts: warehouses.map((warehouse) => ({ value: warehouse.id, label: `${warehouse.code} · ${warehouse.name}` })) },\n      ]}",
+        "lineCols": "{[\n        { key: \"itemId\", label: \"Material item\", kind: \"item\" },\n        { key: \"qty\", label: \"Qty planned\", kind: \"number\" },\n      ]}",
+        "lineInit": "{{ itemId: \"\", qty: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "itemId",
+          "label": "Producing item",
+          "type": "select",
+          "required": true,
+          "defaultValue": "selectedBom?.finishedItemId ?? \"\"",
+          "opts": "producibleItems.map((i) => ({ value: i.id, label: `${i.code} · ${i.name}` }))"
+        },
+        {
+          "key": "bomId",
+          "label": "BOM",
+          "type": "select",
+          "defaultValue": "selectedBom?.id ?? \"\"",
+          "opts": "boms.map((b) => ({ value: b.id, label: `${b.code} → ${b.finishedItem.name}` }))"
+        },
+        {
+          "key": "jobcardId",
+          "label": "Jobcard",
+          "type": "select",
+          "required": "requireJobcard",
+          "opts": "jobcards.map((j) => ({ value: j.id, label: `${j.number} · ${j.itemDescription}` }))"
+        },
+        {
+          "key": "qtyPlanned",
+          "label": "Qty planned",
+          "type": "number",
+          "required": true,
+          "defaultValue": "Number.isFinite(requestedQty) && requestedQty > 0 ? requestedQty : \"\""
+        },
+        {
+          "key": "machineName",
+          "label": "Machine",
+          "type": "text",
+          "placeholder": "LATHE-01"
+        },
+        {
+          "key": "finishedWarehouseId",
+          "label": "Produce into warehouse",
+          "type": "select",
+          "opts": "warehouses.map((warehouse) => ({ value: warehouse.id, label: `${warehouse.code} · ${warehouse.name}` }))"
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "itemId",
+          "label": "Material item",
+          "kind": "item"
+        },
+        {
+          "key": "qty",
+          "label": "Qty planned",
+          "kind": "number"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/purchase-orders/[id]/page.tsx",
+      "route": "/purchase-orders/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/purchase-orders\"",
+        "actions": "{[\n          { label: \"Submit for approval\", endpoint: `/api/purchase-orders/${o.id}/submit`, hidden: !canWrite || o.status !== \"DRAFT\" },\n          { label: \"Approve\", endpoint: `/api/purchase-orders/${o.id}/approve`, variant: \"success\", hidden: !canApprove || o.status !== \"PENDING_APPROVAL\", confirm: `Approve ${o.number}?` },\n          { label: \"Reject\", endpoint: `/api/purchase-orders/${o.id}/reject`, variant: \"danger\", hidden: !canApprove || o.status !== \"PENDING_APPROVAL\", confirm: `Reject ${o.number}?` },\n        ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Submit for approval",
+          "endpoint": "`/api/purchase-orders/${o.id}/submit`",
+          "hidden": "!canWrite || o.status !== \"DRAFT\""
+        },
+        {
+          "label": "Approve",
+          "endpoint": "`/api/purchase-orders/${o.id}/approve`",
+          "variant": "success",
+          "hidden": "!canApprove || o.status !== \"PENDING_APPROVAL\"",
+          "confirm": "`Approve ${o.number}?`"
+        },
+        {
+          "label": "Reject",
+          "endpoint": "`/api/purchase-orders/${o.id}/reject`",
+          "variant": "danger",
+          "hidden": "!canApprove || o.status !== \"PENDING_APPROVAL\"",
+          "confirm": "`Reject ${o.number}?`"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/purchase-orders/new/page.tsx",
+      "route": "/purchase-orders/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Purchase Order\"",
+        "subtitle": "\"Submit for approval; goods receipt (GRN) brings stock in\"",
+        "endpoint": "\"/api/purchase-orders\"",
+        "successBase": "\"/purchase-orders\"",
+        "back": "\"/purchase-orders\"",
+        "usePurchaseRate": true,
+        "taxMode": "\"plain\"",
+        "parties": "{parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}",
+        "items": "{items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}",
+        "headers": "{[\n        { key: \"partyId\", label: \"Supplier\", type: \"select\", required: true, opts: parties.map((p) => ({ value: p.id, label: p.name })) },\n        { key: \"date\", label: \"PO date\", type: \"date\", required: true },\n        { key: \"expectedDate\", label: \"Expected delivery\", type: \"date\" },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"itemId\", label: \"Item\", kind: \"item\" },\n        { key: \"description\", label: \"Description\", kind: \"text\" },\n        { key: \"qty\", label: \"Qty\", kind: \"number\" },\n        { key: \"rate\", label: \"Rate\", kind: \"number\" },\n      ]}",
+        "lineInit": "{{ itemId: \"\", description: \"\", qty: \"\", rate: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "partyId",
+          "label": "Supplier",
+          "type": "select",
+          "required": true,
+          "opts": "parties.map((p) => ({ value: p.id, label: p.name }))"
+        },
+        {
+          "key": "date",
+          "label": "PO date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "expectedDate",
+          "label": "Expected delivery",
+          "type": "date"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "item"
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "kind": "text"
+        },
+        {
+          "key": "qty",
+          "label": "Qty",
+          "kind": "number"
+        },
+        {
+          "key": "rate",
+          "label": "Rate",
+          "kind": "number"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/purchase-returns/[id]/page.tsx",
+      "route": "/purchase-returns/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/purchase-returns\"",
+        "actions": "{[\n          { label: \"Process (stock OUT)\", endpoint: `/api/purchase-returns/${r.id}/process`, variant: \"primary\", hidden: !canWrite || (r.status !== \"DRAFT\" && r.status !== \"APPROVED\"), confirm: `Process ${r.number}? Stock goes OUT back to supplier.` },\n        ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Process (stock OUT)",
+          "endpoint": "`/api/purchase-returns/${r.id}/process`",
+          "variant": "primary",
+          "hidden": "!canWrite || (r.status !== \"DRAFT\" && r.status !== \"APPROVED\")",
+          "confirm": "`Process ${r.number}? Stock goes OUT back to supplier.`"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/quality/[id]/page.tsx",
+      "route": "/quality/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/quality\"",
+        "actions": "{q.lines.length === 0 ? [\n            { label: \"Mark PASS\", endpoint: `/api/quality/${q.id}/result`, body: { result: \"PASS\" }, variant: \"success\", hidden: !canWrite || q.result !== \"PENDING\", confirm: \"Mark this check PASS?\" },\n            { label: \"Mark FAIL\", endpoint: `/api/quality/${q.id}/result`, body: { result: \"FAIL\" }, variant: \"danger\", hidden: !canWrite || q.result !== \"PENDING\", confirm: \"Mark this check FAIL?\" },\n          ] : []}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/quality/new/page.tsx",
+      "route": "/quality/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Quality Check\"",
+        "subtitle": "\"Record measured parameters; finalise the result from the detail page\"",
+        "endpoint": "\"/api/quality\"",
+        "successBase": "\"/quality\"",
+        "back": "\"/quality\"",
+        "taxMode": "\"plain\"",
+        "headers": "{[\n        { key: \"date\", label: \"Date\", type: \"date\", required: true },\n        { key: \"refType\", label: \"Against type\", type: \"select\", defaultValue: \"JOBCARD\",\n          opts: [{ value: \"GRN\", label: \"GRN\" }, { value: \"JOBCARD\", label: \"Jobcard\" }, { value: \"PRODUCTION\", label: \"Production batch\" }] },\n        { key: \"refNo\", label: \"Reference no\", type: \"text\", placeholder: \"JC-26-00003\", required: true },\n        { key: \"inspector\", label: \"Inspector\", type: \"text\", placeholder: \"R. Patil\" },\n        { key: \"remarks\", label: \"Remarks\", type: \"textarea\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"parameter\", label: \"Parameter\", kind: \"text\", placeholder: \"OD tolerance\" },\n        { key: \"expected\", label: \"Expected\", kind: \"text\", placeholder: \"50.0 ±0.1 mm\" },\n        { key: \"actual\", label: \"Actual\", kind: \"text\", placeholder: \"50.05 mm\" },\n        { key: \"result\", label: \"Result\", kind: \"select\", opts: [{ value: \"PASS\", label: \"PASS\" }, { value: \"FAIL\", label: \"FAIL\" }] },\n      ]}",
+        "lineInit": "{{ parameter: \"\", expected: \"\", actual: \"\", result: \"PASS\" }}"
+      },
+      "fields": [
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "refType",
+          "label": "Against type",
+          "type": "select",
+          "defaultValue": "JOBCARD",
+          "opts": "[{ value: \"GRN\", label: \"GRN\" }, { value: \"JOBCARD\", label: \"Jobcard\" }, { value: \"PRODUCTION\", label: \"Production batch\" }]"
+        },
+        {
+          "key": "refNo",
+          "label": "Reference no",
+          "type": "text",
+          "placeholder": "JC-26-00003",
+          "required": true
+        },
+        {
+          "key": "inspector",
+          "label": "Inspector",
+          "type": "text",
+          "placeholder": "R. Patil"
+        },
+        {
+          "key": "remarks",
+          "label": "Remarks",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "parameter",
+          "label": "Parameter",
+          "kind": "text",
+          "placeholder": "OD tolerance"
+        },
+        {
+          "key": "expected",
+          "label": "Expected",
+          "kind": "text",
+          "placeholder": "50.0 ±0.1 mm"
+        },
+        {
+          "key": "actual",
+          "label": "Actual",
+          "kind": "text",
+          "placeholder": "50.05 mm"
+        },
+        {
+          "key": "result",
+          "label": "Result",
+          "kind": "select",
+          "opts": "[{ value: \"PASS\", label: \"PASS\" }, { value: \"FAIL\", label: \"FAIL\" }]"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/quotations/[id]/page.tsx",
+      "route": "/quotations/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/quotations\"",
+        "actions": "{[\n          { label: \"Convert to Sales Order\", endpoint: `/api/quotations/${q.id}/convert`, variant: \"primary\", hidden: !canConvert || (q.status !== \"SENT\" && q.status !== \"APPROVED\"),\n            confirm: `Create a confirmed sales order from ${q.number}?` },\n        ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Convert to Sales Order",
+          "endpoint": "`/api/quotations/${q.id}/convert`",
+          "variant": "primary",
+          "hidden": "!canConvert || (q.status !== \"SENT\" && q.status !== \"APPROVED\")",
+          "confirm": "`Create a confirmed sales order from ${q.number}?`"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/quotations/new/page.tsx",
+      "route": "/quotations/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Quotation\"",
+        "subtitle": "\"Quote to a customer — GST split computed from the party's state\"",
+        "endpoint": "\"/api/quotations\"",
+        "successBase": "\"/quotations\"",
+        "back": "\"/quotations\"",
+        "parties": "{parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}",
+        "items": "{itemOpts}",
+        "taxMode": "\"gst\"",
+        "headers": "{[\n        { key: \"partyId\", label: \"Customer\", type: \"select\", required: true, opts: parties.map((p) => ({ value: p.id, label: p.name })) },\n        { key: \"date\", label: \"Date\", type: \"date\", required: true },\n        { key: \"validTill\", label: \"Valid till\", type: \"date\" },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"itemId\", label: \"Item\", kind: \"item\" },\n        { key: \"description\", label: \"Description\", kind: \"text\", placeholder: \"Auto from item\" },\n        { key: \"qty\", label: \"Qty\", kind: \"number\" },\n        { key: \"rate\", label: \"Rate\", kind: \"number\" },\n      ]}",
+        "lineInit": "{{ itemId: \"\", description: \"\", qty: \"\", rate: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "partyId",
+          "label": "Customer",
+          "type": "select",
+          "required": true,
+          "opts": "parties.map((p) => ({ value: p.id, label: p.name }))"
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "validTill",
+          "label": "Valid till",
+          "type": "date"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "item"
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "kind": "text",
+          "placeholder": "Auto from item"
+        },
+        {
+          "key": "qty",
+          "label": "Qty",
+          "kind": "number"
+        },
+        {
+          "key": "rate",
+          "label": "Rate",
+          "kind": "number"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/sales-orders/[id]/page.tsx",
+      "route": "/sales-orders/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/sales-orders\"",
+        "actions": "{[\n          { label: \"Confirm\", endpoint: `/api/sales-orders/${o.id}/confirm`, hidden: !canWrite || o.status !== \"DRAFT\", confirm: `Confirm ${o.number}?` },\n          { label: \"Start Processing\", endpoint: `/api/sales-orders/${o.id}/process`, hidden: !canWrite || o.status !== \"CONFIRMED\" },\n        ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Confirm",
+          "endpoint": "`/api/sales-orders/${o.id}/confirm`",
+          "hidden": "!canWrite || o.status !== \"DRAFT\"",
+          "confirm": "`Confirm ${o.number}?`"
+        },
+        {
+          "label": "Start Processing",
+          "endpoint": "`/api/sales-orders/${o.id}/process`",
+          "hidden": "!canWrite || o.status !== \"CONFIRMED\""
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/sales-orders/new/page.tsx",
+      "route": "/sales-orders/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Sales Order\"",
+        "subtitle": "\"Customer order — starts in draft, then confirm to release for dispatch\"",
+        "endpoint": "\"/api/sales-orders\"",
+        "successBase": "\"/sales-orders\"",
+        "back": "\"/sales-orders\"",
+        "parties": "{parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}",
+        "items": "{items.map((i) => ({\n        id: i.id, code: i.code, name: i.name,\n        saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate),\n      }))}",
+        "taxMode": "\"gst\"",
+        "headers": "{[\n        { key: \"partyId\", label: \"Customer\", type: \"select\", required: true, opts: parties.map((p) => ({ value: p.id, label: p.name })) },\n        { key: \"date\", label: \"Date\", type: \"date\", required: true },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"itemId\", label: \"Item\", kind: \"item\" },\n        { key: \"description\", label: \"Description\", kind: \"text\" },\n        { key: \"qty\", label: \"Qty\", kind: \"number\" },\n        { key: \"rate\", label: \"Rate\", kind: \"number\" },\n      ]}",
+        "lineInit": "{{ itemId: \"\", description: \"\", qty: \"\", rate: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "partyId",
+          "label": "Customer",
+          "type": "select",
+          "required": true,
+          "opts": "parties.map((p) => ({ value: p.id, label: p.name }))"
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "item"
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "kind": "text"
+        },
+        {
+          "key": "qty",
+          "label": "Qty",
+          "kind": "number"
+        },
+        {
+          "key": "rate",
+          "label": "Rate",
+          "kind": "number"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/sales-returns/[id]/page.tsx",
+      "route": "/sales-returns/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/sales-returns\"",
+        "actions": "{[\n          { label: \"Process (restore stock IN)\", endpoint: `/api/sales-returns/${r.id}/process`, variant: \"primary\", hidden: !canWrite || (r.status !== \"DRAFT\" && r.status !== \"APPROVED\"), confirm: `Process ${r.number}? Returned goods come back into stock.` },\n        ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Process (restore stock IN)",
+          "endpoint": "`/api/sales-returns/${r.id}/process`",
+          "variant": "primary",
+          "hidden": "!canWrite || (r.status !== \"DRAFT\" && r.status !== \"APPROVED\")",
+          "confirm": "`Process ${r.number}? Returned goods come back into stock.`"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/settings/page.tsx",
+      "route": "/settings",
+      "component": "EntityForm",
+      "props": {
+        "title": "\"\"",
+        "subtitle": "\"\"",
+        "endpoint": "{`/api/company/${company.id}`}",
+        "method": "\"PUT\"",
+        "successHref": "\"/settings\"",
+        "back": "\"/settings\"",
+        "initial": "{{ name: company.name, gstin: company.gstin, stateCode: company.stateCode, addressLine: company.addressLine ?? \"\", city: company.city ?? \"\", pincode: company.pincode ?? \"\", email: company.email ?? \"\", phone: company.phone ?? \"\" }}",
+        "fields": "{[\n                  { key: \"name\", label: \"Company name\", type: \"text\", required: true },\n                  { key: \"gstin\", label: \"GSTIN\", type: \"text\" },\n                  { key: \"stateCode\", label: \"GST state code\", type: \"number\" },\n                  { key: \"addressLine\", label: \"Address\", type: \"text\", col: 2 },\n                  { key: \"city\", label: \"City\", type: \"text\" },\n                  { key: \"pincode\", label: \"Pincode\", type: \"text\" },\n                  { key: \"email\", label: \"Email\", type: \"email\" },\n                  { key: \"phone\", label: \"Phone\", type: \"text\" },\n                ]}"
+      },
+      "fields": [
+        {
+          "key": "name",
+          "label": "Company name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "gstin",
+          "label": "GSTIN",
+          "type": "text"
+        },
+        {
+          "key": "stateCode",
+          "label": "GST state code",
+          "type": "number"
+        },
+        {
+          "key": "addressLine",
+          "label": "Address",
+          "type": "text",
+          "col": "2"
+        },
+        {
+          "key": "city",
+          "label": "City",
+          "type": "text"
+        },
+        {
+          "key": "pincode",
+          "label": "Pincode",
+          "type": "text"
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "email"
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "type": "text"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/stock-entries/[id]/page.tsx",
+      "route": "/stock-entries/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/stock-entries\"",
+        "actions": "{[\n          { label: \"Post to ledger\", endpoint: `/api/stock-entries/${s.id}/post`, variant: \"primary\", hidden: !canWrite || s.status !== \"DRAFT\", confirm: `Post ${s.number}? Movements write to the stock ledger.` },\n        ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Post to ledger",
+          "endpoint": "`/api/stock-entries/${s.id}/post`",
+          "variant": "primary",
+          "hidden": "!canWrite || s.status !== \"DRAFT\"",
+          "confirm": "`Post ${s.number}? Movements write to the stock ledger.`"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/stock-entries/new/page.tsx",
+      "route": "/stock-entries/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Stock Entry\"",
+        "subtitle": "\"Opening (qty positive) or adjustment (negative qty removes stock)\"",
+        "endpoint": "\"/api/stock-entries\"",
+        "successBase": "\"/stock-entries\"",
+        "back": "\"/stock-entries\"",
+        "taxMode": "\"plain\"",
+        "items": "{items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}",
+        "headers": "{[\n        { key: \"warehouseId\", label: \"Warehouse\", type: \"select\", required: true, opts: warehouses.map((w) => ({ value: w.id, label: w.name })) },\n        { key: \"type\", label: \"Type\", type: \"select\", defaultValue: \"OPENING\", opts: [{ value: \"OPENING\", label: \"Opening balance\" }, { value: \"ADJUSTMENT\", label: \"Adjustment\" }] },\n        { key: \"date\", label: \"Date\", type: \"date\", required: true },\n        { key: \"notes\", label: \"Notes\", type: \"textarea\", wide: true },\n      ]}",
+        "lineCols": "{[\n        { key: \"itemId\", label: \"Item\", kind: \"item\" },\n        { key: \"qty\", label: \"Qty (+in / -out)\", kind: \"number\" },\n      ]}",
+        "lineInit": "{{ itemId: \"\", qty: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "warehouseId",
+          "label": "Warehouse",
+          "type": "select",
+          "required": true,
+          "opts": "warehouses.map((w) => ({ value: w.id, label: w.name }))"
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "type": "select",
+          "defaultValue": "OPENING",
+          "opts": "[{ value: \"OPENING\", label: \"Opening balance\" }, { value: \"ADJUSTMENT\", label: \"Adjustment\" }]"
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "item"
+        },
+        {
+          "key": "qty",
+          "label": "Qty (+in / -out)",
+          "kind": "number"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/users/page.tsx",
+      "route": "/users",
+      "component": "MiniForm",
+      "props": {
+        "label": "\"New user\"",
+        "endpoint": "\"/api/users\"",
+        "title": "\"New User\"",
+        "fields": "{[\n              { key: \"name\", label: \"Name\", type: \"text\", required: true },\n              { key: \"email\", label: \"Email\", type: \"email\", required: true },\n              { key: \"role\", label: \"Role\", type: \"select\", defaultValue: \"STAFF\", opts: ROLE_OPTS },\n              { key: \"partyId\", label: \"Supplier party (required for Vendor)\", type: \"select\", required: false, opts: [\n                { value: \"\", label: \"— Internal user / no party —\" },\n                ...suppliers.map((party) => ({ value: party.id, label: `${party.code} · ${party.name}` })),\n              ] },\n              { key: \"canApproveHsn\", label: \"HSN approval access\", type: \"select\", defaultValue: \"false\", hint: \"granted users can approve HSN codes like an admin\", opts: [\n                { value: \"false\", label: \"No — propose only\" },\n                { value: \"true\", label: \"Yes — can approve HSN codes\" },\n              ] },\n              { key: \"password\", label: \"Password\", type: \"password\", required: true, minLength: 8, hint: \"minimum 8 characters\" },\n            ]}"
+      },
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "email",
+          "required": true
+        },
+        {
+          "key": "role",
+          "label": "Role",
+          "type": "select",
+          "defaultValue": "STAFF",
+          "opts": "ROLE_OPTS"
+        },
+        {
+          "key": "partyId",
+          "label": "Supplier party (required for Vendor)",
+          "type": "select",
+          "required": false,
+          "opts": "[\n                { value: \"\", label: \"— Internal user / no party —\" },\n                ...suppliers.map((party) => ({ value: party.id, label: `${party.code} · ${party.name}` })),\n              ]"
+        },
+        {
+          "key": "canApproveHsn",
+          "label": "HSN approval access",
+          "type": "select",
+          "defaultValue": "false",
+          "hint": "granted users can approve HSN codes like an admin",
+          "opts": "[\n                { value: \"false\", label: \"No — propose only\" },\n                { value: \"true\", label: \"Yes — can approve HSN codes\" },\n              ]"
+        },
+        {
+          "key": "password",
+          "label": "Password",
+          "type": "password",
+          "required": true,
+          "minLength": "8",
+          "hint": "minimum 8 characters"
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/vendor-bills/[id]/page.tsx",
+      "route": "/vendor-bills/[id]",
+      "component": "DocActions",
+      "props": {
+        "backHref": "\"/vendor-bills\"",
+        "actions": "{[\n            { label: \"Post to ledger\", endpoint: `/api/vendor-bills/${vb.id}/post`, variant: \"primary\", hidden: !canWrite || vb.status !== \"DRAFT\",\n              confirm: `Post ${vb.number} to the general ledger? A balanced journal clears any linked GRN accrual and posts Input GST & Creditors.` },\n            { label: \"Record payment\", endpoint: `/api/vendor-bills/${vb.id}/pay`, variant: \"success\", hidden: !canPay || !OPEN_VENDOR_BILL_STATUSES.includes(vb.status) || outstanding <= 0,\n              body: { amount: Math.round(outstanding * 100) / 100, mode: \"BANK\" },\n              confirm: `Pay ₹${outstanding.toFixed(2)} to ${vb.party.name}? A payment voucher (Dr Creditors, Cr Bank) is posted.` },\n            { label: \"Cancel bill\", endpoint: `/api/vendor-bills/${vb.id}/cancel`, variant: \"danger\", hidden: !canWrite || vb.status === \"CANCELLED\" || Number(vb.amountPaid) > 0 || hasLinkedReturns,\n              confirm: `Cancel bill ${vb.number}?` },\n          ]}"
+      },
+      "fields": [],
+      "lineColumns": [],
+      "actions": [
+        {
+          "label": "Post to ledger",
+          "endpoint": "`/api/vendor-bills/${vb.id}/post`",
+          "variant": "primary",
+          "hidden": "!canWrite || vb.status !== \"DRAFT\"",
+          "confirm": "`Post ${vb.number} to the general ledger? A balanced journal clears any linked GRN accrual and posts Input GST & Creditors.`"
+        },
+        {
+          "label": "Record payment",
+          "endpoint": "`/api/vendor-bills/${vb.id}/pay`",
+          "variant": "success",
+          "hidden": "!canPay || !OPEN_VENDOR_BILL_STATUSES.includes(vb.status) || outstanding <= 0",
+          "body": "{ amount: Math.round(outstanding * 100) / 100, mode: \"BANK\" }",
+          "confirm": "`Pay ₹${outstanding.toFixed(2)} to ${vb.party.name}? A payment voucher (Dr Creditors, Cr Bank) is posted.`"
+        },
+        {
+          "label": "Cancel bill",
+          "endpoint": "`/api/vendor-bills/${vb.id}/cancel`",
+          "variant": "danger",
+          "hidden": "!canWrite || vb.status === \"CANCELLED\" || Number(vb.amountPaid) > 0 || hasLinkedReturns",
+          "confirm": "`Cancel bill ${vb.number}?`"
+        }
+      ]
+    },
+    {
+      "file": "src/app/(dashboard)/vendor-work-orders/new/page.tsx",
+      "route": "/vendor-work-orders/new",
+      "component": "DocForm",
+      "props": {
+        "title": "\"New Vendor Work Order\"",
+        "subtitle": "\"Link supplier, jobcard/drawing and responsible department. Issue partial quantities later; every return delivery creates a pending GRN.\"",
+        "endpoint": "\"/api/vendor-work-orders\"",
+        "successBase": "\"/vendor-work-orders\"",
+        "back": "\"/vendor-work-orders\"",
+        "taxMode": "\"gst\"",
+        "usePurchaseRate": true,
+        "parties": "{suppliers}",
+        "items": "{items.map((item) => ({ id: item.id, code: item.code, name: item.name, purchaseRate: Number(item.purchaseRate ?? 0), saleRate: Number(item.saleRate ?? 0), gstRate: Number(item.gstRate) }))}",
+        "headers": "{[\n      { key: \"date\", label: \"Date\", type: \"date\", required: true },\n      { key: \"partyId\", label: \"Supplier\", type: \"select\", required: true, opts: suppliers.map((party) => ({ value: party.id, label: `${party.code} · ${party.name}` })), fromParty: \"stateCode\" },\n      { key: \"jobcardId\", label: \"Jobcard\", type: \"select\", opts: jobcards.map((jobcard) => ({ value: jobcard.id, label: `${jobcard.number} · ${jobcard.itemDescription}` })) },\n      { key: \"assignmentId\", label: \"Drawing assignment\", type: \"select\", opts: assignments.map((assignment) => ({ value: assignment.id, label: `#${assignment.id} · ${assignment.attachment.filename} · JC ${assignment.attachment.refId}` })) },\n      { key: \"departmentId\", label: \"Responsible department\", type: \"select\", required: true, opts: departments.map((department) => ({ value: department.id, label: `${department.code} · ${department.name}` })) },\n      { key: \"poId\", label: \"Purchase order (optional)\", type: \"select\", opts: purchaseOrders.map((po) => ({ value: po.id, label: `${po.number} · ${po.party.name}` })) },\n      { key: \"expectedReturnDate\", label: \"Expected return\", type: \"date\" },\n      { key: \"drawingRef\", label: \"Drawing reference\", type: \"text\" },\n      { key: \"instructions\", label: \"Work instructions\", type: \"textarea\", wide: true },\n      { key: \"notes\", label: \"Notes\", type: \"textarea\", wide: true },\n    ]}",
+        "lineCols": "{[\n      { key: \"itemId\", label: \"Item\", kind: \"item\" }, { key: \"description\", label: \"Description\", kind: \"text\" },\n      { key: \"drawingNumber\", label: \"Drawing no.\", kind: \"text\" }, { key: \"partNumber\", label: \"Part no.\", kind: \"text\" },\n      { key: \"uom\", label: \"UOM\", kind: \"text\" }, { key: \"qtyOrdered\", label: \"Qty ordered\", kind: \"number\" },\n      { key: \"rate\", label: \"Rate\", kind: \"number\" }, { key: \"gstRate\", label: \"GST %\", kind: \"number\" },\n      { key: \"notes\", label: \"Line notes\", kind: \"text\" },\n    ]}",
+        "lineInit": "{{ itemId: \"\", description: \"\", drawingNumber: \"\", partNumber: \"\", uom: \"NOS\", qtyOrdered: \"\", rate: 0, gstRate: 0, notes: \"\" }}"
+      },
+      "fields": [
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "partyId",
+          "label": "Supplier",
+          "type": "select",
+          "required": true,
+          "opts": "suppliers.map((party) => ({ value: party.id, label: `${party.code} · ${party.name}` }))",
+          "fromParty": "stateCode"
+        },
+        {
+          "key": "jobcardId",
+          "label": "Jobcard",
+          "type": "select",
+          "opts": "jobcards.map((jobcard) => ({ value: jobcard.id, label: `${jobcard.number} · ${jobcard.itemDescription}` }))"
+        },
+        {
+          "key": "assignmentId",
+          "label": "Drawing assignment",
+          "type": "select",
+          "opts": "assignments.map((assignment) => ({ value: assignment.id, label: `#${assignment.id} · ${assignment.attachment.filename} · JC ${assignment.attachment.refId}` }))"
+        },
+        {
+          "key": "departmentId",
+          "label": "Responsible department",
+          "type": "select",
+          "required": true,
+          "opts": "departments.map((department) => ({ value: department.id, label: `${department.code} · ${department.name}` }))"
+        },
+        {
+          "key": "poId",
+          "label": "Purchase order (optional)",
+          "type": "select",
+          "opts": "purchaseOrders.map((po) => ({ value: po.id, label: `${po.number} · ${po.party.name}` }))"
+        },
+        {
+          "key": "expectedReturnDate",
+          "label": "Expected return",
+          "type": "date"
+        },
+        {
+          "key": "drawingRef",
+          "label": "Drawing reference",
+          "type": "text"
+        },
+        {
+          "key": "instructions",
+          "label": "Work instructions",
+          "type": "textarea",
+          "wide": true
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "textarea",
+          "wide": true
+        }
+      ],
+      "lineColumns": [
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "item"
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "kind": "text"
+        },
+        {
+          "key": "drawingNumber",
+          "label": "Drawing no.",
+          "kind": "text"
+        },
+        {
+          "key": "partNumber",
+          "label": "Part no.",
+          "kind": "text"
+        },
+        {
+          "key": "uom",
+          "label": "UOM",
+          "kind": "text"
+        },
+        {
+          "key": "qtyOrdered",
+          "label": "Qty ordered",
+          "kind": "number"
+        },
+        {
+          "key": "rate",
+          "label": "Rate",
+          "kind": "number"
+        },
+        {
+          "key": "gstRate",
+          "label": "GST %",
+          "kind": "number"
+        },
+        {
+          "key": "notes",
+          "label": "Line notes",
+          "kind": "text"
+        }
+      ],
+      "actions": []
+    },
+    {
+      "file": "src/app/(dashboard)/warehouses/new/page.tsx",
+      "route": "/warehouses/new",
+      "component": "EntityForm",
+      "props": {
+        "title": "\"New Warehouse\"",
+        "endpoint": "\"/api/warehouses\"",
+        "successHref": "\"/warehouses\"",
+        "back": "\"/warehouses\"",
+        "fields": "{[\n        { key: \"code\", label: \"Code\", type: \"text\", placeholder: \"WH-QC\", required: true },\n        { key: \"name\", label: \"Name\", type: \"text\", required: true },\n      ]}"
+      },
+      "fields": [
+        {
+          "key": "code",
+          "label": "Code",
+          "type": "text",
+          "placeholder": "WH-QC",
+          "required": true
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "lineColumns": [],
+      "actions": []
+    }
+  ],
+  "componentUsages": [
+    {
+      "file": "src/app/(dashboard)/analytics/inventory/page.tsx",
+      "route": "/analytics/inventory",
+      "component": "DataTable",
+      "line": 85
+    },
+    {
+      "file": "src/app/(dashboard)/analytics/inventory/page.tsx",
+      "route": "/analytics/inventory",
+      "component": "DataTable",
+      "line": 98
+    },
+    {
+      "file": "src/app/(dashboard)/analytics/production/page.tsx",
+      "route": "/analytics/production",
+      "component": "DataTable",
+      "line": 96
+    },
+    {
+      "file": "src/app/(dashboard)/analytics/sales/page.tsx",
+      "route": "/analytics/sales",
+      "component": "DataTable",
+      "line": 79
+    },
+    {
+      "file": "src/app/(dashboard)/analytics/sales/page.tsx",
+      "route": "/analytics/sales",
+      "component": "DataTable",
+      "line": 86
+    },
+    {
+      "file": "src/app/(dashboard)/approvals/page.tsx",
+      "route": "/approvals",
+      "component": "DocActions",
+      "line": 44
+    },
+    {
+      "file": "src/app/(dashboard)/approvals/page.tsx",
+      "route": "/approvals",
+      "component": "DocActions",
+      "line": 66
+    },
+    {
+      "file": "src/app/(dashboard)/back-orders/page.tsx",
+      "route": "/back-orders",
+      "component": "DataTable",
+      "line": 56
+    },
+    {
+      "file": "src/app/(dashboard)/boms/[id]/page.tsx",
+      "route": "/boms/[id]",
+      "component": "BomExplosion",
+      "line": 42
+    },
+    {
+      "file": "src/app/(dashboard)/boms/new/page.tsx",
+      "route": "/boms/new",
+      "component": "DocForm",
+      "line": 12
+    },
+    {
+      "file": "src/app/(dashboard)/boms/page.tsx",
+      "route": "/boms",
+      "component": "DataTable",
+      "line": 17
+    },
+    {
+      "file": "src/app/(dashboard)/credit-notes/page.tsx",
+      "route": "/credit-notes",
+      "component": "MiniForm",
+      "line": 26
+    },
+    {
+      "file": "src/app/(dashboard)/credit-notes/page.tsx",
+      "route": "/credit-notes",
+      "component": "DataTable",
+      "line": 39
+    },
+    {
+      "file": "src/app/(dashboard)/customer-material/new/page.tsx",
+      "route": "/customer-material/new",
+      "component": "EntityForm",
+      "line": 26
+    },
+    {
+      "file": "src/app/(dashboard)/customer-material/page.tsx",
+      "route": "/customer-material",
+      "component": "DataTable",
+      "line": 97
+    },
+    {
+      "file": "src/app/(dashboard)/customer-material/page.tsx",
+      "route": "/customer-material",
+      "component": "DataTable",
+      "line": 120
+    },
+    {
+      "file": "src/app/(dashboard)/customer-material/page.tsx",
+      "route": "/customer-material",
+      "component": "DataTable",
+      "line": 140
+    },
+    {
+      "file": "src/app/(dashboard)/department/page.tsx",
+      "route": "/department",
+      "component": "DepartmentDelegation",
+      "line": 96
+    },
+    {
+      "file": "src/app/(dashboard)/department/page.tsx",
+      "route": "/department",
+      "component": "OperationTasksPanel",
+      "line": 109
+    },
+    {
+      "file": "src/app/(dashboard)/department/page.tsx",
+      "route": "/department",
+      "component": "AssignmentItem",
+      "line": 124
+    },
+    {
+      "file": "src/app/(dashboard)/departments/page.tsx",
+      "route": "/departments",
+      "component": "MiniForm",
+      "line": 32
+    },
+    {
+      "file": "src/app/(dashboard)/dispatch/[id]/page.tsx",
+      "route": "/dispatch/[id]",
+      "component": "DocActions",
+      "line": 53
+    },
+    {
+      "file": "src/app/(dashboard)/dispatch/[id]/page.tsx",
+      "route": "/dispatch/[id]",
+      "component": "BillToShiftPanel",
+      "line": 103
+    },
+    {
+      "file": "src/app/(dashboard)/dispatch/new/page.tsx",
+      "route": "/dispatch/new",
+      "component": "DocForm",
+      "line": 19
+    },
+    {
+      "file": "src/app/(dashboard)/dispatch/page.tsx",
+      "route": "/dispatch",
+      "component": "DataTable",
+      "line": 17
+    },
+    {
+      "file": "src/app/(dashboard)/employees/new/page.tsx",
+      "route": "/employees/new",
+      "component": "EntityForm",
+      "line": 9
+    },
+    {
+      "file": "src/app/(dashboard)/employees/page.tsx",
+      "route": "/employees",
+      "component": "DataTable",
+      "line": 20
+    },
+    {
+      "file": "src/app/(dashboard)/expenses/new/page.tsx",
+      "route": "/expenses/new",
+      "component": "EntityForm",
+      "line": 13
+    },
+    {
+      "file": "src/app/(dashboard)/expenses/page.tsx",
+      "route": "/expenses",
+      "component": "DataTable",
+      "line": 22
+    },
+    {
+      "file": "src/app/(dashboard)/grn/[id]/page.tsx",
+      "route": "/grn/[id]",
+      "component": "DocActions",
+      "line": 32
+    },
+    {
+      "file": "src/app/(dashboard)/grn/[id]/page.tsx",
+      "route": "/grn/[id]",
+      "component": "GrnAcceptanceForm",
+      "line": 51
+    },
+    {
+      "file": "src/app/(dashboard)/grn/new/page.tsx",
+      "route": "/grn/new",
+      "component": "DocForm",
+      "line": 15
+    },
+    {
+      "file": "src/app/(dashboard)/grn/page.tsx",
+      "route": "/grn",
+      "component": "DataTable",
+      "line": 17
+    },
+    {
+      "file": "src/app/(dashboard)/invoices/[id]/page.tsx",
+      "route": "/invoices/[id]",
+      "component": "DocActions",
+      "line": 55
+    },
+    {
+      "file": "src/app/(dashboard)/invoices/[id]/page.tsx",
+      "route": "/invoices/[id]",
+      "component": "MiniForm",
+      "line": 61
+    },
+    {
+      "file": "src/app/(dashboard)/invoices/[id]/page.tsx",
+      "route": "/invoices/[id]",
+      "component": "DocActions",
+      "line": 72
+    },
+    {
+      "file": "src/app/(dashboard)/invoices/[id]/page.tsx",
+      "route": "/invoices/[id]",
+      "component": "BillToShiftPanel",
+      "line": 127
+    },
+    {
+      "file": "src/app/(dashboard)/invoices/[id]/page.tsx",
+      "route": "/invoices/[id]",
+      "component": "SimpleAttachmentPanel",
+      "line": 140
+    },
+    {
+      "file": "src/app/(dashboard)/invoices/new/page.tsx",
+      "route": "/invoices/new",
+      "component": "DocForm",
+      "line": 16
+    },
+    {
+      "file": "src/app/(dashboard)/invoices/page.tsx",
+      "route": "/invoices",
+      "component": "DataTable",
+      "line": 22
+    },
+    {
+      "file": "src/app/(dashboard)/issue-slips/[id]/page.tsx",
+      "route": "/issue-slips/[id]",
+      "component": "DocActions",
+      "line": 31
+    },
+    {
+      "file": "src/app/(dashboard)/issue-slips/new/page.tsx",
+      "route": "/issue-slips/new",
+      "component": "DocForm",
+      "line": 19
+    },
+    {
+      "file": "src/app/(dashboard)/issue-slips/page.tsx",
+      "route": "/issue-slips",
+      "component": "DataTable",
+      "line": 31
+    },
+    {
+      "file": "src/app/(dashboard)/items/[id]/page.tsx",
+      "route": "/items/[id]",
+      "component": "MiniForm",
+      "line": 50
+    },
+    {
+      "file": "src/app/(dashboard)/items/new/page.tsx",
+      "route": "/items/new",
+      "component": "EntityForm",
+      "line": 14
+    },
+    {
+      "file": "src/app/(dashboard)/items/page.tsx",
+      "route": "/items",
+      "component": "DataTable",
+      "line": 30
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/[id]/page.tsx",
+      "route": "/jobcards/[id]",
+      "component": "DocActions",
+      "line": 137
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/[id]/page.tsx",
+      "route": "/jobcards/[id]",
+      "component": "ChecklistPanel",
+      "line": 174
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/[id]/page.tsx",
+      "route": "/jobcards/[id]",
+      "component": "JobcardAssignPanel",
+      "line": 177
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/[id]/page.tsx",
+      "route": "/jobcards/[id]",
+      "component": "AttachmentPanel",
+      "line": 186
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/[id]/page.tsx",
+      "route": "/jobcards/[id]",
+      "component": "AssignmentItem",
+      "line": 203
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/[id]/page.tsx",
+      "route": "/jobcards/[id]",
+      "component": "OperationTasksPanel",
+      "line": 237
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/[id]/page.tsx",
+      "route": "/jobcards/[id]",
+      "component": "OperationAssignForm",
+      "line": 238
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/[id]/page.tsx",
+      "route": "/jobcards/[id]",
+      "component": "NotesPanel",
+      "line": 245
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/[id]/page.tsx",
+      "route": "/jobcards/[id]",
+      "component": "DocActions",
+      "line": 253
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/new/page.tsx",
+      "route": "/jobcards/new",
+      "component": "DocForm",
+      "line": 35
+    },
+    {
+      "file": "src/app/(dashboard)/jobcards/page.tsx",
+      "route": "/jobcards",
+      "component": "DataTable",
+      "line": 48
+    },
+    {
+      "file": "src/app/(dashboard)/jobwork-transactions/[id]/page.tsx",
+      "route": "/jobwork-transactions/[id]",
+      "component": "BillToShiftPanel",
+      "line": 63
+    },
+    {
+      "file": "src/app/(dashboard)/jobwork-transactions/new/page.tsx",
+      "route": "/jobwork-transactions/new",
+      "component": "EntityForm",
+      "line": 19
+    },
+    {
+      "file": "src/app/(dashboard)/jobwork-transactions/page.tsx",
+      "route": "/jobwork-transactions",
+      "component": "DataTable",
+      "line": 55
+    },
+    {
+      "file": "src/app/(dashboard)/jobwork/[id]/page.tsx",
+      "route": "/jobwork/[id]",
+      "component": "SimpleAttachmentPanel",
+      "line": 138
+    },
+    {
+      "file": "src/app/(dashboard)/jobwork/new/page.tsx",
+      "route": "/jobwork/new",
+      "component": "DocForm",
+      "line": 16
+    },
+    {
+      "file": "src/app/(dashboard)/jobwork/page.tsx",
+      "route": "/jobwork",
+      "component": "DataTable",
+      "line": 23
+    },
+    {
+      "file": "src/app/(dashboard)/journals/[id]/page.tsx",
+      "route": "/journals/[id]",
+      "component": "DocActions",
+      "line": 26
+    },
+    {
+      "file": "src/app/(dashboard)/journals/new/page.tsx",
+      "route": "/journals/new",
+      "component": "DocForm",
+      "line": 11
+    },
+    {
+      "file": "src/app/(dashboard)/journals/page.tsx",
+      "route": "/journals",
+      "component": "DataTable",
+      "line": 20
+    },
+    {
+      "file": "src/app/(dashboard)/layout.tsx",
+      "route": null,
+      "component": "TopBar",
+      "line": 11
+    },
+    {
+      "file": "src/app/(dashboard)/leads/new/page.tsx",
+      "route": "/leads/new",
+      "component": "EntityForm",
+      "line": 9
+    },
+    {
+      "file": "src/app/(dashboard)/leads/page.tsx",
+      "route": "/leads",
+      "component": "DataTable",
+      "line": 16
+    },
+    {
+      "file": "src/app/(dashboard)/leaves/new/page.tsx",
+      "route": "/leaves/new",
+      "component": "EntityForm",
+      "line": 11
+    },
+    {
+      "file": "src/app/(dashboard)/leaves/page.tsx",
+      "route": "/leaves",
+      "component": "DataTable",
+      "line": 21
+    },
+    {
+      "file": "src/app/(dashboard)/leaves/page.tsx",
+      "route": "/leaves",
+      "component": "DocActions",
+      "line": 44
+    },
+    {
+      "file": "src/app/(dashboard)/machines/new/page.tsx",
+      "route": "/machines/new",
+      "component": "EntityForm",
+      "line": 11
+    },
+    {
+      "file": "src/app/(dashboard)/machines/page.tsx",
+      "route": "/machines",
+      "component": "DataTable",
+      "line": 21
+    },
+    {
+      "file": "src/app/(dashboard)/my-projects/page.tsx",
+      "route": "/my-projects",
+      "component": "AssignmentItem",
+      "line": 88
+    },
+    {
+      "file": "src/app/(dashboard)/my-work/page.tsx",
+      "route": "/my-work",
+      "component": "AssignmentItem",
+      "line": 62
+    },
+    {
+      "file": "src/app/(dashboard)/my-work/page.tsx",
+      "route": "/my-work",
+      "component": "OperationTasksPanel",
+      "line": 70
+    },
+    {
+      "file": "src/app/(dashboard)/parties/new/page.tsx",
+      "route": "/parties/new",
+      "component": "EntityForm",
+      "line": 9
+    },
+    {
+      "file": "src/app/(dashboard)/parties/page.tsx",
+      "route": "/parties",
+      "component": "DataTable",
+      "line": 20
+    },
+    {
+      "file": "src/app/(dashboard)/payments/new/page.tsx",
+      "route": "/payments/new",
+      "component": "PaymentAllocForm",
+      "line": 29
+    },
+    {
+      "file": "src/app/(dashboard)/payments/page.tsx",
+      "route": "/payments",
+      "component": "DataTable",
+      "line": 20
+    },
+    {
+      "file": "src/app/(dashboard)/processes/new/page.tsx",
+      "route": "/processes/new",
+      "component": "EntityForm",
+      "line": 9
+    },
+    {
+      "file": "src/app/(dashboard)/processes/page.tsx",
+      "route": "/processes",
+      "component": "DataTable",
+      "line": 19
+    },
+    {
+      "file": "src/app/(dashboard)/production/[id]/page.tsx",
+      "route": "/production/[id]",
+      "component": "ProductionCompletionForm",
+      "line": 62
+    },
+    {
+      "file": "src/app/(dashboard)/production/[id]/page.tsx",
+      "route": "/production/[id]",
+      "component": "ProductionReworkForm",
+      "line": 70
+    },
+    {
+      "file": "src/app/(dashboard)/production/new/page.tsx",
+      "route": "/production/new",
+      "component": "DocForm",
+      "line": 27
+    },
+    {
+      "file": "src/app/(dashboard)/production/page.tsx",
+      "route": "/production",
+      "component": "DataTable",
+      "line": 21
+    },
+    {
+      "file": "src/app/(dashboard)/projects/page.tsx",
+      "route": "/projects",
+      "component": "DataTable",
+      "line": 62
+    },
+    {
+      "file": "src/app/(dashboard)/purchase-orders/[id]/page.tsx",
+      "route": "/purchase-orders/[id]",
+      "component": "DocActions",
+      "line": 27
+    },
+    {
+      "file": "src/app/(dashboard)/purchase-orders/new/page.tsx",
+      "route": "/purchase-orders/new",
+      "component": "DocForm",
+      "line": 14
+    },
+    {
+      "file": "src/app/(dashboard)/purchase-orders/page.tsx",
+      "route": "/purchase-orders",
+      "component": "DataTable",
+      "line": 17
+    },
+    {
+      "file": "src/app/(dashboard)/purchase-returns/[id]/page.tsx",
+      "route": "/purchase-returns/[id]",
+      "component": "DocActions",
+      "line": 28
+    },
+    {
+      "file": "src/app/(dashboard)/purchase-returns/new/page.tsx",
+      "route": "/purchase-returns/new",
+      "component": "SourceReturnForm",
+      "line": 52
+    },
+    {
+      "file": "src/app/(dashboard)/purchase-returns/page.tsx",
+      "route": "/purchase-returns",
+      "component": "DataTable",
+      "line": 16
+    },
+    {
+      "file": "src/app/(dashboard)/quality/[id]/page.tsx",
+      "route": "/quality/[id]",
+      "component": "DocActions",
+      "line": 29
+    },
+    {
+      "file": "src/app/(dashboard)/quality/[id]/page.tsx",
+      "route": "/quality/[id]",
+      "component": "QualityResultForm",
+      "line": 46
+    },
+    {
+      "file": "src/app/(dashboard)/quality/new/page.tsx",
+      "route": "/quality/new",
+      "component": "DocForm",
+      "line": 9
+    },
+    {
+      "file": "src/app/(dashboard)/quality/page.tsx",
+      "route": "/quality",
+      "component": "DataTable",
+      "line": 18
+    },
+    {
+      "file": "src/app/(dashboard)/quotations/[id]/page.tsx",
+      "route": "/quotations/[id]",
+      "component": "DocActions",
+      "line": 31
+    },
+    {
+      "file": "src/app/(dashboard)/quotations/new/page.tsx",
+      "route": "/quotations/new",
+      "component": "DocForm",
+      "line": 19
+    },
+    {
+      "file": "src/app/(dashboard)/quotations/page.tsx",
+      "route": "/quotations",
+      "component": "DataTable",
+      "line": 19
+    },
+    {
+      "file": "src/app/(dashboard)/sales-orders/[id]/page.tsx",
+      "route": "/sales-orders/[id]",
+      "component": "DocActions",
+      "line": 29
+    },
+    {
+      "file": "src/app/(dashboard)/sales-orders/new/page.tsx",
+      "route": "/sales-orders/new",
+      "component": "DocForm",
+      "line": 14
+    },
+    {
+      "file": "src/app/(dashboard)/sales-orders/page.tsx",
+      "route": "/sales-orders",
+      "component": "DataTable",
+      "line": 21
+    },
+    {
+      "file": "src/app/(dashboard)/sales-returns/[id]/page.tsx",
+      "route": "/sales-returns/[id]",
+      "component": "DocActions",
+      "line": 31
+    },
+    {
+      "file": "src/app/(dashboard)/sales-returns/new/page.tsx",
+      "route": "/sales-returns/new",
+      "component": "SourceReturnForm",
+      "line": 79
+    },
+    {
+      "file": "src/app/(dashboard)/sales-returns/page.tsx",
+      "route": "/sales-returns",
+      "component": "DataTable",
+      "line": 16
+    },
+    {
+      "file": "src/app/(dashboard)/settings/page.tsx",
+      "route": "/settings",
+      "component": "EntityForm",
+      "line": 27
+    },
+    {
+      "file": "src/app/(dashboard)/stock-entries/[id]/page.tsx",
+      "route": "/stock-entries/[id]",
+      "component": "DocActions",
+      "line": 24
+    },
+    {
+      "file": "src/app/(dashboard)/stock-entries/new/page.tsx",
+      "route": "/stock-entries/new",
+      "component": "DocForm",
+      "line": 14
+    },
+    {
+      "file": "src/app/(dashboard)/stock-entries/page.tsx",
+      "route": "/stock-entries",
+      "component": "DataTable",
+      "line": 16
+    },
+    {
+      "file": "src/app/(dashboard)/users/page.tsx",
+      "route": "/users",
+      "component": "MiniForm",
+      "line": 59
+    },
+    {
+      "file": "src/app/(dashboard)/users/page.tsx",
+      "route": "/users",
+      "component": "DataTable",
+      "line": 75
+    },
+    {
+      "file": "src/app/(dashboard)/vendor-bills/[id]/page.tsx",
+      "route": "/vendor-bills/[id]",
+      "component": "DocActions",
+      "line": 41
+    },
+    {
+      "file": "src/app/(dashboard)/vendor-bills/[id]/page.tsx",
+      "route": "/vendor-bills/[id]",
+      "component": "SimpleAttachmentPanel",
+      "line": 83
+    },
+    {
+      "file": "src/app/(dashboard)/vendor-bills/page.tsx",
+      "route": "/vendor-bills",
+      "component": "DataTable",
+      "line": 24
+    },
+    {
+      "file": "src/app/(dashboard)/vendor-portal/page.tsx",
+      "route": "/vendor-portal",
+      "component": "VendorWorkOrderCard",
+      "line": 22
+    },
+    {
+      "file": "src/app/(dashboard)/vendor-rejections/page.tsx",
+      "route": "/vendor-rejections",
+      "component": "VendorRejectionDispositionForm",
+      "line": 35
+    },
+    {
+      "file": "src/app/(dashboard)/vendor-work-orders/[id]/page.tsx",
+      "route": "/vendor-work-orders/[id]",
+      "component": "VendorWorkOrderCard",
+      "line": 21
+    },
+    {
+      "file": "src/app/(dashboard)/vendor-work-orders/new/page.tsx",
+      "route": "/vendor-work-orders/new",
+      "component": "DocForm",
+      "line": 21
+    },
+    {
+      "file": "src/app/(dashboard)/vendor-work-orders/page.tsx",
+      "route": "/vendor-work-orders",
+      "component": "DataTable",
+      "line": 27
+    },
+    {
+      "file": "src/app/(dashboard)/warehouses/new/page.tsx",
+      "route": "/warehouses/new",
+      "component": "EntityForm",
+      "line": 9
+    },
+    {
+      "file": "src/app/(dashboard)/warehouses/page.tsx",
+      "route": "/warehouses",
+      "component": "DataTable",
+      "line": 20
+    },
+    {
+      "file": "src/app/(print)/invoices/[id]/print/page.tsx",
+      "route": "/invoices/[id]/print",
+      "component": "PrintBar",
+      "line": 29
+    },
+    {
+      "file": "src/app/(print)/jobcards/[id]/print/page.tsx",
+      "route": "/jobcards/[id]/print",
+      "component": "PrintBar",
+      "line": 42
+    },
+    {
+      "file": "src/app/(print)/quality/[id]/print/page.tsx",
+      "route": "/quality/[id]/print",
+      "component": "PrintBar",
+      "line": 25
+    },
+    {
+      "file": "src/app/(print)/quotations/[id]/print/page.tsx",
+      "route": "/quotations/[id]/print",
+      "component": "PrintBar",
+      "line": 24
+    },
+    {
+      "file": "src/components/VendorWorkOrderCard.tsx",
+      "route": null,
+      "component": "VendorWorkOrderActions",
+      "line": 74
+    }
+  ],
+  "componentDefinitions": [
+    {
+      "component": "AssignmentItem",
+      "file": "src/components/AssignmentItem.tsx",
+      "fields": [
+        {
+          "control": "textarea",
+          "attribute": "placeholder",
+          "expression": "{mode === \"submit\" ? \"What did you complete? Add measurements/notes for the reviewer\" : \"Reason required — explain exactly what must be corrected\"}",
+          "line": 107
+        }
+      ],
+      "actions": [
+        {
+          "control": "SmallBtn",
+          "label": "Start",
+          "onClick": "{() => act(\"start\")}",
+          "line": 96
+        },
+        {
+          "control": "SmallBtn",
+          "label": "Submit for review",
+          "onClick": "{() => submitMode(\"submit\")}",
+          "line": 97
+        },
+        {
+          "control": "SmallBtn",
+          "label": "Approve",
+          "onClick": "{() => act(\"approve\", { remarks: \"Approved\" })}",
+          "line": 98
+        },
+        {
+          "control": "SmallBtn",
+          "label": "Rework",
+          "onClick": "{() => submitMode(\"rework\")}",
+          "line": 99
+        },
+        {
+          "control": "SmallBtn",
+          "label": "Cancel",
+          "onClick": "{() => act(\"cancel\")}",
+          "line": 100
+        },
+        {
+          "control": "SmallBtn",
+          "label": "History",
+          "onClick": "{() => setShowHistory((value) => !value)}",
+          "line": 101
+        },
+        {
+          "control": "SmallBtn",
+          "label": "mode === \"submit\" ? \"Confirm submission\" : \"Send for rework\"",
+          "onClick": "{() => act(mode === \"submit\" ? \"complete\" : \"rework\", mode === \"submit\" ? { completionRemarks: remark } : { reworkReason: remark })}",
+          "line": 111
+        },
+        {
+          "control": "button",
+          "label": "children",
+          "onClick": "{onClick}",
+          "line": 132
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/assignments/${a.id}/${action}`",
+          "line": 53
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "AttachmentPanel",
+      "file": "src/components/AttachmentPanel.tsx",
+      "fields": [
+        {
+          "control": "input",
+          "attribute": "name",
+          "expression": "\"assign-scope\"",
+          "line": 308
+        },
+        {
+          "control": "input",
+          "attribute": "name",
+          "expression": "\"assign-scope\"",
+          "line": 311
+        },
+        {
+          "control": "input",
+          "attribute": "aria-label",
+          "expression": "\"Pages to assign\"",
+          "line": 314
+        },
+        {
+          "control": "input",
+          "attribute": "placeholder",
+          "expression": "\"e.g. 1, 3-5, 8\"",
+          "line": 314
+        }
+      ],
+      "actions": [
+        {
+          "control": "button",
+          "label": "View",
+          "onClick": "{() => setViewing(a)}",
+          "line": 143
+        },
+        {
+          "control": "button",
+          "label": "Assign",
+          "onClick": "{() => setAssigning(a)}",
+          "line": 152
+        },
+        {
+          "control": "button",
+          "label": "Delete",
+          "onClick": "{() => remove(a)}",
+          "line": 158
+        },
+        {
+          "control": "button",
+          "label": "✕",
+          "onClick": "{() => setViewing(null)}",
+          "line": 180
+        },
+        {
+          "control": "Button",
+          "label": "Cancel",
+          "onClick": "{onClose}",
+          "line": 326
+        },
+        {
+          "control": "Button",
+          "label": "busy ? \"Assigning…\" : \"Assign\"",
+          "onClick": "{submit}",
+          "line": 327
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/attachments/JOBCARD/${jobcardId}`",
+          "line": 67
+        },
+        {
+          "expression": "`/api/attachments/file/${a.id}`",
+          "line": 82
+        },
+        {
+          "expression": "\"/api/assignments\"",
+          "line": 239
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "BillToShiftPanel",
+      "file": "src/components/BillToShiftPanel.tsx",
+      "fields": [
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"New Bill To Party\"",
+          "line": 122
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Shift Reason\"",
+          "line": 128
+        },
+        {
+          "control": "Input",
+          "attribute": "placeholder",
+          "expression": "\"Why is billing moving to this party?\"",
+          "line": 129
+        }
+      ],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "Shift Bill To Party",
+          "onClick": "{() => { setFormOpen((open) => !open); setError(\"\"); }}",
+          "line": 110
+        },
+        {
+          "control": "Button",
+          "label": "historyOpen ? \"Hide Shift History\" : \"View Shift History\" ( shifts.length )",
+          "onClick": "{() => setHistoryOpen((open) => !open)}",
+          "line": 111
+        },
+        {
+          "control": "Button",
+          "label": "busy === \"request\" ? \"Requesting…\" : \"Request Shift\"",
+          "onClick": null,
+          "line": 132
+        },
+        {
+          "control": "Button",
+          "label": "busy === \"confirm\" ? \"Confirming…\" : \"Confirm Shift\"",
+          "onClick": "{() => void submit(true)}",
+          "line": 133
+        },
+        {
+          "control": "Button",
+          "label": "Cancel",
+          "onClick": "{() => setFormOpen(false)}",
+          "line": 134
+        },
+        {
+          "control": "Button",
+          "label": "Confirm Shift",
+          "onClick": "{() => void confirmShift(shift.id)}",
+          "line": 153
+        },
+        {
+          "control": "Button",
+          "label": "Cancel Shift",
+          "onClick": "{() => void cancelShift(shift.id)}",
+          "line": 154
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/jobwork-transactions/${transactionId}/${action}`",
+          "line": 45
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "BomExplosion",
+      "file": "src/components/BomExplosion.tsx",
+      "fields": [
+        {
+          "control": "LinkButton",
+          "attribute": "label",
+          "expression": "\"Plan production\"",
+          "line": 49
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Finished quantity\"",
+          "line": 52
+        }
+      ],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "busy ? \"Exploding…\" : \"Explode quantity\"",
+          "onClick": null,
+          "line": 55
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/boms/${bomId}/explosion?qty=${encodeURIComponent(qty)}`",
+          "line": 31
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "ChecklistPanel",
+      "file": "src/components/ChecklistPanel.tsx",
+      "fields": [],
+      "actions": [],
+      "endpoints": [
+        {
+          "expression": "`/api/jobcards/${jobcardId}/progress`",
+          "line": 23
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "DataTable",
+      "file": "src/components/DataTable.tsx",
+      "fields": [
+        {
+          "control": "Input",
+          "attribute": "placeholder",
+          "expression": "\"Search…\"",
+          "line": 103
+        },
+        {
+          "control": "Input",
+          "attribute": "aria-label",
+          "expression": "\"From date\"",
+          "line": 120
+        },
+        {
+          "control": "Input",
+          "attribute": "aria-label",
+          "expression": "\"To date\"",
+          "line": 122
+        }
+      ],
+      "actions": [
+        {
+          "control": "button",
+          "label": "Clear filters ( activeFilters )",
+          "onClick": "{() => { setPicked({}); setDateFrom(\"\"); setDateTo(\"\"); }}",
+          "line": 126
+        },
+        {
+          "control": "button",
+          "label": "Export CSV",
+          "onClick": "{exportCsv}",
+          "line": 131
+        }
+      ],
+      "endpoints": [],
+      "notes": []
+    },
+    {
+      "component": "DepartmentDelegation",
+      "file": "src/components/DepartmentDelegation.tsx",
+      "fields": [
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Incoming Project Engineer assignment\"",
+          "line": 56
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Operator / staff\"",
+          "line": 63
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Pages (optional)\"",
+          "line": 69
+        },
+        {
+          "control": "Input",
+          "attribute": "placeholder",
+          "expression": "\"e.g. 1, 2, 5, 8\"",
+          "line": 69
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Priority\"",
+          "line": 70
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Due date\"",
+          "line": 71
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Instructions\"",
+          "line": 72
+        },
+        {
+          "control": "Textarea",
+          "attribute": "placeholder",
+          "expression": "\"What each operator must check or complete\"",
+          "line": 72
+        }
+      ],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "busy ? \"Delegating…\" : \"Create operator task\"",
+          "onClick": "{delegate}",
+          "line": 75
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "\"/api/assignments/delegate\"",
+          "line": 40
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "DocActions",
+      "file": "src/components/DocActions.tsx",
+      "fields": [],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "busy === a.label ? <RefreshCcw className=\"h-3.5 w-3.5 animate-spin\" /> : null a.label",
+          "onClick": "{() => run(a)}",
+          "line": 51
+        },
+        {
+          "control": "Button",
+          "label": "← Back",
+          "onClick": "{() => router.push(backHref)}",
+          "line": 56
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "a.endpoint",
+          "line": 35
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "DocForm",
+      "file": "src/components/DocForm.tsx",
+      "fields": [
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "{f.label}",
+          "line": 173
+        },
+        {
+          "control": "Textarea",
+          "attribute": "placeholder",
+          "expression": "{f.placeholder}",
+          "line": 181
+        },
+        {
+          "control": "Input",
+          "attribute": "placeholder",
+          "expression": "{f.placeholder}",
+          "line": 184
+        },
+        {
+          "control": "Input",
+          "attribute": "placeholder",
+          "expression": "{c.placeholder}",
+          "line": 218
+        }
+      ],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "Cancel",
+          "onClick": "{() => router.push(back)}",
+          "line": 165
+        },
+        {
+          "control": "Button",
+          "label": "busy ? \"Saving…\" : submitLabel",
+          "onClick": null,
+          "line": 166
+        },
+        {
+          "control": "Button",
+          "label": "Add line",
+          "onClick": "{() => setLines((ls) => [...ls, initLine()])}",
+          "line": 240
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "endpoint",
+          "line": 138
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "EntityForm",
+      "file": "src/components/EntityForm.tsx",
+      "fields": [
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "{f.label}",
+          "line": 75
+        },
+        {
+          "control": "Textarea",
+          "attribute": "placeholder",
+          "expression": "{f.placeholder}",
+          "line": 81
+        },
+        {
+          "control": "Input",
+          "attribute": "placeholder",
+          "expression": "{f.placeholder}",
+          "line": 84
+        }
+      ],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "Cancel",
+          "onClick": "{() => router.push(back)}",
+          "line": 68
+        },
+        {
+          "control": "Button",
+          "label": "busy ? \"Saving…\" : \"Save\"",
+          "onClick": null,
+          "line": 69
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "endpoint",
+          "line": 48
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "GrnAcceptanceForm",
+      "file": "src/components/GrnAcceptanceForm.tsx",
+      "fields": [
+        {
+          "control": "Input",
+          "attribute": "aria-label",
+          "expression": "{`Accepted quantity for ${line.item.code}`}",
+          "line": 56
+        },
+        {
+          "control": "Input",
+          "attribute": "aria-label",
+          "expression": "{`Rejection reason for ${line.item.code}`}",
+          "line": 59
+        },
+        {
+          "control": "Input",
+          "attribute": "placeholder",
+          "expression": "{rejected > 0 ? (vendorLinked ? \"Required\" : \"Optional\") : \"Not needed\"}",
+          "line": 59
+        }
+      ],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "busy ? \"Posting QC / stock…\" : \"Post line-wise QC\"",
+          "onClick": "{accept}",
+          "line": 65
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/grn/${grnId}/accept`",
+          "line": 27
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "JobcardAssignPanel",
+      "file": "src/components/JobcardAssignPanel.tsx",
+      "fields": [],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "busy ? \"Saving…\" : \"Save assignment\"",
+          "onClick": "{save}",
+          "line": 75
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/jobcards/${jobcardId}/assign`",
+          "line": 27
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "MiniForm",
+      "file": "src/components/MiniForm.tsx",
+      "fields": [
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "{f.label}",
+          "line": 73
+        }
+      ],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "label",
+          "onClick": "{() => setOpen(true)}",
+          "line": 62
+        },
+        {
+          "control": "Button",
+          "label": "Cancel",
+          "onClick": "{() => setOpen(false)}",
+          "line": 97
+        },
+        {
+          "control": "Button",
+          "label": "busy ? \"Saving…\" : submitLabel",
+          "onClick": null,
+          "line": 98
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "endpoint",
+          "line": 44
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "NotesPanel",
+      "file": "src/components/NotesPanel.tsx",
+      "fields": [
+        {
+          "control": "textarea",
+          "attribute": "placeholder",
+          "expression": "\"Add a note or work update…\"",
+          "line": 63
+        }
+      ],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "busy ? \"…\" : \"Post\"",
+          "onClick": "{add}",
+          "line": 74
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/jobcards/${jobcardId}/notes`",
+          "line": 29
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "OperationTasksPanel",
+      "file": "src/components/OperationTasksPanel.tsx",
+      "fields": [
+        {
+          "control": "input",
+          "attribute": "aria-label",
+          "expression": "{`Remarks for operation task ${task.id}`}",
+          "line": 93
+        },
+        {
+          "control": "input",
+          "attribute": "placeholder",
+          "expression": "{task.status === \"IN_PROGRESS\" ? \"Required: work completed / measurements\" : \"Optional approval note; required for rework\"}",
+          "line": 94
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Department\"",
+          "line": 138
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Operators (multiple selection)\"",
+          "line": 139
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Instructions\"",
+          "line": 144
+        },
+        {
+          "control": "Textarea",
+          "attribute": "placeholder",
+          "expression": "\"Drawing, tolerance, machine and completion notes\"",
+          "line": 144
+        }
+      ],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "Start",
+          "onClick": "{() => act(task.id, \"start\")}",
+          "line": 85
+        },
+        {
+          "control": "Button",
+          "label": "Submit for review",
+          "onClick": "{() => act(task.id, \"submit\")}",
+          "line": 86
+        },
+        {
+          "control": "Button",
+          "label": "Approve",
+          "onClick": "{() => act(task.id, \"approve\")}",
+          "line": 87
+        },
+        {
+          "control": "Button",
+          "label": "Rework",
+          "onClick": "{() => act(task.id, \"rework\")}",
+          "line": 88
+        },
+        {
+          "control": "Button",
+          "label": "History",
+          "onClick": "{() => setHistoryFor(historyFor === task.id ? null : task.id)}",
+          "line": 89
+        },
+        {
+          "control": "Button",
+          "label": "busy ? \"Assigning…\" : \"Assign selected operators\"",
+          "onClick": "{assign}",
+          "line": 146
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/operation-tasks/${taskId}/${action}`",
+          "line": 47
+        },
+        {
+          "expression": "`/api/jobcards/${jobcardId}/operations/${operationId}/assignees`",
+          "line": 123
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "PaymentAllocForm",
+      "file": "src/components/PaymentAllocForm.tsx",
+      "fields": [
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Customer\"",
+          "line": 62
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Date\"",
+          "line": 68
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Mode\"",
+          "line": 72
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Reference (UTR / cheque)\"",
+          "line": 78
+        },
+        {
+          "control": "input",
+          "attribute": "placeholder",
+          "expression": "\"UTR / cheque no\"",
+          "line": 79
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Notes\"",
+          "line": 83
+        },
+        {
+          "control": "input",
+          "attribute": "placeholder",
+          "expression": "\"Combined receipt for multiple invoices\"",
+          "line": 84
+        },
+        {
+          "control": "input",
+          "attribute": "placeholder",
+          "expression": "\"0\"",
+          "line": 114
+        }
+      ],
+      "actions": [
+        {
+          "control": "button",
+          "label": "Full",
+          "onClick": "{() => setFull(i)}",
+          "line": 119
+        },
+        {
+          "control": "Button",
+          "label": "Cancel",
+          "onClick": "{() => router.push(\"/payments\")}",
+          "line": 138
+        },
+        {
+          "control": "Button",
+          "label": "busy ? \"Posting…\" : `Post receipt of ₹${total.toLocaleString(\"en-IN\")}`",
+          "onClick": "{submit}",
+          "line": 139
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "\"/api/payments\"",
+          "line": 43
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "PrintBar",
+      "file": "src/app/(print)/PrintBar.tsx",
+      "fields": [],
+      "actions": [
+        {
+          "control": "button",
+          "label": "Print / Save as PDF",
+          "onClick": "{() => window.print()}",
+          "line": 11
+        }
+      ],
+      "endpoints": [],
+      "notes": []
+    },
+    {
+      "component": "ProductionCompletionForm",
+      "file": "src/components/ProductionCompletionForm.tsx",
+      "fields": [
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Good produced qty\"",
+          "line": 58
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Rejected qty (no stock-in)\"",
+          "line": 59
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Finished goods warehouse\"",
+          "line": 60
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Output variance reason\"",
+          "line": 61
+        },
+        {
+          "control": "Input",
+          "attribute": "aria-label",
+          "expression": "{`Actual consumed for ${material.item.code}`}",
+          "line": 73
+        },
+        {
+          "control": "Input",
+          "attribute": "placeholder",
+          "expression": "{String(material.qtyPlanned)}",
+          "line": 73
+        },
+        {
+          "control": "Select",
+          "attribute": "aria-label",
+          "expression": "{`Warehouse for ${material.item.code}`}",
+          "line": 74
+        },
+        {
+          "control": "Input",
+          "attribute": "aria-label",
+          "expression": "{`Consumption variance reason for ${material.item.code}`}",
+          "line": 75
+        },
+        {
+          "control": "Input",
+          "attribute": "placeholder",
+          "expression": "{differs ? \"Required for variance\" : \"Optional when equal to plan\"}",
+          "line": 75
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Rework qty\"",
+          "line": 106
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Date\"",
+          "line": 106
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Rework reason *\"",
+          "line": 106
+        },
+        {
+          "control": "Textarea",
+          "attribute": "placeholder",
+          "expression": "\"Defect and exact correction to perform\"",
+          "line": 106
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Notes\"",
+          "line": 106
+        }
+      ],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "busy ? \"Posting transaction…\" : \"Complete and post stock\"",
+          "onClick": "{complete}",
+          "line": 82
+        },
+        {
+          "control": "Button",
+          "label": "Create rework",
+          "onClick": "{createRework}",
+          "line": 106
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/production/${batchId}/complete`",
+          "line": 36
+        },
+        {
+          "expression": "`/api/production/${batchId}/rework`",
+          "line": 99
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "QualityResultForm",
+      "file": "src/components/QualityResultForm.tsx",
+      "fields": [
+        {
+          "control": "input",
+          "attribute": "aria-label",
+          "expression": "{`Actual for ${line.parameter}`}",
+          "line": 63
+        },
+        {
+          "control": "select",
+          "attribute": "aria-label",
+          "expression": "{`Result for ${line.parameter}`}",
+          "line": 67
+        }
+      ],
+      "actions": [
+        {
+          "control": "button",
+          "label": "busy ? \"Saving…\" : \"Save Quality Result\"",
+          "onClick": null,
+          "line": 54
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/quality/${qcId}/result`",
+          "line": 28
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "SimpleAttachmentPanel",
+      "file": "src/components/SimpleAttachmentPanel.tsx",
+      "fields": [],
+      "actions": [
+        {
+          "control": "button",
+          "label": "View",
+          "onClick": "{() => setViewing(a)}",
+          "line": 106
+        },
+        {
+          "control": "button",
+          "label": "Delete",
+          "onClick": "{() => remove(a)}",
+          "line": 115
+        },
+        {
+          "control": "button",
+          "label": "✕",
+          "onClick": "{() => setViewing(null)}",
+          "line": 134
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/attachments/${refType}/${refId}`",
+          "line": 46
+        },
+        {
+          "expression": "`/api/attachments/file/${a.id}`",
+          "line": 61
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "SourceReturnForm",
+      "file": "src/components/SourceReturnForm.tsx",
+      "fields": [
+        {
+          "control": "input",
+          "attribute": "aria-label",
+          "expression": "{`Return quantity for line ${line.id}`}",
+          "line": 129
+        },
+        {
+          "control": "select",
+          "attribute": "aria-label",
+          "expression": "{`Dispatch source for line ${line.id}`}",
+          "line": 134
+        }
+      ],
+      "actions": [
+        {
+          "control": "button",
+          "label": "busy ? \"Creating…\" : \"Create Return\"",
+          "onClick": null,
+          "line": 150
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "endpoint",
+          "line": 81
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "TopBar",
+      "file": "src/components/TopBar.tsx",
+      "fields": [
+        {
+          "control": "input",
+          "attribute": "placeholder",
+          "expression": "\"Search parties, items, invoices, jobcards, pages… (Ctrl+K)\"",
+          "line": 182
+        },
+        {
+          "control": "button",
+          "attribute": "aria-label",
+          "expression": "\"Notifications\"",
+          "line": 253
+        },
+        {
+          "control": "button",
+          "attribute": "aria-label",
+          "expression": "\"Keyboard shortcuts\"",
+          "line": 413
+        }
+      ],
+      "actions": [
+        {
+          "control": "button",
+          "label": "count > 0 && ( <span className=\"absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold text-white\"> {count > 99 ? \"99+\" : count} </span> )",
+          "onClick": "{openBell}",
+          "line": 253
+        },
+        {
+          "control": "button",
+          "label": "Mark all read",
+          "onClick": "{markAllRead}",
+          "line": 265
+        },
+        {
+          "control": "button",
+          "label": "New",
+          "onClick": "{() => setOpen((v) => !v)}",
+          "line": 297
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/search?q=${encodeURIComponent(trimmed)}`",
+          "line": 124
+        },
+        {
+          "expression": "\"/api/notifications/unread-count\"",
+          "line": 220
+        },
+        {
+          "expression": "\"/api/notifications\"",
+          "line": 238
+        },
+        {
+          "expression": "\"/api/notifications/read-all\"",
+          "line": 246
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "VendorRejectionDispositionForm",
+      "file": "src/components/VendorRejectionDispositionForm.tsx",
+      "fields": [
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Disposition\"",
+          "line": 37
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Quantity\"",
+          "line": 38
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Date\"",
+          "line": 39
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Reason *\"",
+          "line": 40
+        },
+        {
+          "control": "Textarea",
+          "attribute": "placeholder",
+          "expression": "\"Defect, decision and reason\"",
+          "line": 40
+        }
+      ],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "busy ? \"Saving…\" : \"Save disposition\"",
+          "onClick": "{dispose}",
+          "line": 42
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "`/api/vendor-rejections/${rejectionId}/dispose`",
+          "line": 22
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "VendorWorkOrderActions",
+      "file": "src/components/VendorWorkOrderActions.tsx",
+      "fields": [
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Source warehouse\"",
+          "line": 82
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Date\"",
+          "line": 83
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Vehicle no.\"",
+          "line": 84
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "{`${line.itemCode} · ${line.description}`}",
+          "line": 90
+        },
+        {
+          "control": "Input",
+          "attribute": "aria-label",
+          "expression": "{`${internal ? \"Issue\" : \"Delivery\"} quantity for ${line.itemCode}`}",
+          "line": 91
+        },
+        {
+          "control": "Input",
+          "attribute": "placeholder",
+          "expression": "{`Max ${maximum}`}",
+          "line": 91
+        },
+        {
+          "control": "Field",
+          "attribute": "label",
+          "expression": "\"Notes\"",
+          "line": 95
+        },
+        {
+          "control": "Textarea",
+          "attribute": "placeholder",
+          "expression": "{internal ? \"Transport / issue notes\" : \"Delivery / transport notes\"}",
+          "line": 95
+        }
+      ],
+      "actions": [
+        {
+          "control": "Button",
+          "label": "busy ? \"Posting…\" : internal ? \"Issue selected quantities\" : \"Submit delivery for company GRN/QC\"",
+          "onClick": "{submit}",
+          "line": 96
+        },
+        {
+          "control": "Button",
+          "label": "Submit work order after delivery",
+          "onClick": "{submitWork}",
+          "line": 98
+        }
+      ],
+      "endpoints": [
+        {
+          "expression": "endpoint",
+          "line": 50
+        },
+        {
+          "expression": "`/api/vendor-work-orders/${workOrderId}/submit`",
+          "line": 69
+        }
+      ],
+      "notes": []
+    },
+    {
+      "component": "VendorWorkOrderCard",
+      "file": "src/components/VendorWorkOrderCard.tsx",
+      "fields": [],
+      "actions": [],
+      "endpoints": [],
+      "notes": []
+    }
+  ],
+  "prisma": {
+    "models": [
+      "User",
+      "Department",
+      "Company",
+      "NumberSequence",
+      "AuditLog",
+      "Account",
+      "JournalEntry",
+      "JournalLine",
+      "Party",
+      "Uom",
+      "ItemCategory",
+      "Item",
+      "Warehouse",
+      "StockLedger",
+      "StockEntry",
+      "StockEntryLine",
+      "Quotation",
+      "QuotationLine",
+      "JobworkTransaction",
+      "BillToShift",
+      "SalesOrder",
+      "SalesOrderLine",
+      "SalesInvoice",
+      "SalesInvoiceLine",
+      "InvoicePayment",
+      "DispatchChallan",
+      "DispatchLine",
+      "SalesReturn",
+      "SalesReturnLine",
+      "PurchaseOrder",
+      "PurchaseOrderLine",
+      "GRN",
+      "GrnLine",
+      "PurchaseReturn",
+      "PurchaseReturnLine",
+      "Payment",
+      "PaymentAllocation",
+      "Bom",
+      "BomItem",
+      "Jobcard",
+      "JobcardNote",
+      "JobcardOperation",
+      "JobcardOperationAssignee",
+      "JobcardOperationTaskEvent",
+      "ProductionBatch",
+      "ProductionMaterial",
+      "QualityCheck",
+      "QualityCheckLine",
+      "JobworkChallan",
+      "JobworkLine",
+      "Attachment",
+      "Assignment",
+      "AssignmentEvent",
+      "VendorWorkOrder",
+      "VendorWorkOrderLine",
+      "VendorDeliveryChallan",
+      "VendorDeliveryLine",
+      "VendorRejection",
+      "VendorRejectionDisposition",
+      "Expense",
+      "Employee",
+      "LeaveRequest",
+      "Lead",
+      "Machine",
+      "Process",
+      "Notification",
+      "CustomerMaterialMovement",
+      "VendorBill",
+      "VendorBillLine",
+      "BackOrder",
+      "ItemRateHistory",
+      "HsnTask",
+      "CreditDebitNote",
+      "IssueSlip",
+      "IssueSlipLine"
+    ],
+    "enums": [
+      "Role",
+      "AccountType",
+      "JournalStatus",
+      "PartyType",
+      "ItemType",
+      "StockEntryStatus",
+      "StockEntryType",
+      "DocStatus",
+      "BillToShiftStatus",
+      "SalesOrderStatus",
+      "InvoiceStatus",
+      "DispatchStatus",
+      "ReturnStatus",
+      "PurchaseStatus",
+      "GrnStatus",
+      "PaymentDirection",
+      "JobcardStatus",
+      "WorkStatus",
+      "Priority",
+      "OperationStatus",
+      "OperationTaskStatus",
+      "BatchStatus",
+      "QcResult",
+      "JobworkStatus",
+      "AttachmentCategory",
+      "AssignmentStatus",
+      "VendorWorkOrderStatus",
+      "VendorDeliveryDirection",
+      "VendorDeliveryStatus",
+      "VendorRejectionStatus",
+      "VendorDispositionType",
+      "LeaveStatus",
+      "LeadStatus",
+      "MachineStatus",
+      "CmKind",
+      "VendorBillStatus",
+      "BackOrderStatus",
+      "HsnTaskStatus",
+      "HsnUrgency",
+      "NoteKind",
+      "NoteStatus",
+      "IssueSlipStatus"
+    ]
+  },
+  "notes": [
+    "Fields/actions are static TSX extraction; hidden expressions and server-side guards must also be reviewed.",
+    "A route's existence does not imply access for every role; use src/lib/permissions.ts and src/server/api/rbac.ts.",
+    "Component usage is a coverage index, not proof that a workflow is operable; inspect each definition and API guard."
+  ]
+}

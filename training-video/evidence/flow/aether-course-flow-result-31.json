@@ -1,0 +1,273 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T19:09:07.938Z",
+  "finishedAt": "2026-12-18T19:09:46.205Z",
+  "dbBefore": "6132df338426ed24633448fbab097c41f9989072facc1da72d8d142c902e4dd6",
+  "dbAfter": "e108eaac801caadd869231102d20297c8c166b8eec1b0b274533b6e54506b423",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "jobcard-collaboration-actions",
+    "attachment-actions"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "jobcard-collaboration-actions",
+      "module": "Jobcards",
+      "title": "Assignment, checklist, notes and completion guards",
+      "ok": true,
+      "seconds": 21.835,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards/11/assign",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards/11/progress",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards/11/progress",
+          "status": 400
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards/11/notes",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards/11/complete",
+          "status": 409
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobcards/11",
+        "/login",
+        "/home"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/11",
+        "heading": "Jobcard JC-26-00011",
+        "text": "Jobcard JC-26-00011\n\nCustomer-supplied valve bodies G6AM · Sahyadri Valves G6AM\n\n🖨 Print\nStart jobcard\nComplete project\n← Back\nDraft\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-LINK-G6AM\nDRAWING NO.\nDRG-LINK-G6AM\nASSEMBLY NO.\n-\nDATE\n18 Dec 2026\nTRANSACTION\nJTX-26-00001\nINWARD PARTY / ID\nSahyadri Valves G6AM · #4\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nBILL TO / ORIGINAL PARTY\nPrecision Auto Components Pvt Ltd / Sahyadri Valves G6AM\nLOT / BATCH\nCUST-LOT-G6AM\nITEM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nQTY ORDERED\n5\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n5\nSTART / END\n18 Dec 2026 → 25 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nLinked customer-material training jobcard\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap G6AM\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\nUpload PDF\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nLinked inspection\nHydro Test Bench HT-1 · Ganesh Patil · est 1h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "evidence": {
+        "jobcardId": 11,
+        "assignment": {
+          "before": 8,
+          "after": 9,
+          "status": 200,
+          "invalidStatus": 422,
+          "invalidError": "Choose an active Operator or Staff member",
+          "staffStatus": 403,
+          "staffError": "Your role (STAFF) cannot assign jobcards"
+        },
+        "checklist": {
+          "toggledFrom": false,
+          "toggledTo": true,
+          "saveStatus": 200,
+          "completedGuard": {
+            "status": 400,
+            "error": "Use the Complete Jobcard action so quantity, operation and assignment gates run"
+          }
+        },
+        "note": {
+          "id": 4,
+          "status": 201,
+          "persistedAfterReopen": true,
+          "emptyStatus": 400,
+          "emptyError": "Note body is required"
+        },
+        "completeGuard": {
+          "status": 409,
+          "error": "Good quantity pending: 5. Complete actual production before closing this jobcard; party mapping cannot close it.",
+          "statusUnchanged": true
+        }
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/11",
+        "heading": "Jobcard JC-26-00011",
+        "text": "Jobcard JC-26-00011\n\nCustomer-supplied valve bodies G6AM · Sahyadri Valves G6AM\n\n🖨 Print\nStart jobcard\nComplete project\n← Back\nDraft\nHigh\nIn Progress\n0% complete\nPROJECT NO.\nPRJ-LINK-G6AM\nDRAWING NO.\nDRG-LINK-G6AM\nASSEMBLY NO.\n-\nDATE\n18 Dec 2026\nTRANSACTION\nJTX-26-00001\nINWARD PARTY / ID\nSahyadri Valves G6AM · #4\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nBILL TO / ORIGINAL PARTY\nPrecision Auto Components Pvt Ltd / Sahyadri Valves G6AM\nLOT / BATCH\nCUST-LOT-G6AM\nITEM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nQTY ORDERED\n5\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n5\nSTART / END\n18 Dec 2026 → 25 Dec 2026\nOPERATOR\nKiran Shinde\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nLinked customer-material training jobcard\n\nShop-floor checklist\n1/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nLinked inspection\nHydro Test Bench HT-1 · Ganesh Patil · est 1h\nNot Started\nStart\nActivity & notes\nRajesh Forge (Admin)\n· 19 Dec 2026, 12:39 am\nwork update\n\nCollaboration work update G6AM\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "attachment-actions",
+      "module": "Attachments",
+      "title": "Upload, view, download, delete and role guards",
+      "ok": true,
+      "seconds": 16.36,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/attachments/JOBCARD/11",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/attachments/file/9",
+          "status": 200
+        },
+        {
+          "method": "DELETE",
+          "path": "/api/attachments/file/9",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobcards/11"
+      ],
+      "downloads": [
+        {
+          "suggestedFilename": "collaboration-G6AM-assembly.pdf"
+        },
+        {
+          "suggestedFilename": "collaboration-G6AM-assembly.pdf"
+        }
+      ],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/11",
+        "heading": "Jobcard JC-26-00011",
+        "text": "Jobcard JC-26-00011\n\nCustomer-supplied valve bodies G6AM · Sahyadri Valves G6AM\n\n🖨 Print\nStart jobcard\nComplete project\n← Back\nDraft\nHigh\nIn Progress\n0% complete\nPROJECT NO.\nPRJ-LINK-G6AM\nDRAWING NO.\nDRG-LINK-G6AM\nASSEMBLY NO.\n-\nDATE\n18 Dec 2026\nTRANSACTION\nJTX-26-00001\nINWARD PARTY / ID\nSahyadri Valves G6AM · #4\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nBILL TO / ORIGINAL PARTY\nPrecision Auto Components Pvt Ltd / Sahyadri Valves G6AM\nLOT / BATCH\nCUST-LOT-G6AM\nITEM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nQTY ORDERED\n5\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n5\nSTART / END\n18 Dec 2026 → 25 Dec 2026\nOPERATOR\nKiran Shinde\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nLinked customer-material training jobcard\n\nShop-floor checklist\n1/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nLinked inspection\nHydro Test Bench HT-1 · Ganesh Patil · est 1h\nNot Started\nStart\nActivity & notes\nRajesh Forge (Admin)\n· 19 Dec 2026, 12:39 am\nwork update\n\nCollaboration work update G6AM\n\nComment\nWork update\nPost"
+      },
+      "evidence": {
+        "jobcardId": 11,
+        "attachmentId": 9,
+        "uploadStatus": 201,
+        "viewStatus": 200,
+        "download": {
+          "filename": "collaboration-G6AM-assembly.pdf",
+          "bytes": 1955,
+          "pdfHeader": true
+        },
+        "inlineHeaders": {
+          "disposition": "inline; filename=\"collaboration-G6AM-assembly.pdf\"",
+          "cacheControl": "private, no-store, max-age=0"
+        },
+        "deleteStatus": 200,
+        "missingAfterDelete": 404,
+        "staffUpload": {
+          "status": 403,
+          "error": "Only Admin, Manager or the Project Engineer can modify project drawings"
+        },
+        "deletedAttachmentAbsent": true
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/11",
+        "heading": "Jobcard JC-26-00011",
+        "text": "Jobcard JC-26-00011\n\nCustomer-supplied valve bodies G6AM · Sahyadri Valves G6AM\n\n🖨 Print\nStart jobcard\nComplete project\n← Back\nDraft\nHigh\nIn Progress\n0% complete\nPROJECT NO.\nPRJ-LINK-G6AM\nDRAWING NO.\nDRG-LINK-G6AM\nASSEMBLY NO.\n-\nDATE\n18 Dec 2026\nTRANSACTION\nJTX-26-00001\nINWARD PARTY / ID\nSahyadri Valves G6AM · #4\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nBILL TO / ORIGINAL PARTY\nPrecision Auto Components Pvt Ltd / Sahyadri Valves G6AM\nLOT / BATCH\nCUST-LOT-G6AM\nITEM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nQTY ORDERED\n5\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n5\nSTART / END\n18 Dec 2026 → 25 Dec 2026\nOPERATOR\nKiran Shinde\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nLinked customer-material training jobcard\n\nShop-floor checklist\n1/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nLinked inspection\nHydro Test Bench HT-1 · Ganesh Patil · est 1h\nNot Started\nStart\nActivity & notes\nRajesh Forge (Admin)\n· 19 Dec 2026, 12:39 am\nwork update\n\nCollaboration work update G6AM\n\nComment\nWork update\nPost"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

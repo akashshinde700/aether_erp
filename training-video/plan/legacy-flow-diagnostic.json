@@ -1,0 +1,503 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T13:58:24.953Z",
+  "results": [
+    {
+      "id": "login",
+      "module": "Login",
+      "title": "Admin login",
+      "ok": true,
+      "seconds": 5.424,
+      "url": "[local-training-server]/home"
+    },
+    {
+      "id": "home",
+      "module": "Dashboard",
+      "title": "Dashboard overview",
+      "ok": true,
+      "seconds": 0.999,
+      "url": "[local-training-server]/home"
+    },
+    {
+      "id": "customer",
+      "module": "Parties",
+      "title": "New customer",
+      "ok": true,
+      "seconds": 1.968,
+      "url": "[local-training-server]/parties"
+    },
+    {
+      "id": "supplier",
+      "module": "Parties",
+      "title": "New supplier (Gujarat, IGST)",
+      "ok": true,
+      "seconds": 3.157,
+      "url": "[local-training-server]/parties"
+    },
+    {
+      "id": "warehouse",
+      "module": "Warehouses",
+      "title": "New warehouse",
+      "ok": true,
+      "seconds": 2.611,
+      "url": "[local-training-server]/warehouses"
+    },
+    {
+      "id": "item-raw",
+      "module": "Items",
+      "title": "New raw material item",
+      "ok": true,
+      "seconds": 1.742,
+      "url": "[local-training-server]/items"
+    },
+    {
+      "id": "item-fg",
+      "module": "Items",
+      "title": "New finished good item",
+      "ok": true,
+      "seconds": 2.386,
+      "url": "[local-training-server]/items"
+    },
+    {
+      "id": "machine",
+      "module": "Machines",
+      "title": "New machine",
+      "ok": true,
+      "seconds": 1.199,
+      "url": "[local-training-server]/machines"
+    },
+    {
+      "id": "process",
+      "module": "Processes",
+      "title": "New process",
+      "ok": true,
+      "seconds": 1.004,
+      "url": "[local-training-server]/processes"
+    },
+    {
+      "id": "po",
+      "module": "Purchase Orders",
+      "title": "Purchase order for raw material",
+      "ok": true,
+      "seconds": 2.291,
+      "url": "[local-training-server]/purchase-orders/7"
+    },
+    {
+      "id": "po-approve",
+      "module": "Purchase Orders",
+      "title": "Submit and approve the PO",
+      "ok": true,
+      "seconds": 0.992,
+      "url": "[local-training-server]/purchase-orders/7"
+    },
+    {
+      "id": "grn",
+      "module": "GRN",
+      "title": "Goods receipt against the PO",
+      "ok": true,
+      "seconds": 1.984,
+      "url": "[local-training-server]/grn/8"
+    },
+    {
+      "id": "grn-accept",
+      "module": "GRN",
+      "title": "Accept GRN (stock in + journal)",
+      "ok": false,
+      "seconds": 30.002,
+      "url": "[local-training-server]/grn/8",
+      "error": "locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Accept (stock IN + journal)', exact: true })\n"
+    },
+    {
+      "id": "vendor-bill",
+      "module": "Vendor Bills",
+      "title": "Vendor bill linked to the GRN",
+      "ok": false,
+      "seconds": 0.928,
+      "url": "[local-training-server]/vendor-bills/new",
+      "error": "No option containing \"Deccan Metals ZZGD\". Options: — None — | GRN-26-00004 · Kamdhenu Ispat Ltd | GRN-26-00003 · Jindal Steel Distribution | GRN-26-00002 · Shah Alloys Rajkot | GRN-26-00001 · Mahavir Metals & Alloys"
+    },
+    {
+      "id": "vendor-bill-post",
+      "module": "Vendor Bills",
+      "title": "Post bill and record payment",
+      "ok": false,
+      "seconds": 30.001,
+      "url": "[local-training-server]/vendor-bills/new",
+      "error": "locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Post to ledger', exact: true })\n"
+    },
+    {
+      "id": "stock-entry",
+      "module": "Stock Entries",
+      "title": "Opening stock in the new warehouse",
+      "ok": true,
+      "seconds": 2.059,
+      "url": "[local-training-server]/stock-entries/2"
+    },
+    {
+      "id": "stock",
+      "module": "Stock",
+      "title": "Stock ledger shows the receipts",
+      "ok": false,
+      "seconds": 7.574,
+      "url": "[local-training-server]/stock?itemId=31&warehouseId=",
+      "error": "expect(locator).toContainText(expected) failed\n\nLocator: locator('main tbody tr').filter({ hasText: 'Raw Material Store' }).first()\nExpected substring: \"500\"\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:"
+    },
+    {
+      "id": "customer-material",
+      "module": "Customer Material",
+      "title": "Customer material received",
+      "ok": false,
+      "seconds": 30.869,
+      "url": "[local-training-server]/customer-material/new",
+      "error": "locator.evaluate: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main label').filter({ has: locator('span').filter({ hasText: /^\\s*Customer\\s*\\*?\\s*$/ }) }).locator('input, select, textarea').first()\n"
+    },
+    {
+      "id": "bom",
+      "module": "BOMs",
+      "title": "Bill of materials for the valve body",
+      "ok": true,
+      "seconds": 1.584,
+      "url": "[local-training-server]/boms/8"
+    },
+    {
+      "id": "jobcard",
+      "module": "Jobcards",
+      "title": "Jobcard with operations",
+      "ok": false,
+      "seconds": 30.855,
+      "url": "[local-training-server]/jobcards/new",
+      "error": "locator.evaluate: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main label').filter({ has: locator('span').filter({ hasText: /^\\s*Customer \\(optional\\)\\s*\\*?\\s*$/ }) }).locator('input, select, textarea').first()\n"
+    },
+    {
+      "id": "issue-slip",
+      "module": "Issue Slips",
+      "title": "Issue raw material to the bay",
+      "ok": false,
+      "seconds": 1.011,
+      "url": "[local-training-server]/issue-slips/new",
+      "error": "No option containing \"Valve bodies DN40\". Options: Select… | JC-26-00009 · Flange DN80 lot 10 · PRJ-2026-016 | JC-26-00008 · Flange DN50 lot 80 · PRJ-2026-015 | JC-26-00007 · Gear blanks EN19 x15 · PRJ-2026-014"
+    },
+    {
+      "id": "production",
+      "module": "Production",
+      "title": "Production batch completed",
+      "ok": false,
+      "seconds": 0.978,
+      "url": "[local-training-server]/production/new",
+      "error": "No option containing \"Valve bodies DN40\". Options: Select… | JC-26-00009 · Flange DN80 lot 10 | JC-26-00008 · Flange DN50 lot 80 | JC-26-00007 · Gear blanks EN19 x15"
+    },
+    {
+      "id": "quality",
+      "module": "Quality",
+      "title": "Quality check passed",
+      "ok": false,
+      "seconds": 1.714,
+      "url": "[local-training-server]/quality/new",
+      "error": "Save failed on [local-training-server]/quality/new: Production quality source not found"
+    },
+    {
+      "id": "jobwork",
+      "module": "Jobwork",
+      "title": "Send bodies for plating (jobwork)",
+      "ok": false,
+      "seconds": 1.705,
+      "url": "[local-training-server]/jobwork/new",
+      "error": "Save failed on [local-training-server]/jobwork/new: Insufficient stock for FG-VALVE-ZZGD: available 0, requested out 10"
+    },
+    {
+      "id": "quotation",
+      "module": "Quotations",
+      "title": "Quotation to the customer",
+      "ok": true,
+      "seconds": 1.598,
+      "url": "[local-training-server]/quotations/7"
+    },
+    {
+      "id": "quotation-convert",
+      "module": "Quotations",
+      "title": "Convert quotation to sales order",
+      "ok": true,
+      "seconds": 0.562,
+      "url": "[local-training-server]/sales-orders/11"
+    },
+    {
+      "id": "so-confirm",
+      "module": "Sales Orders",
+      "title": "Confirm and start the sales order",
+      "ok": true,
+      "seconds": 0.503,
+      "url": "[local-training-server]/sales-orders/11"
+    },
+    {
+      "id": "invoice",
+      "module": "Invoices",
+      "title": "GST invoice (CGST + SGST)",
+      "ok": false,
+      "seconds": 30.891,
+      "url": "[local-training-server]/invoices/new",
+      "error": "locator.evaluate: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main label').filter({ has: locator('span').filter({ hasText: /^\\s*Customer\\s*\\*?\\s*$/ }) }).locator('input, select, textarea').first()\n"
+    },
+    {
+      "id": "dispatch",
+      "module": "Dispatch",
+      "title": "Dispatch challan, stock out, delivered",
+      "ok": false,
+      "seconds": 30.799,
+      "url": "[local-training-server]/dispatch/new",
+      "error": "locator.evaluate: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main label').filter({ has: locator('span').filter({ hasText: /^\\s*Customer\\s*\\*?\\s*$/ }) }).locator('input, select, textarea').first()\n"
+    },
+    {
+      "id": "payment",
+      "module": "Payments",
+      "title": "Customer payment received",
+      "ok": false,
+      "seconds": 31.595,
+      "url": "[local-training-server]/payments/new",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Full' }).first()\n"
+    },
+    {
+      "id": "sales-return",
+      "module": "Sales Returns",
+      "title": "Sales return for 2 damaged pieces",
+      "ok": false,
+      "seconds": 30.785,
+      "url": "[local-training-server]/sales-returns/new",
+      "error": "locator.evaluate: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main label').filter({ has: locator('span').filter({ hasText: /^\\s*Invoice\\s*\\*?\\s*$/ }) }).locator('input, select, textarea').first()\n"
+    },
+    {
+      "id": "credit-note",
+      "module": "Credit Notes",
+      "title": "Credit note for the return",
+      "ok": true,
+      "seconds": 1.557,
+      "url": "[local-training-server]/credit-notes"
+    },
+    {
+      "id": "expense",
+      "module": "Expenses",
+      "title": "Expense with input GST",
+      "ok": true,
+      "seconds": 1.49,
+      "url": "[local-training-server]/expenses"
+    },
+    {
+      "id": "journal",
+      "module": "Journals",
+      "title": "Manual journal, balanced and posted",
+      "ok": true,
+      "seconds": 2.763,
+      "url": "[local-training-server]/journals/42"
+    },
+    {
+      "id": "reports",
+      "module": "Reports",
+      "title": "Trial balance, P&L, ledgers, aging",
+      "ok": true,
+      "seconds": 6.946,
+      "url": "[local-training-server]/reports/trial-balance"
+    },
+    {
+      "id": "gst",
+      "module": "GST Returns",
+      "title": "GSTR-1 / 3B and Tally exports",
+      "ok": true,
+      "seconds": 0.803,
+      "url": "[local-training-server]/gst-returns"
+    },
+    {
+      "id": "lead",
+      "module": "Leads",
+      "title": "New lead",
+      "ok": true,
+      "seconds": 2.255,
+      "url": "[local-training-server]/leads"
+    },
+    {
+      "id": "employee",
+      "module": "Employees",
+      "title": "New employee",
+      "ok": true,
+      "seconds": 2.114,
+      "url": "[local-training-server]/employees"
+    },
+    {
+      "id": "leave",
+      "module": "Leaves",
+      "title": "Leave request and approval",
+      "ok": true,
+      "seconds": 2.999,
+      "url": "[local-training-server]/leaves"
+    },
+    {
+      "id": "purchase-return",
+      "module": "Purchase Returns",
+      "title": "Return 20 kg to the supplier",
+      "ok": false,
+      "seconds": 30.615,
+      "url": "[local-training-server]/purchase-returns/new",
+      "error": "locator.evaluate: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main label').filter({ has: locator('span').filter({ hasText: /^\\s*Against GRN\\s*\\*?\\s*$/ }) }).locator('input, select, textarea').first()\n"
+    },
+    {
+      "id": "suggestions",
+      "module": "Purchase Suggestions",
+      "title": "Reorder suggestions to a draft PO",
+      "ok": true,
+      "seconds": 0.852,
+      "url": "[local-training-server]/purchase-suggestions"
+    },
+    {
+      "id": "hsn",
+      "module": "HSN Approvals",
+      "title": "HSN approval queue",
+      "ok": true,
+      "seconds": 1.183,
+      "url": "[local-training-server]/hsn-approvals"
+    },
+    {
+      "id": "back-orders",
+      "module": "Back Orders",
+      "title": "Back orders list",
+      "ok": true,
+      "seconds": 0.777,
+      "url": "[local-training-server]/back-orders"
+    },
+    {
+      "id": "pe-upload",
+      "module": "Assignments",
+      "title": "Project engineer uploads and assigns a drawing",
+      "ok": false,
+      "seconds": 6.346,
+      "url": "[local-training-server]/jobcards/undefined",
+      "error": "ENOENT: no such file or directory, stat 'e2e/fixtures/DRG-VB40-assembly.pdf'"
+    },
+    {
+      "id": "dh-delegate",
+      "module": "Assignments",
+      "title": "Department head delegates pages to an operator",
+      "ok": false,
+      "seconds": 11.137,
+      "url": "[local-training-server]/my-work",
+      "error": "expect(locator).toContainText(expected) failed\n\nLocator: locator('main')\nExpected substring: \"DRG-VB40\"\nReceived string:    \"My WorkAssigned projects & drawings for Suresh Mane2Projects assigned to me1Open on the floor3Drawings waiting on meMy drawingsgear-blank-keyway-subpart.pdfSUBPARTwhole PDFRahul Deshmukh → Suresh Mane · MachiningAllocate keyway slot machining.MediumIn Progressdue 19 Dec 2026Submit for reviewgear-blank-hub-subassembly.pdfSUBASSEMBLYwhole PDFRahul Deshmukh → Suresh Mane · MachiningDelegate hub subassembly to the floor — 15 pcs.MediumIn Progressdue 26 Dec 2026Submit for reviewgear-blank-EN19-assembly-rev-C.pdfASSEMBLYwhole PDFRahul Deshmukh → Suresh Mane · MachiningOD 220mm turning + bore ops — schedule on LATHE-01 and confirm tooling.UrgentIn Progressdue 21 Dec 2026Submit for reviewinspection-plan-GB114.pdfGENERALwhole PDFRahul Deshmukh → Suresh Mane · MachiningPlan inspection hold points with QC.Submission: Hold points H1-H3 scheduled with QC.LowCompletedflange-DN50-assembly-rev-A.pdfASSEMBLYwhole PDFRahul Deshmukh → Suresh Mane · MachiningPlan machining of the DN50 assembly on VTL-02.Submission: Machining plan set — operations 1-4 sequenced on VTL-02.HighCompletedMy operation tasks — start, submit, then wait for reviewNo individual operation tasks yet.My projects 1 completedJC-26-00007Gear blanks EN19 x15In ProgressAnand Marine EngineeringProgress25%work: in progressgood 8 / 15JC-26-00001Flange DN50 SS304 lot 120CompletedPrecision Auto Components Pvt LtdProgress100%work: completedgood 120 / 120\"\nTimeout: 5000ms\n\nCall log:"
+    },
+    {
+      "id": "op-complete",
+      "module": "Assignments",
+      "title": "Operator starts and completes the work",
+      "ok": false,
+      "seconds": 36.032,
+      "url": "[local-training-server]/my-work",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('main div').filter({ has: getByRole('link', { name: 'DRG-VB40-assembly.pdf' }) }).filter({ has: getByRole('button', { name: /^start$/i }) }).last().getByRole('button', { name: /^start$/i })\n"
+    },
+    {
+      "id": "pe-review",
+      "module": "Assignments",
+      "title": "Engineer sees progress in My Projects",
+      "ok": false,
+      "seconds": 11.271,
+      "url": "[local-training-server]/my-projects",
+      "error": "expect(locator).toContainText(expected) failed\n\nLocator: locator('main')\nExpected substring: \"DRG-VB40-assembly.pdf\"\nReceived string:    \"My ProjectsEngineering oversight for Rahul Deshmukh — assignment chains you initiated4Projects I engineer3Open on the floor7Drawing assignments handed out0Overdue chainsAssignment chains — by statusAssigned 1In Progress 4Completed 2gear-blank-keyway-subpart.pdfSUBPARTwhole PDFRahul Deshmukh → Suresh Mane · MachiningAllocate keyway slot machining.MediumIn Progressdue 19 Dec 2026flange-DN50-gasket-subpart.pdfSUBPARTwhole PDFRahul Deshmukh → Prakash Jadhav · Fabrication & WeldingCut gasket subpart in fabrication bay.MediumIn Progressdue 22 Dec 2026flange-DN50-assembly-rev-B.pdfASSEMBLYwhole PDFRahul Deshmukh → Prakash Jadhav · Fabrication & WeldingSetup for 80 pcs DN50 — check plate stock first.HighAssigneddue 23 Dec 2026Cancelgear-blank-hub-subassembly.pdfSUBASSEMBLYwhole PDFRahul Deshmukh → Suresh Mane · MachiningDelegate hub subassembly to the floor — 15 pcs.MediumIn Progressdue 26 Dec 2026gear-blank-EN19-assembly-rev-C.pdfASSEMBLYwhole PDFRahul Deshmukh → Suresh Mane · MachiningOD 220mm turning + bore ops — schedule on LATHE-01 and confirm tooling.UrgentIn Progressdue 21 Dec 2026inspection-plan-GB114.pdfGENERALwhole PDFRahul Deshmukh → Suresh Mane · MachiningPlan inspection hold points with QC.Submission: Hold points H1-H3 scheduled with QC.LowCompletedReworkflange-DN50-assembly-rev-A.pdfASSEMBLYwhole PDFRahul Deshmukh → Suresh Mane · MachiningPlan machining of the DN50 assembly on VTL-02.Submission: Machining plan set — operations 1-4 sequenced on VTL-02.HighCompletedReworkProjects under my engineeringJobcardCustomerStatusWorkQtyOperatorJC-26-00009Flange DN80 lot 10Mumbai Port FabricatorsDraftNot Started10—JC-26-00008Flange DN50 lot 80Deccan Thermal SystemsIn ProgressIn Progress80Mahesh RautJC-26-00007Gear blanks EN19 x15Anand Marine EngineeringIn ProgressIn Progress15Ganesh PatilJC-26-00001Flange DN50 SS304 lot 120Precision Auto Components Pvt LtdCompletedCompleted120Ganesh Patil\"\nTimeout: 5000ms\n\nCall log:"
+    },
+    {
+      "id": "admin-again",
+      "module": "Login",
+      "title": "Back to admin",
+      "ok": true,
+      "seconds": 5.329,
+      "url": "[local-training-server]/home"
+    },
+    {
+      "id": "department",
+      "module": "Departments",
+      "title": "New department",
+      "ok": true,
+      "seconds": 1.658,
+      "url": "[local-training-server]/departments"
+    },
+    {
+      "id": "user",
+      "module": "Users",
+      "title": "New user with a role",
+      "ok": true,
+      "seconds": 1.684,
+      "url": "[local-training-server]/users"
+    },
+    {
+      "id": "numbering",
+      "module": "Settings",
+      "title": "Company settings and number series",
+      "ok": true,
+      "seconds": 2.978,
+      "url": "[local-training-server]/settings/numbering"
+    },
+    {
+      "id": "approvals",
+      "module": "Approvals",
+      "title": "Unified approvals inbox",
+      "ok": true,
+      "seconds": 2.283,
+      "url": "[local-training-server]/approvals"
+    },
+    {
+      "id": "analytics",
+      "module": "Analytics",
+      "title": "Sales, inventory and production analytics",
+      "ok": true,
+      "seconds": 2.975,
+      "url": "[local-training-server]/analytics/production"
+    },
+    {
+      "id": "scheduling",
+      "module": "Scheduling",
+      "title": "Two-week scheduling board",
+      "ok": false,
+      "seconds": 6.275,
+      "url": "[local-training-server]/scheduling",
+      "error": "expect(locator).toContainText(expected) failed\n\nLocator: locator('main')\nExpected substring: \"Valve bodies DN40\"\nReceived string:    \"SchedulingTwo-week jobcard board · today's batches · machine load (planned batches)2Scheduled jobcards (2 weeks)1Open production batches0Overdue jobcardsJobcard board — next 14 daysFri18/12Sat19/12Sun20/12Mon21/12Tue22/12Wed23/12Thu24/12Fri25/12Sat26/12Sun27/12Mon28/12Tue29/12Wed30/12Thu31/12JC-26-00007 · Gear blanks EN19 x15JC-26-00007 · Anand Marine Engineering · 15 pcsJC-26-00008 · Flange DN50 lot 80JC-26-00008 · Deccan Thermal Systems · 80 pcsBatches — open queue (today highlighted)03 Dec 2026PB-26-00004FG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304 · JC-26-00008In Progress80CNC-VMC-02Machine load (planned qty)CNC-VMC-0280 pcs / 1 batchAwaiting scheduleJC-26-00009Flange DN80 lot 10Draft\"\nTimeout: 5000ms\n\nCall log:"
+    },
+    {
+      "id": "projects",
+      "module": "Projects",
+      "title": "Projects register",
+      "ok": false,
+      "seconds": 5.876,
+      "url": "[local-training-server]/projects",
+      "error": "expect(locator).toContainText(expected) failed\n\nLocator: locator('main tbody')\nExpected substring: \"PRJ-ZZGD\"\nReceived string:    \"No records yet.\"\nTimeout: 5000ms\n\nCall log:"
+    },
+    {
+      "id": "print",
+      "module": "Printing",
+      "title": "Printable GST invoice",
+      "ok": false,
+      "seconds": 5.541,
+      "url": "[local-training-server]/invoices/undefined/print",
+      "error": "expect(locator).toContainText(expected) failed\n\nLocator: locator('body')\nExpected pattern: /tax invoice/i\nReceived string:  \"404This page could not be found. Install helpHideOnline\"\nTimeout: 5000ms\n\nCall log:"
+    },
+    {
+      "id": "calculator",
+      "module": "Tools",
+      "title": "Metal weight calculator",
+      "ok": true,
+      "seconds": 1.53,
+      "url": "[local-training-server]/tools/metal-calculator"
+    },
+    {
+      "id": "search",
+      "module": "Search",
+      "title": "Global search (Ctrl+K)",
+      "ok": false,
+      "seconds": 10.955,
+      "url": "[local-training-server]/home",
+      "error": "expect(locator).toBeVisible() failed\n\nLocator: getByText('Sahyadri Valves ZZGD').first()\nExpected: visible\nTimeout: 10000ms\nError: element(s) not found\n\nCall log:"
+    },
+    {
+      "id": "notifications",
+      "module": "Notifications",
+      "title": "Notifications feed",
+      "ok": true,
+      "seconds": 0.79,
+      "url": "[local-training-server]/notifications"
+    }
+  ],
+  "interpretation": "Diagnostic only. Failures include stale selectors and cascading fixture/state failures; not a product defect verdict. Disposable DB was restored from the pre-run backup.",
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

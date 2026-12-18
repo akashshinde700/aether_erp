@@ -25,8 +25,13 @@ build/
 coverage/
 *.tsbuildinfo
 *.log
+__pycache__/
+*.py[cod]
 .DS_Store
 
 # Sandbox / scratch
 .zscripts/
 tool-results/
+
+# Local-only training runtime: disposable DB copies, cookies, credentials and captures
+/training-video/runtime/
