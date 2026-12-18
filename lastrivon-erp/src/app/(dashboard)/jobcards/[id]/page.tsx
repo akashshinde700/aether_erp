@@ -13,6 +13,8 @@ import { JobcardAssignPanel } from "@/components/JobcardAssignPanel";
 import { AssignmentItem } from "@/components/AssignmentItem";
 import { jobcardAccessError, requirePageAccess } from "@/lib/scoping";
 import { can } from "@/lib/permissions";
+import { OPERATION_TASK_INCLUDE } from "@/server/api/operationTasks";
+import { OperationAssignForm, OperationTasksPanel } from "@/components/OperationTasksPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +44,7 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
   }
   const restrictOperatorAttachments = user.role === "OPERATOR" && j.assignedOperatorId !== user.id;
 
-  const [attachments, users] = await Promise.all([
+  const [attachments, users, departments] = await Promise.all([
     prisma.attachment.findMany({
       where: {
         refType: "JOBCARD",
@@ -79,9 +81,13 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
       ? Promise.resolve([])
       : prisma.user.findMany({
           where: { isActive: true, ...(viewerDepartmentId ? { departmentId: viewerDepartmentId } : {}) },
-          select: { id: true, name: true, role: true, department: { select: { id: true, name: true } } },
+          select: { id: true, name: true, role: true, departmentId: true, department: { select: { id: true, name: true } } },
           orderBy: { name: "asc" },
         }),
+    prisma.department.findMany({
+      where: { isActive: true, ...(user.role === "DEPARTMENT_HEAD" ? { id: viewerDepartmentId ?? -1 } : {}) },
+      select: { id: true, name: true }, orderBy: { name: "asc" },
+    }),
   ]);
 
   const cardAssignments = await prisma.assignment.findMany({
@@ -96,7 +102,15 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
       department: true,
       assignedBy: { select: { id: true, name: true } },
       assignedTo: { select: { id: true, name: true, role: true } },
+      reviewedBy: { select: { id: true, name: true } },
+      reviewEvents: { orderBy: { createdAt: "desc" }, take: 30, include: { actor: { select: { id: true, name: true } } } },
     },
+  });
+
+  const cardTasks = await prisma.jobcardOperationAssignee.findMany({
+    where: { operation: { jobcardId: j.id } },
+    orderBy: { createdAt: "asc" },
+    include: OPERATION_TASK_INCLUDE,
   });
 
   const checklist = effectiveChecklist(j.checklist);
@@ -118,7 +132,7 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
           { label: "Start jobcard", endpoint: `/api/jobcards/${j.id}/status`, body: { status: "IN_PROGRESS" }, hidden: !canWriteCard || j.status !== "DRAFT", variant: "primary" },
           { label: "Complete project", endpoint: `/api/jobcards/${j.id}/complete`,
             hidden: !canWriteCard || j.status === "COMPLETED" || j.status === "CANCELLED", variant: "success",
-            confirm: "Mark this project completed? Requires recorded production and all drawing assignments closed." },
+            confirm: `Complete this project? Good ${Number(j.qtyProduced)} of ${Number(j.qtyOrdered)}; pending ${Math.max(0, Number(j.qtyOrdered) - Number(j.qtyProduced))}. Existing gate: at least one good batch, all operations/drawings approved, and no open vendor orders.` },
         ]} /></div>} />
 
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
@@ -135,8 +149,9 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
           { label: "Date", value: fmtDate(j.date) },
           { label: "Item", value: j.item ? `${j.item.code} · ${j.item.name}` : "-" },
           { label: "Qty ordered", value: fmtQty(Number(j.qtyOrdered)) },
-          { label: "Qty produced", value: <span className="font-bold text-indigo-700">{fmtQty(Number(j.qtyProduced))}</span> },
-          { label: "Qty rejected", value: fmtQty(Number(j.qtyRejected)) },
+          { label: "Good qty produced", value: <span className="font-bold text-indigo-700">{fmtQty(Number(j.qtyProduced))}</span> },
+          { label: "Cumulative rejected output", value: fmtQty(Number(j.qtyRejected)) },
+          { label: "Good qty pending", value: <span className={Number(j.qtyProduced) < Number(j.qtyOrdered) ? "font-semibold text-amber-700" : "font-semibold text-emerald-700"}>{fmtQty(Math.max(0, Number(j.qtyOrdered) - Number(j.qtyProduced)))}</span> },
           { label: "Start / end", value: `${j.startDate ? fmtDate(j.startDate) : "-"} → ${j.endDate ? fmtDate(j.endDate) : "-"}` },
           { label: "Operator", value: j.assignedOperator?.name ?? "unassigned" },
           { label: "Project engineer", value: j.projectEngineer?.name ?? "unassigned" },
@@ -183,27 +198,36 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
         <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">Operations — task progress</div>
         <div className="divide-y divide-slate-50">
           {j.operations.length === 0 && <p className="px-4 py-6 text-sm text-slate-400">No operations on this jobcard.</p>}
-          {j.operations.map((o) => (
-            <div key={o.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">{o.sequence}</span>
-              <div className="min-w-40">
-                <div className="text-sm font-medium text-slate-800">{o.processName}</div>
-                <div className="text-xs text-slate-400">
-                  {o.machineName ?? "any machine"} · {o.assignedTo ?? "unassigned"} · est {o.estimatedHours ? `${o.estimatedHours}h` : "-"}
-                  {o.startedAt ? ` · started ${fmtDate(o.startedAt)}` : ""}{o.completedAt ? ` · done ${fmtDate(o.completedAt)}` : ""}
+          {j.operations.map((o) => {
+            const tasks = cardTasks.filter((task) => task.operationId === o.id);
+            const canReview = ["ADMIN", "MANAGER"].includes(user.role)
+              || (user.role === "PROJECT_ENGINEER" && j.projectEngineerId === user.id)
+              || (user.role === "DEPARTMENT_HEAD" && o.departmentId === viewerDepartmentId);
+            const canAssign = canFlowWrite && ["ADMIN", "MANAGER", "PROJECT_ENGINEER", "DEPARTMENT_HEAD"].includes(user.role);
+            const openCard = j.status !== "COMPLETED" && j.status !== "CANCELLED";
+            return (
+              <div key={o.id} className="space-y-3 px-4 py-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">{o.sequence}</span>
+                  <div className="min-w-40">
+                    <div className="text-sm font-medium text-slate-800">{o.processName}</div>
+                    <div className="text-xs text-slate-400">
+                      {o.machineName ?? "any machine"} · {o.assignedTo ?? (tasks.length ? `${tasks.length} assigned operator(s)` : "unassigned")} · est {o.estimatedHours ? `${o.estimatedHours}h` : "-"}
+                      {o.startedAt ? ` · started ${fmtDate(o.startedAt)}` : ""}{o.completedAt ? ` · done ${fmtDate(o.completedAt)}` : ""}
+                    </div>
+                  </div>
+                  <div className="ml-auto flex items-center gap-2">
+                    <Badge status={o.status} />
+                    {canFlowWrite && openCard && tasks.length === 0 && o.status === "NOT_STARTED" && <OpActions opId={o.id} jobcardId={j.id} nextStatuses={["IN_PROGRESS"]} />}
+                    {canFlowWrite && openCard && tasks.length === 0 && o.status === "IN_PROGRESS" && <OpActions opId={o.id} jobcardId={j.id} nextStatuses={["COMPLETED", "SKIPPED"]} />}
+                  </div>
                 </div>
+                {o.instructions && <p className="text-xs text-slate-500">{o.instructions}</p>}
+                {!!tasks.length && <OperationTasksPanel tasks={tasks} viewerId={user.id} canReview={canReview} />}
+                {canAssign && openCard && <OperationAssignForm jobcardId={j.id} operationId={o.id} users={users} departments={departments} fixedDepartmentId={user.role === "DEPARTMENT_HEAD" ? viewerDepartmentId : null} />}
               </div>
-              <div className="ml-auto flex items-center gap-2">
-                <Badge status={o.status} />
-                {canFlowWrite && j.status !== "COMPLETED" && j.status !== "CANCELLED" && o.status === "NOT_STARTED" && (
-                  <OpActions opId={o.id} jobcardId={j.id} nextStatuses={["IN_PROGRESS"]} />
-                )}
-                {canFlowWrite && j.status !== "COMPLETED" && j.status !== "CANCELLED" && o.status === "IN_PROGRESS" && (
-                  <OpActions opId={o.id} jobcardId={j.id} nextStatuses={["COMPLETED", "SKIPPED"]} />
-                )}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 

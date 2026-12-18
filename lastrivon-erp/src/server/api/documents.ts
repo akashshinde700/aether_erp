@@ -5,6 +5,7 @@ import { HttpError, audit, bad, dateOf, isRecord, num, ok, optionalDate, optiona
 import { nextNumber } from "@/lib/numbering";
 import { computeTotals } from "@/lib/tax";
 import { postMovement } from "@/lib/stock";
+import { explodeBom } from "@/lib/bom";
 import { autoJournalPayment } from "@/lib/journal";
 import { isJobcardScopedRole, jobcardAccessError } from "@/lib/scoping";
 import { paymentModeSchema, prioritySchema } from "@/lib/validation";
@@ -686,9 +687,12 @@ export async function createDoc(
       if (!ls.length) return bad("Add at least one BOM component");
       const code = optionalStr(body.code) || `BOM-${Date.now().toString().slice(-5)}`;
       const doc = await prisma.$transaction(async (tx) => {
+        const duplicate = await tx.bom.findFirst({ where: { finishedItemId }, select: { id: true, code: true } });
+        if (duplicate) throw new HttpError(`Item already has BOM ${duplicate.code}; keep one unambiguous recursive BOM per finished item`, 409);
         const created = await tx.bom.create({
           data: { code, name: optionalStr(body.name) || "BOM", finishedItemId, notes: optionalStr(body.notes), items: { create: ls } },
         });
+        await explodeBom(created.id, 1, tx);
         await audit(user.email, "CREATE", "Bom", created.id, tx);
         return created;
       });
@@ -772,6 +776,7 @@ export async function createDoc(
       const ls = lines
         .map((l) => ({ itemId: posInt(l.itemId), qtyPlanned: r3(num(l.qty)), qtyConsumed: 0 }))
         .filter((l): l is typeof l & { itemId: number } => Boolean(l.itemId) && l.qtyPlanned > 0);
+      let materials: { itemId: number; qtyPlanned: number; qtyConsumed: number; bomItemId?: number; bomPath?: string }[] = ls;
       const jobcardId = posInt(body.jobcardId);
       if (isJobcardScopedRole(user.role) && !jobcardId) {
         return bad("Link this production batch to a jobcard assigned to you", 400);
@@ -789,18 +794,27 @@ export async function createDoc(
           if (jc.status === "CANCELLED") throw new HttpError("Cannot plan production against a cancelled jobcard", 409);
         }
         const bomId = posInt(body.bomId);
-        let materials = ls;
         if (bomId) {
           const bom = await tx.bom.findUnique({ where: { id: bomId }, include: { items: true } });
           if (!bom) throw new HttpError("BOM not found", 404);
           if (bom.finishedItemId !== itemId) throw new HttpError("The selected BOM is for a different item", 422);
-          // No explicit material lines: plan them from the BOM (qty per unit × planned qty), otherwise
-          // completing the batch would add finished stock without consuming any raw material.
+          // No explicit override: recursively explode every subassembly to leaf
+          // materials and retain each source path for actual-consumption audit.
           if (materials.length === 0) {
-            materials = bom.items
-              .map((bi) => ({ itemId: bi.itemId, qtyPlanned: r3(Number(bi.qty) * qtyPlanned), qtyConsumed: 0 }))
-              .filter((m) => m.qtyPlanned > 0);
+            const explosion = await explodeBom(bom.id, qtyPlanned, tx);
+            materials = explosion.leaves.map((leaf) => ({
+              itemId: leaf.itemId,
+              qtyPlanned: leaf.qtyPlanned,
+              qtyConsumed: 0,
+              bomItemId: leaf.bomItemId,
+              bomPath: leaf.bomPath,
+            }));
           }
+        }
+        const finishedWarehouseId = posInt(body.finishedWarehouseId);
+        if (finishedWarehouseId) {
+          const warehouse = await tx.warehouse.findFirst({ where: { id: finishedWarehouseId, isActive: true }, select: { id: true } });
+          if (!warehouse) throw new HttpError("Select an active finished-goods warehouse", 422);
         }
         const number = await nextNumber("PB", tx);
         const created = await tx.productionBatch.create({
@@ -810,6 +824,7 @@ export async function createDoc(
             jobcardId,
             itemId,
             bomId,
+            finishedWarehouseId,
             status: "PLANNED",
             qtyPlanned,
             machineName: optionalStr(body.machineName),

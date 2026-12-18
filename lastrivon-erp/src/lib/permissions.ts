@@ -8,7 +8,8 @@ export type RoleName =
   | "STAFF"
   | "PROJECT_ENGINEER"
   | "DEPARTMENT_HEAD"
-  | "OPERATOR";
+  | "OPERATOR"
+  | "VENDOR";
 
 export type Role = RoleName;
 
@@ -21,6 +22,7 @@ export const ROLES: RoleName[] = [
   "PROJECT_ENGINEER",
   "DEPARTMENT_HEAD",
   "OPERATOR",
+  "VENDOR",
 ];
 
 const ROLE_SET = new Set<string>(ROLES);
@@ -30,9 +32,14 @@ export function isRoleName(value: unknown): value is RoleName {
 }
 
 /** Module key -> per-role access. Aligned with API list keys and page routes. */
-export const MODULES: Record<string, Record<RoleName, Access>> = {
+// VENDOR is deny-by-default on internal modules; only explicitly granted portal
+// modules below are visible. Partial rows keep internal role matrices readable.
+export const MODULES: Record<string, Partial<Record<RoleName, Access>>> = {
   // workspaces (own-scoped, safe for everyone)
-  dashboard:     { ADMIN: "read", MANAGER: "read", STAFF: "read", PROJECT_ENGINEER: "read", DEPARTMENT_HEAD: "read", OPERATOR: "read" },
+  dashboard:     { ADMIN: "read", MANAGER: "read", STAFF: "read", PROJECT_ENGINEER: "read", DEPARTMENT_HEAD: "read", OPERATOR: "read", VENDOR: "read" },
+  "vendor-portal": { VENDOR: "read" },
+  "vendor-work-orders": { ADMIN: "write", MANAGER: "write", STAFF: "write", PROJECT_ENGINEER: "write", DEPARTMENT_HEAD: "write" },
+  "vendor-rejections": { ADMIN: "write", MANAGER: "write", STAFF: "write", PROJECT_ENGINEER: "read", DEPARTMENT_HEAD: "read", VENDOR: "read" },
   "my-work":     { ADMIN: "read", MANAGER: "read", STAFF: "read", PROJECT_ENGINEER: "read", DEPARTMENT_HEAD: "read", OPERATOR: "read" },
   "my-projects": { ADMIN: "read", MANAGER: "read", STAFF: "none", PROJECT_ENGINEER: "read", DEPARTMENT_HEAD: "none", OPERATOR: "none" },
   department:    { ADMIN: "read", MANAGER: "read", STAFF: "none", PROJECT_ENGINEER: "read", DEPARTMENT_HEAD: "read", OPERATOR: "none" },
@@ -94,7 +101,7 @@ export const MODULES: Record<string, Record<RoleName, Access>> = {
   users:         { ADMIN: "write", MANAGER: "read", STAFF: "none", PROJECT_ENGINEER: "read", DEPARTMENT_HEAD: "read", OPERATOR: "none" },
   settings:      { ADMIN: "write", MANAGER: "read", STAFF: "none", PROJECT_ENGINEER: "none", DEPARTMENT_HEAD: "none", OPERATOR: "none" },
   numbering:     { ADMIN: "write", MANAGER: "read", STAFF: "none", PROJECT_ENGINEER: "none", DEPARTMENT_HEAD: "none", OPERATOR: "none" },
-  notifications: { ADMIN: "read", MANAGER: "read", STAFF: "read", PROJECT_ENGINEER: "read", DEPARTMENT_HEAD: "read", OPERATOR: "read" },
+  notifications: { ADMIN: "read", MANAGER: "read", STAFF: "read", PROJECT_ENGINEER: "read", DEPARTMENT_HEAD: "read", OPERATOR: "read", VENDOR: "read" },
   tools:         { ADMIN: "read", MANAGER: "read", STAFF: "read", PROJECT_ENGINEER: "read", DEPARTMENT_HEAD: "read", OPERATOR: "read" },
 };
 
@@ -138,6 +145,9 @@ export const PAGE_MODULES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\/sales-orders(\/|$)/, "sales-orders"],
   [/^\/vendor-bills(\/|$)/, "vendor-bills"],
   [/^\/credit-notes(\/|$)/, "credit-notes"],
+  [/^\/vendor-portal(\/|$)/, "vendor-portal"],
+  [/^\/vendor-work-orders(\/|$)/, "vendor-work-orders"],
+  [/^\/vendor-rejections(\/|$)/, "vendor-rejections"],
   [/^\/my-projects(\/|$)/, "my-projects"],
   [/^\/departments(\/|$)/, "departments"],
   [/^\/back-orders(\/|$)/, "back-orders"],

@@ -5,6 +5,9 @@ import { AssignmentItem } from "@/components/AssignmentItem";
 import { requirePageAccess } from "@/lib/scoping";
 import Link from "next/link";
 import { ClipboardList, HardHat, Inbox, CheckCircle2, type LucideIcon } from "lucide-react";
+import { ASSIGNMENT_INCLUDE } from "@/server/api/assignments";
+import { OPERATION_TASK_INCLUDE } from "@/server/api/operationTasks";
+import { OperationTasksPanel } from "@/components/OperationTasksPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -12,20 +15,15 @@ export default async function MyWorkPage() {
   const user = await requirePageAccess("my-work");
   const uid = user.id;
 
-  const myAssignments = await prisma.assignment.findMany({
-    where: { assignedToId: uid },
-    orderBy: { createdAt: "desc" },
-    include: {
-      attachment: { select: { id: true, filename: true, category: true, refType: true, refId: true } },
-      department: { select: { id: true, name: true } },
-      assignedBy: { select: { id: true, name: true } },
-      assignedTo: { select: { id: true, name: true, role: true } },
-    },
-  });
-  // jobcards reachable through my drawing assignments
-  const assignedCardIds = [...new Set(
-    myAssignments.filter((a) => a.attachment?.refType === "JOBCARD").map((a) => a.attachment.refId),
-  )];
+  const [myAssignments, myTasks] = await Promise.all([
+    prisma.assignment.findMany({ where: { assignedToId: uid }, orderBy: { createdAt: "desc" }, include: ASSIGNMENT_INCLUDE }),
+    prisma.jobcardOperationAssignee.findMany({ where: { userId: uid }, orderBy: { createdAt: "desc" }, include: OPERATION_TASK_INCLUDE }),
+  ]);
+  // Jobcards reachable through either drawing or individual operation assignments.
+  const assignedCardIds = [...new Set([
+    ...myAssignments.filter((a) => a.attachment?.refType === "JOBCARD").map((a) => a.attachment.refId),
+    ...myTasks.map((task) => task.operation.jobcardId),
+  ])];
   const myCards = await prisma.jobcard.findMany({
     where: {
       OR: [
@@ -67,6 +65,11 @@ export default async function MyWorkPage() {
         </div>
       </div>
 
+      <div className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+        <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">My operation tasks — start, submit, then wait for review</div>
+        <OperationTasksPanel tasks={myTasks} viewerId={uid} showJobcard />
+      </div>
+
       <div>
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-sm font-semibold text-slate-800">My projects</h2>
@@ -104,7 +107,7 @@ export default async function MyWorkPage() {
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-100 pt-2 text-xs text-slate-500">
                     <span>work: {jc.workStatus.replace("_", " ").toLowerCase()}</span>
-                    <span className="text-right">qty {Number(jc.qtyOrdered)}</span>
+                    <span className="text-right">good {Number(jc.qtyProduced)} / {Number(jc.qtyOrdered)}</span>
                   </div>
                 </Link>
               );
