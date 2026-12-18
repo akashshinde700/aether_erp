@@ -15,6 +15,7 @@ const ROLE_OPTS = [
   { value: "PROJECT_ENGINEER", label: "Project Engineer — jobcards, drawings, quotations" },
   { value: "DEPARTMENT_HEAD", label: "Department Head — one department" },
   { value: "OPERATOR", label: "Operator — own assignments only" },
+  { value: "VENDOR", label: "Vendor — own supplier party portal only" },
 ];
 
 export default async function UsersPage() {
@@ -30,12 +31,19 @@ export default async function UsersPage() {
       canApproveHsn: true,
       isActive: true,
       department: { select: { name: true } },
+      party: { select: { name: true, code: true } },
     },
+  });
+  const suppliers = await prisma.party.findMany({
+    where: { isActive: true, type: { in: ["SUPPLIER", "BOTH"] } },
+    orderBy: { name: "asc" },
+    select: { id: true, name: true, code: true },
   });
   const data = rows.map((u) => ({
     id: u.id, name: u.name, email: u.email,
     role: u.role.replace("_", " ").toLowerCase(),
     department: u.department?.name ?? "-",
+    party: u.party ? `${u.party.code} · ${u.party.name}` : "-",
     hsn: u.role === "ADMIN" ? "built-in" : u.canApproveHsn ? "granted" : "—",
     active: u.isActive,
   }));
@@ -46,13 +54,17 @@ export default async function UsersPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Users & Roles" subtitle="Six audited roles — the visibility matrix each one gets is on the Settings → Permission Matrix screen"
+      <PageHeader title="Users & Roles" subtitle="Seven audited roles — the visibility matrix each one gets is on the Settings → Permission Matrix screen"
         actions={canWrite ? (
           <MiniForm label="New user" endpoint="/api/users" title="New User"
             fields={[
               { key: "name", label: "Name", type: "text", required: true },
               { key: "email", label: "Email", type: "email", required: true },
               { key: "role", label: "Role", type: "select", defaultValue: "STAFF", opts: ROLE_OPTS },
+              { key: "partyId", label: "Supplier party (required for Vendor)", type: "select", required: false, opts: [
+                { value: "", label: "— Internal user / no party —" },
+                ...suppliers.map((party) => ({ value: party.id, label: `${party.code} · ${party.name}` })),
+              ] },
               { key: "canApproveHsn", label: "HSN approval access", type: "select", defaultValue: "false", hint: "granted users can approve HSN codes like an admin", opts: [
                 { value: "false", label: "No — propose only" },
                 { value: "true", label: "Yes — can approve HSN codes" },
@@ -66,6 +78,7 @@ export default async function UsersPage() {
           { key: "email", label: "Email" },
           { key: "role", label: "Role", type: "strong" },
           { key: "department", label: "Department" },
+          { key: "party", label: "Vendor party" },
           { key: "hsn", label: "HSN approval" },
           { key: "active", label: "Status", type: "status" },
         ]} />

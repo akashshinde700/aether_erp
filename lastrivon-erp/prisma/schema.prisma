@@ -1,6 +1,9 @@
 // Lastrivon ERP — Prisma schema (SQLite pilot)
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  engineType      = "client"
+  // Prisma 6.19 still uses this flag when selecting the adapter-only client engine.
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
@@ -16,6 +19,7 @@ enum Role {
   PROJECT_ENGINEER
   DEPARTMENT_HEAD
   OPERATOR
+  VENDOR
 }
 
 model User {
@@ -27,6 +31,8 @@ model User {
   isActive     Boolean     @default(true)
   departmentId Int?
   department   Department? @relation(fields: [departmentId], references: [id])
+  partyId      Int?
+  party        Party?      @relation("PartyVendorUsers", fields: [partyId], references: [id])
   createdAt    DateTime    @default(now())
   // HSN gate: only the Admin or a user explicitly granted this access may
   // approve an HSN code onto an item ("admin ya jis user ko access diya he").
@@ -38,7 +44,13 @@ model User {
   jobcardNotes       JobcardNote[]
   assignmentsGiven   Assignment[]  @relation("AssignmentBy")
   assignmentsGot     Assignment[]  @relation("AssignmentTo")
+  assignmentsReviewed Assignment[] @relation("AssignmentReviewedBy")
+  assignmentEvents   AssignmentEvent[]
+  operationTasks     JobcardOperationAssignee[]
+  operationTaskEvents JobcardOperationTaskEvent[]
   notifications      Notification[] @relation("UserNotifications")
+
+  @@index([partyId])
 }
 
 model Department {
@@ -53,6 +65,8 @@ model Department {
   members     User[]
   assignments Assignment[]
   machines    Machine[]
+  operations  JobcardOperation[]
+  vendorWorkOrders VendorWorkOrder[]
 }
 
 model Company {
@@ -176,6 +190,10 @@ model Party {
   vendorBills     VendorBill[]        @relation("PartyVendorBills")
   material        CustomerMaterialMovement[] @relation("PartyMaterial")
   creditNotes     CreditDebitNote[]
+  vendorUsers     User[]                @relation("PartyVendorUsers")
+  vendorWorkOrders VendorWorkOrder[]
+  vendorDeliveries VendorDeliveryChallan[]
+  vendorRejections VendorRejection[]
 }
 
 model Uom {
@@ -239,6 +257,9 @@ model Item {
   rateHistory         ItemRateHistory[]
   hsnTasks            HsnTask[]
   issueSlipLines      IssueSlipLine[]
+  vendorWorkOrderLines VendorWorkOrderLine[]
+  vendorDeliveryLines  VendorDeliveryLine[]
+  vendorRejections     VendorRejection[]
 }
 
 model Warehouse {
@@ -250,6 +271,10 @@ model Warehouse {
   stockEntries StockEntry[]
   issueSlips   IssueSlip[]
   jobworkChallans JobworkChallan[]
+  productionBatches ProductionBatch[] @relation("ProductionFinishedWarehouse")
+  productionMaterials ProductionMaterial[]
+  vendorRejections VendorRejection[]
+  vendorWorkOrderLines VendorWorkOrderLine[]
 }
 
 // ─────────── Stock ───────────
@@ -567,6 +592,7 @@ model PurchaseOrder {
   approvedAt   DateTime?
   lines        PurchaseOrderLine[]
   grns         GRN[]
+  vendorWorkOrders VendorWorkOrder[]
 }
 
 model PurchaseOrderLine {
@@ -581,6 +607,8 @@ model PurchaseOrderLine {
   rate        Decimal
   gstRate     Decimal       @default(18)
   amount      Decimal       @default(0)
+  grnLines    GrnLine[]
+  vendorWorkOrderLines VendorWorkOrderLine[]
 
   @@index([poId])
 }
@@ -598,6 +626,10 @@ model GRN {
   date            DateTime
   poId            Int?
   po              PurchaseOrder?   @relation(fields: [poId], references: [id])
+  vendorWorkOrderId Int?
+  vendorWorkOrder   VendorWorkOrder? @relation(fields: [vendorWorkOrderId], references: [id])
+  vendorDeliveryChallanId Int? @unique
+  vendorDeliveryChallan VendorDeliveryChallan? @relation(fields: [vendorDeliveryChallanId], references: [id])
   partyId         Int
   party           Party            @relation(fields: [partyId], references: [id])
   status          GrnStatus        @default(PENDING)
@@ -606,6 +638,8 @@ model GRN {
   lines           GrnLine[]
   purchaseReturns PurchaseReturn[]
   vendorBills      VendorBill[]
+
+  @@index([vendorWorkOrderId])
 }
 
 model GrnLine {
@@ -619,8 +653,18 @@ model GrnLine {
   qtyRejected Decimal  @default(0)
   rate        Decimal?
   notes       String?
+  poLineId    Int?
+  poLine      PurchaseOrderLine? @relation(fields: [poLineId], references: [id])
+  vendorWorkOrderLineId Int?
+  vendorWorkOrderLine   VendorWorkOrderLine? @relation(fields: [vendorWorkOrderLineId], references: [id])
+  vendorDeliveryLineId  Int?
+  vendorDeliveryLine    VendorDeliveryLine?  @relation(fields: [vendorDeliveryLineId], references: [id])
+  rejection     VendorRejection?
 
   @@index([grnId])
+  @@index([vendorWorkOrderLineId])
+  @@index([vendorDeliveryLineId])
+  @@index([poLineId])
 }
 
 model PurchaseReturn {
@@ -709,8 +753,10 @@ model BomItem {
   itemId Int
   item   Item    @relation(fields: [itemId], references: [id])
   qty    Decimal
+  productionMaterials ProductionMaterial[]
 
   @@index([bomId])
+  @@index([itemId])
 }
 
 enum JobcardStatus {
@@ -772,6 +818,7 @@ model Jobcard {
   notes      JobcardNote[]
   material   CustomerMaterialMovement[]
   issueSlips IssueSlip[]
+  vendorWorkOrders VendorWorkOrder[]
 
   @@index([projectEngineerId])
   @@index([assignedOperatorId])
@@ -801,18 +848,72 @@ model JobcardOperation {
   id             Int             @id @default(autoincrement())
   jobcardId      Int
   jobcard        Jobcard         @relation(fields: [jobcardId], references: [id], onDelete: Cascade)
+  departmentId   Int?
+  department     Department?     @relation(fields: [departmentId], references: [id])
   sequence       Int             @default(0)
   processName    String
   machineName    String?
   status         OperationStatus @default(NOT_STARTED)
-  assignedTo     String?
+  assignedTo     String?         // Legacy display label; structured assignees below are authoritative.
+  instructions   String?
   estimatedHours Decimal?
   actualHours    Decimal?
   startedAt      DateTime?
   completedAt    DateTime?
   notes          String?
+  assignees      JobcardOperationAssignee[]
 
   @@index([jobcardId])
+  @@index([departmentId])
+}
+
+enum OperationTaskStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  SUBMITTED
+  COMPLETED
+  REOPENED
+  CANCELLED
+}
+
+model JobcardOperationAssignee {
+  id                Int                @id @default(autoincrement())
+  operationId       Int
+  operation         JobcardOperation   @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  userId            Int
+  user              User               @relation(fields: [userId], references: [id])
+  instructions      String?
+  status            OperationTaskStatus @default(NOT_STARTED)
+  submissionRemarks String?
+  reviewRemarks     String?
+  reworkReason      String?
+  revision          Int                @default(1)
+  startedAt         DateTime?
+  submittedAt       DateTime?
+  reviewedAt        DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  events            JobcardOperationTaskEvent[]
+
+  @@unique([operationId, userId])
+  @@index([userId, status])
+  @@index([operationId, status])
+}
+
+model JobcardOperationTaskEvent {
+  id        Int                      @id @default(autoincrement())
+  taskId    Int
+  task      JobcardOperationAssignee @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  actorId   Int
+  actor     User                     @relation(fields: [actorId], references: [id])
+  action    String                   // START | SUBMIT | APPROVE | REWORK | CANCEL
+  fromStatus String?
+  toStatus  String
+  remarks   String?
+  createdAt DateTime                 @default(now())
+
+  @@index([taskId, createdAt])
 }
 
 enum BatchStatus {
@@ -838,7 +939,16 @@ model ProductionBatch {
   qtyRejected Decimal              @default(0)
   machineName String?
   notes       String?
+  finishedWarehouseId Int?
+  finishedWarehouse   Warehouse? @relation("ProductionFinishedWarehouse", fields: [finishedWarehouseId], references: [id])
+  reworkOfBatchId Int?
+  reworkOfBatch   ProductionBatch? @relation("ProductionRework", fields: [reworkOfBatchId], references: [id], onDelete: SetNull)
+  reworkBatches   ProductionBatch[] @relation("ProductionRework")
+  reworkReason    String?
   materials   ProductionMaterial[]
+
+  @@index([reworkOfBatchId])
+  @@index([finishedWarehouseId])
 }
 
 model ProductionMaterial {
@@ -849,8 +959,16 @@ model ProductionMaterial {
   item        Item            @relation(fields: [itemId], references: [id])
   qtyPlanned  Decimal
   qtyConsumed Decimal         @default(0)
+  bomItemId   Int?
+  bomItem     BomItem?        @relation(fields: [bomItemId], references: [id], onDelete: SetNull)
+  bomPath     String?         // Example: FG > SUBASSEMBLY > LEAF; retained for audit.
+  warehouseId Int?
+  warehouse   Warehouse?      @relation(fields: [warehouseId], references: [id])
+  consumptionReason String?
 
   @@index([batchId])
+  @@index([bomItemId])
+  @@index([warehouseId])
 }
 
 enum QcResult {
@@ -904,7 +1022,12 @@ model JobworkChallan {
   drawingRef         String?
   returnNotifiedAt   DateTime?
   notes              String?
+  vendorWorkOrderId  Int?
+  vendorWorkOrder    VendorWorkOrder? @relation(fields: [vendorWorkOrderId], references: [id])
+  vendorDeliveries   VendorDeliveryChallan[]
   lines              JobworkLine[]
+
+  @@index([vendorWorkOrderId])
 }
 
 model JobworkLine {
@@ -920,8 +1043,11 @@ model JobworkLine {
   qtyReturned Decimal        @default(0)
   rejectLocation String?
   rate        Decimal?
+  vendorWorkOrderLineId Int?
+  vendorWorkOrderLine   VendorWorkOrderLine? @relation(fields: [vendorWorkOrderLineId], references: [id])
 
   @@index([challanId])
+  @@index([vendorWorkOrderLineId])
 }
 
 // ─────────── Project documents & drawing assignments (UTech flow) ───────────
@@ -951,6 +1077,7 @@ model Attachment {
 enum AssignmentStatus {
   ASSIGNED
   IN_PROGRESS
+  SUBMITTED
   COMPLETED
   REOPENED
   CANCELLED
@@ -981,8 +1108,16 @@ model Assignment {
   parentAssignment   Assignment?     @relation("AssignmentDelegation", fields: [parentAssignmentId], references: [id], onDelete: SetNull)
   childAssignments   Assignment[]   @relation("AssignmentDelegation")
   startedAt         DateTime?
+  submittedAt       DateTime?
   completedAt       DateTime?
   completionRemarks String?
+  reviewedById      Int?
+  reviewedBy        User?            @relation("AssignmentReviewedBy", fields: [reviewedById], references: [id])
+  reviewedAt        DateTime?
+  reworkReason      String?
+  revision          Int              @default(1)
+  reviewEvents      AssignmentEvent[]
+  vendorWorkOrders  VendorWorkOrder[]
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
 
@@ -992,6 +1127,221 @@ model Assignment {
   @@index([departmentId])
   @@index([status])
   @@index([parentAssignmentId])
+  @@index([reviewedById])
+}
+
+model AssignmentEvent {
+  id           Int        @id @default(autoincrement())
+  assignmentId Int
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  actorId      Int
+  actor        User       @relation(fields: [actorId], references: [id])
+  action       String     // START | SUBMIT | APPROVE | REWORK | REOPEN | CANCEL
+  fromStatus   String?
+  toStatus     String
+  remarks      String?
+  createdAt    DateTime   @default(now())
+
+  @@index([assignmentId, createdAt])
+  @@index([actorId])
+}
+
+// ─────────── Vendor work orders, delivery challans & rejection disposition ───────────
+enum VendorWorkOrderStatus {
+  DRAFT
+  ISSUED
+  IN_PROGRESS
+  SUBMITTED
+  COMPLETED
+  CANCELLED
+}
+
+model VendorWorkOrder {
+  id                 Int                    @id @default(autoincrement())
+  number             String                 @unique
+  date               DateTime
+  partyId            Int
+  party              Party                  @relation(fields: [partyId], references: [id])
+  jobcardId          Int?
+  jobcard            Jobcard?               @relation(fields: [jobcardId], references: [id])
+  assignmentId       Int?
+  assignment         Assignment?            @relation(fields: [assignmentId], references: [id])
+  departmentId       Int?
+  department         Department?            @relation(fields: [departmentId], references: [id])
+  jobworkChallans    JobworkChallan[]
+  poId               Int?
+  po                 PurchaseOrder?         @relation(fields: [poId], references: [id])
+  parentWorkOrderId  Int?
+  parentWorkOrder    VendorWorkOrder?       @relation("VendorRework", fields: [parentWorkOrderId], references: [id], onDelete: SetNull)
+  reworkWorkOrders   VendorWorkOrder[]      @relation("VendorRework")
+  status             VendorWorkOrderStatus  @default(DRAFT)
+  instructions       String?
+  expectedReturnDate DateTime?
+  drawingRef         String?
+  submittedAt        DateTime?
+  completedAt        DateTime?
+  notes              String?
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  lines              VendorWorkOrderLine[]
+  deliveries         VendorDeliveryChallan[]
+  grns               GRN[]
+  rejectionDispositions VendorRejectionDisposition[]
+
+  @@index([partyId, status])
+  @@index([jobcardId])
+  @@index([assignmentId])
+  @@index([departmentId])
+  @@index([poId])
+  @@index([parentWorkOrderId])
+}
+
+model VendorWorkOrderLine {
+  id              Int                   @id @default(autoincrement())
+  workOrderId     Int
+  workOrder       VendorWorkOrder       @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  itemId          Int?
+  item            Item?                 @relation(fields: [itemId], references: [id])
+  description     String
+  drawingNumber   String?
+  partNumber      String?
+  uom             String                @default("NOS")
+  qtyOrdered      Decimal
+  qtySent         Decimal               @default(0)
+  qtyReceived     Decimal               @default(0)
+  qtyRejected     Decimal               @default(0)
+  qtyReturned     Decimal               @default(0)
+  rate            Decimal               @default(0)
+  gstRate         Decimal               @default(0)
+  notes           String?
+  poLineId        Int?
+  poLine          PurchaseOrderLine?    @relation(fields: [poLineId], references: [id])
+  warehouseId     Int?
+  warehouse       Warehouse?          @relation(fields: [warehouseId], references: [id])
+  jobworkLines    JobworkLine[]
+  deliveryLines   VendorDeliveryLine[]
+  grnLines        GrnLine[]
+  rejections      VendorRejection[]
+
+  @@index([workOrderId])
+  @@index([itemId])
+  @@index([poLineId])
+  @@index([warehouseId])
+}
+
+enum VendorDeliveryDirection {
+  TO_VENDOR
+  FROM_VENDOR
+}
+
+enum VendorDeliveryStatus {
+  DRAFT
+  SENT
+  SUBMITTED
+  RECEIVED
+  CANCELLED
+}
+
+model VendorDeliveryChallan {
+  id               Int                     @id @default(autoincrement())
+  number           String                  @unique
+  date             DateTime
+  workOrderId      Int
+  workOrder        VendorWorkOrder         @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  partyId          Int
+  party            Party                   @relation(fields: [partyId], references: [id])
+  jobworkChallanId Int?
+  jobworkChallan   JobworkChallan?         @relation(fields: [jobworkChallanId], references: [id])
+  direction        VendorDeliveryDirection
+  status           VendorDeliveryStatus    @default(DRAFT)
+  vehicleNo        String?
+  notes            String?
+  submittedAt      DateTime?
+  receivedAt       DateTime?
+  createdAt        DateTime                @default(now())
+  lines            VendorDeliveryLine[]
+  grn              GRN?
+  rejectionDispositions VendorRejectionDisposition[]
+
+  @@index([workOrderId, direction])
+  @@index([partyId, status])
+  @@index([jobworkChallanId])
+}
+
+model VendorDeliveryLine {
+  id                Int                   @id @default(autoincrement())
+  deliveryId        Int
+  delivery          VendorDeliveryChallan @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  workOrderLineId   Int
+  workOrderLine     VendorWorkOrderLine   @relation(fields: [workOrderLineId], references: [id])
+  itemId            Int?
+  item              Item?                 @relation(fields: [itemId], references: [id])
+  qty               Decimal
+  qtyAccepted       Decimal               @default(0)
+  qtyRejected       Decimal               @default(0)
+  notes             String?
+  grnLines          GrnLine[]
+
+  @@index([deliveryId])
+  @@index([workOrderLineId])
+  @@index([itemId])
+}
+
+enum VendorRejectionStatus {
+  PENDING
+  PARTIAL
+  RESOLVED
+}
+
+model VendorRejection {
+  id               Int                   @id @default(autoincrement())
+  number           String                @unique
+  grnLineId        Int                   @unique
+  grnLine          GrnLine               @relation(fields: [grnLineId], references: [id])
+  workOrderLineId  Int
+  workOrderLine    VendorWorkOrderLine   @relation(fields: [workOrderLineId], references: [id])
+  itemId           Int
+  item             Item                  @relation(fields: [itemId], references: [id])
+  partyId          Int
+  party            Party                 @relation(fields: [partyId], references: [id])
+  warehouseId      Int?
+  warehouse        Warehouse?            @relation(fields: [warehouseId], references: [id])
+  qty              Decimal
+  qtyResolved      Decimal               @default(0)
+  status           VendorRejectionStatus @default(PENDING)
+  reason           String
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  dispositions     VendorRejectionDisposition[]
+
+  @@index([partyId, status])
+  @@index([workOrderLineId])
+  @@index([itemId])
+}
+
+enum VendorDispositionType {
+  REWORK
+  RETURN
+  SCRAP
+}
+
+model VendorRejectionDisposition {
+  id                Int                   @id @default(autoincrement())
+  rejectionId       Int
+  rejection         VendorRejection       @relation(fields: [rejectionId], references: [id], onDelete: Cascade)
+  type              VendorDispositionType
+  qty               Decimal
+  reason            String
+  deliveryChallanId Int?
+  deliveryChallan   VendorDeliveryChallan? @relation(fields: [deliveryChallanId], references: [id])
+  reworkWorkOrderId Int?
+  reworkWorkOrder   VendorWorkOrder?      @relation(fields: [reworkWorkOrderId], references: [id])
+  createdById       Int?
+  createdAt         DateTime              @default(now())
+
+  @@index([rejectionId, createdAt])
+  @@index([deliveryChallanId])
+  @@index([reworkWorkOrderId])
 }
 
 // ─────────── Expenses (UTech port) ───────────

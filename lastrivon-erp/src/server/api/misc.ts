@@ -12,6 +12,7 @@ import { notifyRoles, notifyUsers } from "@/lib/notify";
 import { hsnApproverIds, jobcardAccessError, jobcardWhereForUser } from "@/lib/scoping";
 import { cmKindSchema, expenseCategorySchema, noteRefTypeSchema, paymentModeSchema } from "@/lib/validation";
 import { createNoteRecord, r2, r3, requireWarehouse } from "./helpers";
+import { jobworkPendingQty } from "@/lib/jobworkQuantities";
 
 const EXPENSE_ACCOUNT: Record<string, string> = {
   Material: "5100",
@@ -227,10 +228,7 @@ export async function runReminderEngine(now = new Date()): Promise<void> {
     include: { party: { select: { name: true } }, lines: true },
   });
   for (const j of openChallans) {
-    const pending = j.lines.reduce(
-      (s, l) => s + Math.max(0, Number(l.qtySent) - Number(l.qtyUsed) - Number(l.qtyReceived) - Number(l.qtyReturned)),
-      0,
-    );
+    const pending = j.lines.reduce((sum, line) => sum + jobworkPendingQty(line), 0);
     if (pending <= 0.001) continue;
     const claim = await prisma.jobworkChallan.updateMany({
       where: {
@@ -244,7 +242,7 @@ export async function runReminderEngine(now = new Date()): Promise<void> {
     await notifyRoles(["ADMIN", "MANAGER"], {
       type: "STOCK",
       title: `Return pending at ${j.party.name} — ${j.number}`,
-      body: `${pending} still to come back (sent - used - received). Expected by ${new Date(j.expectedReturnDate!).toDateString()}.`,
+      body: `${pending} unaccounted (sent - used - good - rejected). Expected by ${new Date(j.expectedReturnDate!).toDateString()}.`,
       link: `/jobwork/${j.id}`,
     });
   }

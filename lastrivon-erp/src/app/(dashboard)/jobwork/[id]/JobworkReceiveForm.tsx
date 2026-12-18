@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { jobworkPendingQty } from "@/lib/jobworkQuantities";
 
 export type ReceiveLine = {
   id: number;
@@ -10,6 +11,7 @@ export type ReceiveLine = {
   qtySent: number;
   qtyUsed: number;
   qtyReceived: number;
+  qtyRejected: number;
   qtyReturned: number;
   rate: number | null;
   rejectLocation: string | null;
@@ -91,14 +93,20 @@ export function JobworkReceiveForm({ challanId, lines, canReceive }: {
               <th className="px-2 py-2 text-right">Good back</th>
               <th className="px-2 py-2 text-right">Used at vendor</th>
               <th className="px-2 py-2 text-right">Rejected</th>
-              <th className="px-2 py-2 text-right">Rejected returned</th>
+              <th className="px-2 py-2 text-right">Rejected returned (subset)</th>
               <th className="px-3 py-2 text-left">Reject location</th>
               <th className="px-3 py-2 text-right">Pending return</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {lines.map((l) => {
-              const previewPending = l.qtySent - (l.qtyUsed + n("used", l.id)) - (l.qtyReceived + n("received", l.id)) - (l.qtyReturned + n("returned", l.id));
+              const previewPending = jobworkPendingQty({
+                qtySent: l.qtySent,
+                qtyUsed: l.qtyUsed + n("used", l.id),
+                qtyReceived: l.qtyReceived + n("received", l.id),
+                qtyRejected: l.qtyRejected + n("rejected", l.id),
+                qtyReturned: l.qtyReturned + n("returned", l.id),
+              });
               return (
                 <tr key={l.id}>
                   <td className="px-3 py-2">
@@ -134,7 +142,7 @@ export function JobworkReceiveForm({ challanId, lines, canReceive }: {
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
         <p className="text-[11px] leading-4 text-slate-500">
-          Pending return = sent − used − good back − returned scrap. Rejections on a charged line automatically raise a credit note against the vendor.
+          Pending = sent − used − good back − total rejected. Rejected returned is a subset of rejected, stays in quarantine and never posts available stock. New rejections on a charged line raise one credit note.
         </p>
         <button onClick={submit} disabled={busy}
           className="shrink-0 rounded-md bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-emerald-500 disabled:opacity-50">

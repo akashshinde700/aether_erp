@@ -25,9 +25,16 @@ export const ASSIGNMENT_INCLUDE = {
   department: { select: { id: true, name: true, code: true } },
   assignedBy: { select: { id: true, name: true } },
   assignedTo: { select: { id: true, name: true, role: true } },
+  reviewedBy: { select: { id: true, name: true } },
+  reviewEvents: { orderBy: { createdAt: "desc" }, take: 30, include: { actor: { select: { id: true, name: true } } } },
 } as const;
 
-const VALID_STATUSES = new Set<AssignmentStatus>(["ASSIGNED", "IN_PROGRESS", "COMPLETED", "REOPENED", "CANCELLED"]);
+const VALID_STATUSES = new Set<AssignmentStatus>(["ASSIGNED", "IN_PROGRESS", "SUBMITTED", "COMPLETED", "REOPENED", "CANCELLED"]);
+
+function optionalRemarks(body: Record<string, unknown>): string | null {
+  const value = body.remarks ?? body.completionRemarks ?? body.reworkReason;
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
 
 function parsePagesJson(raw: string | null): number[] | null {
   if (!raw) return null;
@@ -38,6 +45,23 @@ function parsePagesJson(raw: string | null): number[] | null {
     /* ignore malformed */
   }
   return null;
+}
+
+function pagesOverlap(left: number[] | null, right: number[] | null): boolean {
+  // null means the whole document, which overlaps every page range.
+  return !left || !right || left.some((page) => right.includes(page));
+}
+
+type OverlapAssignment = {
+  pageNumbers: string | null;
+  parentAssignmentId: number | null;
+  assignedTo: { name: string; role: string };
+};
+
+function isLeafAssignment(row: OverlapAssignment): boolean {
+  // A DH root coordinates its operator children; it is not a parallel leaf.
+  // Direct operator/staff assignments have no parent but are still leaves.
+  return row.parentAssignmentId !== null || row.assignedTo.role !== "DEPARTMENT_HEAD";
 }
 
 export async function listAssignments(req: NextRequest, user: SessionUser): Promise<Response> {
@@ -144,8 +168,8 @@ export async function createAssignment(body: Record<string, unknown>, user: Sess
     if (!parent || parent.attachmentId !== att.id || parent.assignedToId !== user.id) {
       return bad("The selected source assignment does not belong to you or this drawing", 403);
     }
-    if (parent.status === "COMPLETED" || parent.status === "CANCELLED") {
-      return bad("This source assignment is closed; reopen it before delegating more work", 409);
+    if (["SUBMITTED", "COMPLETED", "CANCELLED"].includes(parent.status)) {
+      return bad("This source assignment is submitted or closed; return it to rework before delegating more work", 409);
     }
     parentAssignmentId = parent.id;
     parentAllowedPages = parsePagesJson(parent.pageNumbers);
@@ -175,19 +199,19 @@ export async function createAssignment(body: Record<string, unknown>, user: Sess
 
   const row = await prisma.$transaction(async (tx) => {
     const existing = await tx.assignment.findMany({
-      where: { attachmentId: att.id, assignedToId: assignee.id, status: { not: "CANCELLED" } },
-      select: { id: true, pageNumbers: true },
+      where: { attachmentId: att.id, status: { not: "CANCELLED" } },
+      select: { id: true, pageNumbers: true, parentAssignmentId: true, assignedTo: { select: { name: true, role: true } } },
     });
-    const overlaps = existing.some((r) => {
-      const oldPages = parsePagesJson(r.pageNumbers);
-      if (!oldPages || !pages) return true;
-      return pages.some((p) => oldPages.includes(p));
+    const candidates = existing.filter((row) => {
+      if (parentAssignmentId) return isLeafAssignment(row);
+      // Preserve root-to-root protection for a new DH coordination assignment.
+      if (assignee.role === "DEPARTMENT_HEAD") return row.parentAssignmentId === null;
+      // A direct operator/staff leaf must see both roots and delegated children.
+      return true;
     });
-    if (overlaps) {
-      throw new HttpError(
-        "These pages (or the whole PDF) are already assigned to this person. Choose a different page range or assignee.",
-        409,
-      );
+    const overlap = candidates.find((row) => pagesOverlap(parsePagesJson(row.pageNumbers), pages));
+    if (overlap) {
+      throw new HttpError(`These pages (or the whole PDF) are already assigned to ${overlap.assignedTo.name}. Choose a disjoint page range.`, 409);
     }
 
     if (parentAssignmentId) {
@@ -195,23 +219,11 @@ export async function createAssignment(body: Record<string, unknown>, user: Sess
         where: { id: parentAssignmentId },
         select: { status: true, assignedToId: true },
       });
-      if (!freshParent || freshParent.assignedToId !== user.id || freshParent.status === "COMPLETED" || freshParent.status === "CANCELLED") {
-        throw new HttpError("This source assignment was closed or changed; refresh and try again", 409);
+      if (!freshParent || freshParent.assignedToId !== user.id || ["SUBMITTED", "COMPLETED", "CANCELLED"].includes(freshParent.status)) {
+        throw new HttpError("This source assignment was submitted, closed or changed; refresh and try again", 409);
       }
-      const siblings = await tx.assignment.findMany({
-        where: { parentAssignmentId, status: { not: "CANCELLED" } },
-        select: { pageNumbers: true },
-      });
-      const siblingOverlap = siblings.some((r) => {
-        const otherPages = parsePagesJson(r.pageNumbers);
-        return !otherPages || !pages || pages.some((p) => otherPages.includes(p));
-      });
-      if (siblingOverlap) {
-        throw new HttpError(
-          "Those pages have already been delegated from this source assignment. Choose a non-overlapping range.",
-          409,
-        );
-      }
+      // The overlap query above covers direct leaves and every non-cancelled
+      // child on this drawing, so parallel operators cannot receive duplicate work.
     }
 
     const created = await tx.assignment.create({
@@ -252,7 +264,11 @@ export async function assignmentTransition(
   byAssigner = false,
   body: Record<string, unknown> = {},
 ): Promise<Response> {
-  const result = await prisma.$transaction(async (tx) => {
+  // Backwards-compatible endpoint: "complete" now means the assignee submitted
+  // work for review. Only the assigner can mark it COMPLETED via approve.
+  if (action === "complete") return assignmentSubmit(user, id, body);
+
+  await prisma.$transaction(async (tx) => {
     const a = await tx.assignment.findUnique({ where: { id } });
     if (!a) throw new HttpError("Assignment not found", 404);
     const owner = byAssigner ? a.assignedById : a.assignedToId;
@@ -265,42 +281,18 @@ export async function assignmentTransition(
     if (!fromStatuses.includes(a.status)) {
       throw new HttpError(`Cannot ${action} an assignment in ${a.status} status`, 409);
     }
-    if (action === "complete" || action === "cancel") {
+    if (action === "cancel") {
       const openChildren = await tx.assignment.count({
         where: { parentAssignmentId: id, status: { notIn: ["COMPLETED", "CANCELLED"] } },
       });
       if (openChildren) {
-        throw new HttpError(
-          `${openChildren} delegated task(s) are still open. Close or cancel them before ${action === "complete" ? "completing" : "cancelling"} this assignment.`,
-          409,
-        );
-      }
-      if (action === "complete" && user.role === "DEPARTMENT_HEAD") {
-        const children = await tx.assignment.findMany({
-          where: { parentAssignmentId: id, status: { not: "CANCELLED" } },
-          select: { pageNumbers: true },
-        });
-        if (!children.length) {
-          throw new HttpError(
-            "Delegate this work to at least one Operator/Staff member before completing your Department Head assignment",
-            409,
-          );
-        }
-        const required = parsePagesJson(a.pageNumbers);
-        if (required) {
-          const covered = new Set<number>(children.flatMap((child) => parsePagesJson(child.pageNumbers) ?? []));
-          const missing = required.filter((page) => !covered.has(page));
-          if (missing.length) throw new HttpError(`Pages ${missing.join(", ")} have not been delegated yet`, 409);
-        }
+        throw new HttpError(`${openChildren} delegated task(s) are still open. Close or cancel them before cancelling this assignment.`, 409);
       }
     }
 
     const data: Prisma.AssignmentUpdateManyMutationInput = { status: toStatus };
     if (timestampField === "startedAt") data.startedAt = new Date();
     if (timestampField === "completedAt") data.completedAt = new Date();
-    if (action === "complete") {
-      data.completionRemarks = typeof body.completionRemarks === "string" ? body.completionRemarks.trim() || null : null;
-    }
 
     const claim = await tx.assignment.updateMany({
       where: {
@@ -313,70 +305,247 @@ export async function assignmentTransition(
     if (claim.count !== 1) {
       throw new HttpError("Assignment changed before this action completed; refresh and try again", 409);
     }
+    await tx.assignmentEvent.create({
+      data: { assignmentId: id, actorId: user.id, action: action.toUpperCase(), fromStatus: a.status, toStatus, remarks: optionalRemarks(body) },
+    });
     await audit(user.email, action.toUpperCase(), "Assignment", id, tx);
     return a;
   });
 
-  if (action === "complete") {
-    await notifyUsers([result.assignedById], {
-      type: "ASSIGNMENT",
-      title: `Assignment #${result.id} marked completed`,
-      body: "The assignee closed this drawing assignment.",
-      link: "/my-work",
-    });
-  }
   return ok({ id });
 }
 
-export async function assignmentReopen(user: SessionUser, id: number): Promise<Response> {
-  const notifications: { userId: number; parentId: number }[] = [];
+export async function assignmentReopen(
+  user: SessionUser,
+  id: number,
+  body: Record<string, unknown> = {},
+): Promise<Response> {
+  return assignmentReview(user, id, "rework", body);
+}
+
+/** Assignee submits work; submission is deliberately not the same as approval. */
+export async function assignmentSubmit(
+  user: SessionUser,
+  id: number,
+  body: Record<string, unknown> = {},
+): Promise<Response> {
+  await prisma.$transaction(async (tx) => {
+    const a = await tx.assignment.findUnique({ where: { id } });
+    if (!a) throw new HttpError("Assignment not found", 404);
+    if (a.assignedToId !== user.id) throw new HttpError("This assignment is not assigned to you", 403);
+    if (a.status !== "IN_PROGRESS") throw new HttpError(`Start the assignment before submitting it (current: ${a.status})`, 409);
+
+    if (a.parentAssignmentId === null && user.role === "DEPARTMENT_HEAD") {
+      const children = await tx.assignment.findMany({
+        where: { parentAssignmentId: id, status: { not: "CANCELLED" } },
+        select: { status: true, pageNumbers: true },
+      });
+      if (!children.length) throw new HttpError("Delegate this work to at least one operator before submitting it", 409);
+      const waiting = children.filter((child) => child.status !== "COMPLETED");
+      if (waiting.length) throw new HttpError(`${waiting.length} operator task(s) are not approved yet`, 409);
+      const required = parsePagesJson(a.pageNumbers);
+      if (required) {
+        const covered = new Set<number>();
+        for (const child of children) {
+          const pages = parsePagesJson(child.pageNumbers);
+          if (!pages) for (const page of required) covered.add(page);
+          else for (const page of pages) covered.add(page);
+        }
+        const missing = required.filter((page) => !covered.has(page));
+        if (missing.length) throw new HttpError(`Pages ${missing.join(", ")} have not been delegated and approved`, 409);
+      }
+    }
+
+    const remarks = optionalRemarks(body);
+    const claim = await tx.assignment.updateMany({
+      where: { id, assignedToId: user.id, status: "IN_PROGRESS" },
+      data: {
+        status: "SUBMITTED",
+        submittedAt: new Date(),
+        completedAt: null,
+        completionRemarks: remarks,
+        reworkReason: null,
+      },
+    });
+    if (claim.count !== 1) throw new HttpError("Assignment changed before submission; refresh and try again", 409);
+    await tx.assignmentEvent.create({
+      data: { assignmentId: id, actorId: user.id, action: "SUBMIT", fromStatus: a.status, toStatus: "SUBMITTED", remarks },
+    });
+    await audit(user.email, "SUBMIT", "Assignment", id, tx);
+  });
+
+  const a = await prisma.assignment.findUnique({ where: { id }, select: { assignedById: true } });
+  if (a) {
+    await notifyUsers([a.assignedById], {
+      type: "APPROVAL",
+      title: `Assignment #${id} submitted for review`,
+      body: "Open My Work / Department to approve it or send it back with a rework reason.",
+      link: user.role === "DEPARTMENT_HEAD" ? "/my-projects" : "/department",
+    });
+  }
+  return ok({ id, status: "SUBMITTED" });
+}
+
+/** The person who delegated the work reviews the submission and records history. */
+export async function assignmentReview(
+  user: SessionUser,
+  id: number,
+  action: "approve" | "rework",
+  body: Record<string, unknown> = {},
+): Promise<Response> {
+  const reason = optionalRemarks(body);
+  if (action === "rework" && !reason) throw new HttpError("A rework reason is required", 422);
 
   await prisma.$transaction(async (tx) => {
     const a = await tx.assignment.findUnique({ where: { id }, include: { attachment: true } });
     if (!a) throw new HttpError("Assignment not found", 404);
-    if (a.assignedById !== user.id) throw new HttpError("Only the person who assigned this can reopen it", 403);
-    if (a.status !== "COMPLETED") throw new HttpError(`Cannot reopen an assignment in ${a.status} status`, 409);
+    if (a.assignedById !== user.id) throw new HttpError("Only the person who assigned this work can review it", 403);
+    const allowed = action === "approve" ? ["SUBMITTED"] : ["SUBMITTED", "COMPLETED"];
+    if (!allowed.includes(a.status)) throw new HttpError(`Cannot ${action} an assignment in ${a.status} status`, 409);
     if (a.attachment.refType === "JOBCARD") {
-      const jc = await tx.jobcard.findUnique({ where: { id: a.attachment.refId } });
-      if (jc && jc.status === "COMPLETED") {
-        throw new HttpError("Revert the job card before reopening work on it", 409);
-      }
-      if (jc && jc.status === "CANCELLED") {
-        throw new HttpError("Cannot reopen work on a cancelled job card", 409);
+      const jc = await tx.jobcard.findUnique({ where: { id: a.attachment.refId }, select: { status: true } });
+      if (jc?.status === "CANCELLED" || jc?.status === "COMPLETED") {
+        throw new HttpError("Revert the job card before reviewing work on it", 409);
       }
     }
-    const claim = await tx.assignment.updateMany({
-      where: { id, assignedById: user.id, status: "COMPLETED" },
-      data: { status: "REOPENED", completedAt: null },
-    });
-    if (claim.count !== 1) {
-      throw new HttpError("Assignment changed before it could be reopened; refresh and try again", 409);
-    }
-    await audit(user.email, "REOPEN", "Assignment", id, tx);
 
-    let parentId = a.parentAssignmentId;
-    while (parentId) {
-      const parent = await tx.assignment.findUnique({ where: { id: parentId } });
-      if (!parent) break;
-      const reopened = await tx.assignment.updateMany({
-        where: { id: parent.id, status: "COMPLETED" },
-        data: { status: "REOPENED", completedAt: null },
-      });
-      if (reopened.count) {
-        await audit(user.email, "REOPEN", "Assignment", parent.id, tx);
-        notifications.push({ userId: parent.assignedById, parentId: parent.id });
+    const toStatus = action === "approve" ? "COMPLETED" : "REOPENED";
+    const claim = await tx.assignment.updateMany({
+      where: { id, assignedById: user.id, status: a.status },
+      data: action === "approve"
+        ? { status: toStatus, reviewedById: user.id, reviewedAt: new Date(), completedAt: new Date(), reworkReason: null }
+        : {
+            status: toStatus,
+            reviewedById: user.id,
+            reviewedAt: new Date(),
+            submittedAt: null,
+            completedAt: null,
+            reworkReason: reason,
+            revision: { increment: 1 },
+          },
+    });
+    if (claim.count !== 1) throw new HttpError("Assignment changed before review; refresh and try again", 409);
+    await tx.assignmentEvent.create({
+      data: { assignmentId: id, actorId: user.id, action: action === "approve" ? "APPROVE" : "REWORK", fromStatus: a.status, toStatus, remarks: reason },
+    });
+    await audit(user.email, action.toUpperCase(), "Assignment", id, tx);
+
+    // A child sent back for rework also makes its submitted/approved parent open.
+    if (action === "rework") {
+      let parentId = a.parentAssignmentId;
+      while (parentId) {
+        const parent = await tx.assignment.findUnique({ where: { id: parentId } });
+        if (!parent) break;
+        if (["SUBMITTED", "COMPLETED"].includes(parent.status)) {
+          await tx.assignment.update({
+            where: { id: parent.id },
+            data: { status: "REOPENED", submittedAt: null, completedAt: null, reworkReason: `Child assignment #${id}: ${reason}` },
+          });
+          await tx.assignmentEvent.create({
+            data: { assignmentId: parent.id, actorId: user.id, action: "REWORK", fromStatus: parent.status, toStatus: "REOPENED", remarks: `Child assignment #${id}: ${reason}` },
+          });
+        }
+        parentId = parent.parentAssignmentId;
       }
-      parentId = parent.parentAssignmentId;
     }
   });
 
-  for (const n of notifications) {
-    await notifyUsers([n.userId], {
-      type: "ASSIGNMENT",
-      title: `Assignment #${n.parentId} reopened`,
-      body: `A delegated drawing task was reopened by ${user.name}.`,
-      link: "/my-projects",
+  const a = await prisma.assignment.findUnique({ where: { id }, select: { assignedToId: true } });
+  if (a) {
+    await notifyUsers([a.assignedToId], {
+      type: action === "approve" ? "ASSIGNMENT" : "APPROVAL",
+      title: `Assignment #${id} ${action === "approve" ? "approved" : "returned for rework"}`,
+      body: reason ?? "The reviewer approved your submission.",
+      link: "/my-work",
     });
   }
-  return ok({ id });
+  return ok({ id, status: action === "approve" ? "COMPLETED" : "REOPENED" });
+}
+
+/** Atomically delegate one incoming DH assignment to several department members. */
+export async function createDepartmentTasks(
+  body: Record<string, unknown>,
+  user: SessionUser,
+): Promise<Response> {
+  if (user.role !== "DEPARTMENT_HEAD") return bad("Only a Department Head can create multi-operator tasks", 403);
+  const parentId = posInt(body.parentAssignmentId);
+  if (!parentId) return bad("Choose the incoming Project Engineer assignment");
+  const rawIds = Array.isArray(body.operatorIds) ? body.operatorIds : [];
+  const operatorIds = [...new Set(rawIds.map(posInt).filter((id): id is number => Boolean(id)))];
+  if (!operatorIds.length || operatorIds.length > 50 || operatorIds.length !== rawIds.length) {
+    return bad("Choose between 1 and 50 valid, distinct operators");
+  }
+  if (operatorIds.length !== 1) {
+    return bad("Delegate one operator per request; use separate disjoint page ranges for parallel work", 422);
+  }
+
+  let pages: number[] | null = null;
+  if (body.pageNumbers !== undefined && body.pageNumbers !== null) {
+    if (!Array.isArray(body.pageNumbers) || body.pageNumbers.length > 5000) return bad("Pages must be a list of up to 5,000 page numbers");
+    if (body.pageNumbers.some((page) => !Number.isSafeInteger(Number(page)) || Number(page) < 1)) {
+      return bad("Page numbers must be positive whole numbers");
+    }
+    pages = [...new Set(body.pageNumbers.map(Number))].sort((a, b) => a - b);
+    if (!pages.length) pages = null;
+  }
+
+  const parent = await prisma.assignment.findUnique({ where: { id: parentId } });
+  if (!parent || parent.assignedToId !== user.id) return bad("The source assignment does not belong to you", 403);
+  if (!user.departmentId || parent.departmentId !== user.departmentId) return bad("The source assignment is outside your department", 403);
+  if (["SUBMITTED", "COMPLETED", "CANCELLED"].includes(parent.status)) return bad("Return the source assignment to rework before delegating more tasks", 409);
+  const allowedPages = parsePagesJson(parent.pageNumbers);
+  if (allowedPages && (!pages || pages.some((page) => !allowedPages.includes(page)))) {
+    return bad(`Choose only source pages: ${allowedPages.join(", ")}`, 422);
+  }
+  const operators = await prisma.user.findMany({
+    where: { id: { in: operatorIds }, isActive: true, departmentId: user.departmentId, role: { in: ["OPERATOR", "STAFF"] } },
+    select: { id: true, name: true },
+  });
+  if (operators.length !== operatorIds.length) return bad("Every assignee must be an active Operator/Staff member in your department", 422);
+
+  const instructions = typeof body.instructions === "string" ? body.instructions.trim() || null : null;
+  const priority: Priority = prioritySchema.safeParse(body.priority).success ? body.priority as Priority : parent.priority;
+  const dueDate = optionalDate(body.dueDate) ?? parent.dueDate;
+  const created = await prisma.$transaction(async (tx) => {
+    const fresh = await tx.assignment.findUnique({ where: { id: parentId } });
+    if (!fresh || fresh.assignedToId !== user.id || ["SUBMITTED", "COMPLETED", "CANCELLED"].includes(fresh.status)) {
+      throw new HttpError("The source assignment changed; refresh and try again", 409);
+    }
+    const rows = [];
+    for (const operatorId of operatorIds) {
+      const existing = await tx.assignment.findMany({
+        where: { attachmentId: parent.attachmentId, status: { not: "CANCELLED" } },
+        select: { pageNumbers: true, parentAssignmentId: true, assignedTo: { select: { name: true, role: true } } },
+      });
+      const overlap = existing.filter(isLeafAssignment).find((row) => pagesOverlap(parsePagesJson(row.pageNumbers), pages));
+      if (overlap) throw new HttpError(`Pages are already assigned to ${overlap.assignedTo.name}; choose a disjoint page range`, 409);
+      const row = await tx.assignment.create({
+        data: {
+          attachmentId: parent.attachmentId,
+          parentAssignmentId: parent.id,
+          assignedById: user.id,
+          assignedToId: operatorId,
+          departmentId: user.departmentId,
+          pageNumbers: pages ? JSON.stringify(pages) : null,
+          instructions,
+          priority,
+          dueDate,
+          status: "ASSIGNED",
+        },
+      });
+      await tx.assignmentEvent.create({ data: { assignmentId: row.id, actorId: user.id, action: "ASSIGN", toStatus: "ASSIGNED", remarks: instructions } });
+      await audit(user.email, "ASSIGN_MANY", "Assignment", row.id, tx);
+      rows.push(row);
+    }
+    if (fresh.status === "ASSIGNED") await tx.assignment.update({ where: { id: parent.id }, data: { status: "IN_PROGRESS", startedAt: fresh.startedAt ?? new Date() } });
+    return rows;
+  });
+
+  await notifyUsers(operatorIds, {
+    type: "ASSIGNMENT",
+    title: "New department drawing task",
+    body: `${instructions ?? "Open My Work for instructions."}${pages ? ` Pages ${pages.join(", ")}.` : " Entire PDF."}`,
+    link: "/my-work",
+  });
+  return ok({ ids: created.map((row) => row.id), count: created.length }, 201);
 }

@@ -17,6 +17,7 @@ import {
   updateUserSchema,
 } from "@/lib/validation";
 import { r2, r3, stringFields } from "./helpers";
+import { OPERATION_TASK_INCLUDE } from "./operationTasks";
 
 export async function listResource(resource: string, user: SessionUser): Promise<Response | null> {
   switch (resource) {
@@ -47,7 +48,9 @@ export async function listResource(resource: string, user: SessionUser): Promise
             isActive: true,
             canApproveHsn: true,
             departmentId: true,
+            partyId: true,
             department: { select: { id: true, name: true } },
+            party: { select: { id: true, name: true, code: true } },
           },
         }),
       );
@@ -101,6 +104,21 @@ export async function listResource(resource: string, user: SessionUser): Promise
           },
         }),
       );
+    }
+    case "operation-tasks": {
+      const where: Prisma.JobcardOperationAssigneeWhereInput =
+        user.role === "ADMIN" || user.role === "MANAGER"
+          ? {}
+          : user.role === "DEPARTMENT_HEAD"
+            ? { operation: { departmentId: user.departmentId ?? -1 } }
+            : user.role === "PROJECT_ENGINEER"
+              ? { OR: [{ userId: user.id }, { operation: { jobcard: { projectEngineerId: user.id } } }] }
+              : { userId: user.id };
+      return ok(await prisma.jobcardOperationAssignee.findMany({
+        where,
+        orderBy: { updatedAt: "desc" },
+        include: OPERATION_TASK_INCLUDE,
+      }));
     }
     case "production": {
       const where = await productionBatchWhereForUser(user);
@@ -394,7 +412,15 @@ export async function createMaster(
     case "users": {
       if (!isAdmin(user)) return bad("Only Admin can create users", 403);
       const parsed = parseBody(createUserSchema, body);
-      const departmentId = parsed.departmentId ? posInt(parsed.departmentId) : null;
+      const departmentId = parsed.role === "VENDOR" ? null : parsed.departmentId ? posInt(parsed.departmentId) : null;
+      const partyId = parsed.partyId ? posInt(parsed.partyId) : null;
+      if (parsed.role === "VENDOR") {
+        if (!partyId) return bad("Select the supplier party for this vendor login", 422);
+        const party = await prisma.party.findFirst({ where: { id: partyId, isActive: true, type: { in: ["SUPPLIER", "BOTH"] } }, select: { id: true } });
+        if (!party) return bad("Vendor login must link to an active SUPPLIER or BOTH party", 422);
+      } else if (partyId) {
+        return bad("Only a VENDOR role can be linked to a supplier party", 422);
+      }
       const row = await prisma.user.create({
         data: {
           email: parsed.email.toLowerCase(),
@@ -402,6 +428,7 @@ export async function createMaster(
           role: parsed.role,
           passwordHash: await bcrypt.hash(parsed.password, 10),
           departmentId,
+          partyId: parsed.role === "VENDOR" ? partyId : null,
           canApproveHsn: parseBool(parsed.canApproveHsn),
         },
       });
@@ -474,7 +501,22 @@ export async function updateMaster(
       const cleaned: Record<string, unknown> = { ...body };
       if (cleaned.password === "") delete cleaned.password;
       const parsed = parseBody(updateUserSchema, cleaned);
+      const existing = await prisma.user.findUnique({ where: { id }, select: { role: true, partyId: true } });
+      if (!existing) return bad("User not found", 404);
+      const nextRole = parsed.role ?? existing.role;
+      const nextPartyId = parsed.partyId !== undefined
+        ? parsed.partyId ? posInt(parsed.partyId) : null
+        : existing.partyId;
+      if (nextRole === "VENDOR") {
+        if (!nextPartyId) return bad("Select the supplier party for this vendor login", 422);
+        const party = await prisma.party.findFirst({ where: { id: nextPartyId, isActive: true, type: { in: ["SUPPLIER", "BOTH"] } }, select: { id: true } });
+        if (!party) return bad("Vendor login must link to an active SUPPLIER or BOTH party", 422);
+      } else if (nextPartyId) {
+        return bad("Remove the supplier party link before changing this user to an internal role", 422);
+      }
       const udata: Prisma.UserUncheckedUpdateInput = {};
+      udata.partyId = nextRole === "VENDOR" ? nextPartyId : null;
+      if (nextRole === "VENDOR") udata.departmentId = null;
       if (parsed.name !== undefined) udata.name = parsed.name;
       if (parsed.role !== undefined) {
         if (id === user.id && parsed.role !== "ADMIN") {
@@ -489,7 +531,7 @@ export async function updateMaster(
         }
         udata.isActive = nextActive;
       }
-      if (parsed.departmentId !== undefined) {
+      if (parsed.departmentId !== undefined && nextRole !== "VENDOR") {
         udata.departmentId = parsed.departmentId ? posInt(parsed.departmentId) : null;
       }
       if (parsed.canApproveHsn !== undefined) udata.canApproveHsn = parseBool(parsed.canApproveHsn);
