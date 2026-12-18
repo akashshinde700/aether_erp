@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDate } from "@/lib/format";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -75,11 +76,17 @@ export function AssignmentItem({
         {showFile && a.attachment && (
           <span className="ml-2 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500">{a.attachment.category}</span>
         )}
+        {showFile && a.attachment && !linkToJobcard && (
+          // The same drawing name can exist on several jobcards; give a one-click way to its project.
+          <Link href={`/jobcards/${a.attachment.refId}`} className="ml-2 text-[11px] font-medium text-indigo-600 hover:underline">
+            Open jobcard →
+          </Link>
+        )}
         {pages && <span className="ml-1 text-[11px] text-slate-400">pages {pages.join(", ")}</span>}
         <div className="mt-0.5 text-xs text-slate-500">
           {a.assignedBy?.name} → {a.assignedTo?.name}
           {a.department ? ` · ${a.department.name}` : ""}
-          {a.parentAssignmentId ? ` · delegated from #${a.parentAssignmentId}` : ""}
+          {a.parentAssignmentId ? " · delegated by department head" : ""}
         </div>
         {a.instructions && (
           <div className="mt-1 flex gap-1 text-[11px] italic text-slate-500">
@@ -96,7 +103,7 @@ export function AssignmentItem({
           <Badge status={a.status} />
         </div>
         <div className="flex items-center gap-1.5 whitespace-nowrap text-[10px] text-slate-400">
-          {a.dueDate ? <span>due {new Date(a.dueDate).toLocaleDateString()}</span> : ""}
+          {a.dueDate ? <span>due {fmtDate(a.dueDate)}</span> : ""}
           {overdue ? <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">overdue</span> : ""}
         </div>
         <div className="flex flex-wrap justify-end gap-1.5">

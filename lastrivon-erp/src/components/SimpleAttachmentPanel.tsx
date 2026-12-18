@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDate } from "@/lib/format";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Paperclip, Eye, Download, Trash2, FileText } from "lucide-react";
@@ -98,7 +99,7 @@ export function SimpleAttachmentPanel({
                     <FileText className="h-3.5 w-3.5 shrink-0 text-rose-500" />
                     {a.filename}
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-400">{fmtSize(a.size)} · {new Date(a.createdAt).toLocaleDateString()}</div>
+                  <div className="mt-0.5 text-[11px] text-slate-400">{fmtSize(a.size)} · {fmtDate(a.createdAt)}</div>
                 </div>
               </div>
               <div className="mt-2 flex flex-wrap gap-1.5">

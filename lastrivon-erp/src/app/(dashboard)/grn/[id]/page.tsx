@@ -6,6 +6,7 @@ import { DetailGrid, LineTable } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
 import { fmtQty, fmtDate, fmtMoney } from "@/lib/format";
 import { requirePageAccess } from "@/lib/scoping";
+import { DocLink } from "@/components/DocLink";
 import { can } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export default async function GrnDetail({ params }: { params: Promise<{ id: stri
         <DetailGrid items={[
           { label: "Status", value: <Badge status={g.status} /> },
           { label: "Date", value: fmtDate(g.date) },
-          { label: "Against PO", value: g.po?.number ?? "-" },
+          { label: "Against PO", value: <DocLink base="/purchase-orders" doc={g.po} /> },
           { label: "Vehicle", value: g.vehicleNo ?? "-" },
           { label: "GSTIN", value: g.party.gstin ?? "-" },
           { label: "Notes", value: g.notes ?? "-" },

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
 import { DetailGrid, LineTable, TotalsBox } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
+import { DocLink, DocLinks } from "@/components/DocLink";
 import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export default async function SalesOrderDetail({ params }: { params: Promise<{ i
   if (!recordId) notFound();
   const o = await prisma.salesOrder.findUnique({
     where: { id: recordId },
-    include: { party: true, lines: true, quotation: true, invoices: true, dispatches: true },
+    include: { party: true, lines: { include: { item: true } }, quotation: true, invoices: true, dispatches: true },
   });
   if (!o) notFound();
 
@@ -33,18 +34,18 @@ export default async function SalesOrderDetail({ params }: { params: Promise<{ i
         <DetailGrid items={[
           { label: "Status", value: <Badge status={o.status} /> },
           { label: "Date", value: fmtDate(o.date) },
-          { label: "From quotation", value: o.quotation?.number ?? "-" },
+          { label: "From quotation", value: <DocLink base="/quotations" doc={o.quotation} /> },
           { label: "GSTIN", value: o.party.gstin ?? "-" },
           { label: "State", value: o.party.stateCode ? String(o.party.stateCode).padStart(2, "0") : "-" },
-          { label: "Invoices", value: o.invoices.length ? o.invoices.map((i) => i.number).join(", ") : "-" },
-          { label: "Dispatches", value: o.dispatches.length ? o.dispatches.map((d) => d.number).join(", ") : "-" },
+          { label: "Invoices", value: <DocLinks base="/invoices" docs={o.invoices} /> },
+          { label: "Dispatches", value: <DocLinks base="/dispatch" docs={o.dispatches} /> },
         ]} />
         <div className="mt-5">
           <LineTable
             columns={[{ label: "Item" }, { label: "Description" }, { label: "Qty", w: "10%" }, { label: "Dispatched", w: "12%" }, { label: "Rate", w: "12%" }, { label: "Amount", w: "14%" }]}
             rows={o.lines.map((l) => ({
               key: l.id,
-              cells: [l.itemId ? `#${l.itemId}` : "-", l.description, fmtQty(Number(l.qty)), fmtQty(Number(l.qtyDispatched)), fmtMoney(Number(l.rate)), fmtMoney(Number(l.amount))],
+              cells: [l.itemId ? (l.item?.code ?? `#${l.itemId}`) : "-", l.description, fmtQty(Number(l.qty)), fmtQty(Number(l.qtyDispatched)), fmtMoney(Number(l.rate)), fmtMoney(Number(l.amount))],
             }))}
           />
           <TotalsBox subtotal={Number(o.subtotal)} cgst={Number(o.cgst)} sgst={Number(o.sgst)} igst={Number(o.igst)} total={Number(o.total)} />

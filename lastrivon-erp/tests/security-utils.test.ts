@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { NextRequest } from "next/server";
 import { HttpError, checkSameOrigin, errorResponse, posInt } from "../src/lib/api";
+import { isHttpsRequest, sameSiteRedirect } from "../src/lib/http-security";
 import {
   assertAllowed,
   attachmentCsp,
@@ -73,6 +75,17 @@ describe("RateLimiter", () => {
     assert.equal(rl.check("ip1", 1200).allowed, false);
     rl.reset("ip1");
     assert.equal(rl.check("ip1", 1250).allowed, true);
+  });
+
+  it("lets many successful logins share one IP while still capping failures", () => {
+    const rl = new RateLimiter({ max: 3, windowMs: 60_000 });
+    for (let i = 0; i < 25; i++) {
+      assert.equal(rl.check("factory-nat", i).allowed, true, `login ${i + 1} should pass`);
+      rl.refund("factory-nat"); // successful sign-in
+    }
+    for (let i = 0; i < 3; i++) assert.equal(rl.check("factory-nat", 100 + i).allowed, true);
+    assert.equal(rl.check("factory-nat", 200).allowed, false); // 4th failure blocked
+    rl.refund("unknown-key"); // no-op
   });
 });
 
@@ -254,5 +267,49 @@ describe("zod validation, checklist, errorResponse & cn", () => {
       if (prev === undefined) delete process.env.APP_ORIGIN;
       else process.env.APP_ORIGIN = prev;
     }
+  });
+});
+
+describe("https-aware cookies, CSP upgrade and proxy redirects", () => {
+  const withOrigin = (v: string | undefined, fn: () => void) => {
+    const prev = process.env.APP_ORIGIN;
+    if (v === undefined) delete process.env.APP_ORIGIN;
+    else process.env.APP_ORIGIN = v;
+    try {
+      fn();
+    } finally {
+      if (prev === undefined) delete process.env.APP_ORIGIN;
+      else process.env.APP_ORIGIN = prev;
+    }
+  };
+
+  it("treats plain-HTTP LAN requests as insecure and HTTPS / proxied HTTPS as secure", () => {
+    withOrigin(undefined, () => {
+      assert.equal(isHttpsRequest(new NextRequest("http://192.168.1.10:3000/home")), false);
+      assert.equal(isHttpsRequest(new NextRequest("https://erp.example.com/home")), true);
+      const proxied = new NextRequest("http://10.0.0.5:3000/home", { headers: { "x-forwarded-proto": "https" } });
+      assert.equal(isHttpsRequest(proxied), true);
+    });
+    withOrigin("https://erp.example.com", () => {
+      assert.equal(isHttpsRequest(new NextRequest("http://10.0.0.5:3000/home")), true);
+    });
+  });
+
+  it("builds proxy redirects without throwing on relative paths and blocks open redirects", () => {
+    withOrigin(undefined, () => {
+      const r = sameSiteRedirect("/home", 307);
+      assert.equal(r.status, 307);
+      assert.equal(r.headers.get("location"), "/home");
+      assert.equal(sameSiteRedirect("//evil.example/x", 307).headers.get("location"), "/login");
+      assert.equal(sameSiteRedirect("https://evil.example/x", 303).headers.get("location"), "/login");
+      // the response must still accept cookies (used to clear the session)
+      r.cookies.set("lastrivon_session", "", { maxAge: 0 });
+      // proxy responses must be absolute (Next.js parses them) and keep the path same-site
+      assert.equal(sameSiteRedirect("/home", 307, "http://10.0.0.5:3000").headers.get("location"), "http://10.0.0.5:3000/home");
+      assert.equal(sameSiteRedirect("//evil.example", 307, "http://10.0.0.5:3000").headers.get("location"), "http://10.0.0.5:3000/login");
+    });
+    withOrigin("https://erp.example.com", () => {
+      assert.equal(sameSiteRedirect("/login", 303).headers.get("location"), "https://erp.example.com/login");
+    });
   });
 });

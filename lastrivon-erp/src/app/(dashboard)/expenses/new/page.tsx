@@ -1,3 +1,4 @@
+import { todayISO } from "@/lib/format";
 import { prisma } from "@/lib/db";
 import { EntityForm } from "@/components/EntityForm";
 import { requirePageAccess } from "@/lib/scoping";
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function NewExpensePage() {
   await requirePageAccess("expenses", "write");
   const parties = await prisma.party.findMany({ orderBy: { name: "asc" } });
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   return (
     <EntityForm
       title="New Expense"

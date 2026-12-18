@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/format";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader } from "@/components/ui";
@@ -47,7 +48,7 @@ export default async function BackOrdersPage() {
 function BackOrderActionsMap({ rows }: { rows: BackOrderRow[] }) {
   const view = rows.map((r) => ({
     ...r,
-    createdAt: new Date(r.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }),
+    createdAt: fmtDate(r.createdAt),
     actions: r.actions,
   }));
   return (

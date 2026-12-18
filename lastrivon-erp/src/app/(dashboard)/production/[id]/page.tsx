@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
 import { DetailGrid, LineTable } from "@/components/DocDetail";
 import { MiniForm } from "@/components/MiniForm";
+import { DocLink } from "@/components/DocLink";
 import { fmtDate, fmtQty } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -37,8 +38,8 @@ export default async function ProductionDetail({ params }: { params: Promise<{ i
           { label: "Status", value: <Badge status={b.status} /> },
           { label: "Date", value: fmtDate(b.date) },
           { label: "Producing", value: b.item.name },
-          { label: "BOM", value: b.bom?.code ?? "-" },
-          { label: "Jobcard", value: b.jobcard?.number ?? "-" },
+          { label: "BOM", value: <DocLink base="/boms" doc={b.bom} /> },
+          { label: "Jobcard", value: <DocLink base="/jobcards" doc={b.jobcard} /> },
           { label: "Machine", value: b.machineName ?? "-" },
           { label: "Qty planned", value: fmtQty(Number(b.qtyPlanned)) },
           { label: "Qty produced", value: <span className="font-bold text-indigo-700">{fmtQty(Number(b.qtyProduced))}</span> },

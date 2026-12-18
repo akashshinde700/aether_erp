@@ -1,4 +1,5 @@
 "use client";
+import { todayISO } from "@/lib/format";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -15,7 +16,7 @@ export function VendorBillForm({ suppliers, grns }: {
   const router = useRouter();
   const [partyId, setPartyId] = useState("");
   const [grnId, setGrnId] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(todayISO());
   const [dueDate, setDueDate] = useState("");
   const [notes, setNotes] = useState("");
   const [lines, setLines] = useState<Line[]>([{ ...empty }]);

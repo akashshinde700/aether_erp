@@ -1,4 +1,5 @@
 "use client";
+import { todayISO } from "@/lib/format";
 
 import { isValidElement, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Search, Download, Filter } from "lucide-react";
@@ -13,7 +14,7 @@ import { csvCell } from "../lib/csv";
 export type Col = {
   key: string;
   label: string;
-  type?: "text" | "strong" | "docnum" | "money" | "qty" | "num" | "date" | "status" | "state" | "badge";
+  type?: "text" | "strong" | "docnum" | "money" | "qty" | "num" | "pct" | "date" | "status" | "state" | "badge";
 };
 
 export type TableFilter = { key: string; label: string; options: { value: string; label: string }[] };
@@ -25,6 +26,7 @@ function cell(v: unknown, t?: Col["type"]) {
     case "money": return <span className="tabular-nums">{fmtMoney(v as number | string | null | undefined)}</span>;
     case "qty": return <span className="tabular-nums">{fmtQty(v as number | string | null | undefined)}</span>;
     case "num": return <span className="tabular-nums">{Number(v ?? 0).toLocaleString("en-IN")}</span>;
+    case "pct": return <span className="tabular-nums">{Number(v ?? 0).toLocaleString("en-IN")}%</span>;
     case "date": return fmtDate(v as Date | string | null | undefined);
     case "state": return v != null ? String(v).padStart(2, "0") : "-";
     case "status": return <Badge status={String(v ?? "")} />;
@@ -33,7 +35,7 @@ function cell(v: unknown, t?: Col["type"]) {
   }
 }
 
-const RIGHT: Col["type"][] = ["money", "qty", "num"];
+const RIGHT: Col["type"][] = ["money", "qty", "num", "pct"];
 
 export function DataTable<T extends Record<string, unknown>>({
   rows, columns, searchKeys, pageSize = 12, rowHrefPattern, idKey = "id", emptyText, exportName, filters,
@@ -73,7 +75,7 @@ export function DataTable<T extends Record<string, unknown>>({
     const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `${exportName || "lastrivon-export"}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${exportName || "lastrivon-export"}-${todayISO()}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   }

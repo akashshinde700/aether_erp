@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDate } from "@/lib/format";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "./ui";
@@ -124,7 +125,7 @@ export function AttachmentPanel({
                           <FileText className="h-3.5 w-3.5 shrink-0 text-rose-500" />
                           {a.filename}
                         </div>
-                        <div className="mt-0.5 text-[11px] text-slate-400">{fmtSize(a.size)} · {new Date(a.createdAt).toLocaleDateString()}</div>
+                        <div className="mt-0.5 text-[11px] text-slate-400">{fmtSize(a.size)} · {fmtDate(a.createdAt)}</div>
                       </div>
                     </div>
                     {a.assignments.length > 0 && (
@@ -258,8 +259,8 @@ function AssignDialog({ att, users, viewer, onClose, onDone }: {
         {error && <p className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700 ring-1 ring-rose-200">{error}</p>}
         <div className="mt-4 space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Assign to</label>
-            <select className="w-full rounded-md border-0 ring-1 ring-slate-200 px-3 py-2 text-sm" value={assignedToId}
+            <label htmlFor="assign-to" className="mb-1 block text-xs font-medium text-slate-600">Assign to</label>
+            <select id="assign-to" className="w-full rounded-md border-0 ring-1 ring-slate-200 px-3 py-2 text-sm" value={assignedToId}
               onChange={(e) => setAssignedToId(e.target.value)}>
               <option value="">Select user…</option>
               {candidates.map((u) => (
@@ -270,13 +271,13 @@ function AssignDialog({ att, users, viewer, onClose, onDone }: {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">Due date</label>
-              <input type="date" className="w-full rounded-md border-0 ring-1 ring-slate-200 px-3 py-2 text-sm" value={dueDate}
+              <label htmlFor="assign-due" className="mb-1 block text-xs font-medium text-slate-600">Due date</label>
+              <input id="assign-due" type="date" className="w-full rounded-md border-0 ring-1 ring-slate-200 px-3 py-2 text-sm" value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)} />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">Priority</label>
-              <select className="w-full rounded-md border-0 ring-1 ring-slate-200 px-3 py-2 text-sm" value={priority}
+              <label htmlFor="assign-priority" className="mb-1 block text-xs font-medium text-slate-600">Priority</label>
+              <select id="assign-priority" className="w-full rounded-md border-0 ring-1 ring-slate-200 px-3 py-2 text-sm" value={priority}
                 onChange={(e) => setPriority(e.target.value)}>
                 {["LOW", "MEDIUM", "HIGH", "URGENT"].map((p) => <option key={p} value={p}>{p}</option>)}
               </select>
@@ -284,8 +285,8 @@ function AssignDialog({ att, users, viewer, onClose, onDone }: {
           </div>
           {viewer.role === "DEPARTMENT_HEAD" && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-600">Delegate from incoming assignment</label>
-              <select className="w-full rounded-md border-0 ring-1 ring-slate-200 px-3 py-2 text-sm" value={parentAssignmentId}
+              <label htmlFor="assign-parent" className="mb-1 block text-xs font-medium text-slate-600">Delegate from incoming assignment</label>
+              <select id="assign-parent" className="w-full rounded-md border-0 ring-1 ring-slate-200 px-3 py-2 text-sm" value={parentAssignmentId}
                 onChange={(e) => {
                 const source = incoming.find((a) => String(a.id) === e.target.value);
                 setParentAssignmentId(e.target.value);
@@ -295,7 +296,7 @@ function AssignDialog({ att, users, viewer, onClose, onDone }: {
                 <option value="">Select source assignment…</option>
                 {incoming.map((a) => {
                   const scope = a.pageNumbers ? `pages ${JSON.parse(a.pageNumbers).join(", ")}` : "whole PDF";
-                  return <option key={a.id} value={a.id}>#{a.id} · {scope} · {a.status.replace("_", " ")}</option>;
+                  return <option key={a.id} value={a.id}>{scope} · from {a.assignedBy?.name ?? "—"} · {a.status.replaceAll("_", " ").toLowerCase()}</option>;
                 })}
               </select>
               <p className="mt-1 text-[11px] text-slate-400">You can only delegate pages included in the selected assignment from the Project Engineer.</p>
@@ -304,20 +305,20 @@ function AssignDialog({ att, users, viewer, onClose, onDone }: {
           <div className="rounded-md bg-slate-50 p-3 ring-1 ring-slate-200">
             <div className="text-xs font-medium text-slate-700">What part of the PDF?</div>
             <label className="mt-2 flex items-center gap-2 text-xs text-slate-700">
-              <input type="radio" checked={wholeDocument} disabled={!canDelegateWholeDocument} onChange={() => setWholeDocument(true)} /> Assign the whole PDF
+              <input type="radio" name="assign-scope" checked={wholeDocument} disabled={!canDelegateWholeDocument} onChange={() => setWholeDocument(true)} /> Assign the whole PDF
             </label>
             <label className="mt-2 flex items-center gap-2 text-xs text-slate-700">
-              <input type="radio" checked={!wholeDocument} onChange={() => setWholeDocument(false)} /> Assign selected pages only
+              <input type="radio" name="assign-scope" checked={!wholeDocument} onChange={() => setWholeDocument(false)} /> Assign selected pages only
             </label>
             {!wholeDocument && <>
-              <input type="text" placeholder="e.g. 1, 3-5, 8" className="mt-2 w-full rounded-md border-0 bg-white ring-1 ring-slate-200 px-3 py-2 text-sm"
+              <input type="text" aria-label="Pages to assign" placeholder="e.g. 1, 3-5, 8" className="mt-2 w-full rounded-md border-0 bg-white ring-1 ring-slate-200 px-3 py-2 text-sm"
                 value={pages} onChange={(e) => setPages(e.target.value)} />
               <p className="mt-1 text-[11px] text-slate-500">Use comma-separated pages and ranges. Page numbers start at 1; e.g. 2-4, 7.</p>
             </>}
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600">Instructions</label>
-            <textarea rows={2} className="w-full rounded-md border-0 ring-1 ring-slate-200 px-3 py-2 text-sm" value={instructions}
+            <label htmlFor="assign-notes" className="mb-1 block text-xs font-medium text-slate-600">Instructions</label>
+            <textarea id="assign-notes" rows={2} className="w-full rounded-md border-0 ring-1 ring-slate-200 px-3 py-2 text-sm" value={instructions}
               onChange={(e) => setInstructions(e.target.value)} />
           </div>
         </div>

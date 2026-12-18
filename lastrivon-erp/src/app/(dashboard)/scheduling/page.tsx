@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { PageHeader, Badge } from "@/components/ui";
-import { fmtDate, fmtQty } from "@/lib/format";
+import { fmtDate, fmtQty, todayISO } from "@/lib/format";
 import { jobcardWhereForUser, requirePageAccess } from "@/lib/scoping";
 import { can } from "@/lib/permissions";
 import Link from "next/link";
@@ -33,13 +33,14 @@ export default async function SchedulingPage() {
   ]);
 
   // 14-day board from today
-  const today = new Date(); today.setHours(0, 0, 0, 0);
+  // Stored dates are UTC midnight of the calendar day, so "today" must be too (IST calendar day).
+  const today = new Date(`${todayISO()}T00:00:00.000Z`);
   const days = Array.from({ length: 14 }, (_, i) => {
-    const d = new Date(today); d.setDate(today.getDate() + i);
+    const d = new Date(today); d.setUTCDate(today.getUTCDate() + i);
     return d;
   });
   const dayKey = (d: Date) => d.toISOString().slice(0, 10);
-  const startOf = (d: Date | null) => (d ? Math.max(0, Math.ceil((new Date(d).setHours(0, 0, 0, 0) - today.getTime()) / 86400000)) : null);
+  const startOf = (d: Date | null) => (d ? Math.max(0, Math.ceil((new Date(d).setUTCHours(0, 0, 0, 0) - today.getTime()) / 86400000)) : null);
 
   const withDates = jobcards.filter((j) => j.startDate);
   const scheduled = withDates.filter((j) => {
@@ -84,8 +85,8 @@ export default async function SchedulingPage() {
           <div className="mb-2 grid grid-cols-14 gap-1">
             {days.map((d, i) => (
               <div key={i} className={`rounded px-1 py-1 text-center text-[10px] ${i === 0 ? "bg-indigo-50 font-bold text-indigo-700" : "text-slate-400"}`}>
-                {d.toLocaleDateString("en-IN", { weekday: "short" })}
-                <div className={i === 0 ? "text-indigo-600" : "text-slate-500"}>{d.getDate()}/{d.getMonth() + 1}</div>
+                {d.toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" })}
+                <div className={i === 0 ? "text-indigo-600" : "text-slate-500"}>{d.getUTCDate()}/{d.getUTCMonth() + 1}</div>
               </div>
             ))}
           </div>

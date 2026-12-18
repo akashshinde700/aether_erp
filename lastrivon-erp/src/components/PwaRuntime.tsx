@@ -48,6 +48,29 @@ const subscribeHydration = () => () => {};
 const getHydratedSnapshot = () => true;
 const getServerHydratedSnapshot = () => false;
 
+const INSTALL_DISMISSED_KEY = "lastrivon:install-dismissed";
+const installDismissedListeners = new Set<() => void>();
+function subscribeInstallDismissed(callback: () => void) {
+  installDismissedListeners.add(callback);
+  return () => installDismissedListeners.delete(callback);
+}
+function getInstallDismissedSnapshot() {
+  try {
+    return localStorage.getItem(INSTALL_DISMISSED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+const getInstallDismissedServerSnapshot = () => false;
+function dismissInstall() {
+  try {
+    localStorage.setItem(INSTALL_DISMISSED_KEY, "1");
+  } catch {
+    /* storage blocked: hide for this page view only */
+  }
+  installDismissedListeners.forEach((l) => l());
+}
+
 export function PwaRuntime() {
   const online = useSyncExternalStore(subscribeOnline, getOnlineSnapshot, getOnlineServerSnapshot);
   const installed = useSyncExternalStore(subscribeInstalled, getInstalledSnapshot, getInstalledServerSnapshot);
@@ -57,6 +80,8 @@ export function PwaRuntime() {
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const [updateReady, setUpdateReady] = useState(false);
   const [hasUnsavedWork, setHasUnsavedWork] = useState(false);
+  // The floating install button sits over page content; let users hide it for good.
+  const installDismissed = useSyncExternalStore(subscribeInstallDismissed, getInstallDismissedSnapshot, getInstallDismissedServerSnapshot);
   const deferredPrompt = useRef<InstallPromptEvent | null>(null);
   const updateWorker = useRef<ServiceWorker | null>(null);
   const reloadForUpdate = useRef(false);
@@ -150,7 +175,7 @@ export function PwaRuntime() {
     setUpdateReady(false);
   }
 
-  const showInstall = hydrated && !installed;
+  const showInstall = hydrated && !installed && !installDismissed;
 
   return (
     <>
@@ -160,11 +185,7 @@ export function PwaRuntime() {
             <WifiOff className="mt-0.5 h-4 w-4 shrink-0" />
             <span><strong>Offline.</strong> Read-only shell only; ERP records and transactions require a connection.</span>
           </div>
-        ) : (
-          <div role="status" className="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-3 py-1.5 text-[11px] font-medium text-emerald-800 shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" /> Online
-          </div>
-        )}
+        ) : null /* online needs no badge: a permanent pill covered table cells and buttons */}
         {updateReady && (
           <div role="status" className="flex items-center gap-2 rounded-xl border border-indigo-100 bg-white p-2.5 text-xs shadow-lg">
             <span className="text-slate-700">A new app version is ready.</span>
@@ -174,6 +195,11 @@ export function PwaRuntime() {
         {showInstall && (
           <button onClick={install} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-indigo-700 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-950/20 hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" aria-label="Install Lastrivon ERP">
             <Download className="h-4 w-4" /> {canPrompt ? "Install app" : "Install help"}
+          </button>
+        )}
+        {showInstall && (
+          <button onClick={dismissInstall} className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-medium text-slate-500 shadow-sm ring-1 ring-slate-200 hover:text-slate-800" aria-label="Hide the install button">
+            Hide
           </button>
         )}
       </div>

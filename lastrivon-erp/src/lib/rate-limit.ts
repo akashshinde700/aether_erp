@@ -44,6 +44,12 @@ export class RateLimiter {
     this.buckets.delete(key);
   }
 
+  /** Give back one attempt (e.g. a successful login should not use up a shared office IP's budget). */
+  refund(key: string): void {
+    const b = this.buckets.get(key);
+    if (b && b.count > 0) b.count -= 1;
+  }
+
   private prune(now: number): void {
     if (this.buckets.size < this.maxKeys) return;
     for (const [k, b] of this.buckets) {

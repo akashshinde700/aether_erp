@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/format";
 import { prisma } from "@/lib/db";
 import { PageHeader, Card } from "@/components/ui";
 import { DataTable } from "@/components/DataTable";
@@ -47,7 +48,7 @@ export default async function ProjectsPage() {
     cards: g.cards,
     progress: g.qtyOrdered > 0 ? Math.round((g.qtyProduced / g.qtyOrdered) * 100) : 0,
     done: `${g.completed}/${g.cards}`,
-    started: g.firstDate ? g.firstDate.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "-",
+    started: g.firstDate ? fmtDate(g.firstDate) : "-",
     qtyOrdered: g.qtyOrdered, qtyProduced: g.qtyProduced,
   }));
 
@@ -64,7 +65,7 @@ export default async function ProjectsPage() {
             { key: "customer", label: "Customer", type: "strong" },
             { key: "cards", label: "Jobcards", type: "num" },
             { key: "done", label: "Completed" },
-            { key: "progress", label: "Qty progress", type: "num" },
+            { key: "progress", label: "Progress", type: "pct" },
             { key: "qtyOrdered", label: "Qty ordered", type: "qty" },
             { key: "qtyProduced", label: "Qty produced", type: "qty" },
             { key: "started", label: "First jobcard" },

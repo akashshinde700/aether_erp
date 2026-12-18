@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { todayISO } from "@/lib/format";
 import { useRouter } from "next/navigation";
 import { Button, Input, Select, Textarea, Field, PageHeader } from "./ui";
 
@@ -29,7 +30,9 @@ export function EntityForm({
   const [values, setValues] = useState<Record<string, string | number>>(() => {
     const v: Record<string, string | number> = {};
     for (const f of fields) {
-      v[f.key] = initial?.[f.key] ?? f.defaultValue ?? (f.type === "select" ? (f.required ? f.opts?.[0]?.value ?? "" : f.opts?.[0]?.value ?? "") : "");
+      // A required date with no value defaults to today (IST), matching DocForm.
+      const dateDefault = f.type === "date" && f.required ? todayISO() : undefined;
+      v[f.key] = initial?.[f.key] ?? f.defaultValue ?? dateDefault ?? (f.type === "select" ? (f.required ? f.opts?.[0]?.value ?? "" : f.opts?.[0]?.value ?? "") : "");
     }
     return v;
   });

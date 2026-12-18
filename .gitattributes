@@ -1,0 +1,13 @@
+# Keep binary files byte-for-byte on every OS (no CRLF conversion).
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.db binary
+*.docx binary
+*.xlsx binary
+*.webp binary
+*.woff2 binary
+# Shell scripts must keep LF to run on Linux.
+*.sh text eol=lf

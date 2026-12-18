@@ -9,6 +9,7 @@ import { SimpleAttachmentPanel } from "@/components/SimpleAttachmentPanel";
 import { EInvoiceButton } from "./EInvoiceButton";
 import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 import { requirePageAccess } from "@/lib/scoping";
+import { DocLink } from "@/components/DocLink";
 import { can } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
   if (!recordId) notFound();
   const inv = await prisma.salesInvoice.findUnique({
     where: { id: recordId },
-    include: { party: true, lines: true, payments: { orderBy: { date: "asc" } }, salesOrder: true },
+    include: { party: true, lines: { include: { item: true } }, payments: { orderBy: { date: "asc" } }, salesOrder: true },
   });
   if (!inv) notFound();
   const attachments = await prisma.attachment.findMany({
@@ -66,7 +67,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
             { label: "Status", value: <Badge status={inv.status} /> },
             { label: "Invoice date", value: fmtDate(inv.date) },
             { label: "Due date", value: fmtDate(inv.dueDate) },
-            { label: "From SO", value: inv.salesOrder?.number ?? "-" },
+            { label: "From SO", value: <DocLink base="/sales-orders" doc={inv.salesOrder} /> },
             { label: "GSTIN", value: inv.party.gstin ?? "-" },
             { label: "State", value: inv.party.stateCode ? String(inv.party.stateCode).padStart(2, "0") : "-" },
             { label: "Amount paid", value: fmtMoney(Number(inv.amountPaid)) },
@@ -77,7 +78,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
               columns={[{ label: "Item" }, { label: "Description" }, { label: "Qty" }, { label: "Rate" }, { label: "GST %" }, { label: "Amount" }]}
               rows={inv.lines.map((l) => ({
                 key: l.id,
-                cells: [l.itemId ? `#${l.itemId}` : "-", l.description, fmtQty(Number(l.qty)), fmtMoney(Number(l.rate)), String(l.gstRate), fmtMoney(Number(l.amount))],
+                cells: [l.itemId ? (l.item?.code ?? `#${l.itemId}`) : "-", l.description, fmtQty(Number(l.qty)), fmtMoney(Number(l.rate)), String(l.gstRate), fmtMoney(Number(l.amount))],
               }))}
             />
             <TotalsBox subtotal={Number(inv.subtotal)} cgst={Number(inv.cgst)} sgst={Number(inv.sgst)} igst={Number(inv.igst)} total={Number(inv.total)} />

@@ -17,7 +17,42 @@ export function fmtDate(d: Date | string | null | undefined): string {
   if (!d) return "-";
   const dt = typeof d === "string" ? new Date(d) : d;
   if (isNaN(dt.getTime())) return "-";
-  return dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  return dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", timeZone: APP_TIME_ZONE });
+}
+
+/**
+ * Fixed business timezone. Server (often UTC) and browser must format identically,
+ * otherwise client components fail hydration (React error #418) and dates near
+ * midnight show the wrong day.
+ */
+export const APP_TIME_ZONE = "Asia/Kolkata";
+
+/** Today's calendar date in the business timezone, as YYYY-MM-DD (form defaults, "today" filters). */
+export function todayISO(now: Date = new Date()): string {
+  return now.toLocaleDateString("en-CA", { timeZone: APP_TIME_ZONE });
+}
+
+/**
+ * Today's business date as stored for date-only documents: UTC midnight of the IST calendar day.
+ * Stock movements must use this (not `new Date()`): a mid-day timestamp sorts after every document
+ * dated today, so its stock looked "backdated" and was invisible to same-day dispatches and issues.
+ */
+export function businessDay(now: Date = new Date()): Date {
+  return new Date(`${todayISO(now)}T00:00:00.000Z`);
+}
+
+export function fmtDateTime(d: Date | string | null | undefined): string {
+  if (!d) return "-";
+  const dt = typeof d === "string" ? new Date(d) : d;
+  if (isNaN(dt.getTime())) return "-";
+  return dt.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: APP_TIME_ZONE,
+  });
 }
 
 export function fmtDateInput(d: Date | string | null | undefined): string {

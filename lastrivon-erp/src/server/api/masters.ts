@@ -344,12 +344,19 @@ export async function createMaster(
       const name = optionalStr(body.name);
       if (!name) return bad("Department name is required");
       const code = optionalStr(body.code) || `DEP-${Date.now().toString().slice(-5)}`;
+      const headUserId = posInt(body.headUserId);
+      if (headUserId) {
+        const head = await prisma.user.findUnique({ where: { id: headUserId }, select: { isActive: true, role: true } });
+        if (!head?.isActive || !["DEPARTMENT_HEAD", "MANAGER", "ADMIN"].includes(head.role)) {
+          return bad("Department head must be an active Department Head, Manager or Admin", 422);
+        }
+      }
       const row = await prisma.department.create({
         data: {
           code,
           name,
           description: optionalStr(body.description),
-          headUserId: posInt(body.headUserId),
+          headUserId,
         },
       });
       await audit(user.email, "CREATE", "Department", row.id);
