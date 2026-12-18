@@ -24,6 +24,7 @@ import {
 } from "@/lib/attachments";
 import { attachmentCategorySchema } from "@/lib/validation";
 import { PUBLIC_ATTACHMENT_SELECT, ASSIGNMENT_INCLUDE } from "./assignments";
+import { extractAssignedPages, mergeAssignedPages, parseAssignedPages } from "@/lib/pdfPageAccess";
 
 async function checkAttachmentRefAccess(
   user: SessionUser,
@@ -35,9 +36,13 @@ async function checkAttachmentRefAccess(
   lockedJobcard?: "COMPLETED" | "CANCELLED";
   restrictOperatorAttachments?: boolean;
   jobcardAssignedOperatorId?: number | null;
+  jobcardProjectEngineerId?: number | null;
 }> {
   if (!ALLOWED_REF_TYPES.has(refType)) return { denied: bad("Invalid refType") };
   if (refType === "JOBCARD") {
+    if (!can(user.role, "jobcards", mode)) {
+      return { denied: bad(`Your role (${user.role}) cannot access jobcard attachments`, 403) };
+    }
     const jc = await prisma.jobcard.findUnique({ where: { id: refId } });
     if (!jc) return { denied: bad("Jobcard not found", 404) };
     const denied = await jobcardAccessError(user, jc);
@@ -50,6 +55,7 @@ async function checkAttachmentRefAccess(
       lockedJobcard: jc.status === "COMPLETED" || jc.status === "CANCELLED" ? jc.status : undefined,
       restrictOperatorAttachments: user.role === "OPERATOR" && jc.assignedOperatorId !== user.id,
       jobcardAssignedOperatorId: jc.assignedOperatorId,
+      jobcardProjectEngineerId: jc.projectEngineerId,
     };
   }
   if (refType === "VENDOR_BILL") {
@@ -77,6 +83,36 @@ async function checkAttachmentRefAccess(
     return { denied: null };
   }
   return { denied: bad("Invalid refType") };
+}
+
+async function pagesAllowedForDownload(
+  user: SessionUser,
+  attachmentId: number,
+  access: { jobcardAssignedOperatorId?: number | null; jobcardProjectEngineerId?: number | null },
+): Promise<number[] | null> {
+  if (["ADMIN", "MANAGER", "STAFF"].includes(user.role)) return null;
+  if (user.role === "PROJECT_ENGINEER" &&
+      (access.jobcardProjectEngineerId === user.id || access.jobcardAssignedOperatorId === user.id)) return null;
+  if (user.role === "OPERATOR" && access.jobcardAssignedOperatorId === user.id) return null;
+
+  let grantWhere: Prisma.AssignmentWhereInput;
+  if (user.role === "DEPARTMENT_HEAD") {
+    const deptId = user.departmentId ??
+      (await prisma.user.findUnique({ where: { id: user.id }, select: { departmentId: true } }))?.departmentId;
+    if (!deptId) throw new HttpError("Your account is not assigned to a department", 403);
+    grantWhere = { departmentId: deptId };
+  } else if (user.role === "OPERATOR" || user.role === "PROJECT_ENGINEER") {
+    grantWhere = { assignedToId: user.id };
+  } else {
+    throw new HttpError("Your role cannot download this jobcard attachment", 403);
+  }
+
+  const grants = await prisma.assignment.findMany({
+    where: { ...grantWhere, attachmentId, status: { not: "CANCELLED" } },
+    select: { pageNumbers: true },
+  });
+  if (!grants.length) throw new HttpError("No active assignment permits this download", 403);
+  return mergeAssignedPages(grants.map((grant) => parseAssignedPages(grant.pageNumbers)));
 }
 
 function lockedJobcardMessage(status: "COMPLETED" | "CANCELLED", verb: "uploading" | "deleting"): string {
@@ -180,11 +216,17 @@ export async function listAttachments(user: SessionUser, refType: string, refId:
   if (refType === "JOBCARD" && user.role === "DEPARTMENT_HEAD") {
     const member = await prisma.user.findUnique({ where: { id: user.id }, select: { departmentId: true } });
     const deptId = member?.departmentId ?? -1;
-    where = { ...where, assignments: { some: { departmentId: deptId } } };
-    assignmentWhere = { departmentId: deptId };
+    where = { ...where, assignments: { some: { departmentId: deptId, status: { not: "CANCELLED" } } } };
+    assignmentWhere = { departmentId: deptId, status: { not: "CANCELLED" } };
+  } else if (refType === "JOBCARD" && user.role === "PROJECT_ENGINEER"
+    && access.jobcardProjectEngineerId !== user.id && access.jobcardAssignedOperatorId !== user.id) {
+    // A project-level grant must not expose metadata for every other drawing on
+    // the same Jobcard. Download applies the same attachment/page grant below.
+    where = { ...where, assignments: { some: { assignedToId: user.id, status: { not: "CANCELLED" } } } };
+    assignmentWhere = { assignedToId: user.id, status: { not: "CANCELLED" } };
   } else if (refType === "JOBCARD" && access.restrictOperatorAttachments) {
-    where = { ...where, assignments: { some: { assignedToId: user.id } } };
-    assignmentWhere = { assignedToId: user.id };
+    where = { ...where, assignments: { some: { assignedToId: user.id, status: { not: "CANCELLED" } } } };
+    assignmentWhere = { assignedToId: user.id, status: { not: "CANCELLED" } };
   }
 
   const items = await prisma.attachment.findMany({
@@ -217,22 +259,34 @@ export async function downloadAttachment(user: SessionUser, id: number, req: Nex
     if (operatorDenied) return operatorDenied;
   }
 
-  let bytes: Buffer;
+  let bytes: Uint8Array;
   try {
     bytes = await readStored(a.storedName);
   } catch {
     return bad("File missing on disk", 404);
   }
 
-  const isDownload = Boolean(req.nextUrl.searchParams.get("dl"));
   const mimeType = MIME_BY_EXT[extOf(a.storedName)] || "application/octet-stream";
+  let downloadName = safeDownloadName(a.filename);
+  if (a.refType === "JOBCARD") {
+    const pages = await pagesAllowedForDownload(user, id, access);
+    const filtered = await extractAssignedPages(bytes, mimeType, pages);
+    bytes = filtered.bytes;
+    if (filtered.suffix) {
+      const extension = extOf(downloadName);
+      downloadName = `${downloadName.slice(0, downloadName.length - extension.length)}${filtered.suffix}${extension}`;
+    }
+  }
+
+  const isDownload = Boolean(req.nextUrl.searchParams.get("dl"));
   const disposition = isDownload ? "attachment" : "inline";
 
-  return new Response(new Uint8Array(bytes), {
+  const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+  return new Response(body, {
     headers: {
       "content-type": mimeType,
-      "content-disposition": `${disposition}; filename="${safeDownloadName(a.filename)}"`,
-      "content-length": String(bytes.length),
+      "content-disposition": `${disposition}; filename="${downloadName}"`,
+      "content-length": String(bytes.byteLength),
       "cache-control": "private, no-store, max-age=0",
       "x-content-type-options": "nosniff",
       "x-frame-options": isDownload ? "DENY" : "SAMEORIGIN",

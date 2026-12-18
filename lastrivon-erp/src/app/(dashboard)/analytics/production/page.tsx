@@ -1,4 +1,4 @@
-import { requirePageAccess } from "@/lib/scoping";
+import { assignmentWhereForUser, jobcardWhereForUser, productionBatchWhereForUser, requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { PageHeader, Card } from "@/components/ui";
 import { BarChart, StatTile } from "@/components/charts";
@@ -8,11 +8,19 @@ import { fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function ProductionAnalyticsPage() {
-  await requirePageAccess("analytics");
-  const [batches, jobcards, ops] = await Promise.all([
-    prisma.productionBatch.findMany({ include: { item: true, jobcard: true } }),
-    prisma.jobcard.findMany({ include: { party: true, operations: true } }),
-    prisma.jobcardOperation.findMany(),
+  const user = await requirePageAccess("analytics-production");
+  const [batchWhere, jobcardWhere] = await Promise.all([
+    productionBatchWhereForUser(user), jobcardWhereForUser(user),
+  ]);
+  const assignmentWhere = await assignmentWhereForUser(user);
+  const [batches, jobcards, ops, assignments] = await Promise.all([
+    prisma.productionBatch.findMany({ where: batchWhere, include: { item: true, jobcard: true }, orderBy: { id: "desc" } }),
+    prisma.jobcard.findMany({ where: jobcardWhere, include: { party: true, operations: true } }),
+    prisma.jobcardOperation.findMany({ where: { jobcard: { is: jobcardWhere } }, select: { machineName: true } }),
+    prisma.assignment.findMany({
+      where: { AND: [assignmentWhere, { status: { notIn: ["COMPLETED", "CANCELLED"] } }] },
+      include: { department: true },
+    }),
   ]);
 
   // planned vs produced per month (last 8 months)
@@ -44,10 +52,6 @@ export default async function ProductionAnalyticsPage() {
   const machineData = [...machineLoad.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value).slice(0, 10);
 
   // department workload from open assignments
-  const assignments = await prisma.assignment.findMany({
-    where: { status: { notIn: ["COMPLETED", "CANCELLED"] } },
-    include: { department: true },
-  });
   const deptLoad = new Map<string, number>();
   for (const a of assignments) {
     const name = a.department?.name ?? "Unassigned";

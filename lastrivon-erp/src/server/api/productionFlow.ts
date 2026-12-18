@@ -52,6 +52,9 @@ export async function completeProductionBatch(
     const denied = await productionBatchAccessError(user, batch, tx);
     if (denied) throw denied;
     if (!["PLANNED", "IN_PROGRESS"].includes(batch.status)) throw new HttpError(`Production batch is already ${batch.status}`, 409);
+    if (!batch.materials.length) {
+      throw new HttpError("Production completion requires at least one material line; an empty BOM cannot create finished output without consumption", 422);
+    }
 
     const qtyProduced = body.qtyProduced === undefined || body.qtyProduced === ""
       ? Number(batch.qtyPlanned)

@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import type { CmKind, NoteKind } from "@prisma/client";
+import type { CmKind, NoteKind, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
 import { isManager } from "@/lib/auth";
@@ -9,10 +9,11 @@ import { nextNumber } from "@/lib/numbering";
 import { ACC, postJournal, type JLine } from "@/lib/journal";
 import { postMovement } from "@/lib/stock";
 import { notifyRoles, notifyUsers } from "@/lib/notify";
-import { hsnApproverIds, jobcardAccessError, jobcardWhereForUser } from "@/lib/scoping";
+import { hsnApproverIds, isJobcardScopedRole, jobcardAccessError, jobcardWhereForUser } from "@/lib/scoping";
 import { cmKindSchema, expenseCategorySchema, noteRefTypeSchema, paymentModeSchema } from "@/lib/validation";
 import { createNoteRecord, r2, r3, requireWarehouse } from "./helpers";
 import { jobworkPendingQty } from "@/lib/jobworkQuantities";
+import { materialIdentityMatches, normalizeMaterialDescription, normalizeMaterialUom } from "@/lib/materialIdentity";
 
 const EXPENSE_ACCOUNT: Record<string, string> = {
   Material: "5100",
@@ -297,24 +298,92 @@ export async function createCustomerMaterial(body: Record<string, unknown>, user
   const date = dateOf(body.date);
 
   const jobcardId = posInt(body.jobcardId);
+  const transactionId = posInt(body.transactionId);
+  const inwardMovementId = posInt(body.inwardMovementId);
+  const itemId = posInt(body.itemId);
+  const lotBatchNo = optionalStr(body.lotBatchNo);
   const row = await prisma.$transaction(async (tx) => {
     const party = await tx.party.findUnique({ where: { id: partyId }, select: { id: true, name: true } });
     if (!party) throw new HttpError("Customer not found", 404);
     if (jobcardId) {
       const jc = await tx.jobcard.findUnique({
         where: { id: jobcardId },
-        select: { id: true, status: true, assignedOperatorId: true, projectEngineerId: true },
+        select: { id: true, status: true, assignedOperatorId: true, projectEngineerId: true, transactionId: true, inwardMovementId: true },
       });
       if (!jc) throw new HttpError("Jobcard not found", 404);
       const denied = await jobcardAccessError(user, jc, tx);
       if (denied) throw denied;
       if (jc.status === "CANCELLED") throw new HttpError("Cannot post customer material against a cancelled jobcard", 409);
     }
-    if (kind !== "IN") {
+    let linkedInward: Prisma.CustomerMaterialMovementGetPayload<{ include: { transaction: true } }> | null = null;
+    let linkedTransactionId: number | null = null;
+    if (itemId) {
+      const item = await tx.item.findUnique({ where: { id: itemId }, select: { id: true } });
+      if (!item) throw new HttpError("Material Item not found", 404);
+    }
+
+    if (kind === "IN" && (transactionId || inwardMovementId)) {
+      if (inwardMovementId) throw new HttpError("An IN row is the root inward entry; it cannot reference another Inward ID", 422);
+      if (!transactionId) throw new HttpError("transactionId is required for a linked IN row", 422);
+      if (jobcardId) throw new HttpError("Create the IN row first, then link its Jobcard by inwardMovementId", 422);
+      const transaction = await tx.jobworkTransaction.findUnique({ where: { id: transactionId } });
+      if (!transaction) throw new HttpError("Jobwork transaction not found", 404);
+      if (transaction.cancelledAt) throw new HttpError("This jobwork transaction is cancelled", 409);
+      if (partyId !== transaction.inwardPartyId) {
+        throw new HttpError("Linked IN party must be the transaction Inward Party", 422);
+      }
+      linkedTransactionId = transaction.id;
+    } else if (kind !== "IN" && (transactionId || inwardMovementId)) {
+      if (!inwardMovementId) {
+        throw new HttpError("Linked OUT/RETURN requires inwardMovementId; party-name matching is not allowed", 422);
+      }
+      linkedInward = await tx.customerMaterialMovement.findUnique({
+        where: { id: inwardMovementId },
+        include: { transaction: true },
+      });
+      if (!linkedInward || linkedInward.kind !== "IN") throw new HttpError("Select a valid root IN row", 422);
+      if (!linkedInward.transaction || !linkedInward.transactionId) {
+        throw new HttpError("The selected IN row is not linked to a jobwork transaction", 422);
+      }
+      if (transactionId && linkedInward.transactionId !== transactionId) {
+        throw new HttpError("The Inward ID does not belong to the selected transaction", 422);
+      }
+      if (linkedInward.transaction.cancelledAt) throw new HttpError("This jobwork transaction is cancelled", 409);
+      if (partyId !== linkedInward.partyId) {
+        throw new HttpError("OUT/RETURN party must remain the original Inward Party; use transaction Outward Party for dispatch", 422);
+      }
+      if (!materialIdentityMatches(
+        { itemId, itemDescription, uom, lotBatchNo },
+        linkedInward,
+      )) {
+        throw new HttpError("OUT/RETURN Material ID, normalized description/UoM or Lot/Batch does not match its Inward ID", 422);
+      }
+      if (jobcardId) {
+        const jcLink = await tx.jobcard.findUnique({ where: { id: jobcardId }, select: { transactionId: true, inwardMovementId: true } });
+        if (!jcLink || jcLink.inwardMovementId !== linkedInward.id || jcLink.transactionId !== linkedInward.transactionId) {
+          throw new HttpError("Customer material Jobcard must link to the same Inward ID and transaction", 422);
+        }
+      }
+      const rows = await tx.customerMaterialMovement.findMany({
+        where: { OR: [{ id: linkedInward.id }, { inwardMovementId: linkedInward.id }] },
+      });
+      const balance = r3(rows.reduce((sum, movement) => {
+        if (movement.id === linkedInward!.id) return sum + Number(movement.qty);
+        return movement.kind === "IN" ? sum : sum - Number(movement.qty);
+      }, 0));
+      if (balance - qty < -0.001) {
+        throw new HttpError(`Inward ID ${linkedInward.id} has only ${balance} ${uom} available; requested ${qty}. Party-name balance cannot be used.`, 409);
+      }
+      linkedTransactionId = linkedInward.transactionId;
+    }
+
+    // Legacy unlinked rows retain their original party+description+UoM rule.
+    if (kind !== "IN" && !linkedInward) {
       const rows = await tx.customerMaterialMovement.findMany({ where: { partyId } });
-      const targetDesc = itemDescription.toLowerCase();
+      const targetDesc = normalizeMaterialDescription(itemDescription);
+      const targetUom = normalizeMaterialUom(uom);
       const matching = rows.filter(
-        (r) => r.itemDescription.trim().toLowerCase() === targetDesc && r.uom.trim().toUpperCase() === uom,
+        (r) => normalizeMaterialDescription(r.itemDescription) === targetDesc && normalizeMaterialUom(r.uom) === targetUom,
       );
       const balance = r3(matching.reduce((s, r) => s + (r.kind === "IN" ? Number(r.qty) : -Number(r.qty)), 0));
       if (balance - qty < -0.001) {
@@ -328,6 +397,10 @@ export async function createCustomerMaterial(body: Record<string, unknown>, user
       data: {
         partyId,
         jobcardId,
+        transactionId: linkedTransactionId,
+        inwardMovementId: linkedInward?.id ?? null,
+        itemId: itemId ?? linkedInward?.itemId ?? null,
+        lotBatchNo: lotBatchNo ?? linkedInward?.lotBatchNo ?? null,
         date,
         kind,
         itemDescription,
@@ -392,6 +465,9 @@ export async function createIssueSlip(body: Record<string, unknown>, user: Sessi
   const date = dateOf(body.date);
   const equipment = optionalStr(body.equipment);
   const jobcardId = posInt(body.jobcardId);
+  if (isJobcardScopedRole(user.role) && !jobcardId) {
+    return bad("Link this issue slip to a Jobcard assigned to you", 400);
+  }
 
   const doc = await prisma.$transaction(async (tx) => {
     const wh = await tx.warehouse.findUnique({ where: { id: warehouseId } });

@@ -3,6 +3,7 @@ import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
+import { invoiceOutstanding } from "@/lib/invoice";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +12,8 @@ export default async function InvoicesPage() {
   const rows = await prisma.salesInvoice.findMany({ orderBy: { id: "desc" }, include: { party: true } });
   const data = rows.map((i) => ({
     id: i.id, number: i.number, date: i.date, dueDate: i.dueDate, party: i.party.name,
-    total: Number(i.total), paid: Number(i.amountPaid), status: i.status,
-    due: Number(i.total) - Number(i.amountPaid),
+    total: Number(i.total), paid: Number(i.amountPaid), returned: Number(i.amountReturned), status: i.status,
+    due: invoiceOutstanding(i),
   }));
   return (
     <div>
@@ -23,7 +24,8 @@ export default async function InvoicesPage() {
         columns={[
           { key: "number", label: "Number", type: "docnum" },
           { key: "date", label: "Date", type: "date" },          { key: "dueDate", label: "Due", type: "date" },          { key: "party", label: "Customer" },
-          { key: "total", label: "Total", type: "money" },          { key: "paid", label: "Paid", type: "money" },          { key: "due", label: "Balance", type: "money" },
+          { key: "total", label: "Total", type: "money" },          { key: "paid", label: "Paid", type: "money" },
+          { key: "returned", label: "Returned", type: "money" },          { key: "due", label: "Balance", type: "money" },
           { key: "status", label: "Status", type: "status" },
         ]}
       />

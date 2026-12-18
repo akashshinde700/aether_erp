@@ -2,12 +2,14 @@ import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
+import { qualityWhereForUser } from "@/server/api/qualitySource";
 
 export const dynamic = "force-dynamic";
 
 export default async function QualityPage() {
-  await requirePageAccess("quality");
-  const rows = await prisma.qualityCheck.findMany({ orderBy: { id: "desc" }, include: { lines: true } });
+  const user = await requirePageAccess("quality");
+  const where = await qualityWhereForUser(user);
+  const rows = await prisma.qualityCheck.findMany({ where, orderBy: { id: "desc" }, include: { lines: true } });
   const data = rows.map((q) => ({ id: q.id, number: q.number, date: q.date, refType: q.refType, refNo: q.refNo, inspector: q.inspector ?? "-", params: q.lines.length, result: q.result }));
   return (
     <div>

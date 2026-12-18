@@ -9,7 +9,7 @@ import { requirePageAccess } from "@/lib/scoping";
 export const dynamic = "force-dynamic";
 
 export default async function InventoryAnalyticsPage() {
-  await requirePageAccess("analytics");
+  await requirePageAccess("analytics-inventory");
   const [items, stock, ledger] = await Promise.all([
     prisma.item.findMany({ include: { uom: true, category: true } }),
     stockByItem(),

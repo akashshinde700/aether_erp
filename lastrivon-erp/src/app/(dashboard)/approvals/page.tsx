@@ -85,10 +85,7 @@ export default async function ApprovalsPage() {
               <Badge status="PENDING" />
               <span className="text-xs text-slate-400">{qc.refType} · {qc.refNo}</span>
               <span className="ml-auto" />
-              <DocActions actions={[
-                { label: "Pass", endpoint: `/api/quality/${qc.id}/result`, variant: "success", confirm: `Mark ${qc.number} as PASS?`, body: { result: "PASS", lineResult: "PASS" } },
-                { label: "Fail", endpoint: `/api/quality/${qc.id}/result`, variant: "danger", confirm: `Mark ${qc.number} as FAIL?`, body: { result: "FAIL", lineResult: "FAIL" } },
-              ]} />
+              <Link href={`/quality/${qc.id}`} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700">Review lines</Link>
             </div>
           ))}
         </div>

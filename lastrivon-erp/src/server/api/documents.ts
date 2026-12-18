@@ -8,8 +8,13 @@ import { postMovement } from "@/lib/stock";
 import { explodeBom } from "@/lib/bom";
 import { autoJournalPayment } from "@/lib/journal";
 import { isJobcardScopedRole, jobcardAccessError } from "@/lib/scoping";
+import { resolveDispatchTransactionLink, resolveInvoiceTransactionLink, resolveJobcardTransactionLink } from "./jobworkTransactions";
+import { resolveQualitySource } from "./qualitySource";
+import { createPurchaseReturn, createSalesReturn } from "./returns";
+import { DISPATCHABLE_INVOICE_STATUSES, invoiceOutstanding, OPEN_INVOICE_STATUSES } from "@/lib/invoice";
 import { paymentModeSchema, prioritySchema } from "@/lib/validation";
 import {
+  distributeAcrossLines,
   itemGstMap,
   linesOf,
   r2,
@@ -150,15 +155,52 @@ export async function createDoc(
       const roundOff = r2(num(body.roundOff));
       if (Math.abs(roundOff) > 10) return bad("Round-off must be between -10.00 and +10.00", 422);
       const salesOrderId = posInt(body.salesOrderId);
+      const transactionId = posInt(body.transactionId);
+      const jobcardId = posInt(body.jobcardId);
 
       const doc = await prisma.$transaction(async (tx) => {
         const party = await tx.party.findUnique({ where: { id: partyId }, select: { id: true, type: true } });
         if (!party || party.type === "SUPPLIER") throw new HttpError("Select a customer", 400);
+        const transactionLink = await resolveInvoiceTransactionLink(tx, {
+          transactionId,
+          jobcardId,
+          inwardMovementId: posInt(body.inwardMovementId),
+          partyId,
+          lines: parsed.map((line) => ({ itemId: line.itemId ?? 0, qty: line.qty })),
+        });
         if (salesOrderId) {
-          const so = await tx.salesOrder.findUnique({ where: { id: salesOrderId }, select: { id: true, number: true, partyId: true, status: true } });
+          const so = await tx.salesOrder.findUnique({ where: { id: salesOrderId }, include: { lines: true } });
           if (!so) throw new HttpError("Sales order not found", 404);
-          if (so.partyId !== partyId) throw new HttpError(`Sales order ${so.number} belongs to another customer`, 400);
-          if (so.status === "CANCELLED") throw new HttpError("Cannot invoice a cancelled sales order", 409);
+          if (so.partyId !== partyId && !transactionLink) {
+            throw new HttpError(`Sales order ${so.number} belongs to another customer`, 400);
+          }
+          if (transactionLink && so.partyId !== transactionLink.transaction.outwardPartyId) {
+            throw new HttpError(`Linked sales order ${so.number} must belong to the transaction Outward Party; Bill To may be different`, 422);
+          }
+          if (["DRAFT", "CANCELLED"].includes(so.status)) {
+            throw new HttpError(`Confirm the sales order before invoicing (current status: ${so.status})`, 409);
+          }
+          const ordered = sumQtyByItem(so.lines.map((line) => ({ itemId: line.itemId, qty: Number(line.qty) })));
+          const priorInvoices = await tx.salesInvoice.findMany({
+            where: { salesOrderId, status: { not: "CANCELLED" } },
+            include: { lines: true },
+          });
+          const invoiced = sumQtyByItem(priorInvoices.flatMap((invoice) =>
+            invoice.lines.map((line) => ({ itemId: line.itemId, qty: Number(line.qty) })),
+          ));
+          for (const [itemId, requested] of sumQtyByItem(parsed)) {
+            const orderedQty = ordered.get(itemId);
+            if (orderedQty === undefined) {
+              throw new HttpError(`Item ${itemId} is not on sales order ${so.number}`, 422);
+            }
+            const already = invoiced.get(itemId) ?? 0;
+            if (requested > orderedQty - already + 0.001) {
+              throw new HttpError(
+                `Invoice exceeds sales order ${so.number} for item ${itemId}: ordered ${orderedQty}, already invoiced ${already}, requested ${requested}`,
+                422,
+              );
+            }
+          }
         }
         const rates = await itemGstMap(parsed.map((l) => l.itemId), tx);
         const ls = parsed.map((l) => ({
@@ -180,6 +222,9 @@ export async function createDoc(
             dueDate: optionalDate(body.dueDate),
             partyId,
             salesOrderId,
+            transactionId: transactionLink?.transactionId ?? null,
+            jobcardId: transactionLink?.jobcardId ?? null,
+            billToShiftId: transactionLink?.billToShiftId ?? null,
             status: "DRAFT",
             subtotal: t.subtotal,
             cgst: t.cgst,
@@ -206,23 +251,51 @@ export async function createDoc(
       if (!ls.length) return bad("A dispatch challan needs at least one line with positive quantity");
       const invoiceId = posInt(body.invoiceId);
       const salesOrderId = posInt(body.salesOrderId);
+      const transactionId = posInt(body.transactionId);
+      const jobcardId = posInt(body.jobcardId);
 
       const doc = await prisma.$transaction(async (tx) => {
         const party = await tx.party.findUnique({ where: { id: partyId } });
         if (!party || party.type === "SUPPLIER") throw new HttpError("Select a customer for dispatch", 400);
+        const transactionLink = await resolveDispatchTransactionLink(tx, {
+          transactionId,
+          jobcardId,
+          inwardMovementId: posInt(body.inwardMovementId),
+          partyId,
+          lines: ls,
+        });
 
         if (salesOrderId) {
           const so = await tx.salesOrder.findUnique({ where: { id: salesOrderId }, select: { id: true, number: true, partyId: true, status: true } });
           if (!so) throw new HttpError("Sales order not found", 404);
-          if (so.partyId !== partyId) throw new HttpError(`Sales order ${so.number} belongs to another customer`, 400);
-          if (so.status === "CANCELLED") throw new HttpError("Cannot dispatch against a cancelled sales order", 409);
+          if (so.partyId !== partyId && !transactionLink) {
+            throw new HttpError(`Sales order ${so.number} belongs to another customer`, 400);
+          }
+          if (transactionLink && so.partyId !== transactionLink.transaction.outwardPartyId) {
+            throw new HttpError(`Linked sales order ${so.number} must belong to the transaction Outward Party`, 422);
+          }
+          if (!["CONFIRMED", "PROCESSING"].includes(so.status)) {
+            throw new HttpError(`Dispatch requires a CONFIRMED or PROCESSING sales order (current: ${so.status})`, 409);
+          }
         }
 
         if (invoiceId) {
           const inv = await tx.salesInvoice.findUnique({ where: { id: invoiceId }, include: { lines: true } });
           if (!inv) throw new HttpError("Invoice not found", 404);
-          if (inv.status === "CANCELLED") throw new HttpError("Cannot dispatch against a cancelled invoice", 409);
-          if (inv.partyId !== partyId) throw new HttpError(`Invoice ${inv.number} belongs to another customer`, 400);
+          if (!DISPATCHABLE_INVOICE_STATUSES.includes(inv.status)) {
+            throw new HttpError(`Dispatch requires an issued invoice (current: ${inv.status})`, 409);
+          }
+          if (transactionLink && (inv.transactionId !== transactionLink.transactionId || inv.jobcardId !== transactionLink.jobcardId)) {
+            throw new HttpError(`Invoice ${inv.number} must share the Dispatch transaction and Jobcard links`, 422);
+          }
+          if (inv.transactionId && !transactionLink) {
+            throw new HttpError("Link this Dispatch to the invoice's transaction and Jobcard; do not bypass inward pending", 422);
+          }
+          // Different Outward and Bill To parties are valid only inside the
+          // same explicit transaction. Legacy documents retain the old guard.
+          if (inv.partyId !== partyId && !transactionLink) {
+            throw new HttpError(`Invoice ${inv.number} belongs to another customer`, 400);
+          }
 
           const invoiced = new Map<number, number>();
           for (const l of inv.lines) invoiced.set(l.itemId, r3((invoiced.get(l.itemId) ?? 0) + Number(l.qty)));
@@ -259,6 +332,8 @@ export async function createDoc(
             partyId,
             salesOrderId,
             invoiceId,
+            transactionId: transactionLink?.transactionId ?? null,
+            jobcardId: transactionLink?.jobcardId ?? null,
             vehicleNo: optionalStr(body.vehicleNo),
             driverName: optionalStr(body.driverName),
             driverPhone: optionalStr(body.driverPhone),
@@ -274,77 +349,8 @@ export async function createDoc(
       return ok({ id: doc.id });
     }
 
-    case "sales-returns": {
-      const invoiceId = posInt(body.invoiceId);
-      if (!invoiceId) return bad("Invoice is required");
-      const parsed = lines
-        .map((l) => ({ itemId: posInt(l.itemId), qty: r3(num(l.qty)), rate: r2(num(l.rate)), rawGst: l.gstRate }))
-        .filter((l): l is typeof l & { itemId: number } => Boolean(l.itemId) && l.qty > 0 && l.rate >= 0);
-      if (!parsed.length) return bad("Add at least one valid line");
-
-      const doc = await prisma.$transaction(async (tx) => {
-        const inv = await tx.salesInvoice.findUnique({ where: { id: invoiceId }, include: { lines: true } });
-        if (!inv) throw new HttpError("Invoice not found", 404);
-        if (inv.status === "DRAFT" || inv.status === "CANCELLED") {
-          throw new HttpError("Cannot return against a draft or cancelled invoice", 409);
-        }
-        const invoicedByItem = sumQtyByItem(inv.lines.map((l) => ({ itemId: l.itemId, qty: Number(l.qty) })));
-        const priorReturns = await tx.salesReturn.findMany({
-          where: { invoiceId, status: { not: "CANCELLED" } },
-          include: { lines: true },
-        });
-        const returnedByItem = sumQtyByItem(
-          priorReturns.flatMap((pr) => pr.lines.map((l) => ({ itemId: l.itemId, qty: Number(l.qty) }))),
-        );
-        for (const [itemId, reqQty] of sumQtyByItem(parsed)) {
-          const invoicedQty = invoicedByItem.get(itemId);
-          if (invoicedQty === undefined) {
-            throw new HttpError(`Item #${itemId} is not on invoice ${inv.number}`, 400);
-          }
-          const already = returnedByItem.get(itemId) ?? 0;
-          if (reqQty > invoicedQty - already + 0.001) {
-            throw new HttpError(
-              `Return exceeds invoice ${inv.number} for item #${itemId}: invoiced ${invoicedQty}, already returned ${already}, requested ${reqQty}`,
-              400,
-            );
-          }
-        }
-        const rates = await itemGstMap(parsed.map((l) => l.itemId), tx);
-        const invRates = new Map<number, number>();
-        for (const il of inv.lines) invRates.set(il.itemId, Number(il.gstRate));
-        const ls = parsed.map((l) => ({
-          itemId: l.itemId,
-          qty: l.qty,
-          rate: l.rate,
-          amount: r2(l.qty * l.rate),
-        }));
-        const taxLines = parsed.map((l) => ({
-          amount: r2(l.qty * l.rate),
-          gstRate: resolveGstRate(l.rawGst ?? invRates.get(l.itemId), l.itemId, rates),
-        }));
-        const t = await computeTotals(inv.partyId, taxLines, 0, tx);
-        const number = await nextNumber("SR", tx);
-        const created = await tx.salesReturn.create({
-          data: {
-            number,
-            date,
-            invoiceId,
-            partyId: inv.partyId,
-            status: "DRAFT",
-            subtotal: t.subtotal,
-            cgst: t.cgst,
-            sgst: t.sgst,
-            igst: t.igst,
-            total: t.total,
-            reason: optionalStr(body.reason),
-            lines: { create: ls },
-          },
-        });
-        await audit(user.email, "CREATE", "SalesReturn", created.id, tx);
-        return created;
-      });
-      return ok({ id: doc.id });
-    }
+    case "sales-returns":
+      return createSalesReturn(body, user);
 
     case "purchase-orders": {
       if (!partyId) return bad("Select a supplier");
@@ -396,26 +402,83 @@ export async function createDoc(
 
     case "grn": {
       if (!partyId) return bad("Select a supplier");
-      const ls = lines
+      const requested = lines
         .map((l) => ({
           itemId: posInt(l.itemId),
+          poLineId: posInt(l.poLineId),
           qty: r3(num(l.qty)),
           rate: l.rate !== undefined && l.rate !== "" && l.rate !== null ? r2(num(l.rate)) : null,
         }))
         .filter((l): l is typeof l & { itemId: number } => Boolean(l.itemId) && l.qty > 0);
-      if (!ls.length) return bad("Add at least one valid line");
-      if (ls.some((l) => l.rate !== null && l.rate < 0)) return bad("Line rates cannot be negative", 422);
+      if (!requested.length) return bad("Add at least one valid line");
+      if (requested.some((l) => l.rate !== null && l.rate < 0)) return bad("Line rates cannot be negative", 422);
       const poId = posInt(body.poId);
+      if (!poId && requested.some((line) => line.poLineId)) return bad("poLineId requires a purchase order", 422);
 
       const doc = await prisma.$transaction(async (tx) => {
         const party = await tx.party.findUnique({ where: { id: partyId }, select: { id: true, type: true } });
         if (!party || party.type === "CUSTOMER") throw new HttpError("Select a supplier", 400);
+        const items = await tx.item.findMany({ where: { id: { in: requested.map((line) => line.itemId) } } });
+        if (items.length !== new Set(requested.map((line) => line.itemId)).size) throw new HttpError("One or more receipt items do not exist", 404);
+        for (const item of items) {
+          if (!item.isActive || !["RAW_MATERIAL", "CONSUMABLE", "SEMI_FINISHED"].includes(item.type)) {
+            throw new HttpError(`Item ${item.code} is not an active receipt-eligible material`, 422);
+          }
+        }
+
+        let ls: { itemId: number; poLineId: number | null; qty: number; rate: number | null }[] = requested.map((line) => ({ ...line, poLineId: null }));
         if (poId) {
-          const po = await tx.purchaseOrder.findUnique({ where: { id: poId }, select: { id: true, number: true, partyId: true, status: true } });
+          const po = await tx.purchaseOrder.findUnique({ where: { id: poId }, include: { lines: true } });
           if (!po) throw new HttpError("Purchase order not found", 404);
           if (po.partyId !== partyId) throw new HttpError(`Purchase order ${po.number} belongs to another supplier`, 400);
-          if (["DRAFT", "REJECTED", "CANCELLED"].includes(po.status)) {
-            throw new HttpError(`Cannot receive goods against a ${po.status} purchase order`, 409);
+          if (!["APPROVED", "PARTIALLY_RECEIVED"].includes(po.status)) {
+            throw new HttpError(`Cannot receive goods against a ${po.status} purchase order; approval is required`, 409);
+          }
+          const priorGrns = await tx.gRN.findMany({ where: { poId, status: { in: ["PENDING", "ACCEPTED"] } }, include: { lines: true } });
+          const reserved = new Map<number, number>();
+          for (const grn of priorGrns) for (const line of grn.lines) {
+            // Accepted quantity is already represented by POLine.qtyReceived;
+            // only pending receipts consume the remaining reservation balance.
+            if (grn.status !== "PENDING" || !line.poLineId) continue;
+            reserved.set(line.poLineId, r3((reserved.get(line.poLineId) ?? 0) + Number(line.qty)));
+          }
+          // Legacy pending rows without poLineId still hold quantity. Reserve
+          // them across matching lines so a new linked GRN cannot bypass them.
+          for (const grn of priorGrns) for (const line of grn.lines) {
+            if (grn.status !== "PENDING" || line.poLineId || Number(line.qty) <= 0) continue;
+            const matching = po.lines
+              .filter((candidate) => candidate.itemId === line.itemId)
+              .map((candidate) => ({
+                id: candidate.id,
+                capacity: Math.max(0, Number(candidate.qty) - Number(candidate.qtyReceived) - (reserved.get(candidate.id) ?? 0)),
+              }));
+            for (const step of distributeAcrossLines(matching, Number(line.qty))) {
+              reserved.set(step.id, r3((reserved.get(step.id) ?? 0) + step.delta));
+            }
+          }
+          const requestedByPoLine = new Map<number, number>();
+          ls = requested.map((line) => {
+            let poLine = line.poLineId ? po.lines.find((candidate) => candidate.id === line.poLineId) : undefined;
+            if (line.poLineId && !poLine) throw new HttpError(`PO line ${line.poLineId} does not belong to ${po.number}`, 422);
+            if (poLine && poLine.itemId !== line.itemId) throw new HttpError(`GRN item does not match PO line ${poLine.id}`, 422);
+            if (!poLine) {
+              const candidates = po.lines.filter((candidate) => candidate.itemId === line.itemId);
+              if (candidates.length !== 1) {
+                throw new HttpError(`Select an explicit poLineId for item ${line.itemId} on ${po.number}; automatic lineage is ambiguous`, 422);
+              }
+              poLine = candidates[0];
+            }
+            const alreadyRequested = requestedByPoLine.get(poLine.id) ?? 0;
+            requestedByPoLine.set(poLine.id, r3(alreadyRequested + line.qty));
+            return { itemId: line.itemId, poLineId: poLine.id, qty: line.qty, rate: line.rate ?? Number(poLine.rate) };
+          });
+          for (const poLine of po.lines) {
+            const requestedQty = requestedByPoLine.get(poLine.id) ?? 0;
+            if (!requestedQty) continue;
+            const remaining = r3(Number(poLine.qty) - Number(poLine.qtyReceived) - (reserved.get(poLine.id) ?? 0));
+            if (requestedQty > remaining + 0.001) {
+              throw new HttpError(`GRN exceeds PO line ${poLine.id}: ordered ${Number(poLine.qty)}, received/reserved ${r3(Number(poLine.qtyReceived) + (reserved.get(poLine.id) ?? 0))}, remaining ${remaining}, requested ${requestedQty}`, 422);
+            }
           }
         }
         const number = await nextNumber("GRN", tx);
@@ -437,73 +500,8 @@ export async function createDoc(
       return ok({ id: doc.id });
     }
 
-    case "purchase-returns": {
-      const grnId = posInt(body.grnId);
-      if (!grnId) return bad("GRN is required");
-      const parsed = lines
-        .map((l) => ({ itemId: posInt(l.itemId), qty: r3(num(l.qty)), rate: r2(num(l.rate)), rawGst: l.gstRate }))
-        .filter((l): l is typeof l & { itemId: number } => Boolean(l.itemId) && l.qty > 0 && l.rate >= 0);
-      if (!parsed.length) return bad("Add at least one valid line");
-
-      const doc = await prisma.$transaction(async (tx) => {
-        const grn = await tx.gRN.findUnique({ where: { id: grnId }, include: { lines: true } });
-        if (!grn) throw new HttpError("GRN not found", 404);
-        if (grn.status !== "ACCEPTED") throw new HttpError("Can only return against an accepted GRN", 409);
-        const acceptedByItem = sumQtyByItem(grn.lines.map((l) => ({ itemId: l.itemId, qty: Number(l.qtyAccepted) })));
-        const priorReturns = await tx.purchaseReturn.findMany({
-          where: { grnId, status: { not: "CANCELLED" } },
-          include: { lines: true },
-        });
-        const returnedByItem = sumQtyByItem(
-          priorReturns.flatMap((pr) => pr.lines.map((l) => ({ itemId: l.itemId, qty: Number(l.qty) }))),
-        );
-        for (const [itemId, reqQty] of sumQtyByItem(parsed)) {
-          const acceptedQty = acceptedByItem.get(itemId);
-          if (acceptedQty === undefined) {
-            throw new HttpError(`Item #${itemId} is not on GRN ${grn.number}`, 400);
-          }
-          const already = returnedByItem.get(itemId) ?? 0;
-          if (reqQty > acceptedQty - already + 0.001) {
-            throw new HttpError(
-              `Return exceeds GRN ${grn.number} for item #${itemId}: accepted ${acceptedQty}, already returned ${already}, requested ${reqQty}`,
-              400,
-            );
-          }
-        }
-        const rates = await itemGstMap(parsed.map((l) => l.itemId), tx);
-        const ls = parsed.map((l) => ({
-          itemId: l.itemId,
-          qty: l.qty,
-          rate: l.rate,
-          amount: r2(l.qty * l.rate),
-        }));
-        const taxLines = parsed.map((l) => ({
-          amount: r2(l.qty * l.rate),
-          gstRate: resolveGstRate(l.rawGst, l.itemId, rates),
-        }));
-        const t = await computeTotals(grn.partyId, taxLines, 0, tx);
-        const number = await nextNumber("PR", tx);
-        const created = await tx.purchaseReturn.create({
-          data: {
-            number,
-            date,
-            grnId,
-            partyId: grn.partyId,
-            status: "DRAFT",
-            subtotal: t.subtotal,
-            cgst: t.cgst,
-            sgst: t.sgst,
-            igst: t.igst,
-            total: t.total,
-            notes: optionalStr(body.notes),
-            lines: { create: ls },
-          },
-        });
-        await audit(user.email, "CREATE", "PurchaseReturn", created.id, tx);
-        return created;
-      });
-      return ok({ id: doc.id });
-    }
+    case "purchase-returns":
+      return createPurchaseReturn(body, user);
 
     case "journals": {
       const ls = lines
@@ -566,7 +564,7 @@ export async function createDoc(
           }
           const inv = await tx.salesInvoice.findUnique({ where: { id: invoiceId } });
           if (!inv) throw new HttpError("Invoice not found", 404);
-          if (inv.status === "DRAFT" || inv.status === "CANCELLED" || inv.status === "PAID") {
+          if (!OPEN_INVOICE_STATUSES.includes(inv.status)) {
             throw new HttpError("Invoice is not payable", 409);
           }
           resolvedPartyId = inv.partyId;
@@ -599,13 +597,13 @@ export async function createDoc(
           }
           for (const [invId, totalAlloc] of perInvoice) {
             const inv = await tx.salesInvoice.findUnique({ where: { id: invId } });
-            if (!inv || inv.status === "DRAFT" || inv.status === "CANCELLED") {
+            if (!inv || !OPEN_INVOICE_STATUSES.includes(inv.status)) {
               throw new HttpError(`Invoice #${invId} is not payable`, 409);
             }
             if (inv.partyId !== resolvedPartyId) {
               throw new HttpError(`Invoice ${inv.number} belongs to another party`, 400);
             }
-            const outstanding = r2(Number(inv.total) - Number(inv.amountPaid));
+            const outstanding = invoiceOutstanding(inv);
             if (totalAlloc > outstanding + 0.01) {
               throw new HttpError(
                 `Allocation exceeds outstanding on ${inv.number}: outstanding ${outstanding.toFixed(2)}, allocated ${totalAlloc.toFixed(2)}`,
@@ -613,7 +611,7 @@ export async function createDoc(
               );
             }
             const lock = await tx.salesInvoice.updateMany({
-              where: { id: inv.id, amountPaid: inv.amountPaid },
+              where: { id: inv.id, amountPaid: inv.amountPaid, amountReturned: inv.amountReturned },
               data: { amountPaid: r2(Number(inv.amountPaid) + totalAlloc) },
             });
             if (lock.count !== 1) throw new HttpError(`Invoice ${inv.number} changed concurrently; refresh and retry`, 409);
@@ -626,12 +624,12 @@ export async function createDoc(
         } else if (invoiceId) {
           const inv = await tx.salesInvoice.findUnique({ where: { id: invoiceId } });
           if (!inv) throw new HttpError("Invoice not found", 404);
-          const outstanding = r2(Number(inv.total) - Number(inv.amountPaid));
+          const outstanding = invoiceOutstanding(inv);
           if (amount > outstanding + 0.01) {
             throw new HttpError(`Payment exceeds outstanding ${outstanding.toFixed(2)} on ${inv.number}`, 400);
           }
           const lock = await tx.salesInvoice.updateMany({
-            where: { id: inv.id, amountPaid: inv.amountPaid },
+            where: { id: inv.id, amountPaid: inv.amountPaid, amountReturned: inv.amountReturned },
             data: { amountPaid: r2(Number(inv.amountPaid) + amount) },
           });
           if (lock.count !== 1) throw new HttpError(`Invoice ${inv.number} changed concurrently; refresh and retry`, 409);
@@ -740,14 +738,29 @@ export async function createDoc(
             throw new HttpError("Choose an active Project Engineer", 422);
           }
         }
+        const transactionLink = await resolveJobcardTransactionLink(tx, {
+          transactionId: posInt(body.transactionId),
+          inwardMovementId: posInt(body.inwardMovementId),
+          partyId,
+          itemId: posInt(body.itemId),
+          itemDescription: optionalStr(body.itemDescription),
+          uom: optionalStr(body.uom),
+          lotBatchNo: optionalStr(body.lotBatchNo),
+          qtyOrdered,
+        });
         const number = await nextNumber("JC", tx);
         const created = await tx.jobcard.create({
           data: {
             number,
             date,
-            partyId, // null when blank instead of 0
-            itemId: posInt(body.itemId),
-            itemDescription: optionalStr(body.itemDescription) || "Machining job",
+            partyId: transactionLink?.partyId ?? partyId, // linked cards preserve the original Inward Party
+            transactionId: transactionLink?.transactionId ?? null,
+            inwardMovementId: transactionLink?.inwardMovementId ?? null,
+            lotBatchNo: transactionLink?.lotBatchNo ?? optionalStr(body.lotBatchNo),
+            itemId: transactionLink ? transactionLink.itemId : posInt(body.itemId),
+            itemDescription: transactionLink
+              ? optionalStr(body.itemDescription) ?? transactionLink.inward.itemDescription
+              : optionalStr(body.itemDescription) || "Machining job",
             qtyOrdered,
             status: "DRAFT",
             priority,
@@ -851,13 +864,17 @@ export async function createDoc(
         .filter((l) => l.parameter !== "");
 
       const doc = await prisma.$transaction(async (tx) => {
+        const source = await resolveQualitySource(tx, user, body, "write");
         const number = await nextNumber("QC", tx);
         const created = await tx.qualityCheck.create({
           data: {
             number,
             date,
-            refType: optionalStr(body.refType) || "JOBCARD",
-            refNo: optionalStr(body.refNo) || "",
+            refType: source.refType,
+            refNo: source.refNo,
+            jobcardId: source.jobcardId,
+            grnId: source.grnId,
+            productionBatchId: source.productionBatchId,
             result: "PENDING",
             inspector: optionalStr(body.inspector),
             remarks: optionalStr(body.remarks),

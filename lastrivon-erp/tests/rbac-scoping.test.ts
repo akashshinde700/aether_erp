@@ -304,6 +304,17 @@ describe("static security contracts across pages", () => {
     assert.deepEqual(unguarded, [], `Unguarded pages: ${unguarded.join(", ")}`);
   });
 
+  it("uses specific analytics grants for dashboard finance and navigation", () => {
+    const home = fs.readFileSync(path.join(appRoot, "(dashboard)", "home", "page.tsx"), "utf8");
+    const sidebar = fs.readFileSync(path.join(srcRoot, "components", "Sidebar.tsx"), "utf8");
+    assert.ok(home.includes('const showFinance = can(role, "analytics-sales", "read")'));
+    for (const analyticsModule of ["sales", "inventory", "production"]) {
+      assert.ok(sidebar.includes(`href: "/analytics/${analyticsModule}"`));
+      assert.ok(sidebar.includes(`area: "analytics-${analyticsModule}"`));
+    }
+    assert.equal(sidebar.includes('area: "analytics"'), false, "generic analytics access must not expose every analytics link");
+  });
+
   it("gates DocActions on every dashboard [id] page with an explicit permission helper", () => {
     const idPages = walkPages(path.join(appRoot, "(dashboard)")).filter((p) => p.includes(`${path.sep}[id]${path.sep}`));
     const ungated: string[] = [];
