@@ -20,8 +20,17 @@ const ROLE_OPTS = [
 export default async function UsersPage() {
   const me = await requirePageAccess("users");
   const rows = await prisma.user.findMany({
+    where: me.role === "DEPARTMENT_HEAD" ? { departmentId: me.departmentId ?? -1 } : undefined,
     orderBy: { id: "asc" },
-    include: { department: { select: { name: true } } },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      canApproveHsn: true,
+      isActive: true,
+      department: { select: { name: true } },
+    },
   });
   const data = rows.map((u) => ({
     id: u.id, name: u.name, email: u.email,

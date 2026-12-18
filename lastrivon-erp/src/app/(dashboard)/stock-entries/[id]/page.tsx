@@ -1,5 +1,6 @@
 import { posInt } from "@/lib/api";
 import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
@@ -10,7 +11,8 @@ import { fmtDate, fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function StockEntryDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requirePageAccess("stock-entries");
+  const user = await requirePageAccess("stock-entries");
+  const canWrite = can(user.role, "stock-entries", "write");
   const { id } = await params;
   const recordId = posInt(id);
   if (!recordId) notFound();
@@ -20,7 +22,7 @@ export default async function StockEntryDetail({ params }: { params: Promise<{ i
     <div>
       <PageHeader title={`Stock Entry ${s.number}`} subtitle={`${s.type} · ${s.warehouse.name}`}
         actions={<DocActions backHref="/stock-entries" actions={[
-          { label: "Post to ledger", endpoint: `/api/stock-entries/${s.id}/post`, variant: "primary", hidden: s.status !== "DRAFT", confirm: `Post ${s.number}? Movements write to the stock ledger.` },
+          { label: "Post to ledger", endpoint: `/api/stock-entries/${s.id}/post`, variant: "primary", hidden: !canWrite || s.status !== "DRAFT", confirm: `Post ${s.number}? Movements write to the stock ledger.` },
         ]} />} />
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <DetailGrid items={[

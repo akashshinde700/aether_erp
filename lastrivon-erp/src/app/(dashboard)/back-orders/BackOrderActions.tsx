@@ -5,8 +5,8 @@ import { useState } from "react";
 import { Pencil } from "lucide-react";
 import { Button, Input, Field } from "@/components/ui";
 
-export function BackOrderActions({ id, status, canEdit, qtyOrdered, qtyShipped }: {
-  id: number; status: string; canEdit: boolean; qtyOrdered: number; qtyShipped: number;
+export function BackOrderActions({ id, status, canEdit, canWrite, qtyOrdered, qtyShipped }: {
+  id: number; status: string; canEdit: boolean; canWrite: boolean; qtyOrdered: number; qtyShipped: number;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -15,10 +15,23 @@ export function BackOrderActions({ id, status, canEdit, qtyOrdered, qtyShipped }
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [rowError, setRowError] = useState("");
 
   async function act(path: string) {
-    const res = await fetch(`/api/back-orders/${id}/${path}`, { method: "POST" });
-    if (res.ok) router.refresh();
+    setBusy(true); setRowError("");
+    try {
+      const res = await fetch(`/api/back-orders/${id}/${path}`, { method: "POST" });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setRowError(data.error || "Action failed");
+        return;
+      }
+      router.refresh();
+    } catch (e) {
+      setRowError(e instanceof Error ? e.message : "Request failed");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function saveEdit() {
@@ -40,18 +53,25 @@ export function BackOrderActions({ id, status, canEdit, qtyOrdered, qtyShipped }
     }
   }
 
-  if (status !== "OPEN") return <span className="text-xs text-slate-400">—</span>;
+  if (status !== "OPEN" || (!canEdit && !canWrite)) return <span className="text-xs text-slate-400">—</span>;
   return (
-    <div className="flex items-center gap-1.5">
-      {canEdit && (
-        <button onClick={() => setOpen(true)}
-          className="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-700 ring-1 ring-indigo-100 hover:bg-indigo-100"
-          title="Edit quantities (e.g. vendor delivered 50 of 100, then 10 more)">
-          <Pencil className="h-3 w-3" /> Edit
-        </button>
-      )}
-      <button onClick={() => act("fulfill")} className="rounded bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100">Fulfil</button>
-      <button onClick={() => act("cancel")} className="rounded bg-rose-50 px-2 py-1 text-[11px] font-medium text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100">Cancel</button>
+    <div className="flex flex-col items-end gap-1">
+      <div className="flex items-center gap-1.5">
+        {canEdit && (
+          <button disabled={busy} onClick={() => setOpen(true)}
+            className="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-700 ring-1 ring-indigo-100 hover:bg-indigo-100 disabled:opacity-40"
+            title="Edit quantities (e.g. vendor delivered 50 of 100, then 10 more)">
+            <Pencil className="h-3 w-3" /> Edit
+          </button>
+        )}
+        {canWrite && (
+          <>
+            <button disabled={busy} onClick={() => act("fulfill")} className="rounded bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100 disabled:opacity-40">Fulfil</button>
+            <button disabled={busy} onClick={() => act("cancel")} className="rounded bg-rose-50 px-2 py-1 text-[11px] font-medium text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100 disabled:opacity-40">Cancel</button>
+          </>
+        )}
+      </div>
+      {rowError && <span className="text-[11px] text-rose-600">{rowError}</span>}
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"

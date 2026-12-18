@@ -16,9 +16,6 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts"
   },
-  "prisma": {
-    "seed": "tsx prisma/seed.ts"
-  },
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "bcryptjs": "^3.0.3",
@@ -44,6 +41,6 @@
     "typescript": "^5"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.5"
   }
 }

@@ -1,5 +1,6 @@
 import { posInt } from "@/lib/api";
-import { requirePageAccess } from "@/lib/scoping";
+import { productionBatchAccessError, requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
@@ -10,7 +11,7 @@ import { fmtDate, fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function ProductionDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requirePageAccess("production");
+  const user = await requirePageAccess("production");
   const { id } = await params;
   const recordId = posInt(id);
   if (!recordId) notFound();
@@ -19,10 +20,12 @@ export default async function ProductionDetail({ params }: { params: Promise<{ i
     include: { item: true, jobcard: true, bom: true, materials: { include: { item: true } } },
   });
   if (!b) notFound();
+  if (await productionBatchAccessError(user, b)) notFound();
+  const canWrite = can(user.role, "production", "write");
   return (
     <div>
       <PageHeader title={`Production Batch ${b.number}`} subtitle={`${b.item.name} · completion updates stock in the item master directly`}
-        actions={b.status === "PLANNED" || b.status === "IN_PROGRESS" ? (
+        actions={canWrite && (b.status === "PLANNED" || b.status === "IN_PROGRESS") ? (
           <MiniForm label="Complete Batch" title={`Complete ${b.number}`} endpoint={`/api/production/${b.id}/complete`}
             fields={[
               { key: "qtyProduced", label: `Qty produced (planned ${Number(b.qtyPlanned)})`, type: "number", required: true, defaultValue: Number(b.qtyPlanned) },

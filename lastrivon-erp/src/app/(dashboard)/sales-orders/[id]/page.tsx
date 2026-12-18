@@ -1,5 +1,6 @@
 import { posInt } from "@/lib/api";
 import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
@@ -10,7 +11,8 @@ import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function SalesOrderDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requirePageAccess("sales-orders");
+  const user = await requirePageAccess("sales-orders");
+  const canWrite = can(user.role, "sales-orders", "write");
   const { id } = await params;
   const recordId = posInt(id);
   if (!recordId) notFound();
@@ -24,8 +26,8 @@ export default async function SalesOrderDetail({ params }: { params: Promise<{ i
     <div>
       <PageHeader title={`Sales Order ${o.number}`} subtitle={`Customer: ${o.party.name}`}
         actions={<DocActions backHref="/sales-orders" actions={[
-          { label: "Confirm", endpoint: `/api/sales-orders/${o.id}/confirm`, hidden: o.status !== "DRAFT", confirm: `Confirm ${o.number}?` },
-          { label: "Start Processing", endpoint: `/api/sales-orders/${o.id}/process`, hidden: o.status !== "CONFIRMED" },
+          { label: "Confirm", endpoint: `/api/sales-orders/${o.id}/confirm`, hidden: !canWrite || o.status !== "DRAFT", confirm: `Confirm ${o.number}?` },
+          { label: "Start Processing", endpoint: `/api/sales-orders/${o.id}/process`, hidden: !canWrite || o.status !== "CONFIRMED" },
         ]} />} />
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <DetailGrid items={[

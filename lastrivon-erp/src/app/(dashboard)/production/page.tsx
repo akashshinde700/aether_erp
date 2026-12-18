@@ -1,4 +1,5 @@
-import { requirePageAccess } from "@/lib/scoping";
+import { productionBatchWhereForUser, requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
@@ -6,8 +7,9 @@ import { PageHeader, LinkButton } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 export default async function ProductionPage() {
-  await requirePageAccess("production");
-  const rows = await prisma.productionBatch.findMany({ orderBy: { id: "desc" }, include: { item: true, jobcard: true } });
+  const user = await requirePageAccess("production");
+  const where = await productionBatchWhereForUser(user);
+  const rows = await prisma.productionBatch.findMany({ where, orderBy: { id: "desc" }, include: { item: true, jobcard: true } });
   const data = rows.map((b) => ({
     id: b.id, number: b.number, date: b.date, item: b.item.name,
     qtyPlanned: Number(b.qtyPlanned), qtyProduced: Number(b.qtyProduced), status: b.status, jobcard: b.jobcard?.number ?? "-",
@@ -15,7 +17,7 @@ export default async function ProductionPage() {
   return (
     <div>
       <PageHeader title="Production Batches" subtitle="Completing a batch posts finished goods IN and consumes materials OUT"
-        actions={<LinkButton href="/production/new" label="New Batch" />} />
+        actions={can(user.role, "production", "write") ? <LinkButton href="/production/new" label="New Batch" /> : undefined} />
       <DataTable rows={data} searchKeys={["number", "item", "jobcard"]} rowHrefPattern="/production/"
         columns={[
           { key: "number", label: "Number", type: "docnum" },

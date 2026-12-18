@@ -1,4 +1,5 @@
 import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
@@ -6,7 +7,7 @@ import { PageHeader, LinkButton } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 export default async function SalesOrdersPage() {
-  await requirePageAccess("sales-orders");
+  const user = await requirePageAccess("sales-orders");
   const rows = await prisma.salesOrder.findMany({ orderBy: { id: "desc" }, include: { party: true, lines: true } });
   const data = rows.map((o) => ({
     id: o.id, number: o.number, date: o.date, party: o.party.name,
@@ -16,7 +17,7 @@ export default async function SalesOrdersPage() {
   return (
     <div>
       <PageHeader title="Sales Orders" subtitle="Confirmed customer orders feeding dispatch and invoicing"
-        actions={<LinkButton href="/sales-orders/new" label="New Sales Order" />} />
+        actions={can(user.role, "sales-orders", "write") ? <LinkButton href="/sales-orders/new" label="New Sales Order" /> : undefined} />
       <DataTable
         rows={data} searchKeys={["number", "party"]} rowHrefPattern="/sales-orders/"
         columns={[

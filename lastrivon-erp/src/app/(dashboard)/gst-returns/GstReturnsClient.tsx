@@ -62,7 +62,7 @@ async function downloadXml(endpoint: string, fallbackName: string, onError: (msg
   }
 }
 
-export function GstReturnsClient() {
+export function GstReturnsClient({ canPush }: { canPush: boolean }) {
   const [month, setMonth] = useState(monthNow());
   const [g1, setG1] = useState<Gstr1Res | null>(null);
   const [g3, setG3] = useState<Gstr3bRes | null>(null);
@@ -259,9 +259,9 @@ export function GstReturnsClient() {
               <p className="mt-1 text-xs text-slate-500">Download XML for manual import, or push directly to Tally over your private LAN. Required ledgers (Sales Account, Output CGST/SGST/IGST, Round Off) must already exist in the Tally company.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={() => void downloadXml("/api/reports/tally-masters?type=parties", "tally-parties.xml", setTallySyncError)} className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download parties XML</button>
-                <button onClick={() => syncToTally("parties")} disabled={tallySyncBusy} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40">{tallySyncBusy ? "Sending…" : "Push parties to Tally"}</button>
+                {canPush && <button type="button" onClick={() => syncToTally("parties")} disabled={tallySyncBusy} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40">{tallySyncBusy ? "Sending…" : "Push parties to Tally"}</button>}
                 <button type="button" onClick={() => void downloadXml("/api/reports/tally-masters?type=items", "tally-items.xml", setTallySyncError)} className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download items XML</button>
-                <button onClick={() => syncToTally("items")} disabled={tallySyncBusy} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40">{tallySyncBusy ? "Sending…" : "Push items to Tally"}</button>
+                {canPush && <button type="button" onClick={() => syncToTally("items")} disabled={tallySyncBusy} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40">{tallySyncBusy ? "Sending…" : "Push items to Tally"}</button>}
               </div>
               <div className="mt-3 flex flex-wrap items-end gap-2">
                 <label className="text-xs font-medium text-slate-500">From
@@ -270,8 +270,8 @@ export function GstReturnsClient() {
                 <label className="text-xs font-medium text-slate-500">To
                   <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="mt-1 block rounded-md border-0 px-2 py-1 text-xs ring-1 ring-slate-200" />
                 </label>
-                <a href={`/api/reports/tally-vouchers?from=${from}&to=${to}`} className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download vouchers XML</a>
-                <button onClick={() => syncToTally("vouchers")} disabled={tallySyncBusy} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40">{tallySyncBusy ? "Sending…" : "Push vouchers to Tally"}</button>
+                <button type="button" onClick={() => void downloadXml(`/api/reports/tally-vouchers?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, `tally-vouchers-${from}-${to}.xml`, setTallySyncError)} className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download vouchers XML</button>
+                {canPush && <button type="button" onClick={() => syncToTally("vouchers")} disabled={tallySyncBusy} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40">{tallySyncBusy ? "Sending…" : "Push vouchers to Tally"}</button>}
               </div>
               {tallySyncMessage && <p className="mt-3 rounded-md bg-emerald-50 px-3 py-2 text-xs text-emerald-800 ring-1 ring-emerald-200">{tallySyncMessage}</p>}
               {tallySyncError && <p className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700 ring-1 ring-rose-200">{tallySyncError}</p>}

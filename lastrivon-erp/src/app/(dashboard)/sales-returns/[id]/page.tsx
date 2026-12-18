@@ -1,5 +1,6 @@
 import { posInt } from "@/lib/api";
 import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
@@ -10,7 +11,8 @@ import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function SalesReturnDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requirePageAccess("sales-returns");
+  const user = await requirePageAccess("sales-returns");
+  const canWrite = can(user.role, "sales-returns", "write");
   const { id } = await params;
   const recordId = posInt(id);
   if (!recordId) notFound();
@@ -20,7 +22,7 @@ export default async function SalesReturnDetail({ params }: { params: Promise<{ 
     <div>
       <PageHeader title={`Sales Return ${r.number}`} subtitle={`Customer: ${r.party.name}`}
         actions={<DocActions backHref="/sales-returns" actions={[
-          { label: "Process (restore stock IN)", endpoint: `/api/sales-returns/${r.id}/process`, variant: "primary", hidden: r.status !== "DRAFT", confirm: `Process ${r.number}? Returned goods come back into stock.` },
+          { label: "Process (restore stock IN)", endpoint: `/api/sales-returns/${r.id}/process`, variant: "primary", hidden: !canWrite || (r.status !== "DRAFT" && r.status !== "APPROVED"), confirm: `Process ${r.number}? Returned goods come back into stock.` },
         ]} />} />
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <DetailGrid items={[

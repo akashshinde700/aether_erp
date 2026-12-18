@@ -1,5 +1,6 @@
 import { posInt } from "@/lib/api";
 import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
@@ -10,7 +11,8 @@ import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function PurchaseReturnDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requirePageAccess("purchase-returns");
+  const user = await requirePageAccess("purchase-returns");
+  const canWrite = can(user.role, "purchase-returns", "write");
   const { id } = await params;
   const recordId = posInt(id);
   if (!recordId) notFound();
@@ -20,7 +22,7 @@ export default async function PurchaseReturnDetail({ params }: { params: Promise
     <div>
       <PageHeader title={`Purchase Return ${r.number}`} subtitle={`Supplier: ${r.party.name}`}
         actions={<DocActions backHref="/purchase-returns" actions={[
-          { label: "Process (stock OUT)", endpoint: `/api/purchase-returns/${r.id}/process`, variant: "primary", hidden: r.status !== "DRAFT", confirm: `Process ${r.number}? Stock goes OUT back to supplier.` },
+          { label: "Process (stock OUT)", endpoint: `/api/purchase-returns/${r.id}/process`, variant: "primary", hidden: !canWrite || (r.status !== "DRAFT" && r.status !== "APPROVED"), confirm: `Process ${r.number}? Stock goes OUT back to supplier.` },
         ]} />} />
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <DetailGrid items={[

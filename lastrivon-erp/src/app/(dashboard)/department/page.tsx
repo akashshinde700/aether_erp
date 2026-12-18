@@ -15,13 +15,13 @@ export default async function DepartmentPage() {
 
   const me = await prisma.user.findUnique({
     where: { id: uid },
-    include: { department: { include: { headUser: { select: { id: true, name: true } } } } },
+    select: { department: { include: { headUser: { select: { id: true, name: true } } } } },
   });
   const dept = me?.department;
 
-  const [members, deptAssignments, deptMemberIds] = await Promise.all([
+  const [members, deptAssignments] = await Promise.all([
     prisma.user.findMany({
-      where: { departmentId: dept?.id ?? -1, role: { in: ["OPERATOR", "STAFF"] } },
+      where: { departmentId: dept?.id ?? -1, isActive: true, role: { in: ["OPERATOR", "STAFF"] } },
       orderBy: { name: "asc" },
       select: { id: true, name: true, role: true },
     }),
@@ -35,10 +35,6 @@ export default async function DepartmentPage() {
         assignedTo: { select: { id: true, name: true, role: true } },
       },
     }),
-    prisma.user.findMany({
-      where: { departmentId: dept?.id ?? -1 },
-      select: { id: true },
-    }),
   ]);
 
   // jobcards linked to this department's drawing assignments (matches API/detail scope)
@@ -47,7 +43,6 @@ export default async function DepartmentPage() {
       .filter((a) => a.attachment?.refType === "JOBCARD")
       .map((a) => a.attachment.refId),
   )];
-  void deptMemberIds;
   const deptCards = await prisma.jobcard.findMany({
     where: deptCardIds.length ? { id: { in: deptCardIds } } : { id: -1 },
     orderBy: { id: "desc" },
