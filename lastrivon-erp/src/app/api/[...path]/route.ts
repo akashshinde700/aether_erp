@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { bad, guard, isRecord, posInt } from "@/lib/api";
+import { bad, checkSameOrigin, guard, isRecord, posInt } from "@/lib/api";
 import { authorizeRoute } from "@/server/api/rbac";
 import {
   eInvoiceJson,
@@ -76,6 +76,8 @@ export async function GET(req: NextRequest, { params }: RouteContext): Promise<R
 }
 
 export async function POST(req: NextRequest, { params }: RouteContext): Promise<Response> {
+  const originDenied = checkSameOrigin(req);
+  if (originDenied) return originDenied;
   const { path } = await params;
   const [a, b, c, d, e] = path;
   return guard(async (user) => {
@@ -130,6 +132,8 @@ export async function POST(req: NextRequest, { params }: RouteContext): Promise<
 }
 
 export async function PUT(req: NextRequest, { params }: RouteContext): Promise<Response> {
+  const originDenied = checkSameOrigin(req);
+  if (originDenied) return originDenied;
   const { path } = await params;
   return guard(async (user) => {
     const denied = authorizeRoute("PUT", path, user);
@@ -141,7 +145,9 @@ export async function PUT(req: NextRequest, { params }: RouteContext): Promise<R
   });
 }
 
-export async function DELETE(_req: NextRequest, { params }: RouteContext): Promise<Response> {
+export async function DELETE(req: NextRequest, { params }: RouteContext): Promise<Response> {
+  const originDenied = checkSameOrigin(req);
+  if (originDenied) return originDenied;
   const { path } = await params;
   return guard(async (user) => {
     const denied = authorizeRoute("DELETE", path, user);

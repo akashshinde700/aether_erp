@@ -7,6 +7,7 @@ import { nextNumber } from "@/lib/numbering";
 import { computeTotals } from "@/lib/tax";
 import { postMovement } from "@/lib/stock";
 import {
+  ACC,
   autoJournalGrn,
   autoJournalInvoice,
   autoJournalPayment,
@@ -17,7 +18,7 @@ import {
 } from "@/lib/journal";
 import { notifyRoles, notifyUsers } from "@/lib/notify";
 import { validateChecklistPayload } from "@/lib/checklist";
-import { hsnApproverGate, hsnApproverIds, jobcardAccessError } from "@/lib/scoping";
+import { hsnApproverGate, hsnApproverIds, jobcardAccessError, productionBatchAccessError } from "@/lib/scoping";
 import {
   hsnCodeSchema,
   leadStatusSchema,
@@ -48,9 +49,26 @@ function recordField(body: Record<string, unknown>, key: string): Record<string,
 async function grnAcceptedSubtotal(grnId: number, db: DbClient): Promise<number> {
   const grn = await db.gRN.findUnique({ where: { id: grnId }, include: { lines: true } });
   if (!grn || grn.status !== "ACCEPTED") return 0;
-  return r2(
+  const accepted = r2(
     grn.lines.reduce((s, l) => s + Number(l.qtyAccepted) * Number(l.rate ?? 0), 0),
   );
+  // Subtract any unbilled purchase returns that already debited GRN Clearing (2110) for this GRN.
+  const returns = await db.purchaseReturn.findMany({
+    where: { grnId, status: "PROCESSED" },
+    select: { number: true },
+  });
+  if (!returns.length) return accepted;
+  const narrations = returns.map((r) => `Purchase return ${r.number} processed`);
+  const clearingLines = await db.journalLine.findMany({
+    where: {
+      debit: { gt: 0 },
+      account: { code: ACC.GrnClearing },
+      journalEntry: { status: "POSTED", narration: { in: narrations } },
+    },
+    select: { debit: true },
+  });
+  const alreadyCleared = r2(clearingLines.reduce((s, l) => s + Number(l.debit), 0));
+  return r2(Math.max(0, accepted - alreadyCleared));
 }
 
 export async function runOperationStatus(
@@ -70,7 +88,9 @@ export async function runOperationStatus(
     if (!jc) throw new HttpError("Jobcard not found", 404);
     const denied = await jobcardAccessError(user, jc, tx);
     if (denied) throw denied;
-    if (jc.status === "CANCELLED") throw new HttpError("Cannot update operations on a cancelled jobcard", 409);
+    if (jc.status === "CANCELLED" || jc.status === "COMPLETED") {
+      throw new HttpError(`Cannot update operations on a ${jc.status.toLowerCase()} jobcard`, 409);
+    }
 
     const op = await tx.jobcardOperation.findUnique({ where: { id: opId } });
     if (!op || op.jobcardId !== jcId) throw new HttpError("Operation not found on this jobcard", 404);
@@ -86,7 +106,7 @@ export async function runOperationStatus(
 
     const ops = await tx.jobcardOperation.findMany({ where: { jobcardId: jcId }, select: { status: true } });
     const allDone = ops.length > 0 && ops.every((o) => o.status === "COMPLETED" || o.status === "SKIPPED");
-    if (allDone && jc.status !== "COMPLETED") {
+    if (allDone) {
       // Do NOT bypass completion gates (qtyProduced > 0 and all drawing assignments closed)
       const openAssignments = await tx.assignment.count({
         where: { attachment: { refType: "JOBCARD", refId: jcId }, status: { notIn: ["COMPLETED", "CANCELLED"] } },
@@ -246,6 +266,11 @@ export async function runAction(
         if (amount > outstanding + 0.01) {
           throw new HttpError(`Payment exceeds outstanding balance (${outstanding.toFixed(2)})`, 400);
         }
+        const lock = await tx.salesInvoice.updateMany({
+          where: { id: inv.id, amountPaid: inv.amountPaid },
+          data: { amountPaid: r2(Number(inv.amountPaid) + amount) },
+        });
+        if (lock.count !== 1) throw new HttpError("Invoice changed concurrently; refresh and retry", 409);
         const number = await nextNumber("PAY", tx);
         const created = await tx.payment.create({
           data: {
@@ -288,9 +313,16 @@ export async function runAction(
 
         const byItemReq = sumQtyByItem(dc.lines.map((l) => ({ itemId: l.itemId, qty: Number(l.qty) })));
         let soLines: { id: number; itemId: number; qty: Prisma.Decimal; qtyDispatched: Prisma.Decimal }[] = [];
+        if (dc.invoiceId) {
+          const inv = await tx.salesInvoice.findUnique({ where: { id: dc.invoiceId }, select: { status: true } });
+          if (!inv || inv.status === "CANCELLED") {
+            throw new HttpError("Linked invoice is missing or cancelled", 409);
+          }
+        }
         if (dc.salesOrderId) {
           const so = await tx.salesOrder.findUnique({ where: { id: dc.salesOrderId }, include: { lines: { orderBy: { id: "asc" } } } });
           if (!so) throw new HttpError("Linked sales order not found", 404);
+          if (so.status === "CANCELLED") throw new HttpError("Cannot dispatch against a cancelled sales order", 409);
           soLines = so.lines;
           const remainingByItem = new Map<number, number>();
           for (const sl of so.lines) {
@@ -329,6 +361,15 @@ export async function runAction(
             }
           }
           await syncBackOrdersForDispatch(dc, tx);
+          const freshSo = await tx.salesOrder.findUnique({ where: { id: dc.salesOrderId }, include: { lines: true } });
+          if (
+            freshSo &&
+            freshSo.lines.length > 0 &&
+            freshSo.lines.every((l) => Number(l.qtyDispatched) >= Number(l.qty) - 0.001) &&
+            ["DRAFT", "CONFIRMED", "PROCESSING"].includes(freshSo.status)
+          ) {
+            await tx.salesOrder.update({ where: { id: freshSo.id }, data: { status: "DISPATCHED" } });
+          }
         }
         await audit(user.email, "DISPATCH", "DispatchChallan", id, tx);
       });
@@ -404,6 +445,14 @@ export async function runAction(
               });
             } else {
               await syncBackOrdersForDispatch(dc, tx);
+            }
+            const freshSo = await tx.salesOrder.findUnique({ where: { id: dc.salesOrderId }, include: { lines: true } });
+            if (
+              freshSo &&
+              freshSo.status === "DISPATCHED" &&
+              freshSo.lines.some((l) => Number(l.qtyDispatched) < Number(l.qty) - 0.001)
+            ) {
+              await tx.salesOrder.update({ where: { id: freshSo.id }, data: { status: "PROCESSING" } });
             }
           }
         }
@@ -517,6 +566,13 @@ export async function runAction(
         });
         if (claim.count !== 1) throw new HttpError("GRN was already processed", 409);
 
+        if (g.poId) {
+          const poHead = await tx.purchaseOrder.findUnique({ where: { id: g.poId }, select: { status: true } });
+          if (!poHead) throw new HttpError("Linked purchase order not found", 404);
+          if (["DRAFT", "REJECTED", "CANCELLED"].includes(poHead.status)) {
+            throw new HttpError(`Cannot accept GRN against a ${poHead.status} purchase order`, 409);
+          }
+        }
         const wh = await requireWarehouse("WH-RM", tx);
         const poLines = g.poId
           ? await tx.purchaseOrderLine.findMany({ where: { poId: g.poId }, orderBy: { id: "asc" } })
@@ -715,8 +771,16 @@ export async function runAction(
     case "production/complete": {
       const consumedMap = recordField(body, "consumed");
       await prisma.$transaction(async (tx) => {
-        const pb = await tx.productionBatch.findUnique({ where: { id }, include: { materials: true } });
+        const pb = await tx.productionBatch.findUnique({
+          where: { id },
+          include: {
+            materials: true,
+            jobcard: { select: { id: true, assignedOperatorId: true, projectEngineerId: true } },
+          },
+        });
         if (!pb) throw new HttpError("Production batch not found", 404);
+        const denied = await productionBatchAccessError(user, pb, tx);
+        if (denied) throw denied;
         if (pb.status === "COMPLETED" || pb.status === "CANCELLED") {
           throw new HttpError(`Production batch is already ${pb.status}`, 409);
         }
@@ -820,6 +884,13 @@ export async function runAction(
           const totalUsed = r3(Number(l.qtyUsed) + used);
           if (totalUsed > Number(l.qtySent) + 0.001) {
             throw new HttpError(`Line ${l.item.code}: used (${totalUsed}) exceeds sent (${l.qtySent})`, 422);
+          }
+          if (r3(totalBack + totalUsed) > Number(l.qtySent) + 0.001) {
+            throw new HttpError(`Line ${l.item.code}: received + returned + used (${r3(totalBack + totalUsed)}) exceeds sent (${l.qtySent})`, 422);
+          }
+          const totalRejected = r3(Number(l.qtyRejected) + rejected);
+          if (totalRejected > Number(l.qtySent) + 0.001) {
+            throw new HttpError(`Line ${l.item.code}: rejected (${totalRejected}) exceeds sent (${l.qtySent})`, 422);
           }
           if (good > 0) {
             await postMovement(
@@ -937,8 +1008,9 @@ export async function runAction(
     }
 
     case "hsn-approvals/urgency": {
-      const t = await prisma.hsnTask.findUnique({ where: { id }, select: { id: true } });
+      const t = await prisma.hsnTask.findUnique({ where: { id }, select: { id: true, status: true } });
       if (!t) return bad("HSN task not found", 404);
+      if (t.status === "APPROVED" || t.status === "CLOSED") return bad("Task already closed", 409);
       const urgency = body.urgency === "URGENT" ? "URGENT" : "OPTIONAL";
       await prisma.hsnTask.update({ where: { id }, data: { urgency } });
       return ok({ id });
@@ -978,6 +1050,9 @@ export async function runAction(
           const rawQ = qtyMap[String(l.id)];
           const q = rawQ !== undefined && rawQ !== "" && rawQ !== null ? r3(num(rawQ)) : r3(Number(l.qty));
           if (q < 0) throw new HttpError("Consumed quantity cannot be negative", 422);
+          if (q > Number(l.qty) + 0.001) {
+            throw new HttpError(`Consumed quantity (${q}) cannot exceed issued quantity (${Number(l.qty)})`, 422);
+          }
           if (q > 0) {
             await postMovement(
               { itemId: l.itemId, warehouseId: bayWh.id, date: new Date(), refType: "BAY_CONSUME", refId: slip.id, refNo: slip.number, qtyOut: q, notes: `Consumed at ${slip.bay}` },
@@ -1166,6 +1241,13 @@ export async function runAction(
         const vb = await tx.vendorBill.findUnique({ where: { id } });
         if (!vb) throw new HttpError("Vendor bill not found", 404);
         if (vb.status !== "DRAFT") throw new HttpError("Only draft vendor bills can be posted", 409);
+        if (vb.grnId) {
+          const other = await tx.vendorBill.findFirst({
+            where: { grnId: vb.grnId, id: { not: vb.id }, status: { in: ["POSTED", "PARTIALLY_PAID", "PAID"] } },
+            select: { number: true },
+          });
+          if (other) throw new HttpError(`Linked GRN is already billed by ${other.number}`, 409);
+        }
         const claim = await tx.vendorBill.updateMany({ where: { id, status: "DRAFT" }, data: { status: "POSTED" } });
         if (claim.count !== 1) throw new HttpError("Vendor bill already posted", 409);
 

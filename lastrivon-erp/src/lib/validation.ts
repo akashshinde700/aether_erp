@@ -45,6 +45,15 @@ export const operationStatusSchema = z.enum(["NOT_STARTED", "IN_PROGRESS", "COMP
 export const qcVerdictSchema = z.enum(["PASS", "FAIL"]);
 export const cmKindSchema = z.enum(["IN", "OUT", "RETURN"]);
 export const attachmentCategorySchema = z.enum(["ASSEMBLY", "SUBASSEMBLY", "SUBPART", "GENERAL"]);
+export const noteRefTypeSchema = z.enum([
+  "JOBWORK",
+  "INVOICE",
+  "VENDOR_BILL",
+  "SALES_RETURN",
+  "PURCHASE_RETURN",
+  "GRN",
+  "OTHER",
+]);
 
 export const hsnCodeSchema = z.string().trim().regex(HSN_REGEX, "HSN code must be 4–8 digits");
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkSameOrigin } from "@/lib/api";
 import { login, signSession, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { loginEmailLimiter, loginIpLimiter } from "@/lib/rate-limit";
@@ -11,6 +12,8 @@ function clientIp(req: NextRequest): string {
 }
 
 export async function POST(req: NextRequest) {
+  const originDenied = checkSameOrigin(req);
+  if (originDenied) return originDenied;
   try {
     const ip = clientIp(req);
     const ipCheck = loginIpLimiter.check(ip);

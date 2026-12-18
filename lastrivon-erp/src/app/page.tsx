@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getSessionUser } from "@/lib/auth";
+import { getFreshSessionUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import {
   Anvil, ReceiptText, Boxes, Calculator, BookOpen, Wrench, Users, ShieldCheck,
@@ -18,7 +18,7 @@ const MODULES = [
 ];
 
 export default async function LandingPage() {
-  const user = await getSessionUser();
+  const user = await getFreshSessionUser();
   if (user) redirect("/home");
 
   return (

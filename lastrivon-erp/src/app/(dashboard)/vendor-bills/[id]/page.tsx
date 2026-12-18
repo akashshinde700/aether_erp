@@ -40,7 +40,7 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
             { label: "Record payment", endpoint: `/api/vendor-bills/${vb.id}/pay`, variant: "success", hidden: !canPay || !["POSTED", "PARTIALLY_PAID"].includes(vb.status),
               body: { amount: Math.round(outstanding * 100) / 100, mode: "BANK" },
               confirm: `Pay ₹${outstanding.toFixed(2)} to ${vb.party.name}? A payment voucher (Dr Creditors, Cr Bank) is posted.` },
-            { label: "Cancel bill", endpoint: `/api/vendor-bills/${vb.id}/cancel`, variant: "danger", hidden: !canWrite || ["PAID", "CANCELLED"].includes(vb.status),
+            { label: "Cancel bill", endpoint: `/api/vendor-bills/${vb.id}/cancel`, variant: "danger", hidden: !canWrite || ["PAID", "PARTIALLY_PAID", "CANCELLED"].includes(vb.status),
               confirm: `Cancel bill ${vb.number}?` },
           ]} />
         } />

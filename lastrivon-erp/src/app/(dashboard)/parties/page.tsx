@@ -1,4 +1,5 @@
 import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
@@ -6,7 +7,7 @@ import { PageHeader, LinkButton } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 export default async function PartiesPage() {
-  await requirePageAccess("parties");
+  const user = await requirePageAccess("parties");
   const rows = await prisma.party.findMany({ orderBy: { name: "asc" } });
   const data = rows.map((p) => ({
     id: p.id, code: p.code, name: p.name, type: p.type, gstin: p.gstin,
@@ -15,7 +16,7 @@ export default async function PartiesPage() {
   return (
     <div>
       <PageHeader title="Customers & Suppliers" subtitle="Party master — customers, suppliers and both"
-        actions={<LinkButton href="/parties/new" label="New Party" />} />
+        actions={can(user.role, "parties", "write") ? <LinkButton href="/parties/new" label="New Party" /> : undefined} />
       <DataTable
         rows={data} searchKeys={["name", "code", "gstin", "city", "msebNo"]} rowHrefPattern="/parties/"
         columns={[

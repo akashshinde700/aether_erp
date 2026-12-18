@@ -8,9 +8,9 @@ import { HttpError, audit, bad, dateOf, isRecord, num, ok, optionalStr, posInt }
 import { nextNumber } from "@/lib/numbering";
 import { ACC, postJournal, type JLine } from "@/lib/journal";
 import { postMovement } from "@/lib/stock";
-import { notifyRoles } from "@/lib/notify";
-import { jobcardWhereForUser } from "@/lib/scoping";
-import { cmKindSchema, expenseCategorySchema, paymentModeSchema } from "@/lib/validation";
+import { notifyRoles, notifyUsers } from "@/lib/notify";
+import { hsnApproverIds, jobcardAccessError, jobcardWhereForUser } from "@/lib/scoping";
+import { cmKindSchema, expenseCategorySchema, noteRefTypeSchema, paymentModeSchema } from "@/lib/validation";
 import { createNoteRecord, r2, r3, requireWarehouse } from "./helpers";
 
 const EXPENSE_ACCOUNT: Record<string, string> = {
@@ -199,7 +199,15 @@ export async function runReminderEngine(now = new Date()): Promise<void> {
     });
     if (claim.count !== 1) continue;
     const urgent = t.urgency === "URGENT";
-    await notifyRoles(["ADMIN", "MANAGER"], {
+    const [adminsManagers, approvers] = await Promise.all([
+      prisma.user.findMany({
+        where: { isActive: true, role: { in: ["ADMIN", "MANAGER"] } },
+        select: { id: true },
+      }),
+      hsnApproverIds(),
+    ]);
+    const recipients = [...new Set([...adminsManagers.map((u) => u.id), ...approvers])];
+    await notifyUsers(recipients, {
       type: urgent ? "APPROVAL" : "INFO",
       title: urgent
         ? `URGENT: HSN code still missing — ${t.item.code} · ${t.item.name}`
@@ -259,11 +267,17 @@ export async function unreadCount(user: SessionUser): Promise<Response> {
 
 export async function markNotificationsRead(user: SessionUser, id: number | null): Promise<Response> {
   if (id) {
-    const claim = await prisma.notification.updateMany({
-      where: { id, userId: user.id, isRead: false },
-      data: { isRead: true },
+    const existing = await prisma.notification.findFirst({
+      where: { id, userId: user.id },
+      select: { id: true, isRead: true },
     });
-    if (claim.count !== 1) return bad("Notification not found (or already read)", 404);
+    if (!existing) return bad("Notification not found", 404);
+    if (!existing.isRead) {
+      await prisma.notification.updateMany({
+        where: { id, userId: user.id, isRead: false },
+        data: { isRead: true },
+      });
+    }
   } else {
     await prisma.notification.updateMany({ where: { userId: user.id, isRead: false }, data: { isRead: true } });
   }
@@ -284,9 +298,20 @@ export async function createCustomerMaterial(body: Record<string, unknown>, user
   const uom = (optionalStr(body.uom) || "KG").toUpperCase();
   const date = dateOf(body.date);
 
+  const jobcardId = posInt(body.jobcardId);
   const row = await prisma.$transaction(async (tx) => {
     const party = await tx.party.findUnique({ where: { id: partyId }, select: { id: true, name: true } });
     if (!party) throw new HttpError("Customer not found", 404);
+    if (jobcardId) {
+      const jc = await tx.jobcard.findUnique({
+        where: { id: jobcardId },
+        select: { id: true, status: true, assignedOperatorId: true, projectEngineerId: true },
+      });
+      if (!jc) throw new HttpError("Jobcard not found", 404);
+      const denied = await jobcardAccessError(user, jc, tx);
+      if (denied) throw denied;
+      if (jc.status === "CANCELLED") throw new HttpError("Cannot post customer material against a cancelled jobcard", 409);
+    }
     if (kind !== "IN") {
       const rows = await tx.customerMaterialMovement.findMany({ where: { partyId } });
       const targetDesc = itemDescription.toLowerCase();
@@ -304,7 +329,7 @@ export async function createCustomerMaterial(body: Record<string, unknown>, user
     const created = await tx.customerMaterialMovement.create({
       data: {
         partyId,
-        jobcardId: posInt(body.jobcardId),
+        jobcardId,
         date,
         kind,
         itemDescription,
@@ -328,13 +353,19 @@ export async function createCreditDebitNote(body: Record<string, unknown>, user:
   const amount = r2(num(body.amount));
   if (amount <= 0) return bad("Amount must be positive", 422);
   const qty = Math.max(0, r3(num(body.qty)));
+  const refTypeRaw = optionalStr(body.refType) || "OTHER";
+  const refTypeParsed = noteRefTypeSchema.safeParse(refTypeRaw);
+  if (!refTypeParsed.success) {
+    return bad("Reference type must be JOBWORK, INVOICE, VENDOR_BILL, SALES_RETURN, PURCHASE_RETURN, GRN, or OTHER", 400);
+  }
+  const refType = refTypeParsed.data;
 
   const number = await prisma.$transaction(async (tx) => {
     const numStr = await createNoteRecord(
       {
         kind,
         partyId,
-        refType: optionalStr(body.refType) || "OTHER",
+        refType,
         refId: posInt(body.refId),
         refNo: optionalStr(body.refNo),
         qty,
@@ -362,11 +393,25 @@ export async function createIssueSlip(body: Record<string, unknown>, user: Sessi
   if (!ls.length) return bad("An issue slip needs at least one line", 422);
   const date = dateOf(body.date);
   const equipment = optionalStr(body.equipment);
+  const jobcardId = posInt(body.jobcardId);
 
   const doc = await prisma.$transaction(async (tx) => {
     const wh = await tx.warehouse.findUnique({ where: { id: warehouseId } });
-    if (!wh) throw new HttpError("Issuing warehouse not found", 422);
+    if (!wh || !wh.isActive) throw new HttpError("Issuing warehouse not found or inactive", 422);
     const bayWh = await requireWarehouse("WH-BAY", tx);
+    if (wh.id === bayWh.id) {
+      throw new HttpError("Cannot issue material from the bay warehouse into itself; choose a store warehouse", 422);
+    }
+    if (jobcardId) {
+      const jc = await tx.jobcard.findUnique({
+        where: { id: jobcardId },
+        select: { id: true, status: true, assignedOperatorId: true, projectEngineerId: true },
+      });
+      if (!jc) throw new HttpError("Jobcard not found", 404);
+      const denied = await jobcardAccessError(user, jc, tx);
+      if (denied) throw denied;
+      if (jc.status === "CANCELLED") throw new HttpError("Cannot issue material against a cancelled jobcard", 409);
+    }
     const number = await nextNumber("IS", tx);
     const created = await tx.issueSlip.create({
       data: {
@@ -375,7 +420,7 @@ export async function createIssueSlip(body: Record<string, unknown>, user: Sessi
         warehouseId,
         bay,
         equipment,
-        jobcardId: posInt(body.jobcardId),
+        jobcardId,
         bomId: posInt(body.bomId),
         issuedTo: optionalStr(body.issuedTo),
         status: "ISSUED",

@@ -498,7 +498,7 @@ export async function tallyVouchers(req: NextRequest, user: SessionUser): Promis
 
   const invoices = await prisma.salesInvoice.findMany({
     where: { date: { gte: from, lte: to }, status: { in: ["ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE"] } },
-    include: { party: true, lines: { include: { item: true } } },
+    include: { party: true, lines: { include: { item: { include: { uom: true } } } } },
     orderBy: { number: "asc" },
     take: MAX_TALLY_ROWS + 1,
   });
@@ -508,11 +508,12 @@ export async function tallyVouchers(req: NextRequest, user: SessionUser): Promis
 
   const parts: string[] = [];
   for (const inv of invoices) {
+    const split = invoiceLineSplit(inv);
     const invLines = inv.lines
-      .map(
-        (l) =>
-          `        <ALLINVENTORYENTRIES.LIST>\n          <STOCKITEMNAME>${xmlEscape(tallyStockItemName(l.item, l.description))}</STOCKITEMNAME>\n          <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>\n          <AMOUNT>-${r2(Number(l.amount))}</AMOUNT>\n        </ALLINVENTORYENTRIES.LIST>`,
-      )
+      .map((l, idx) => {
+        const netAmt = split[idx]?.txval ?? r2(Number(l.amount));
+        return `        <ALLINVENTORYENTRIES.LIST>\n          <STOCKITEMNAME>${xmlEscape(tallyStockItemName(l.item, l.description))}</STOCKITEMNAME>\n          <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>\n          <AMOUNT>-${r2(netAmt)}</AMOUNT>\n        </ALLINVENTORYENTRIES.LIST>`;
+      })
       .join("\n");
     const ledgers = [
       { name: inv.party.name, amt: Number(inv.total), deemed: "Yes" },

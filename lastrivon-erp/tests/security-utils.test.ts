@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { HttpError, errorResponse, posInt } from "../src/lib/api";
+import { HttpError, checkSameOrigin, errorResponse, posInt } from "../src/lib/api";
 import {
   assertAllowed,
   attachmentCsp,
@@ -179,5 +179,80 @@ describe("zod validation, checklist, errorResponse & cn", () => {
     assert.equal(errorResponse(passThrough), passThrough);
 
     assert.equal(clsx("a", false, null, ["b", ["c", undefined]], 0), "a b c");
+  });
+
+  it("enforces same-origin CSRF checks in checkSameOrigin", () => {
+    const prev = process.env.APP_ORIGIN;
+    delete process.env.APP_ORIGIN;
+    try {
+      const same = new Request("https://erp.example.com/api/invoices", {
+        method: "POST",
+        headers: { host: "erp.example.com", origin: "https://erp.example.com" },
+      });
+      assert.equal(checkSameOrigin(same), null);
+
+      const crossOrigin = new Request("https://erp.example.com/api/invoices", {
+        method: "POST",
+        headers: { host: "erp.example.com", origin: "https://evil.example" },
+      });
+      assert.equal(checkSameOrigin(crossOrigin)?.status, 403);
+
+      const crossSite = new Request("https://erp.example.com/api/invoices", {
+        method: "POST",
+        headers: { host: "erp.example.com", "sec-fetch-site": "cross-site" },
+      });
+      assert.equal(checkSameOrigin(crossSite)?.status, 403);
+
+      const sameSiteFetch = new Request("https://erp.example.com/api/invoices", {
+        method: "POST",
+        headers: { host: "erp.example.com", "sec-fetch-site": "same-origin" },
+      });
+      assert.equal(checkSameOrigin(sameSiteFetch), null);
+
+      const noHeaders = new Request("http://localhost:3000/api/invoices", { method: "POST" });
+      assert.equal(checkSameOrigin(noHeaders), null);
+
+      const nullOrigin = new Request("https://erp.example.com/api/invoices", {
+        method: "POST",
+        headers: { host: "erp.example.com", origin: "null" },
+      });
+      assert.equal(checkSameOrigin(nullOrigin)?.status, 403);
+
+      const fwd = new Request("http://127.0.0.1:3000/api/invoices", {
+        method: "POST",
+        headers: {
+          "x-forwarded-host": "erp.example.com",
+          "x-forwarded-proto": "https",
+          origin: "https://erp.example.com",
+        },
+      });
+      assert.equal(checkSameOrigin(fwd), null);
+
+      const fwdProtoMismatch = new Request("http://127.0.0.1:3000/api/invoices", {
+        method: "POST",
+        headers: {
+          "x-forwarded-host": "erp.example.com",
+          "x-forwarded-proto": "http",
+          origin: "https://erp.example.com",
+        },
+      });
+      assert.equal(checkSameOrigin(fwdProtoMismatch)?.status, 403);
+
+      process.env.APP_ORIGIN = "https://portal.example.com";
+      const appOriginOk = new Request("http://127.0.0.1:3000/api/invoices", {
+        method: "POST",
+        headers: { host: "127.0.0.1:3000", origin: "https://portal.example.com" },
+      });
+      assert.equal(checkSameOrigin(appOriginOk), null);
+
+      const appOriginBad = new Request("http://127.0.0.1:3000/api/invoices", {
+        method: "POST",
+        headers: { host: "127.0.0.1:3000", origin: "https://evil.example" },
+      });
+      assert.equal(checkSameOrigin(appOriginBad)?.status, 403);
+    } finally {
+      if (prev === undefined) delete process.env.APP_ORIGIN;
+      else process.env.APP_ORIGIN = prev;
+    }
   });
 });

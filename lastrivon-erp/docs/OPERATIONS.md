@@ -4,7 +4,7 @@ This guide covers environment configuration, database migrations, reverse-proxy 
 
 ## 1. Environment variables
 
-Copy `lastrivon-erp/.env.example` to `lastrivon-erp/.env` (never commit `.env`):
+Requires **Node.js `>=22.5`** (used by the built-in `node:sqlite` migration test suite and `process.loadEnvFile` in `prisma.config.ts`). Copy `lastrivon-erp/.env.example` to `lastrivon-erp/.env` (never commit `.env`):
 
 | Variable | Required | Description |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Lastrivon ERP uses versioned Prisma migrations under `prisma/migrations/`.
 
 ## 3. Reverse proxy & TLS
 
-Terminate TLS at a reverse proxy (Caddy, Nginx, or Traefik) in front of `next start -H 127.0.0.1 -p 3000`. In production (`NODE_ENV=production`), session cookies carry `Secure` and `HttpOnly`, and the middleware adds a strict nonce-based CSP with `upgrade-insecure-requests`.
+Terminate TLS at a reverse proxy (Caddy, Nginx, or Traefik) in front of `next start -H 127.0.0.1 -p 3000`. In production (`NODE_ENV=production`), session cookies carry `Secure` and `HttpOnly`, and `src/proxy.ts` (Next.js 16 proxy convention) adds a strict nonce-based CSP with `upgrade-insecure-requests`. State-changing API routes (`POST`, `PUT`, `DELETE`) also enforce same-origin CSRF verification (`Origin` and `Sec-Fetch-Site` via `checkSameOrigin` in `src/lib/api.ts`) against `APP_ORIGIN` / `Host` / `X-Forwarded-Host`.
 
 Example minimal Caddy config (do **not** forward arbitrary query-controlled upstream ports such as `?XTransformPort`, as that creates an open proxy/SSRF vulnerability):
 
@@ -70,4 +70,4 @@ To restore, stop the Node process, replace the `.db` file and `uploads/` directo
 
 ## 7. Known dependency advisories
 
-- **`prisma` / `@prisma/client` (`6.19.3`)**: `npm audit` reports 4 high-severity (0 critical) advisories whose upstream fix moves to Prisma `7.x` (major version requiring driver adapters such as `@prisma/adapter-better-sqlite3` and native addon compilation). The repository intentionally stays pinned to `6.19.3` for zero-native-build portability in constrained environments; evaluate upgrading to Prisma `7.x` on a host with a C++ toolchain (or when moving to PostgreSQL/MySQL with `@prisma/adapter-pg`).
+- **`prisma` / `@prisma/config` / `deepmerge-ts` / `effect` (via `prisma@6.19.3`)**: `npm audit` reports 4 high-severity (0 critical) advisories in the Prisma CLI's transitive dependencies (`devOptional: true` in `package-lock.json`; `npm audit --omit=dev --omit=optional` reports **0 vulnerabilities** for the production runtime). Their upstream fix moves to Prisma `7.x` (major version requiring driver adapters such as `@prisma/adapter-better-sqlite3` and native `node-gyp` compilation). The repository intentionally stays pinned to `6.19.3` for zero-native-build portability in constrained environments; evaluate upgrading to Prisma `7.x` on a host with a C++ toolchain (or when moving to PostgreSQL/MySQL with `@prisma/adapter-pg`).
