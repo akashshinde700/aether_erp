@@ -1,14 +1,16 @@
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
-import { requirePageAccess } from "@/lib/scoping";
+import { issueSlipWhereForUser, requirePageAccess } from "@/lib/scoping";
 import { can } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
 export default async function IssueSlipsPage() {
   const user = await requirePageAccess("issue-slips");
+  const where = await issueSlipWhereForUser(user);
   const rows = await prisma.issueSlip.findMany({
+    where,
     orderBy: { id: "desc" },
     include: { warehouse: true, jobcard: true, bom: true, lines: { include: { item: true } } },
   });

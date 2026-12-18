@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function NewJobcardPage() {
   await requirePageAccess("jobcards", "write");
-  const [parties, items, users, processes, machines] = await Promise.all([
+  const [parties, items, users, processes, machines, transactions] = await Promise.all([
     prisma.party.findMany({ where: { OR: [{ type: "CUSTOMER" }, { type: "BOTH" }] }, orderBy: { name: "asc" } }),
     prisma.item.findMany({ orderBy: { code: "asc" } }),
     prisma.user.findMany({
@@ -16,12 +16,20 @@ export default async function NewJobcardPage() {
     }),
     prisma.process.findMany({ where: { }, orderBy: { name: "asc" }, select: { name: true } }),
     prisma.machine.findMany({ where: { status: "ACTIVE" }, orderBy: { name: "asc" }, select: { name: true } }),
+    prisma.jobworkTransaction.findMany({
+      where: { cancelledAt: null }, orderBy: { id: "desc" }, take: 100,
+      include: { inwardParty: { select: { id: true, name: true } }, inwardMovements: { where: { kind: "IN" }, orderBy: { id: "asc" } } },
+    }),
   ]);
   // Operators first; Staff are allowed by the API but listed after, with their role shown.
   const operators = users
     .filter((u) => u.role === "OPERATOR" || u.role === "STAFF")
     .sort((a, b) => Number(a.role !== "OPERATOR") - Number(b.role !== "OPERATOR"));
   const engineers = users.filter((u) => u.role === "PROJECT_ENGINEER");
+  const inwardOptions = transactions.flatMap((transaction) => transaction.inwardMovements.map((movement) => ({
+    value: movement.id,
+    label: `#${movement.id} · ${transaction.number} · ${transaction.inwardParty.name} · ${movement.itemDescription} · ${movement.lotBatchNo ?? "no lot"}`,
+  })));
 
   return (
     <DocForm title="New Jobcard" subtitle="Project with operator + project-engineer assignment, operations and drawing attachments"
@@ -30,8 +38,11 @@ export default async function NewJobcardPage() {
       items={items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}
       headers={[
         { key: "date", label: "Date", type: "date", required: true },
-        { key: "partyId", label: "Customer (optional)", type: "select", opts: parties.map((p) => ({ value: p.id, label: p.name })) },
-        { key: "itemId", label: "Item (optional)", type: "select", opts: items.map((i) => ({ value: i.id, label: `${i.code} · ${i.name}` })) },
+        { key: "transactionId", label: "Jobwork Transaction (optional)", type: "select", opts: [{ value: "", label: "— Unlinked / internal Jobcard —" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Inward ${transaction.inwardParty.name}` }))] },
+        { key: "inwardMovementId", label: "Inward ID (required with transaction)", type: "select", opts: [{ value: "", label: "— Select exact IN row —" }, ...inwardOptions] },
+        { key: "partyId", label: "Original Inward Party (preserved)", type: "select", opts: parties.map((p) => ({ value: p.id, label: p.name })) },
+        { key: "itemId", label: "Material / Item (optional)", type: "select", opts: items.map((i) => ({ value: i.id, label: `${i.code} · ${i.name}` })) },
+        { key: "lotBatchNo", label: "Lot / Batch ID", type: "text", placeholder: "Must match linked Inward lot when present" },
         { key: "itemDescription", label: "Job description", type: "text", placeholder: "Flange DN50 machining lot", required: true },
         { key: "qtyOrdered", label: "Qty ordered", type: "number", required: true },
         { key: "priority", label: "Priority", type: "select", defaultValue: "MEDIUM",

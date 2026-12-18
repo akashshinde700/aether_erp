@@ -7,6 +7,9 @@ import { DetailGrid, LineTable } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
 import { fmtDate, fmtQty } from "@/lib/format";
 import { can } from "@/lib/permissions";
+import { isManager } from "@/lib/auth";
+import { BillToShiftPanel } from "@/components/BillToShiftPanel";
+import { findJobworkTransaction } from "@/server/api/jobworkTransactions";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -22,10 +25,16 @@ export default async function DispatchDetail({ params }: { params: Promise<{ id:
       party: true,
       lines: { include: { item: true } },
       salesOrder: { include: { lines: true } },
+      jobcard: { select: { id: true, number: true, inwardMovementId: true } },
     },
   });
   if (!d) notFound();
   const canAct = can(user?.role ?? "STAFF", "dispatch", "write");
+  const transaction = d.transactionId ? await findJobworkTransaction(d.transactionId) : null;
+  const shiftParties = transaction ? await prisma.party.findMany({
+    where: { isActive: true, type: { in: ["CUSTOMER", "BOTH"] } },
+    orderBy: { name: "asc" }, select: { id: true, name: true, code: true },
+  }) : [];
 
   // per-item shipped vs ordered (UTech's assertInvoiceCoversDispatch visibility)
   const shipped = new Map<number, number>();
@@ -58,6 +67,12 @@ export default async function DispatchDetail({ params }: { params: Promise<{ id:
         </div>
         <DetailGrid items={[
           { label: "Date", value: fmtDate(d.date) },
+          { label: "Transaction", value: transaction ? <Link href={`/jobwork-transactions/${transaction.id}`} className="text-indigo-700 hover:underline">{transaction.number}</Link> : "-" },
+          { label: "Inward Party", value: transaction?.inwardParty.name ?? "-" },
+          { label: "Outward Party", value: transaction?.outwardParty.name ?? d.party.name },
+          { label: "Bill To Party", value: transaction?.billToParty.name ?? "-" },
+          { label: "Original Party", value: transaction?.originalBillToParty.name ?? "-" },
+          { label: "Jobcard / Inward", value: d.jobcard ? <Link href={`/jobcards/${d.jobcard.id}`} className="text-indigo-700 hover:underline">{d.jobcard.number} · Inward #{d.jobcard.inwardMovementId ?? "-"}</Link> : "-" },
           { label: "Sales order", value: d.salesOrder ? <Link href={`/sales-orders/${d.salesOrder.id}`} className="text-indigo-700 hover:underline">{d.salesOrder.number}</Link> : "-" },
           { label: "Invoice", value: invoice ? <Link href={`/invoices/${invoice.id}`} className="text-indigo-700 hover:underline">{invoice.number}</Link> : "-" },
           { label: "Vehicle", value: d.vehicleNo ?? "-" },
@@ -83,6 +98,18 @@ export default async function DispatchDetail({ params }: { params: Promise<{ id:
           </p>
         )}
       </div>
+
+      {transaction && (
+        <BillToShiftPanel
+          transactionId={transaction.id}
+          currentBillToParty={transaction.billToParty}
+          originalBillToParty={transaction.originalBillToParty}
+          parties={shiftParties}
+          shifts={transaction.billToShifts}
+          canRequest={can(user.role, "jobwork-transactions", "write")}
+          canConfirm={isManager(user)}
+        />
+      )}
 
       <div className="rounded-xl bg-white p-5 text-xs shadow-sm ring-1 ring-slate-200">
         <span className="font-semibold text-slate-700">Lifecycle:</span>

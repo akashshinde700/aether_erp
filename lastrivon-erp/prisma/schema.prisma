@@ -49,6 +49,8 @@ model User {
   operationTasks     JobcardOperationAssignee[]
   operationTaskEvents JobcardOperationTaskEvent[]
   notifications      Notification[] @relation("UserNotifications")
+  billToShiftsRequested BillToShift[]               @relation("BillToShiftRequestedBy")
+  billToShiftsConfirmed BillToShift[]               @relation("BillToShiftConfirmedBy")
 
   @@index([partyId])
 }
@@ -194,6 +196,12 @@ model Party {
   vendorWorkOrders VendorWorkOrder[]
   vendorDeliveries VendorDeliveryChallan[]
   vendorRejections VendorRejection[]
+  inwardTransactions         JobworkTransaction[]       @relation("JobworkInwardParty")
+  outwardTransactions        JobworkTransaction[]       @relation("JobworkOutwardParty")
+  billToTransactions         JobworkTransaction[]       @relation("JobworkBillToParty")
+  originalBillToTransactions JobworkTransaction[]       @relation("JobworkOriginalBillToParty")
+  billToShiftsFrom           BillToShift[]              @relation("BillToShiftFromParty")
+  billToShiftsTo             BillToShift[]              @relation("BillToShiftToParty")
 }
 
 model Uom {
@@ -260,6 +268,7 @@ model Item {
   vendorWorkOrderLines VendorWorkOrderLine[]
   vendorDeliveryLines  VendorDeliveryLine[]
   vendorRejections     VendorRejection[]
+  customerMaterials    CustomerMaterialMovement[]
 }
 
 model Warehouse {
@@ -275,6 +284,10 @@ model Warehouse {
   productionMaterials ProductionMaterial[]
   vendorRejections VendorRejection[]
   vendorWorkOrderLines VendorWorkOrderLine[]
+  dispatchLines        DispatchLine[]
+  grnLines             GrnLine[]
+  salesReturnLines     SalesReturnLine[]
+  purchaseReturnLines  PurchaseReturnLine[]
 }
 
 // ─────────── Stock ───────────
@@ -376,6 +389,69 @@ model QuotationLine {
   @@index([quotationId])
 }
 
+// ─────────── Linked inward → jobcard → outward → billing workflow ───────────
+// Optional links keep every legacy document valid. Party roles live here rather
+// than being inferred from names or from a document's single legacy partyId.
+model JobworkTransaction {
+  id                    Int       @id @default(autoincrement())
+  number                String    @unique
+  date                  DateTime
+  inwardPartyId         Int
+  inwardParty           Party     @relation("JobworkInwardParty", fields: [inwardPartyId], references: [id])
+  outwardPartyId        Int
+  outwardParty          Party     @relation("JobworkOutwardParty", fields: [outwardPartyId], references: [id])
+  billToPartyId         Int
+  billToParty           Party     @relation("JobworkBillToParty", fields: [billToPartyId], references: [id])
+  originalBillToPartyId Int
+  originalBillToParty   Party     @relation("JobworkOriginalBillToParty", fields: [originalBillToPartyId], references: [id])
+  notes                 String?
+  cancelledAt           DateTime?
+  cancellationReason    String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  inwardMovements CustomerMaterialMovement[]
+  jobcards        Jobcard[]
+  dispatches      DispatchChallan[]
+  invoices        SalesInvoice[]
+  billToShifts    BillToShift[]
+
+  @@index([inwardPartyId])
+  @@index([outwardPartyId])
+  @@index([billToPartyId])
+  @@index([date])
+}
+
+enum BillToShiftStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model BillToShift {
+  id                 Int                @id @default(autoincrement())
+  transactionId      Int
+  transaction        JobworkTransaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  fromPartyId        Int
+  fromParty          Party              @relation("BillToShiftFromParty", fields: [fromPartyId], references: [id])
+  toPartyId          Int
+  toParty            Party              @relation("BillToShiftToParty", fields: [toPartyId], references: [id])
+  reason             String
+  status             BillToShiftStatus  @default(PENDING)
+  requestedById      Int?
+  requestedBy        User?              @relation("BillToShiftRequestedBy", fields: [requestedById], references: [id], onDelete: SetNull)
+  confirmedById      Int?
+  confirmedBy        User?              @relation("BillToShiftConfirmedBy", fields: [confirmedById], references: [id], onDelete: SetNull)
+  createdAt          DateTime           @default(now())
+  confirmedAt        DateTime?
+  cancelledAt        DateTime?
+  cancellationReason String?
+  invoices           SalesInvoice[]
+
+  @@index([transactionId, createdAt])
+  @@index([status])
+}
+
 enum SalesOrderStatus {
   DRAFT
   CONFIRMED
@@ -428,6 +504,8 @@ enum InvoiceStatus {
   PARTIALLY_PAID
   PAID
   OVERDUE
+  PARTIALLY_RETURNED
+  RETURNED
   CANCELLED
 }
 
@@ -440,6 +518,12 @@ model SalesInvoice {
   party              Party               @relation(fields: [partyId], references: [id])
   salesOrderId       Int?
   salesOrder         SalesOrder?         @relation(fields: [salesOrderId], references: [id])
+  transactionId      Int?
+  transaction        JobworkTransaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  jobcardId          Int?
+  jobcard            Jobcard?            @relation(fields: [jobcardId], references: [id], onDelete: SetNull)
+  billToShiftId      Int?
+  billToShift        BillToShift?        @relation(fields: [billToShiftId], references: [id], onDelete: SetNull)
   status             InvoiceStatus       @default(DRAFT)
   subtotal           Decimal             @default(0)
   cgst               Decimal             @default(0)
@@ -449,6 +533,7 @@ model SalesInvoice {
   roundOff           Decimal             @default(0)
   total              Decimal             @default(0)
   amountPaid         Decimal             @default(0)
+  amountReturned     Decimal             @default(0)
   notes              String?
   lines              SalesInvoiceLine[]
   payments           InvoicePayment[]
@@ -458,6 +543,8 @@ model SalesInvoice {
 
   @@index([status, date])
   @@index([partyId])
+  @@index([transactionId])
+  @@index([jobcardId])
 }
 
 model SalesInvoiceLine {
@@ -471,6 +558,7 @@ model SalesInvoiceLine {
   rate        Decimal
   gstRate     Decimal      @default(18)
   amount      Decimal      @default(0)
+  salesReturnLines SalesReturnLine[]
 
   @@index([invoiceId])
 }
@@ -504,6 +592,10 @@ model DispatchChallan {
   salesOrderId Int?
   salesOrder   SalesOrder?    @relation(fields: [salesOrderId], references: [id])
   invoiceId    Int?
+  transactionId Int?
+  transaction   JobworkTransaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  jobcardId     Int?
+  jobcard       Jobcard?            @relation(fields: [jobcardId], references: [id], onDelete: SetNull)
   vehicleNo    String?
   driverName   String?
   driverPhone  String?
@@ -512,6 +604,9 @@ model DispatchChallan {
   status       DispatchStatus @default(DRAFT)
   notes        String?
   lines        DispatchLine[]
+
+  @@index([transactionId])
+  @@index([jobcardId])
 }
 
 model DispatchLine {
@@ -522,8 +617,12 @@ model DispatchLine {
   item      Item            @relation(fields: [itemId], references: [id])
   qty       Decimal
   notes     String?
+  warehouseId      Int?
+  warehouse        Warehouse?        @relation(fields: [warehouseId], references: [id])
+  salesReturnLines SalesReturnLine[]
 
   @@index([challanId])
+  @@index([warehouseId])
 }
 
 enum ReturnStatus {
@@ -543,6 +642,8 @@ model SalesReturn {
   party     Party             @relation(fields: [partyId], references: [id])
   status    ReturnStatus      @default(DRAFT)
   subtotal  Decimal           @default(0)
+  discount         Decimal           @default(0)
+  roundOff         Decimal           @default(0)
   cgst      Decimal           @default(0)
   sgst      Decimal           @default(0)
   igst      Decimal           @default(0)
@@ -550,6 +651,7 @@ model SalesReturn {
   reason    String?
   notes     String?
   lines     SalesReturnLine[]
+  creditDebitNotes CreditDebitNote[]
 }
 
 model SalesReturnLine {
@@ -558,11 +660,21 @@ model SalesReturnLine {
   salesReturn   SalesReturn @relation(fields: [salesReturnId], references: [id], onDelete: Cascade)
   itemId        Int
   item          Item        @relation(fields: [itemId], references: [id])
+  invoiceLineId        Int?
+  invoiceLine          SalesInvoiceLine? @relation(fields: [invoiceLineId], references: [id])
+  sourceDispatchLineId Int?
+  sourceDispatchLine   DispatchLine?     @relation(fields: [sourceDispatchLineId], references: [id])
+  warehouseId          Int?
+  warehouse            Warehouse?        @relation(fields: [warehouseId], references: [id])
   qty           Decimal
   rate          Decimal
+  gstRate              Decimal           @default(0)
   amount        Decimal     @default(0)
 
   @@index([salesReturnId])
+  @@index([invoiceLineId])
+  @@index([sourceDispatchLineId])
+  @@index([warehouseId])
 }
 
 // ─────────── Purchasing ───────────
@@ -638,6 +750,7 @@ model GRN {
   lines           GrnLine[]
   purchaseReturns PurchaseReturn[]
   vendorBills      VendorBill[]
+  qualityChecks           QualityCheck[]         @relation("QualityCheckGrn")
 
   @@index([vendorWorkOrderId])
 }
@@ -660,8 +773,14 @@ model GrnLine {
   vendorDeliveryLineId  Int?
   vendorDeliveryLine    VendorDeliveryLine?  @relation(fields: [vendorDeliveryLineId], references: [id])
   rejection     VendorRejection?
+  warehouseId           Int?
+  warehouse             Warehouse?           @relation(fields: [warehouseId], references: [id])
+  gstRate               Decimal?
+  intraState            Boolean?
+  purchaseReturnLines   PurchaseReturnLine[]
 
   @@index([grnId])
+  @@index([warehouseId])
   @@index([vendorWorkOrderLineId])
   @@index([vendorDeliveryLineId])
   @@index([poLineId])
@@ -673,6 +792,8 @@ model PurchaseReturn {
   date     DateTime
   grnId    Int
   grn      GRN                  @relation(fields: [grnId], references: [id])
+  vendorBillId     Int?
+  vendorBill       VendorBill?          @relation(fields: [vendorBillId], references: [id])
   partyId  Int
   party    Party                @relation(fields: [partyId], references: [id])
   status   ReturnStatus         @default(DRAFT)
@@ -683,6 +804,9 @@ model PurchaseReturn {
   total    Decimal              @default(0)
   notes    String?
   lines    PurchaseReturnLine[]
+  creditDebitNotes CreditDebitNote[]
+
+  @@index([vendorBillId])
 }
 
 model PurchaseReturnLine {
@@ -691,11 +815,18 @@ model PurchaseReturnLine {
   purchaseReturn   PurchaseReturn @relation(fields: [purchaseReturnId], references: [id], onDelete: Cascade)
   itemId           Int
   item             Item           @relation(fields: [itemId], references: [id])
+  grnLineId        Int?
+  grnLine          GrnLine?       @relation(fields: [grnLineId], references: [id])
+  warehouseId      Int?
+  warehouse        Warehouse?     @relation(fields: [warehouseId], references: [id])
   qty              Decimal
   rate             Decimal
+  gstRate          Decimal        @default(0)
   amount           Decimal        @default(0)
 
   @@index([purchaseReturnId])
+  @@index([grnLineId])
+  @@index([warehouseId])
 }
 
 // ─────────── Payments ───────────
@@ -787,6 +918,11 @@ model Jobcard {
   date            DateTime
   partyId         Int?
   party           Party?        @relation(fields: [partyId], references: [id])
+  transactionId    Int?
+  transaction      JobworkTransaction?       @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  inwardMovementId Int?
+  inwardMovement   CustomerMaterialMovement? @relation("JobcardInwardMovement", fields: [inwardMovementId], references: [id], onDelete: SetNull)
+  lotBatchNo       String?
   itemId          Int?
   item            Item?         @relation(fields: [itemId], references: [id])
   itemDescription String
@@ -816,12 +952,17 @@ model Jobcard {
   operations JobcardOperation[]
   batches    ProductionBatch[]
   notes      JobcardNote[]
-  material   CustomerMaterialMovement[]
+  material         CustomerMaterialMovement[] @relation("JobcardMaterialMovements")
   issueSlips IssueSlip[]
   vendorWorkOrders VendorWorkOrder[]
+  dispatches       DispatchChallan[]
+  invoices         SalesInvoice[]
+  qualityChecks    QualityCheck[]             @relation("QualityCheckJobcard")
 
   @@index([projectEngineerId])
   @@index([assignedOperatorId])
+  @@index([transactionId])
+  @@index([inwardMovementId])
 }
 
 model JobcardNote {
@@ -946,6 +1087,7 @@ model ProductionBatch {
   reworkBatches   ProductionBatch[] @relation("ProductionRework")
   reworkReason    String?
   materials   ProductionMaterial[]
+  qualityChecks       QualityCheck[]       @relation("QualityCheckProduction")
 
   @@index([reworkOfBatchId])
   @@index([finishedWarehouseId])
@@ -981,12 +1123,22 @@ model QualityCheck {
   id        Int                @id @default(autoincrement())
   number    String             @unique
   date      DateTime
-  refType   String // GRN | JOBCARD | PRODUCTION
+  refType           String // GRN | JOBCARD | PRODUCTION (legacy display reference)
   refNo     String
+  jobcardId         Int?
+  jobcard           Jobcard?           @relation("QualityCheckJobcard", fields: [jobcardId], references: [id], onDelete: SetNull)
+  grnId             Int?
+  grn               GRN?               @relation("QualityCheckGrn", fields: [grnId], references: [id], onDelete: SetNull)
+  productionBatchId Int?
+  productionBatch   ProductionBatch?   @relation("QualityCheckProduction", fields: [productionBatchId], references: [id], onDelete: SetNull)
   result    QcResult           @default(PENDING)
   inspector String?
   remarks   String?
   lines     QualityCheckLine[]
+
+  @@index([jobcardId])
+  @@index([grnId])
+  @@index([productionBatchId])
 }
 
 model QualityCheckLine {
@@ -1470,7 +1622,16 @@ model CustomerMaterialMovement {
   partyId         Int
   party           Party    @relation("PartyMaterial", fields: [partyId], references: [id])
   jobcardId       Int?
-  jobcard         Jobcard? @relation(fields: [jobcardId], references: [id])
+  jobcard          Jobcard?                   @relation("JobcardMaterialMovements", fields: [jobcardId], references: [id])
+  transactionId    Int?
+  transaction      JobworkTransaction?        @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  inwardMovementId Int?
+  inwardMovement   CustomerMaterialMovement?  @relation("CustomerMaterialInward", fields: [inwardMovementId], references: [id], onDelete: SetNull)
+  outwardMovements CustomerMaterialMovement[] @relation("CustomerMaterialInward")
+  jobcardsAsInward Jobcard[]                  @relation("JobcardInwardMovement")
+  itemId           Int?
+  item             Item?                      @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  lotBatchNo       String?
   date            DateTime
   kind            CmKind
   itemDescription String
@@ -1481,6 +1642,9 @@ model CustomerMaterialMovement {
   createdAt        DateTime @default(now())
 
   @@index([partyId])
+  @@index([transactionId])
+  @@index([inwardMovementId])
+  @@index([itemId, lotBatchNo])
 }
 
 // ─────────── Vendor bills (purchase invoices, Mapsoft/ERPNext parity) ───────────
@@ -1489,6 +1653,8 @@ enum VendorBillStatus {
   POSTED
   PARTIALLY_PAID
   PAID
+  PARTIALLY_RETURNED
+  RETURNED
   CANCELLED
 }
 
@@ -1506,8 +1672,10 @@ model VendorBill {
   gstTotal   Decimal          @default(0)
   total      Decimal          @default(0)
   amountPaid Decimal          @default(0)
+  amountReturned  Decimal          @default(0)
   notes      String?
   lines      VendorBillLine[]
+  purchaseReturns PurchaseReturn[]
 }
 
 model VendorBillLine {
@@ -1623,8 +1791,17 @@ model CreditDebitNote {
   refNo     String?
   qty       Decimal     @default(0)
   amount    Decimal
+  subtotal         Decimal         @default(0)
+  cgst             Decimal         @default(0)
+  sgst             Decimal         @default(0)
+  igst             Decimal         @default(0)
+  roundOff         Decimal         @default(0)
   reason    String?
   status    NoteStatus  @default(POSTED)
+  salesReturnId    Int?            @unique
+  salesReturn      SalesReturn?    @relation(fields: [salesReturnId], references: [id])
+  purchaseReturnId Int?            @unique
+  purchaseReturn   PurchaseReturn? @relation(fields: [purchaseReturnId], references: [id])
   createdAt DateTime    @default(now())
 
   @@index([partyId])

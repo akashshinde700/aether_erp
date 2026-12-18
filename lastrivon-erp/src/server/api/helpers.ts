@@ -1,8 +1,6 @@
-import type { InvoiceStatus, ItemType, NoteKind } from "@prisma/client";
+import type { InvoiceStatus, ItemType, VendorBillStatus } from "@prisma/client";
 import { prisma, type DbClient } from "@/lib/db";
 import { HttpError, isRecord, num, posInt } from "@/lib/api";
-import { nextNumber } from "@/lib/numbering";
-import { ACC, postJournal, type JLine } from "@/lib/journal";
 
 export const r2 = (x: number) => Math.round(x * 100) / 100;
 export const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -91,74 +89,55 @@ export function resolveGstRate(
 }
 
 export async function recalcInvoiceStatus(id: number, db: DbClient = prisma): Promise<void> {
-  const inv = await db.salesInvoice.findUnique({ where: { id }, include: { payments: true } });
+  const inv = await db.salesInvoice.findUnique({
+    where: { id },
+    include: { payments: true, salesReturns: { where: { status: "PROCESSED" }, select: { total: true } } },
+  });
   if (!inv) return;
   const paid = r2(inv.payments.reduce((s, p) => s + Number(p.amount), 0));
+  const returned = r2(inv.salesReturns.reduce((sum, row) => sum + Number(row.total), 0));
+  const netTotal = r2(Math.max(0, Number(inv.total) - returned));
   let status: InvoiceStatus = inv.status;
   if (inv.status !== "DRAFT" && inv.status !== "CANCELLED") {
-    if (paid >= Number(inv.total) - 0.01) status = "PAID";
+    if (returned >= Number(inv.total) - 0.01) status = "RETURNED";
+    else if (paid >= netTotal - 0.01) status = "PAID";
+    else if (returned > 0) status = "PARTIALLY_RETURNED";
     else if (paid > 0) status = "PARTIALLY_PAID";
     else if (inv.dueDate && new Date(inv.dueDate) < new Date()) status = "OVERDUE";
     else status = "ISSUED";
   }
-  await db.salesInvoice.update({ where: { id }, data: { amountPaid: paid, status } });
-}
-
-export function noteJournalLines(kind: NoteKind, isSupplier: boolean, amount: number): JLine[] {
-  const amt = r2(amount);
-  if (kind === "CREDIT") {
-    return isSupplier
-      ? [{ accountCode: ACC.Creditors, debit: amt }, { accountCode: ACC.JobworkCharges, credit: amt }]
-      : [{ accountCode: ACC.Sales, debit: amt }, { accountCode: ACC.Debtors, credit: amt }];
-  }
-  return isSupplier
-    ? [{ accountCode: ACC.JobworkCharges, debit: amt }, { accountCode: ACC.Creditors, credit: amt }]
-    : [{ accountCode: ACC.Debtors, debit: amt }, { accountCode: ACC.Sales, credit: amt }];
-}
-
-export async function createNoteRecord(
-  input: {
-    kind: NoteKind;
-    partyId: number;
-    refType: string;
-    refId?: number | null;
-    refNo?: string | null;
-    qty?: number;
-    amount: number;
-    reason?: string | null;
-  },
-  db: DbClient = prisma,
-): Promise<string> {
-  const party = await db.party.findUnique({ where: { id: input.partyId }, select: { id: true, type: true } });
-  if (!party) throw new HttpError("Party not found for note", 404);
-  const isSupplier = party.type !== "CUSTOMER";
-  const amount = r2(input.amount);
-  if (amount <= 0) throw new HttpError("Note amount must be positive", 422);
-  const number = await nextNumber(input.kind === "CREDIT" ? "CN" : "DN", db);
-  const now = new Date();
-  await db.creditDebitNote.create({
-    data: {
-      number,
-      kind: input.kind,
-      date: now,
-      partyId: input.partyId,
-      refType: input.refType,
-      refId: input.refId ?? null,
-      refNo: input.refNo ?? null,
-      qty: r3(input.qty ?? 0),
-      amount,
-      reason: input.reason ?? null,
-      status: "POSTED",
-    },
+  const claim = await db.salesInvoice.updateMany({
+    where: { id, amountPaid: inv.amountPaid, amountReturned: inv.amountReturned, status: inv.status },
+    data: { amountPaid: paid, amountReturned: returned, status },
   });
-  await postJournal(
-    now,
-    `${input.kind === "CREDIT" ? "Credit" : "Debit"} note ${number} (${input.refType}${input.refNo ? " " + input.refNo : ""})`,
-    noteJournalLines(input.kind, isSupplier, amount),
-    db,
-  );
-  return number;
+  if (claim.count !== 1) throw new HttpError("Invoice changed concurrently while reconciling payments/returns; refresh and retry", 409);
 }
+
+export async function recalcVendorBillStatus(id: number, db: DbClient = prisma): Promise<void> {
+  const bill = await db.vendorBill.findUnique({
+    where: { id },
+    include: { purchaseReturns: { where: { status: "PROCESSED" }, select: { total: true } } },
+  });
+  if (!bill) return;
+  const paid = r2(Number(bill.amountPaid));
+  const returned = r2(bill.purchaseReturns.reduce((sum, row) => sum + Number(row.total), 0));
+  const netTotal = r2(Math.max(0, Number(bill.total) - returned));
+  let status: VendorBillStatus = bill.status;
+  if (bill.status !== "DRAFT" && bill.status !== "CANCELLED") {
+    if (returned >= Number(bill.total) - 0.01) status = "RETURNED";
+    else if (paid >= netTotal - 0.01) status = "PAID";
+    else if (returned > 0) status = "PARTIALLY_RETURNED";
+    else if (paid > 0) status = "PARTIALLY_PAID";
+    else status = "POSTED";
+  }
+  const claim = await db.vendorBill.updateMany({
+    where: { id, amountPaid: bill.amountPaid, amountReturned: bill.amountReturned, status: bill.status },
+    data: { amountReturned: returned, status },
+  });
+  if (claim.count !== 1) throw new HttpError("Vendor bill changed concurrently while reconciling payments/returns; refresh and retry", 409);
+}
+
+export { createNoteRecord, noteJournalLines } from "./notes";
 
 /** Aggregate per-item ordered/dispatched totals and create or refresh open back orders after dispatch. */
 export async function syncBackOrdersForDispatch(

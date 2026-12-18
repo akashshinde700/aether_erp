@@ -40,6 +40,7 @@ export const RESOURCE_MODULE: Record<string, string> = {
   production: "production",
   quality: "quality",
   jobwork: "jobwork",
+  "jobwork-transactions": "jobwork-transactions",
   "vendor-work-orders": "vendor-work-orders",
   "vendor-rejections": "vendor-rejections",
   "vendor-portal": "vendor-portal",
@@ -92,6 +93,9 @@ export function resolveRoutePermission(method: HttpMethod, segments: string[]): 
     }
     if (!b && RESOURCE_MODULE[a]) {
       return { kind: "module", module: RESOURCE_MODULE[a], action: "read" };
+    }
+    if (a === "jobwork-transactions" && b && !c) {
+      return { kind: "module", module: "jobwork-transactions", action: "read" };
     }
     return { kind: "unknown" };
   }
@@ -218,6 +222,11 @@ export function resolveRoutePermission(method: HttpMethod, segments: string[]): 
         case "jobcards/complete":
         case "jobcards/status":
           return { kind: "module", module: "jobcards", action: "write" };
+        case "jobwork-transactions/shift-request":
+        case "jobwork-transactions/shift-confirm":
+        case "jobwork-transactions/shift-cancel":
+        case "jobwork-transactions/cancel":
+          return { kind: "module", module: "jobwork-transactions", action: "write" };
         case "vendor-bills/post":
         case "vendor-bills/cancel":
           return { kind: "module", module: "vendor-bills", action: "write" };

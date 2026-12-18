@@ -1,30 +1,82 @@
 import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
-import { DocForm } from "@/components/DocForm";
+import { PageHeader } from "@/components/ui";
+import { SourceReturnForm } from "@/components/SourceReturnForm";
+import { RETURNABLE_INVOICE_STATUSES } from "@/lib/invoice";
+import { remainingQuantities } from "@/lib/returnSource";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewSalesReturnPage() {
   await requirePageAccess("sales-returns", "write");
-  const [invoices, items] = await Promise.all([
-    prisma.salesInvoice.findMany({ where: { status: { in: ["ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE"] } }, include: { party: true }, orderBy: { id: "desc" } }),
-    prisma.item.findMany({ orderBy: { code: "asc" } }),
+  const invoices = await prisma.salesInvoice.findMany({
+    where: { status: { in: RETURNABLE_INVOICE_STATUSES } },
+    include: { party: true, lines: { include: { item: true }, orderBy: { id: "asc" } } },
+    orderBy: { id: "desc" },
+    take: 100,
+  });
+  const invoiceIds = invoices.map((invoice) => invoice.id);
+  const [dispatches, priorReturns] = await Promise.all([
+    prisma.dispatchChallan.findMany({
+      where: { invoiceId: { in: invoiceIds }, status: { in: ["DISPATCHED", "DELIVERED"] } },
+      include: { lines: { include: { warehouse: true }, orderBy: { id: "asc" } } },
+      orderBy: { id: "asc" },
+    }),
+    prisma.salesReturn.findMany({
+      where: { invoiceId: { in: invoiceIds }, status: { not: "CANCELLED" } },
+      include: { lines: true },
+    }),
   ]);
+  const documents = invoices.flatMap((invoice) => {
+    const returns = priorReturns.filter((ret) => ret.invoiceId === invoice.id);
+    const dispatchLines = dispatches.filter((challan) => challan.invoiceId === invoice.id).flatMap((challan) => challan.lines);
+    const relevantItems = new Set(invoice.lines.map((line) => line.itemId));
+    const invoiceRemaining = remainingQuantities(
+      invoice.lines,
+      returns.flatMap((ret) => ret.lines.map((line) => ({ itemId: line.itemId, qty: line.qty, sourceId: line.invoiceLineId }))),
+      relevantItems,
+      "Invoice",
+      false,
+    );
+    const dispatchRemaining = remainingQuantities(
+      dispatchLines,
+      returns.flatMap((ret) => ret.lines.map((line) => ({ itemId: line.itemId, qty: line.qty, sourceId: line.sourceDispatchLineId }))),
+      relevantItems,
+      "Dispatch",
+      false,
+    );
+    const lines = invoice.lines.flatMap((line) => {
+      const available = Math.max(0, invoiceRemaining.get(line.id) ?? 0);
+      const dispatchChoices = dispatchLines.filter((dispatchLine) => dispatchLine.itemId === line.itemId).flatMap((dispatchLine) => {
+        const dispatchAvailable = Math.max(0, dispatchRemaining.get(dispatchLine.id) ?? 0);
+        if (dispatchAvailable <= 0.0005) return [];
+        return [{
+          id: dispatchLine.id,
+          qty: dispatchAvailable,
+          sourceQty: Number(dispatchLine.qty),
+          warehouse: dispatchLine.warehouse?.name ?? "Legacy warehouse — resolved on save",
+        }];
+      });
+      if (available <= 0.0005 || !dispatchChoices.length) return [];
+      return [{
+        id: line.id,
+        itemId: line.itemId,
+        description: `${line.item.code} · ${line.description || line.item.name}`,
+        qty: available,
+        sourceQty: Number(line.qty),
+        rate: Number(line.rate),
+        gstRate: Number(line.gstRate),
+        warehouse: "Derived from dispatch",
+        dispatches: dispatchChoices,
+      }];
+    });
+    return lines.length ? [{ id: invoice.id, number: invoice.number, party: invoice.party.name, lines }] : [];
+  });
+
   return (
-    <DocForm title="New Sales Return" subtitle="Create against an issued invoice; processing restores stock"
-      endpoint="/api/sales-returns" successBase="/sales-returns" back="/sales-returns" taxMode="plain"
-      items={items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}
-      headers={[
-        { key: "invoiceId", label: "Invoice", type: "select", required: true, opts: invoices.map((i) => ({ value: i.id, label: `${i.number} · ${i.party.name}` })) },
-        { key: "date", label: "Date", type: "date", required: true },
-        { key: "reason", label: "Reason", type: "text", wide: true },
-      ]}
-      lineCols={[
-        { key: "itemId", label: "Item", kind: "item" },
-        { key: "qty", label: "Qty returned", kind: "number" },
-        { key: "rate", label: "Rate", kind: "number" },
-      ]}
-      lineInit={{ itemId: "", qty: "", rate: "" }}
-    />
+    <div>
+      <PageHeader title="New Sales Return" subtitle="Available quantities exclude earlier returns · processing restores stock to the actual dispatch warehouse" />
+      <SourceReturnForm mode="sales" documents={documents} endpoint="/api/sales-returns" successBase="/sales-returns" defaultDate={new Date().toISOString().slice(0, 10)} />
+    </div>
   );
 }

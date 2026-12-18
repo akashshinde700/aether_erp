@@ -5,6 +5,9 @@ import { isManager } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { audit, bad, ok, posInt } from "@/lib/api";
 import { stockByItem } from "@/lib/stock";
+import { POSTED_INVOICE_STATUSES } from "@/lib/invoice";
+import { buildReceivablesAging } from "@/lib/receivablesAging";
+import { buildCsv } from "@/lib/csv";
 import {
   ddmmyyyy,
   invoiceLineSplit,
@@ -49,7 +52,7 @@ async function periodInvoices(start: Date, end: Date) {
   return prisma.salesInvoice.findMany({
     where: {
       date: { gte: start, lte: end },
-      status: { in: ["ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE"] },
+      status: { in: POSTED_INVOICE_STATUSES },
     },
     include: { party: true, lines: { include: { item: { include: { uom: true } } } } },
     orderBy: { number: "asc" },
@@ -342,63 +345,41 @@ export async function eInvoiceJson(id: number, user: SessionUser): Promise<Respo
   return ok({ einvoice: out, warnings, invoiceNumber: inv.number });
 }
 
-export async function receivablesAging(user: SessionUser): Promise<Response> {
+export async function receivablesAging(req: NextRequest, user: SessionUser): Promise<Response> {
   if (!can(user.role, "reports", "read")) return bad(`Your role (${user.role}) cannot read reports`, 403);
+  const format = req.nextUrl.searchParams.get("format") ?? "json";
+  if (format !== "json" && format !== "csv") return bad("Aging format must be json or csv", 400);
   const invoices = await prisma.salesInvoice.findMany({
-    where: { status: { in: ["ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE"] } },
+    where: { status: { in: POSTED_INVOICE_STATUSES } },
     include: { party: true },
     orderBy: { date: "asc" },
   });
-  type Bucket = "0-30" | "31-60" | "61-90" | "90+";
-  const now = new Date();
-  const rows: {
-    id: number;
-    number: string;
-    party: string;
-    date: string;
-    dueDate: string | null;
-    total: number;
-    paid: number;
-    outstanding: number;
-    age: number;
-    bucket: Bucket;
-  }[] = [];
-
-  for (const inv of invoices) {
-    const outstanding = r2(Number(inv.total) - Number(inv.amountPaid));
-    if (outstanding <= 0.005) continue;
-    const age = Math.floor((now.getTime() - new Date(inv.date).getTime()) / 86400000);
-    const bucket: Bucket = age <= 30 ? "0-30" : age <= 60 ? "31-60" : age <= 90 ? "61-90" : "90+";
-    rows.push({
-      id: inv.id,
-      number: inv.number,
-      party: inv.party.name,
-      date: ymd(new Date(inv.date)),
-      dueDate: inv.dueDate ? ymd(new Date(inv.dueDate)) : null,
-      total: Number(inv.total),
-      paid: Number(inv.amountPaid),
-      outstanding,
-      age,
-      bucket,
+  const aging = buildReceivablesAging(invoices);
+  if (format === "csv") {
+    const csv = buildCsv(
+      ["Invoice", "Customer", "Invoice date", "Due date", "Total", "Paid", "Returned", "Outstanding", "Age days", "Bucket"],
+      aging.rows.map((row) => [
+        row.number, row.party, ymd(row.date), row.dueDate ? ymd(row.dueDate) : "",
+        row.total, row.paid, row.returned, row.outstanding, row.age, row.bucket,
+      ]),
+    );
+    return new NextResponse(`\uFEFF${csv}`, {
+      status: 200,
+      headers: {
+        "content-type": "text/csv; charset=utf-8",
+        "content-disposition": `attachment; filename="receivables-aging-${ymd(new Date())}.csv"`,
+      },
     });
   }
-
-  const byParty = new Map<string, Record<Bucket, number>>();
-  const totals: Record<Bucket, number> = { "0-30": 0, "31-60": 0, "61-90": 0, "90+": 0 };
-  for (const r of rows) {
-    const p = byParty.get(r.party) ?? { "0-30": 0, "31-60": 0, "61-90": 0, "90+": 0 };
-    p[r.bucket] = r2(p[r.bucket] + r.outstanding);
-    totals[r.bucket] = r2(totals[r.bucket] + r.outstanding);
-    byParty.set(r.party, p);
-  }
-
   return ok({
-    rows: rows.sort((a, b) => b.age - a.age),
-    byParty: [...byParty.entries()]
-      .map(([party, cells]) => ({ party, ...cells, total: r2(Object.values(cells).reduce((s, x) => s + x, 0)) }))
-      .sort((a, b) => b.total - a.total),
-    totals,
-    grand: r2(Object.values(totals).reduce((s, x) => s + x, 0)),
+    rows: aging.rows.map((row) => ({
+      ...row,
+      date: ymd(row.date),
+      dueDate: row.dueDate ? ymd(row.dueDate) : null,
+    })),
+    byParty: aging.byParty,
+    totals: aging.totals,
+    grand: aging.grand,
   });
 }
 
@@ -496,14 +477,26 @@ export async function tallyVouchers(req: NextRequest, user: SessionUser): Promis
     return bad(`Tally voucher exports are limited to ${MAX_TALLY_VOUCHER_DAYS} days; split the date range`, 413);
   }
 
-  const invoices = await prisma.salesInvoice.findMany({
-    where: { date: { gte: from, lte: to }, status: { in: ["ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE"] } },
-    include: { party: true, lines: { include: { item: { include: { uom: true } } } } },
-    orderBy: { number: "asc" },
-    take: MAX_TALLY_ROWS + 1,
-  });
-  if (invoices.length > MAX_TALLY_ROWS) {
-    return bad(`Tally voucher export is limited to ${MAX_TALLY_ROWS} invoices; split the date range`, 413);
+  const [invoices, salesReturns] = await Promise.all([
+    prisma.salesInvoice.findMany({
+      where: { date: { gte: from, lte: to }, status: { in: POSTED_INVOICE_STATUSES } },
+      include: { party: true, lines: { include: { item: { include: { uom: true } } } } },
+      orderBy: { number: "asc" },
+      take: MAX_TALLY_ROWS + 1,
+    }),
+    prisma.salesReturn.findMany({
+      where: { date: { gte: from, lte: to }, status: "PROCESSED", total: { gt: 0 } },
+      include: {
+        party: true,
+        invoice: { select: { number: true } },
+        lines: { include: { item: { include: { uom: true } } } },
+      },
+      orderBy: { number: "asc" },
+      take: MAX_TALLY_ROWS + 1,
+    }),
+  ]);
+  if (invoices.length + salesReturns.length > MAX_TALLY_ROWS) {
+    return bad(`Tally voucher export is limited to ${MAX_TALLY_ROWS} invoices/returns; split the date range`, 413);
   }
 
   const parts: string[] = [];
@@ -533,6 +526,32 @@ export async function tallyVouchers(req: NextRequest, user: SessionUser): Promis
 
     parts.push(
       `  <TALLYMESSAGE>\n    <VOUCHER VCHTYPE="Sales Invoice" ACTION="Create" OBJVIEW="Accounting Voucher View">\n      <DATE>${tally8(new Date(inv.date))}</DATE>\n      <EFFECTIVEDATE>${tally8(new Date(inv.date))}</EFFECTIVEDATE>\n      <VOUCHERTYPENAME>Sales Invoice</VOUCHERTYPENAME>\n      <VOUCHERNUMBER>${xmlEscape(inv.number)}</VOUCHERNUMBER>\n      <REFERENCE>${xmlEscape(inv.number)}</REFERENCE>\n      <PARTYLEDGERNAME>${xmlEscape(inv.party.name)}</PARTYLEDGERNAME>\n      <NARRATION>Exported from Lastrivon ERP</NARRATION>\n${invLines}\n${ledgerXml}\n    </VOUCHER>\n  </TALLYMESSAGE>`,
+    );
+  }
+
+  // Export the processed return itself, not its linked credit-note record:
+  // the note is deliberately postJournal:false and must not create a second voucher.
+  for (const ret of salesReturns) {
+    const split = invoiceLineSplit(ret);
+    const returnLines = ret.lines
+      .map((line, idx) => {
+        const netAmt = split[idx]?.txval ?? r2(Number(line.amount));
+        return `        <ALLINVENTORYENTRIES.LIST>\n          <STOCKITEMNAME>${xmlEscape(tallyStockItemName(line.item, line.item?.name))}</STOCKITEMNAME>\n          <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>\n          <AMOUNT>${r2(netAmt)}</AMOUNT>\n        </ALLINVENTORYENTRIES.LIST>`;
+      })
+      .join("\n");
+    const ledgers = [
+      { name: ret.party.name, amt: -Number(ret.total), deemed: "Yes" },
+      { name: TALLY_LEDGERS.sales, amt: r2(Number(ret.subtotal) - Number(ret.discount)), deemed: "No" },
+    ];
+    if (Number(ret.cgst)) ledgers.push({ name: TALLY_LEDGERS.cgst, amt: Number(ret.cgst), deemed: "No" });
+    if (Number(ret.sgst)) ledgers.push({ name: TALLY_LEDGERS.sgst, amt: Number(ret.sgst), deemed: "No" });
+    if (Number(ret.igst)) ledgers.push({ name: TALLY_LEDGERS.igst, amt: Number(ret.igst), deemed: "No" });
+    if (Math.abs(Number(ret.roundOff)) >= 0.01) ledgers.push({ name: TALLY_LEDGERS.round, amt: Number(ret.roundOff), deemed: "No" });
+    const ledgerXml = ledgers
+      .map((ledger) => `        <LEDGERENTRIES.LIST>\n          <LEDGERNAME>${xmlEscape(ledger.name)}</LEDGERNAME>\n          <ISDEEMEDPOSITIVE>${ledger.deemed}</ISDEEMEDPOSITIVE>\n          <AMOUNT>${r2(ledger.amt)}</AMOUNT>\n        </LEDGERENTRIES.LIST>`)
+      .join("\n");
+    parts.push(
+      `  <TALLYMESSAGE>\n    <VOUCHER VCHTYPE="Credit Note" ACTION="Create" OBJVIEW="Accounting Voucher View">\n      <DATE>${tally8(new Date(ret.date))}</DATE>\n      <EFFECTIVEDATE>${tally8(new Date(ret.date))}</EFFECTIVEDATE>\n      <VOUCHERTYPENAME>Credit Note</VOUCHERTYPENAME>\n      <VOUCHERNUMBER>${xmlEscape(ret.number)}</VOUCHERNUMBER>\n      <REFERENCE>${xmlEscape(ret.invoice.number)}</REFERENCE>\n      <PARTYLEDGERNAME>${xmlEscape(ret.party.name)}</PARTYLEDGERNAME>\n      <NARRATION>${xmlEscape(`Sales return ${ret.number} against ${ret.invoice.number}`)}</NARRATION>\n${returnLines}\n${ledgerXml}\n    </VOUCHER>\n  </TALLYMESSAGE>`,
     );
   }
   const xml = `<ENVELOPE>\n  <HEADER>\n    <TALLYREQUEST>Import Data</TALLYREQUEST>\n  </HEADER>\n  <BODY>\n    <IMPORTDATA>\n      <REQUESTDATA>\n${parts.join("\n")}\n      </REQUESTDATA>\n    </IMPORTDATA>\n  </BODY>\n</ENVELOPE>\n`;

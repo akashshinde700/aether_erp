@@ -8,8 +8,10 @@ import Link from "next/link";
 
 export type OutInv = {
   id: number; number: string; party: string; partyId: number;
-  total: number; paid: number;
+  total: number; paid: number; returned: number;
 };
+
+const outstandingFor = (invoice: OutInv) => Math.max(0, +(invoice.total - invoice.paid - invoice.returned).toFixed(2));
 
 /** ERPNext Payment Entry: one receipt spread across many invoices with
  *  per-invoice allocated amounts and live outstanding maths. */
@@ -28,7 +30,7 @@ export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; pa
   const total = open.reduce((s, i) => s + (Number(amounts[i.id]) || 0), 0);
 
   function setFull(i: OutInv) {
-    setAmounts((a) => ({ ...a, [i.id]: String(Math.max(0, +(i.total - i.paid).toFixed(2))) }));
+    setAmounts((a) => ({ ...a, [i.id]: String(outstandingFor(i)) }));
   }
 
   async function submit() {
@@ -100,13 +102,13 @@ export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; pa
           <tbody className="divide-y divide-slate-50">
             {open.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-400">No outstanding invoices for this customer.</td></tr>}
             {open.map((i) => {
-              const outstanding = +(i.total - i.paid).toFixed(2);
+              const outstanding = outstandingFor(i);
               const alloc = Number(amounts[i.id]) || 0;
               return (
                 <tr key={i.id} className="hover:bg-slate-50/60">
                   <td className="px-4 py-2.5"><Link href={`/invoices/${i.id}`} className="font-medium text-indigo-700 hover:underline">{i.number}</Link></td>
                   <td className="px-4 py-2.5 text-right tabular-nums text-slate-500">₹{i.total.toLocaleString("en-IN")}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-slate-500">₹{i.paid.toLocaleString("en-IN")}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-slate-500">₹{i.paid.toLocaleString("en-IN")}{i.returned > 0 && <div className="text-[10px] text-slate-400">returned ₹{i.returned.toLocaleString("en-IN")}</div>}</td>
                   <td className="px-4 py-2.5 text-right tabular-nums font-semibold">₹{outstanding.toLocaleString("en-IN")}</td>
                   <td className="px-4 py-2.5 text-right">
                     <input type="number" step="any" value={amounts[i.id] ?? ""} placeholder="0"
@@ -123,7 +125,7 @@ export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; pa
           <tfoot className="bg-slate-50 font-bold">
             <tr>
               <td className="px-4 py-3" colSpan={4}>Total allocated</td>
-              <td className={`px-4 py-3 text-right tabular-nums ${open.some((i) => (Number(amounts[i.id]) || 0) > (i.total - i.paid) + 0.01) ? "text-rose-600" : ""}`}>
+              <td className={`px-4 py-3 text-right tabular-nums ${open.some((i) => (Number(amounts[i.id]) || 0) > outstandingFor(i) + 0.01) ? "text-rose-600" : ""}`}>
                 ₹{total.toLocaleString("en-IN")}
               </td>
               <td />
@@ -134,7 +136,7 @@ export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; pa
 
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={() => router.push("/payments")}>Cancel</Button>
-        <Button onClick={submit} disabled={busy || total <= 0 || open.some((i) => (Number(amounts[i.id]) || 0) > (i.total - i.paid) + 0.01)}>
+        <Button onClick={submit} disabled={busy || total <= 0 || open.some((i) => (Number(amounts[i.id]) || 0) > outstandingFor(i) + 0.01)}>
           {busy ? "Posting…" : `Post receipt of ₹${total.toLocaleString("en-IN")}`}
         </Button>
       </div>
