@@ -10,6 +10,7 @@ const baseSecurityHeaders = [
 
 const nextConfig: NextConfig = {
   cacheComponents: false,
+  allowedDevOrigins: isProduction ? [] : ["127.0.0.1", "**.e2b.app"],
   turbopack: {
     root: process.cwd(),
     rules: {

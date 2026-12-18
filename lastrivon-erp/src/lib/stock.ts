@@ -57,6 +57,9 @@ export async function postMovement(m: Movement, db: DbClient = prisma) {
   if (qtyIn === 0 && qtyOut === 0) {
     throw new HttpError("Stock movement must have a non-zero quantity", 400);
   }
+  if (qtyIn > 0 && qtyOut > 0) {
+    throw new HttpError("A stock movement cannot post qtyIn and qtyOut together; use separate rows", 400);
+  }
   const delta = r3(qtyIn - qtyOut);
 
   const latest = await db.stockLedger.findFirst({

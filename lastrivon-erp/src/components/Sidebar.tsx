@@ -85,6 +85,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { href: "/machines", label: "Machines", icon: Cog, area: "machines" },
       { href: "/processes", label: "Processes", icon: Workflow, area: "processes" },
       { href: "/jobcards", label: "Jobcards", icon: Wrench, area: "jobcards" },
+      { href: "/jobwork-transactions", label: "Inward / Outward", icon: ArrowLeftRight, area: "jobwork-transactions" },
       { href: "/production", label: "Production Batches", icon: Factory, area: "production" },
       { href: "/projects", label: "Projects", icon: FolderKanban, area: "projects" },
       { href: "/scheduling", label: "Scheduling", icon: CalendarClock, area: "scheduling" },
@@ -98,9 +99,9 @@ const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: "Analytics",
     items: [
-      { href: "/analytics/sales", label: "Sales Analytics", icon: TrendingUp, area: "analytics" },
-      { href: "/analytics/inventory", label: "Inventory Analytics", icon: BarChart2, area: "analytics" },
-      { href: "/analytics/production", label: "Production Analytics", icon: BarChart3, area: "analytics" },
+      { href: "/analytics/sales", label: "Sales Analytics", icon: TrendingUp, area: "analytics-sales" },
+      { href: "/analytics/inventory", label: "Inventory Analytics", icon: BarChart2, area: "analytics-inventory" },
+      { href: "/analytics/production", label: "Production Analytics", icon: BarChart3, area: "analytics-production" },
     ],
   },
   {

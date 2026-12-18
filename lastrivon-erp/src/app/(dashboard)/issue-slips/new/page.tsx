@@ -1,4 +1,4 @@
-import { requirePageAccess } from "@/lib/scoping";
+import { jobcardWhereForUser, requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DocForm } from "@/components/DocForm";
 
@@ -7,11 +7,12 @@ export const dynamic = "force-dynamic";
 const BAYS = ["BAY-01", "BAY-02", "BAY-03", "BAY-04", "BAY-05", "BAY-06", "BAY-07", "BAY-08"];
 
 export default async function NewIssueSlipPage() {
-  await requirePageAccess("issue-slips", "write");
+  const user = await requirePageAccess("issue-slips", "write");
+  const jobcardScope = await jobcardWhereForUser(user);
   const [items, warehouses, jobcards, boms] = await Promise.all([
     prisma.item.findMany({ where: { type: { in: ["RAW_MATERIAL", "SEMI_FINISHED", "CONSUMABLE"] }, isActive: true }, orderBy: { code: "asc" } }),
     prisma.warehouse.findMany({ where: { isActive: true, code: { not: "WH-BAY" } }, orderBy: { code: "asc" } }),
-    prisma.jobcard.findMany({ where: { status: { in: ["DRAFT", "IN_PROGRESS", "ON_HOLD"] } }, orderBy: { id: "desc" } }),
+    prisma.jobcard.findMany({ where: { AND: [jobcardScope, { status: { in: ["DRAFT", "IN_PROGRESS", "ON_HOLD"] } }] }, orderBy: { id: "desc" } }),
     prisma.bom.findMany({ include: { finishedItem: true } }),
   ]);
   return (

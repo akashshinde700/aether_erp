@@ -56,6 +56,9 @@ export async function postJournal(
       throw new HttpError("Journal debit/credit amounts must be finite non-negative numbers", 400);
     }
     if (debit === 0 && credit === 0) continue;
+    if (debit > 0 && credit > 0) {
+      throw new HttpError("A journal line cannot contain both debit and credit", 400);
+    }
     const account = await acc(l.accountCode, db);
     prepared.push({ accountId: account.id, debit, credit, notes: l.notes });
   }
@@ -195,19 +198,21 @@ export async function autoJournalVendorBillCancel(
   return postJournal(vb.date, `Vendor bill ${vb.number} cancelled (reversal)`, vendorBillLines(vb, true), db);
 }
 
-/** Sales return processed: Dr Sales + Dr Output GST, Cr Debtors. */
+/** Sales return processed: exact reversal of net sales, output GST and round-off. */
 export async function autoJournalSalesReturn(
-  sr: { number: string; date: Date; subtotal: number; cgst: number; sgst: number; igst: number; total: number },
+  sr: { number: string; date: Date; subtotal: number; discount?: number; roundOff?: number; cgst: number; sgst: number; igst: number; total: number },
   db: DbClient = prisma,
 ) {
   if (r2(sr.total) <= 0) return null;
-  const lines: JLine[] = [
-    { accountCode: ACC.Sales, debit: r2(sr.subtotal) },
-    { accountCode: ACC.Debtors, credit: r2(sr.total) },
-  ];
+    const netSales = r2(sr.subtotal - (sr.discount ?? 0));
+  const roundOff = r2(sr.roundOff ?? 0);
+  const lines: JLine[] = [{ accountCode: ACC.Debtors, credit: r2(sr.total) }];
+  if (netSales > 0) lines.push({ accountCode: ACC.Sales, debit: netSales });
   if (sr.cgst > 0) lines.push({ accountCode: ACC.OutputCGST, debit: r2(sr.cgst) });
   if (sr.sgst > 0) lines.push({ accountCode: ACC.OutputSGST, debit: r2(sr.sgst) });
   if (sr.igst > 0) lines.push({ accountCode: ACC.OutputIGST, debit: r2(sr.igst) });
+  if (roundOff > 0) lines.push({ accountCode: ACC.RoundOff, debit: roundOff });
+  if (roundOff < 0) lines.push({ accountCode: ACC.RoundOff, credit: Math.abs(roundOff) });
   return postJournal(sr.date, `Sales return ${sr.number} processed`, lines, db);
 }
 

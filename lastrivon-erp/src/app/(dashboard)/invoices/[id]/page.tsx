@@ -11,6 +11,11 @@ import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 import { requirePageAccess } from "@/lib/scoping";
 import { DocLink } from "@/components/DocLink";
 import { can } from "@/lib/permissions";
+import { isManager } from "@/lib/auth";
+import { BillToShiftPanel } from "@/components/BillToShiftPanel";
+import { findJobworkTransaction } from "@/server/api/jobworkTransactions";
+import Link from "next/link";
+import { invoiceCreditBalance, invoiceOutstanding, OPEN_INVOICE_STATUSES } from "@/lib/invoice";
 
 export const dynamic = "force-dynamic";
 
@@ -23,14 +28,21 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
   if (!recordId) notFound();
   const inv = await prisma.salesInvoice.findUnique({
     where: { id: recordId },
-    include: { party: true, lines: { include: { item: true } }, payments: { orderBy: { date: "asc" } }, salesOrder: true },
+    include: { party: true, lines: { include: { item: true } }, payments: { orderBy: { date: "asc" } }, salesOrder: true, jobcard: { select: { id: true, number: true, inwardMovementId: true } }, billToShift: true },
   });
   if (!inv) notFound();
+  const transaction = inv.transactionId ? await findJobworkTransaction(inv.transactionId) : null;
+  const shiftParties = transaction ? await prisma.party.findMany({
+    where: { isActive: true, type: { in: ["CUSTOMER", "BOTH"] } },
+    orderBy: { name: "asc" }, select: { id: true, name: true, code: true },
+  }) : [];
   const attachments = await prisma.attachment.findMany({
     where: { refType: "INVOICE", refId: inv.id },
     orderBy: { createdAt: "desc" },
     select: { id: true, filename: true, mimeType: true, size: true, category: true, refType: true, refId: true, uploadedById: true, createdAt: true },
   });
+  const outstanding = invoiceOutstanding(inv);
+  const creditBalance = invoiceCreditBalance(inv);
 
   return (
     <div>
@@ -45,12 +57,12 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
                   confirm: `Issue ${inv.number}? A sales journal posts to the GL.` },
               ]} />
             )}
-            {canPay && ["ISSUED", "PARTIALLY_PAID", "OVERDUE"].includes(inv.status) && (
+            {canPay && OPEN_INVOICE_STATUSES.includes(inv.status) && outstanding > 0.01 && (
               <MiniForm label="Record Payment" title={`Record payment — ${inv.number}`}
                 endpoint={`/api/invoices/${inv.id}/payments`}
                 fields={[
                   { key: "date", label: "Date", type: "date", required: true },
-                  { key: "amount", label: `Amount (balance ${fmtMoney(Number(inv.total) - Number(inv.amountPaid))})`, type: "number", required: true, defaultValue: Number(inv.total) - Number(inv.amountPaid) },
+                  { key: "amount", label: `Amount (balance ${fmtMoney(outstanding)})`, type: "number", required: true, defaultValue: outstanding },
                   { key: "mode", label: "Mode", type: "select", opts: [
                     { value: "BANK", label: "Bank transfer" }, { value: "UPI", label: "UPI" },
                     { value: "CASH", label: "Cash" }, { value: "CHEQUE", label: "Cheque" }] },
@@ -68,10 +80,17 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
             { label: "Invoice date", value: fmtDate(inv.date) },
             { label: "Due date", value: fmtDate(inv.dueDate) },
             { label: "From SO", value: <DocLink base="/sales-orders" doc={inv.salesOrder} /> },
+            { label: "Transaction", value: transaction ? <Link href={`/jobwork-transactions/${transaction.id}`} className="text-indigo-700 hover:underline">{transaction.number}</Link> : "-" },
+            { label: "Inward Party", value: transaction?.inwardParty.name ?? "-" },
+            { label: "Outward Party", value: transaction?.outwardParty.name ?? "-" },
+            { label: "Original Bill To Party", value: transaction?.originalBillToParty.name ?? inv.party.name },
+            { label: "Jobcard / Inward", value: inv.jobcard ? <Link href={`/jobcards/${inv.jobcard.id}`} className="text-indigo-700 hover:underline">{inv.jobcard.number} · Inward #{inv.jobcard.inwardMovementId ?? "-"}</Link> : "-" },
             { label: "GSTIN", value: inv.party.gstin ?? "-" },
             { label: "State", value: inv.party.stateCode ? String(inv.party.stateCode).padStart(2, "0") : "-" },
             { label: "Amount paid", value: fmtMoney(Number(inv.amountPaid)) },
-            { label: "Balance", value: <span className="font-bold text-amber-600">{fmtMoney(Number(inv.total) - Number(inv.amountPaid))}</span> },
+            { label: "Processed returns", value: fmtMoney(Number(inv.amountReturned)) },
+            { label: "Balance", value: <span className="font-bold text-amber-600">{fmtMoney(outstanding)}</span> },
+            ...(creditBalance > 0.01 ? [{ label: "Customer credit / refund pending", value: <span className="font-bold text-emerald-700">{fmtMoney(creditBalance)}</span> }] : []),
           ]} />
           <div className="mt-5">
             <LineTable
@@ -102,6 +121,20 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
           {inv.notes && <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">{inv.notes}</p>}
         </div>
       </div>
+
+      {transaction && (
+        <div className="mt-5">
+          <BillToShiftPanel
+            transactionId={transaction.id}
+            currentBillToParty={transaction.billToParty}
+            originalBillToParty={transaction.originalBillToParty}
+            parties={shiftParties}
+            shifts={transaction.billToShifts}
+            canRequest={can(user.role, "jobwork-transactions", "write")}
+            canConfirm={isManager(user)}
+          />
+        </div>
+      )}
 
       <div className="mt-5">
         <SimpleAttachmentPanel

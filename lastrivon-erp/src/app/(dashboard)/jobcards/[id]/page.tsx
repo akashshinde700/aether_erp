@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { posInt } from "@/lib/api";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
@@ -27,6 +28,7 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
     where: { id: recordId },
     include: {
       party: true, item: true,
+      inwardMovement: { select: { id: true, lotBatchNo: true, itemDescription: true } },
       operations: { orderBy: { sequence: "asc" } },
       batches: true,
       assignedOperator: { select: { id: true, name: true } },
@@ -43,6 +45,10 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
     if (!viewerDepartmentId) notFound();
   }
   const restrictOperatorAttachments = user.role === "OPERATOR" && j.assignedOperatorId !== user.id;
+  const transaction = j.transactionId ? await prisma.jobworkTransaction.findUnique({
+    where: { id: j.transactionId },
+    include: { inwardParty: true, outwardParty: true, billToParty: true, originalBillToParty: true },
+  }) : null;
 
   const [attachments, users, departments] = await Promise.all([
     prisma.attachment.findMany({
@@ -147,6 +153,11 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
           { label: "Drawing no.", value: j.drawingNumber ?? "-" },
           { label: "Assembly no.", value: j.assemblyNumber ?? "-" },
           { label: "Date", value: fmtDate(j.date) },
+          { label: "Transaction", value: transaction ? <Link href={`/jobwork-transactions/${transaction.id}`} className="text-indigo-700 hover:underline">{transaction.number}</Link> : "-" },
+          { label: "Inward Party / ID", value: `${transaction?.inwardParty.name ?? j.party?.name ?? "-"} · ${j.inwardMovementId ? `#${j.inwardMovementId}` : "-"}` },
+          { label: "Outward Party", value: transaction?.outwardParty.name ?? "-" },
+          { label: "Bill To / Original Party", value: `${transaction?.billToParty.name ?? "-"} / ${transaction?.originalBillToParty.name ?? "-"}` },
+          { label: "Lot / Batch", value: j.lotBatchNo ?? j.inwardMovement?.lotBatchNo ?? "-" },
           { label: "Item", value: j.item ? `${j.item.code} · ${j.item.name}` : "-" },
           { label: "Qty ordered", value: fmtQty(Number(j.qtyOrdered)) },
           { label: "Good qty produced", value: <span className="font-bold text-indigo-700">{fmtQty(Number(j.qtyProduced))}</span> },
@@ -219,7 +230,7 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
                   <div className="ml-auto flex items-center gap-2">
                     <Badge status={o.status} />
                     {canFlowWrite && openCard && tasks.length === 0 && o.status === "NOT_STARTED" && <OpActions opId={o.id} jobcardId={j.id} nextStatuses={["IN_PROGRESS"]} />}
-                    {canFlowWrite && openCard && tasks.length === 0 && o.status === "IN_PROGRESS" && <OpActions opId={o.id} jobcardId={j.id} nextStatuses={["COMPLETED", "SKIPPED"]} />}
+                    {canFlowWrite && openCard && tasks.length === 0 && o.status === "IN_PROGRESS" && <OpActions opId={o.id} jobcardId={j.id} nextStatuses={["COMPLETED", ...(["ADMIN", "MANAGER"].includes(user.role) ? ["SKIPPED"] : [])]} />}
                   </div>
                 </div>
                 {o.instructions && <p className="text-xs text-slate-500">{o.instructions}</p>}
@@ -244,7 +255,8 @@ function OpActions({ opId, jobcardId, nextStatuses }: { opId: number; jobcardId:
       endpoint: `/api/jobcards/${jobcardId}/operations/${opId}/status`,
       body: { status: st },
       variant: st === "COMPLETED" ? "success" : st === "SKIPPED" ? "danger" : "secondary",
-      confirm: st === "COMPLETED" ? `Mark operation ${opId} complete?` : undefined,
+      prompt: st === "SKIPPED" ? { key: "reason", message: "Reason for skipping this operation (required for audit)", required: true } : undefined,
+      confirm: st === "COMPLETED" ? `Mark operation ${opId} complete?` : st === "SKIPPED" ? "Skip this operation? A reason and manager approval are required." : undefined,
     }))} />
   );
 }

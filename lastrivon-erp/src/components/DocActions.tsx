@@ -13,6 +13,7 @@ export type Action = {
   variant?: "primary" | "secondary" | "danger" | "success";
   hidden?: boolean;
   body?: Record<string, unknown>;
+  prompt?: { key: string; message: string; required?: boolean };
 };
 
 /** Generic document status-action bar: POST/PUT to endpoint, then refresh. */
@@ -23,9 +24,15 @@ export function DocActions({ actions, backHref }: { actions: Action[]; backHref?
 
   async function run(a: Action) {
     if (a.confirm && !window.confirm(a.confirm)) return;
+    const body = { ...(a.body ?? {}) };
+    if (a.prompt) {
+      const value = window.prompt(a.prompt.message) ?? "";
+      if (a.prompt.required && !value.trim()) return;
+      body[a.prompt.key] = value.trim();
+    }
     setBusy(a.label); setError("");
     try {
-      const res = await fetch(a.endpoint, { method: a.method ?? "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(a.body ?? {}) });
+      const res = await fetch(a.endpoint, { method: a.method ?? "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Action failed");
       router.refresh();

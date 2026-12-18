@@ -3,9 +3,9 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
 import { isAdmin } from "@/lib/auth";
-import { audit, bad, dateOf, num, ok, optionalStr, posInt } from "@/lib/api";
+import { audit, bad, dateOf, HttpError, num, ok, optionalStr, posInt } from "@/lib/api";
 import { notifyRoles, notifyUsers } from "@/lib/notify";
-import { hsnApproverGate, hsnApproverIds, jobcardWhereForUser, productionBatchWhereForUser } from "@/lib/scoping";
+import { hsnApproverGate, hsnApproverIds, issueSlipWhereForUser, jobcardWhereForUser, productionBatchWhereForUser } from "@/lib/scoping";
 import {
   createUserSchema,
   hsnCodeSchema,
@@ -18,6 +18,7 @@ import {
 } from "@/lib/validation";
 import { r2, r3, stringFields } from "./helpers";
 import { OPERATION_TASK_INCLUDE } from "./operationTasks";
+import { qualityWhereForUser } from "./qualitySource";
 
 export async function listResource(resource: string, user: SessionUser): Promise<Response | null> {
   switch (resource) {
@@ -30,7 +31,10 @@ export async function listResource(resource: string, user: SessionUser): Promise
     case "accounts":
       return ok(await prisma.account.findMany({ orderBy: { code: "asc" } }));
     case "employees":
-      return ok(await prisma.employee.findMany({ orderBy: { name: "asc" } }));
+      return ok(await prisma.employee.findMany({
+        orderBy: { name: "asc" },
+        select: { id: true, code: true, name: true, department: true, designation: true, joinDate: true, phone: true, isActive: true },
+      }));
     case "leaves":
       return ok(await prisma.leaveRequest.findMany({ orderBy: { requestedAt: "desc" }, include: { employee: true } }));
     case "leads":
@@ -130,8 +134,10 @@ export async function listResource(resource: string, user: SessionUser): Promise
         }),
       );
     }
-    case "quality":
-      return ok(await prisma.qualityCheck.findMany({ orderBy: { id: "desc" }, include: { lines: true } }));
+    case "quality": {
+      const where = await qualityWhereForUser(user);
+      return ok(await prisma.qualityCheck.findMany({ where, orderBy: { id: "desc" }, include: { lines: true } }));
+    }
     case "jobwork":
       return ok(await prisma.jobworkChallan.findMany({ orderBy: { id: "desc" }, include: { party: true, lines: { include: { item: true } } } }));
     case "expenses":
@@ -146,13 +152,16 @@ export async function listResource(resource: string, user: SessionUser): Promise
       return ok(await prisma.vendorBill.findMany({ orderBy: { id: "desc" }, include: { party: true, grn: true } }));
     case "back-orders":
       return ok(await prisma.backOrder.findMany({ orderBy: { id: "desc" }, include: { salesOrder: true, item: true } }));
-    case "issue-slips":
+    case "issue-slips": {
+      const where = await issueSlipWhereForUser(user);
       return ok(
         await prisma.issueSlip.findMany({
+          where,
           orderBy: { id: "desc" },
           include: { warehouse: true, jobcard: true, bom: true, lines: { include: { item: true } } },
         }),
       );
+    }
     case "credit-notes":
       return ok(await prisma.creditDebitNote.findMany({ orderBy: { id: "desc" }, include: { party: true } }));
     case "hsn-approvals":
@@ -648,15 +657,27 @@ export async function updateMaster(
       const bo = await prisma.backOrder.findUnique({ where: { id } });
       if (!bo) return bad("Back order not found", 404);
       if (bo.status !== "OPEN") return bad("Only open back orders can be edited", 409);
-      const qtyOrdered = body.qtyOrdered !== undefined && body.qtyOrdered !== "" ? r3(num(body.qtyOrdered)) : Number(bo.qtyOrdered);
-      const qtyShipped = body.qtyShipped !== undefined && body.qtyShipped !== "" ? r3(num(body.qtyShipped)) : Number(bo.qtyShipped);
-      if (qtyOrdered < 0 || qtyShipped < 0) return bad("Quantities cannot be negative", 422);
-      const qtyShort = r3(Math.max(0, qtyOrdered - qtyShipped));
-      await prisma.backOrder.update({
-        where: { id },
-        data: { qtyOrdered, qtyShipped, qtyShort, notes: body.notes !== undefined ? optionalStr(body.notes) : bo.notes },
+      const controlledFields = ["qtyOrdered", "qtyShipped", "qtyShort", "status", "salesOrderId", "itemId", "dispatchId", "fulfilledAt"];
+      if (controlledFields.some((field) => body[field] !== undefined)) {
+        return bad("Back-order quantities, source links and status are derived/controlled; use dispatch and fulfill/cancel actions instead", 409);
+      }
+      await prisma.$transaction(async (tx) => {
+        const source = await tx.salesOrder.findUnique({ where: { id: bo.salesOrderId }, include: { lines: true } });
+        if (!source) throw new HttpError("Back-order sales order not found", 409);
+        const sourceLines = bo.itemId ? source.lines.filter((line) => line.itemId === bo.itemId) : source.lines;
+        const qtyOrdered = r3(sourceLines.reduce((sum, line) => sum + Number(line.qty), 0));
+        const qtyShipped = r3(sourceLines.reduce((sum, line) => sum + Number(line.qtyDispatched), 0));
+        const qtyShort = r3(Math.max(0, qtyOrdered - qtyShipped));
+        await tx.backOrder.update({
+          where: { id },
+          data: {
+            qtyOrdered, qtyShipped, qtyShort,
+            notes: body.notes !== undefined ? optionalStr(body.notes) : bo.notes,
+            ...(qtyShort <= 0.001 ? { status: "FULFILLED" as const, fulfilledAt: new Date() } : {}),
+          },
+        });
+        await audit(user.email, "UPDATE", "BackOrder", id, tx);
       });
-      await audit(user.email, "UPDATE", "BackOrder", id);
       return ok({ id });
     }
 
