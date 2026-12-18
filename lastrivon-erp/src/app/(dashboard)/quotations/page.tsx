@@ -1,11 +1,12 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
-import { PageHeader, LinkButton, Badge } from "@/components/ui";
-import { fmtMoney, fmtDate } from "@/lib/format";
+import { PageHeader, LinkButton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function QuotationsPage() {
+  await requirePageAccess("quotations");
   const rows = await prisma.quotation.findMany({ orderBy: { id: "desc" }, include: { party: true } });
   const data = rows.map((q) => ({
     id: q.id, number: q.number, date: q.date, party: q.party.name,

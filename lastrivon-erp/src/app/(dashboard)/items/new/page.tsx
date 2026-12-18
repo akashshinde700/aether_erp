@@ -1,9 +1,11 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { EntityForm } from "@/components/EntityForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewItemPage() {
+  await requirePageAccess("items", "write");
   const [cats, uoms] = await Promise.all([
     prisma.itemCategory.findMany(),
     prisma.uom.findMany(),

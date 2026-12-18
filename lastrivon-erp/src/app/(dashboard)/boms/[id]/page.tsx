@@ -1,3 +1,5 @@
+import { posInt } from "@/lib/api";
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/ui";
@@ -7,8 +9,11 @@ import { fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function BomDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requirePageAccess("boms");
   const { id } = await params;
-  const b = await prisma.bom.findUnique({ where: { id: Number(id) }, include: { finishedItem: true, items: { include: { item: true } }, batches: true } });
+  const recordId = posInt(id);
+  if (!recordId) notFound();
+  const b = await prisma.bom.findUnique({ where: { id: recordId }, include: { finishedItem: true, items: { include: { item: true } }, batches: true } });
   if (!b) notFound();
   return (
     <div>

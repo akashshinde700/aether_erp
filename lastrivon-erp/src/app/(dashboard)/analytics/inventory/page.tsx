@@ -1,20 +1,23 @@
 import { prisma } from "@/lib/db";
-import { PageHeader, Card, Badge } from "@/components/ui";
+import { PageHeader, Card } from "@/components/ui";
 import { BarChart, StatTile } from "@/components/charts";
 import { DataTable } from "@/components/DataTable";
-import { fmtMoney, fmtQty } from "@/lib/format";
+import { fmtMoney } from "@/lib/format";
 import { stockByItem } from "@/lib/stock";
+import { requirePageAccess } from "@/lib/scoping";
 
 export const dynamic = "force-dynamic";
 
 export default async function InventoryAnalyticsPage() {
+  await requirePageAccess("analytics");
   const [items, stock, ledger] = await Promise.all([
     prisma.item.findMany({ include: { uom: true, category: true } }),
     stockByItem(),
     prisma.stockLedger.findMany({ orderBy: { id: "asc" }, include: { item: true } }),
   ]);
 
-  const valueOf = (i: any) => (stock[i.id] ?? 0) * Number(i.purchaseRate ?? i.saleRate ?? 0);
+  const valueOf = (i: { id: number; purchaseRate: unknown; saleRate: unknown }) =>
+    (stock[i.id] ?? 0) * Number(i.purchaseRate ?? i.saleRate ?? 0);
   const totalValue = items.reduce((s, i) => s + valueOf(i), 0);
   const lowStock = items.filter((i) => (stock[i.id] ?? 0) <= Number(i.minStock ?? 0) + 0.001);
   const outOfStock = items.filter((i) => (stock[i.id] ?? 0) <= 0);
@@ -29,13 +32,21 @@ export default async function InventoryAnalyticsPage() {
 
   // ABC analysis (ERPNext parity): value-ranked cumulative split
   const ranked = [...items].sort((a, b) => valueOf(b) - valueOf(a));
-  let cum = 0;
-  const abcRows = ranked.map((i) => {
-    cum += valueOf(i);
-    const share = totalValue > 0 ? cum / totalValue : 0;
-    const cls = share <= 0.7 ? "A" : share <= 0.9 ? "B" : "C";
-    return { id: i.id, code: i.code, name: i.name, qty: stock[i.id] ?? 0, value: valueOf(i), cls, share };
-  });
+  const { abcRows } = ranked.reduce<{
+    abcRows: { id: number; code: string; name: string; qty: number; value: number; cls: string; share: number }[];
+    cum: number;
+  }>(
+    (acc, i) => {
+      const val = valueOf(i);
+      const nextCum = acc.cum + val;
+      const share = totalValue > 0 ? nextCum / totalValue : 0;
+      const cls = share <= 0.7 ? "A" : share <= 0.9 ? "B" : "C";
+      acc.abcRows.push({ id: i.id, code: i.code, name: i.name, qty: stock[i.id] ?? 0, value: val, cls, share });
+      acc.cum = nextCum;
+      return acc;
+    },
+    { abcRows: [], cum: 0 },
+  );
   const aCount = abcRows.filter((r) => r.cls === "A").length;
 
   // movement volume by item (top 8 by total moved qty)

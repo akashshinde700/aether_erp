@@ -1,29 +1,41 @@
+import { posInt } from "@/lib/api";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { PrintBar } from "../../../PrintBar";
 import { effectiveChecklist } from "@/lib/checklist";
+import { jobcardAccessError, requirePageAccess } from "@/lib/scoping";
 
 export const dynamic = "force-dynamic";
 
 export default async function JobcardPrintPage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requirePageAccess("jobcards");
   const { id } = await params;
+  const recordId = posInt(id);
+  if (!recordId) notFound();
   const jc = await prisma.jobcard.findUnique({
-    where: { id: Number(id) },
+    where: { id: recordId },
     include: {
-      party: true, item: true, operations: { orderBy: { sequence: "asc" } }, notes: true,
+      party: true, item: true, operations: { orderBy: { sequence: "asc" } },
+      notes: { include: { author: { select: { name: true } } }, orderBy: { createdAt: "asc" } },
       assignedOperator: { select: { name: true } }, projectEngineer: { select: { name: true } },
     },
   });
   if (!jc) notFound();
+  if (await jobcardAccessError(user, jc)) notFound();
 
-  const attachments = await prisma.attachment.findMany({ where: { refType: "JOBCARD", refId: jc.id } });
+  const viewerDeptId = user.role === "DEPARTMENT_HEAD" ? (user.departmentId ?? -1) : null;
+  const restrictOp = user.role === "OPERATOR" && jc.assignedOperatorId !== user.id;
+  const attachments = await prisma.attachment.findMany({
+    where: {
+      refType: "JOBCARD",
+      refId: jc.id,
+      ...(viewerDeptId !== null ? { assignments: { some: { departmentId: viewerDeptId } } } : {}),
+      ...(restrictOp ? { assignments: { some: { assignedToId: user.id } } } : {}),
+    },
+    select: { id: true, filename: true, category: true },
+  });
   const checklist = effectiveChecklist(jc.checklist);
-  const [users, ops] = await Promise.all([
-    prisma.user.findMany({ select: { id: true, name: true } }),
-    prisma.jobcardOperation.findMany({ where: { jobcardId: jc.id } }),
-  ]);
-  void ops;
-  const qty = (n: any) => Number(n ?? 0).toLocaleString("en-IN");
+  const qty = (n: unknown) => Number(n ?? 0).toLocaleString("en-IN");
 
   return (
     <div className="bg-white p-8 print:p-0" style={{ fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" }}>
@@ -113,10 +125,12 @@ export default async function JobcardPrintPage({ params }: { params: Promise<{ i
         <div>
           <div className="text-[13px] font-bold uppercase tracking-wide text-slate-800">Manufacturing checklist</div>
           <ul className="mt-1 border border-slate-300 text-[11px]">
-            {checklist.map((c: any) => (
+            {checklist.map((c) => (
               <li key={c.key} className="flex items-center gap-2 border-b border-slate-200 px-2 py-1.5 last:border-0">
-                <span className="inline-block h-3.5 w-3.5 border border-slate-500 print:border-slate-700" />
-                {c.label}
+                <span className="inline-flex h-3.5 w-3.5 items-center justify-center border border-slate-500 text-[10px] font-bold leading-none print:border-slate-700">
+                  {c.done ? "✓" : ""}
+                </span>
+                <span className={c.done ? "font-medium text-slate-900" : ""}>{c.label}</span>
               </li>
             ))}
           </ul>
@@ -142,7 +156,7 @@ export default async function JobcardPrintPage({ params }: { params: Promise<{ i
           <div className="mt-1 border border-slate-300 text-[11px]">
             {jc.notes.map((n) => (
               <div key={n.id} className="border-b border-slate-200 px-2 py-1 last:border-0">
-                <span className="text-slate-500">{new Date(n.createdAt).toLocaleDateString("en-IN")} · {users.find((u) => u.id === n.authorId)?.name ?? "system"} · {n.kind}</span><br />
+                <span className="text-slate-500">{new Date(n.createdAt).toLocaleDateString("en-IN")} · {n.author?.name ?? "system"} · {n.kind}</span><br />
                 {n.body}
               </div>
             ))}

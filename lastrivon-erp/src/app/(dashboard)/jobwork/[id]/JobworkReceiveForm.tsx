@@ -41,18 +41,22 @@ export function JobworkReceiveForm({ challanId, lines, canReceive }: {
   async function submit() {
     setBusy(true); setError(""); setMsg("");
     try {
-      const body: Record<string, any> = {};
+      type QtyField = "received" | "used" | "rejected" | "returned";
+      const qtyFields: QtyField[] = ["received", "used", "rejected", "returned"];
+      const body: Partial<Record<QtyField, Record<number, number>>> & { rejectLocation?: Record<number, string> } = {};
       for (const l of lines) {
-        for (const f of ["received", "used", "rejected", "returned"]) {
+        for (const f of qtyFields) {
           if (n(f, l.id) > 0) {
-            body[f] = body[f] ?? {};
-            body[f][l.id] = n(f, l.id);
+            const bucket = body[f] ?? {};
+            bucket[l.id] = n(f, l.id);
+            body[f] = bucket;
           }
         }
         const loc = (vals.rejectLocation?.[l.id] ?? "").trim();
         if (loc) {
-          body.rejectLocation = body.rejectLocation ?? {};
-          body.rejectLocation[l.id] = loc;
+          const locs = body.rejectLocation ?? {};
+          locs[l.id] = loc;
+          body.rejectLocation = locs;
         }
       }
       if (Object.keys(body).length === 0) {
@@ -65,8 +69,8 @@ export function JobworkReceiveForm({ challanId, lines, canReceive }: {
       if (!res.ok) throw new Error(data.error || "Receive failed");
       setMsg(data.note ? `Saved. Credit note ${data.note} raised for the rejections.` : "Saved.");
       router.refresh();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Request failed");
     } finally {
       setBusy(false);
     }

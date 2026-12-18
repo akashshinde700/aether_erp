@@ -1,11 +1,12 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
-import { fmtQty } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function JobworkPage() {
+  await requirePageAccess("jobwork");
   const rows = await prisma.jobworkChallan.findMany({ orderBy: { id: "desc" }, include: { party: true, lines: true } });
   const data = rows.map((j) => {
     const pending = j.lines.reduce((s, l) =>

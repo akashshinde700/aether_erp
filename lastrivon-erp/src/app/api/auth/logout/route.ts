@@ -1,10 +1,17 @@
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth";
 
-export async function POST(request: Request) {
-  // Form-submitted sign-out must land the user back on the login screen,
-  // not on a raw JSON body — clear the cookie AND redirect.
-  const res = NextResponse.redirect(new URL("/login", request.url), 303);
-  res.cookies.set(SESSION_COOKIE, "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 });
+export async function POST() {
+  // Use a relative Location (or explicit APP_ORIGIN) so forged Host headers cannot redirect off-site.
+  const configuredOrigin = process.env.APP_ORIGIN?.trim();
+  const location = configuredOrigin ? new URL("/login", configuredOrigin).toString() : "/login";
+  const res = new NextResponse(null, { status: 303, headers: { location } });
+  res.cookies.set(SESSION_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
   return res;
 }

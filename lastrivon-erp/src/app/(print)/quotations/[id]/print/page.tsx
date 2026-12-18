@@ -1,18 +1,23 @@
+import { posInt } from "@/lib/api";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { PrintBar } from "../../../PrintBar";
 import { rupeesInWords } from "@/lib/words";
+import { requirePageAccess } from "@/lib/scoping";
 
 export const dynamic = "force-dynamic";
 
 export default async function QuotationPrintPage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePageAccess("quotations");
   const { id } = await params;
+  const recordId = posInt(id);
+  if (!recordId) notFound();
   const [q, company] = await Promise.all([
-    prisma.quotation.findUnique({ where: { id: Number(id) }, include: { party: true, lines: { include: { item: true } } } }),
+    prisma.quotation.findUnique({ where: { id: recordId }, include: { party: true, lines: { include: { item: true } } } }),
     prisma.company.findFirst(),
   ]);
   if (!q) notFound();
-  const money = (n: any) => Number(n ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (n: unknown) => Number(n ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   return (
     <div className="bg-white p-8 print:p-0" style={{ fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" }}>

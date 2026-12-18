@@ -20,8 +20,8 @@ export function EInvoiceButton({ invoiceId }: { invoiceId: number }) {
       const a = document.createElement("a");
       a.href = url; a.download = `einvoice-${data.invoiceNumber}.json`; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Request failed");
     } finally {
       setBusy(false);
     }

@@ -1,30 +1,33 @@
+import { posInt } from "@/lib/api";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { PageHeader, Card, Badge } from "@/components/ui";
 import { DetailGrid, LineTable, TotalsBox } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
 import { SimpleAttachmentPanel } from "@/components/SimpleAttachmentPanel";
-import { getSessionUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
+import { requirePageAccess } from "@/lib/scoping";
 import { fmtMoney, fmtDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function VendorBillDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requirePageAccess("vendor-bills");
   const { id } = await params;
-  const [vb, user] = await Promise.all([
-    prisma.vendorBill.findUnique({
-      where: { id: Number(id) },
-      include: { party: true, grn: true, lines: true },
-    }),
-    getSessionUser(),
-  ]);
+  const recordId = posInt(id);
+  if (!recordId) notFound();
+  const vb = await prisma.vendorBill.findUnique({
+    where: { id: recordId },
+    include: { party: true, grn: true, lines: true },
+  });
   if (!vb) notFound();
   const attachments = await prisma.attachment.findMany({
     where: { refType: "VENDOR_BILL", refId: vb.id },
     orderBy: { createdAt: "desc" },
+    select: { id: true, filename: true, mimeType: true, size: true, category: true, refType: true, refId: true, uploadedById: true, createdAt: true },
   });
-  const role = (user?.role ?? "STAFF") as any;
+  const canWrite = can(user.role, "vendor-bills", "write");
+  const canPay = can(user.role, "payments", "write");
   const outstanding = Number(vb.total) - Number(vb.amountPaid);
 
   return (
@@ -32,12 +35,12 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
       <PageHeader title={`Vendor Bill ${vb.number}`} subtitle={`${vb.party.name} — posted bills raise the payable; payments settle it`}
         actions={
           <DocActions backHref="/vendor-bills" actions={[
-            { label: "Post to ledger", endpoint: `/api/vendor-bills/${vb.id}/post`, variant: "primary", hidden: vb.status !== "DRAFT",
-              confirm: `Post ${vb.number} to the general ledger? A balanced journal (Dr Stock + Dr Input GST, Cr Creditors) is raised.` },
-            { label: "Record payment", endpoint: `/api/vendor-bills/${vb.id}/pay`, variant: "success", hidden: !["POSTED", "PARTIALLY_PAID"].includes(vb.status),
+            { label: "Post to ledger", endpoint: `/api/vendor-bills/${vb.id}/post`, variant: "primary", hidden: !canWrite || vb.status !== "DRAFT",
+              confirm: `Post ${vb.number} to the general ledger? A balanced journal clears any linked GRN accrual and posts Input GST & Creditors.` },
+            { label: "Record payment", endpoint: `/api/vendor-bills/${vb.id}/pay`, variant: "success", hidden: !canPay || !["POSTED", "PARTIALLY_PAID"].includes(vb.status),
               body: { amount: Math.round(outstanding * 100) / 100, mode: "BANK" },
               confirm: `Pay ₹${outstanding.toFixed(2)} to ${vb.party.name}? A payment voucher (Dr Creditors, Cr Bank) is posted.` },
-            { label: "Cancel bill", endpoint: `/api/vendor-bills/${vb.id}/cancel`, variant: "danger", hidden: ["PAID", "CANCELLED"].includes(vb.status),
+            { label: "Cancel bill", endpoint: `/api/vendor-bills/${vb.id}/cancel`, variant: "danger", hidden: !canWrite || ["PAID", "CANCELLED"].includes(vb.status),
               confirm: `Cancel bill ${vb.number}?` },
           ]} />
         } />
@@ -64,7 +67,7 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
             cells: [l.description, Number(l.qty).toLocaleString("en-IN"), fmtMoney(Number(l.rate)), fmtMoney(Number(l.amount))],
           }))} />
         <TotalsBox subtotal={Number(vb.subtotal)} total={Number(vb.total)} extra={[
-          { label: "GST 18%", value: fmtMoney(Number(vb.gstTotal)) },
+          { label: "GST", value: fmtMoney(Number(vb.gstTotal)) },
           { label: "Paid", value: fmtMoney(Number(vb.amountPaid)) },
           { label: "Outstanding", value: fmtMoney(outstanding) },
         ]} />
@@ -76,7 +79,7 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
           heading="Vendor's bill copy (PDF/photo)"
           uploadLabel="Upload bill"
           emptyText="No scanned bill from the vendor yet — upload the bill copy the vendor shared."
-          canUpload={can(role, "vendor-bills", "write")} />
+          canUpload={canWrite} />
       </div>
     </div>
   );

@@ -1,11 +1,12 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
-import { PageHeader, LinkButton, Badge } from "@/components/ui";
-import { fmtDate } from "@/lib/format";
+import { PageHeader, LinkButton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function LeavesPage() {
+  await requirePageAccess("leaves");
   const rows = await prisma.leaveRequest.findMany({ orderBy: { requestedAt: "desc" }, include: { employee: true } });
   const data = rows.map((l) => ({ id: l.id, employee: l.employee.name, department: l.employee.department ?? "-", fromDate: l.fromDate, toDate: l.toDate, reason: l.reason, status: l.status }));
   return (

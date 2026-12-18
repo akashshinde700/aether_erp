@@ -2,12 +2,20 @@ import { prisma } from "@/lib/db";
 import { PageHeader, Badge } from "@/components/ui";
 import { EntityForm } from "@/components/EntityForm";
 import { MODULES, ROLES } from "@/lib/permissions";
+import { requirePageAccess } from "@/lib/scoping";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
-  const company = await prisma.company.findFirst();
-  const users = await prisma.user.findMany({ orderBy: { id: "asc" } });
+  const user = await requirePageAccess("settings");
+  const canWrite = user.role === "ADMIN";
+  const [company, users] = await Promise.all([
+    prisma.company.findFirst(),
+    prisma.user.findMany({
+      orderBy: { id: "asc" },
+      select: { id: true, name: true, email: true, role: true, isActive: true },
+    }),
+  ]);
   return (
     <div>
       <PageHeader title="Settings" subtitle="Company profile, users and the role permission matrix" />
@@ -15,7 +23,7 @@ export default async function SettingsPage() {
         <div className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
           <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">Company</div>
           <div className="p-5">
-            {company ? (
+            {company && canWrite ? (
               <EntityForm title="" subtitle="" endpoint={`/api/company/${company.id}`} method="PUT" successHref="/settings" back="/settings"
                 initial={{ name: company.name, gstin: company.gstin, stateCode: company.stateCode, addressLine: company.addressLine ?? "", city: company.city ?? "", pincode: company.pincode ?? "", email: company.email ?? "", phone: company.phone ?? "" }}
                 fields={[
@@ -28,6 +36,17 @@ export default async function SettingsPage() {
                   { key: "email", label: "Email", type: "email" },
                   { key: "phone", label: "Phone", type: "text" },
                 ]} />
+            ) : company ? (
+              <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                <div><dt className="text-xs text-slate-500">Company name</dt><dd className="font-medium text-slate-800">{company.name}</dd></div>
+                <div><dt className="text-xs text-slate-500">GSTIN</dt><dd className="text-slate-700">{company.gstin || "—"}</dd></div>
+                <div><dt className="text-xs text-slate-500">GST state code</dt><dd className="text-slate-700">{company.stateCode}</dd></div>
+                <div><dt className="text-xs text-slate-500">City / Pincode</dt><dd className="text-slate-700">{[company.city, company.pincode].filter(Boolean).join(" ") || "—"}</dd></div>
+                <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Address</dt><dd className="text-slate-700">{company.addressLine || "—"}</dd></div>
+                <div><dt className="text-xs text-slate-500">Email</dt><dd className="text-slate-700">{company.email || "—"}</dd></div>
+                <div><dt className="text-xs text-slate-500">Phone</dt><dd className="text-slate-700">{company.phone || "—"}</dd></div>
+                <p className="text-xs text-slate-400 sm:col-span-2">Only Admin users can modify company settings.</p>
+              </dl>
             ) : <p className="text-sm text-slate-400">Run the seed to create the company.</p>}
           </div>
         </div>

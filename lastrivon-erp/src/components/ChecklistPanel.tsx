@@ -28,8 +28,8 @@ export function ChecklistPanel({
       if (!res.ok) throw new Error(data.error || "Update failed");
       setItems(next);
       router.refresh();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Request failed");
     } finally {
       setBusy(false);
     }

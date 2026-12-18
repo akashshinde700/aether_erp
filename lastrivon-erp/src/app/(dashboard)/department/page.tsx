@@ -1,18 +1,16 @@
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
-import { redirect } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
 import { AssignmentItem } from "@/components/AssignmentItem";
+import { requirePageAccess } from "@/lib/scoping";
 import Link from "next/link";
-import { Users, GitBranch, AlertTriangle, Inbox } from "lucide-react";
+import { Users, GitBranch, AlertTriangle, Inbox, type LucideIcon } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 /** Department Head workspace — the department's delegated drawings, each
  *  operator's workload, and the hand-down controls. */
 export default async function DepartmentPage() {
-  const user = await getSessionUser();
-  if (!user) redirect("/login");
+  const user = await requirePageAccess("department");
   const uid = user.id;
 
   const me = await prisma.user.findUnique({
@@ -43,10 +41,15 @@ export default async function DepartmentPage() {
     }),
   ]);
 
-  // jobcards being run by this department's members
-  const memberIds = deptMemberIds.map((m) => m.id);
+  // jobcards linked to this department's drawing assignments (matches API/detail scope)
+  const deptCardIds = [...new Set(
+    deptAssignments
+      .filter((a) => a.attachment?.refType === "JOBCARD")
+      .map((a) => a.attachment.refId),
+  )];
+  void deptMemberIds;
   const deptCards = await prisma.jobcard.findMany({
-    where: memberIds.length ? { assignedOperatorId: { in: memberIds } } : { id: -1 },
+    where: deptCardIds.length ? { id: { in: deptCardIds } } : { id: -1 },
     orderBy: { id: "desc" },
     include: { party: { select: { name: true } }, assignedOperator: { select: { id: true, name: true } } },
     take: 12,
@@ -101,7 +104,7 @@ export default async function DepartmentPage() {
                 Nothing delegated to this department yet. Open a project, upload drawings, and hand pages to your operators from the project page.
               </p>
             )}
-            {deptAssignments.map((a: any) => (
+            {deptAssignments.map((a) => (
               <AssignmentItem key={a.id} a={a} viewerId={uid} showFile
                 linkToJobcard />
             ))}
@@ -148,7 +151,7 @@ export default async function DepartmentPage() {
   );
 }
 
-function Stat({ icon: Icon, label, value, tone = "indigo" }: any) {
+function Stat({ icon: Icon, label, value, tone = "indigo" }: { icon: LucideIcon; label: string; value: number; tone?: string }) {
   const tones: Record<string, string> = {
     indigo: "bg-indigo-50 text-indigo-700",
     amber: "bg-amber-50 text-amber-700",

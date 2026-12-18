@@ -1,14 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
-import { MODULES } from "@/lib/permissions";
+import { can, isRoleName, moduleForPath, requiresWriteForPath } from "@/lib/permissions";
 
-const jwtSecret = process.env.JWT_SECRET || (process.env.NODE_ENV === "production" ? "" : "local-only-development-secret-not-for-deployment");
+const jwtSecret =
+  process.env.JWT_SECRET ||
+  (process.env.NODE_ENV === "production" ? "" : "local-only-development-secret-not-for-deployment");
+
 if (!jwtSecret || (process.env.NODE_ENV === "production" && new TextEncoder().encode(jwtSecret).length < 32)) {
   throw new Error("JWT_SECRET must be configured with at least 32 bytes in production.");
 }
 const secret = new TextEncoder().encode(jwtSecret);
 
-function continueWithSecurityPolicy(req: NextRequest) {
+function safeRedirect(pathname: string): NextResponse {
+  const safePath = pathname.startsWith("/") && !pathname.startsWith("//") ? pathname : "/login";
+  const configuredOrigin = process.env.APP_ORIGIN?.trim();
+  const location = configuredOrigin ? new URL(safePath, configuredOrigin).toString() : safePath;
+  return new NextResponse(null, { status: 307, headers: { location } });
+}
+
+function continueWithSecurityPolicy(req: NextRequest): NextResponse {
   const bytes = crypto.getRandomValues(new Uint8Array(18));
   const nonce = btoa(String.fromCharCode(...bytes));
   const scriptSrc = `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`;
@@ -16,6 +26,7 @@ function continueWithSecurityPolicy(req: NextRequest) {
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
+    "frame-src 'self' blob:",
     "frame-ancestors 'none'",
     "form-action 'self'",
     scriptSrc,
@@ -38,94 +49,44 @@ function continueWithSecurityPolicy(req: NextRequest) {
   return response;
 }
 
-// path prefix -> permission-matrix module key (longest prefixes first)
-const PAGE_MODULES: [RegExp, string][] = [
-  [/^\/my-work/, "my-work"],
-  [/^\/my-projects/, "my-projects"],
-  [/^\/departments/, "departments"],
-  [/^\/department(\/|$)/, "department"],
-  [/^\/approvals/, "approvals"],
-  [/^\/home/, "dashboard"],
-  [/^\/parties/, "parties"],
-  [/^\/quotations/, "quotations"],
-  [/^\/sales-orders/, "sales-orders"],
-  [/^\/invoices/, "invoices"],
-  [/^\/dispatch/, "dispatch"],
-  [/^\/sales-returns/, "sales-returns"],
-  [/^\/purchase-orders/, "purchase-orders"],
-  [/^\/purchase-returns/, "purchase-returns"],
-  [/^\/grn/, "grn"],
-  [/^\/items/, "items"],
-  [/^\/warehouses/, "warehouses"],
-  [/^\/stock-entries/, "stock-entries"],
-  [/^\/stock(\/|$)/, "stock"],
-  [/^\/accounts/, "accounts"],
-  [/^\/journals/, "journals"],
-  [/^\/payments/, "payments"],
-  [/^\/expenses/, "expenses"],
-  [/^\/reports/, "reports"],
-  [/^\/boms/, "boms"],
-  [/^\/jobcards/, "jobcards"],
-  [/^\/production/, "production"],
-  [/^\/quality/, "quality"],
-  [/^\/jobwork/, "jobwork"],
-  [/^\/scheduling/, "scheduling"],
-  [/^\/employees/, "employees"],
-  [/^\/leaves/, "leaves"],
-  [/^\/leads/, "leads"],
-  [/^\/users/, "users"],
-  [/^\/tools/, "tools"],
-  [/^\/settings\/numbering/, "numbering"],
-  [/^\/settings/, "settings"],
-  [/^\/notifications/, "notifications"],
-  [/^\/customer-material/, "customer-material"],
-  [/^\/vendor-bills/, "vendor-bills"],
-  [/^\/back-orders/, "back-orders"],
-  [/^\/machines/, "machines"],
-  [/^\/processes/, "processes"],
-  [/^\/analytics/, "analytics"],
-  [/^\/projects/, "projects"],
-];
-
 export async function middleware(req: NextRequest) {
   const token = req.cookies.get("lastrivon_session")?.value;
-  let ok = false;
+  let valid = false;
   let role: string | null = null;
   if (token) {
     try {
-      const { payload } = await jwtVerify(token, secret);
-      ok = true;
-      role = (payload.role as string) ?? null;
+      const { payload } = await jwtVerify(token, secret, { algorithms: ["HS256"] });
+      const id = Number(payload.id);
+      if (Number.isSafeInteger(id) && id > 0 && isRoleName(payload.role)) {
+        valid = true;
+        role = payload.role;
+      }
     } catch {
-      ok = false;
+      valid = false;
     }
   }
+
   const { pathname } = req.nextUrl;
-  // Public assets required before authentication and the non-sensitive offline fallback.
   if (pathname === "/offline" || pathname === "/sw.js" || pathname === "/manifest.webmanifest") {
     return continueWithSecurityPolicy(req);
   }
   if (pathname === "/" || pathname === "/login") {
-    // authenticated users go straight to the dashboard — never back to "/",
-    // which would loop forever
-    if (ok) return Response.redirect(new URL("/home", req.url));
+    if (valid) return safeRedirect("/home");
     return continueWithSecurityPolicy(req);
   }
-  if (!ok) {
-    return Response.redirect(new URL("/login", req.url));
+  if (!valid || !role) {
+    return safeRedirect("/login");
   }
-  // Page-level RBAC: the permission matrix that gates the sidebar and the API
-  // must also gate server-rendered list/detail pages — otherwise a restricted
-  // role can read data just by typing the URL (prisma RSC reads bypass API gates).
-  if (role) {
-    const mod = PAGE_MODULES.find(([re]) => re.test(pathname))?.[1];
-    if (mod) {
-      const access = MODULES[mod]?.[role as keyof (typeof MODULES)[typeof mod]];
-      if (!access || access === "none") {
-        return Response.redirect(new URL("/home", req.url));
-      }
+
+  // Page-level RBAC (fail closed when a module matches or when /new requires write)
+  const mod = moduleForPath(pathname);
+  if (mod) {
+    const action = requiresWriteForPath(pathname) ? "write" : "read";
+    if (!can(role, mod, action)) {
+      return safeRedirect("/home");
     }
   }
+
   return continueWithSecurityPolicy(req);
 }
 

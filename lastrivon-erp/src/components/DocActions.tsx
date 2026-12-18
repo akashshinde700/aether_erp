@@ -29,8 +29,8 @@ export function DocActions({ actions, backHref }: { actions: Action[]; backHref?
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Action failed");
       router.refresh();
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Action failed");
     } finally {
       setBusy("");
     }

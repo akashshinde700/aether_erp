@@ -1,42 +1,53 @@
 # Lastrivon ERP
 
-**Smart Manufacturing Suite** — a complete, clean-room ERP for ShreeForge Industries (Pune), synthesised from a full audit of UTech ERP (akashshinde700/utech), ERPNext (frappe/erpnext) and the Mapsoft ERP live demo. See `Lastrivon_ERP_Audit_Report.docx` for the audit and the adoption matrix.
+**Smart Manufacturing Suite** — a clean-room ERP for ShreeForge Industries (Pune), synthesised from a full audit of UTech ERP (`akashshinde700/utech`), ERPNext (`frappe/erpnext`), and the Mapsoft ERP live demo. See `../download/Lastrivon_ERP_Audit_Report.docx` for the audit and adoption matrix.
 
 ## Run
 
 ```bash
-npm install
-npx prisma db push          # applies schema to DATABASE_URL (db/custom.db)
-npx tsx prisma/seed.ts       # seeds the ShreeForge demo company
-npx tsx scripts/seed_flow.ts  # departments + PE/DH/operator flow + drawing PDFs
-npx tsx scripts/seed_upgrade.ts  # machines, processes, notifications, customer material, vendor bills
+cp .env.example .env
+# Set a random 32+ byte JWT_SECRET in .env (e.g. `openssl rand -base64 36`)
+
+npm ci
+npm run db:generate          # generates the Prisma client
+npm run db:migrate:deploy    # applies prisma/migrations/ to DATABASE_URL
+npm run db:seed              # unified demo seed (COA, masters, txns, flow users, PDF fixtures)
 npm run dev                  # http://localhost:3000
 ```
 
-The seed scripts create demo users for local development and isolated test databases only. Never deploy the seeded demo database or its fixture passwords; provision production users with unique credentials and rotate any credentials if demo data has been exposed.
+> **Security notice:** `prisma/seed.ts` creates local-development/test fixture accounts only and refuses to run when `NODE_ENV=production` (unless `ALLOW_DEMO_SEED=true` is explicitly set for staging). Override default seed passwords via `SEED_*_PASSWORD` environment variables (see `.env.example`). Never deploy a seeded demo database to production; provision unique operator credentials instead.
+
+## Verification commands
+
+```bash
+npm run typecheck    # tsc --noEmit
+npm run lint         # eslint .
+npm test             # node --import tsx --test tests/*.test.ts tests/*.test.mjs
+npm run test:pwa     # PWA manifest/SW/security checks
+npm run build        # production Next.js build
+```
 
 ## Modules
 
 - **Dashboard** — KPIs, attention required (overdue invoices, low stock), pending actions, quick links, recent activity
-- **Global search & shortcuts** — Ctrl/⌘+K command palette searches every record type and page; `g`+letter navigation; `?` shortcut sheet; quick-create menu in the top bar
-- **Notifications** — bell with unread count (30 s poll), per-user feed: drawing assignments, assignment completions, PO approvals, leave requests
-- **Selling** — parties, quotations (→ convert to sales order), sales orders, GST invoices (CGST/SGST vs IGST by party state), dispatch challans, sales returns, **back orders** (auto-created on short dispatch, fulfil/cancel)
-- **Purchasing** — purchase orders with submit/approve flow, goods receipts (GRN) with accept/reject, **vendor bills** (post → Dr Stock+Input GST / Cr Creditors; pay → vendor payment voucher), purchase returns, **purchase suggestions** (min-stock reorder list with last rate & vendor → one draft PO per vendor)
-- **Inventory** — items, warehouses, movement-based stock ledger (running balance, no negative stock), stock entries, **customer material** (customer-owned stock on its own ledger — never touches item stock; negative balance forbidden), **HSN approvals** (item created without an HSN raises a task: anyone proposes from the dropdown, only the Admin or a user granted HSN approval access approves it onto the item — item edit also routes through the queue; weekly reminder)
-- **Accounting** — chart of accounts, balanced double-entry journals (auto-posted on invoice issue / payment / GRN accept / vendor bill post / vendor payment), payments with ERPNext-style multi-invoice allocation, expenses (UTech register + GL posting), reports: general ledger, trial balance, P&L, party ledger with aging & credit-limit, **receivables aging (0-30/31-60/61-90/90+ by party)**, **GST Returns & Exports** — GSTR-1 / GSTR-3B draft JSON, per-invoice e-invoice INV-01 JSON, Tally XML masters + sales vouchers and optional direct push to a private-LAN Tally listener
-- **Manufacturing** — BOMs, **machines & processes masters** (retire-not-delete, autocomplete on jobcard operations), jobcards with operation-level task progress, production batches, **projects register** (groups jobcards by project number), quality checks, jobwork challans; scheduling board (2-week jobcard view, machine load, today's batches)
-- **Analytics** — sales (12-month revenue, top customers/products, pipeline), inventory (value by category, ABC classes, reorder list, movement volume), production (planned vs produced, scrap, WIP, machine & department load) — all dependency-free SVG charts
-- **Printing** — GST tax invoice, quotation, jobcard and **quality certificate** print views (`/…/print`) with amount-in-words (Indian crore/lakh), A4 layout, Print/Save-as-PDF button
-- **Every list** — search box, pagination and one-click **CSV export** of the filtered rows
-- **Setup** — number-series screen: view and forward-set every document sequence (INV-26-00013 → …)
-- **Dispatch lifecycle** — DRAFT → DISPATCHED (stock OUT + order/invoice coverage guards) → DELIVERED; CANCEL restores stock and the sales order; driver, phone and e-way bill fields
-- **Project assignment flow (UTech)** — jobcards carry an assigned operator + project engineer, drawing PDFs in four categories, and a PE → Department Head → Operator delegation chain (see below)
-- **Workflow approvals** — one inbox (/approvals) for purchase orders, leave requests and quality results
-- **RBAC** — a six-role permission matrix (lib/permissions.ts) drives the sidebar AND the API read/write gates; see Settings → Permission matrix. Operators/PEs are row-scoped on jobcards.
+- **Global search & shortcuts** — Ctrl/⌘+K command palette searches records and pages; `g`+letter navigation; `?` shortcut sheet; quick-create menu in the top bar
+- **Notifications** — bell with unread count (30 s poll), per-user feed: drawing assignments, assignment completions, PO approvals, leave requests, HSN reminders
+- **Selling** — parties, quotations (→ convert to sales order), sales orders, GST invoices (CGST/SGST vs IGST by party state, discounts & round-off), dispatch challans, sales returns, **back orders** (auto-created on short dispatch, fulfil/cancel)
+- **Purchasing** — purchase orders with submit/approve flow, goods receipts (GRN) with accept/reject (posts `Dr 1300 Stock in Hand / Cr 2110 GRN Clearing`), **vendor bills** (post clears `2110 GRN Clearing` for linked GRNs and books `1305 Input GST` against `2100 Sundry Creditors`; pay records vendor payment voucher), purchase returns, **purchase suggestions** (min-stock reorder list → draft PO per vendor)
+- **Inventory** — items, warehouses (incl. `WH-BAY` Shop Floor Bays), movement-based stock ledger (running balance, no negative stock), stock entries, issue slips, **customer material** (customer-owned ledger separate from item stock; negative balance forbidden), **HSN approvals** (DB-fresh `canApproveHsn` grant or `ADMIN` required; item edits by non-approvers route into `HsnTask`)
+- **Accounting** — chart of accounts (incl. `1005 Cash in Hand`, `2110 GRN Clearing`, `5790 Round Off`, expense accounts), balanced double-entry journals (auto-posted atomically inside transactions), payments with multi-invoice allocation, expenses (splits `taxAmount` to `1305 Input GST`, routes `CASH` to `1005`), reports: general ledger, trial balance, P&L, party ledger with aging & credit limit, **receivables aging (0-30/31-60/61-90/90+ by party)**, **GST Returns & Exports** (GSTR-1 / GSTR-3B draft JSON, per-invoice e-invoice INV-01 JSON, Tally XML masters + sales vouchers and optional private-LAN direct push)
+- **Manufacturing** — BOMs, **machines & processes masters** (retire-not-delete), jobcards with operation-level task progress, production batches, **projects register**, quality checks, jobwork challans, scheduling board (2-week jobcard view, machine load, open batches)
+- **Analytics** — sales, inventory, and production dashboards with dependency-free SVG charts
+- **Printing** — GST tax invoice (incl. discount & round-off), quotation, jobcard, and **quality certificate** print views (`/…/print`) with Indian-numbering amount-in-words and A4 layout
+- **Every list** — search box, pagination, and one-click **CSV export** (with spreadsheet formula-injection neutralization)
+- **Setup** — company profile, **number series** forward-set screen, users & HSN approval grants, departments, permission matrix view
+- **Dispatch lifecycle** — `DRAFT → DISPATCHED` (stock OUT + order/invoice coverage guards) `→ DELIVERED`; `CANCEL` restores stock and sales-order dispatched quantities
+- **Workflow approvals** — unified inbox (`/approvals`) for purchase orders, leave requests, and quality checks (gated to `ADMIN`/`MANAGER`)
+- **RBAC** — six-role static permission matrix (`src/lib/permissions.ts`: `ADMIN`, `MANAGER`, `STAFF`, `PROJECT_ENGINEER`, `DEPARTMENT_HEAD`, `OPERATOR`) enforced in `src/middleware.ts`, every RSC page via `requirePageAccess()`, and the API dispatcher via `authorizeRoute()`. Jobcards and attachments are row-scoped server-side.
 - **HR & CRM** — employees, departments, leave approvals, leads pipeline
-- **Tools** — metal weight & price calculator (round/hex/square bar, pipe, plate, tube, ring, angle)
+- **Tools** — metal weight & price calculator
 
-## The UTech assignment & drawing flow
+## The assignment & drawing flow
 
 ```
 Project Engineer creates jobcard (project/drawing/assembly no., operator, engineer)
@@ -47,7 +58,7 @@ Assignment (whole PDF or selected pages/ranges, e.g. 1, 3-5)
       ▼
 Department Head  ── delegates only their incoming pages within own department ──▶  Operator
       │  status: ASSIGNED → IN_PROGRESS → COMPLETED
-      │  assigner can REOPEN (back to work) or CANCEL
+      │  assigner can REOPEN or CANCEL
       ▼
 Operator works: checklist (6 fixed items), work status, notes,
       │  starts & completes drawing assignments with remarks
@@ -57,18 +68,13 @@ every drawing assignment must be closed first
 ```
 
 - Role dashboards: `/my-work` (operator), `/my-projects` (PE), `/department` (DH), `/departments` (master)
-- Row-level access: Operators/PEs see only their assigned/engineered jobcards; Department Heads see only jobcards and drawing files assigned to their department (server-enforced, including direct URLs and file downloads)
-- Files live on local disk under `uploads/` with UUID names, streamed through an auth-gated endpoint (`/api/attachments/file/:id`), downloads use a server-sanitized filename
-- Assignment records retain the parent delegation link, reject overlapping page allocations, and prevent a manager/engineer/Department Head from closing parent work while delegated work remains open. See [`docs/PROJECT_ASSIGNMENT_AND_TALLY.md`](docs/PROJECT_ASSIGNMENT_AND_TALLY.md) for the full flow and Tally LAN setup.
+- Files are validated by extension, MIME type, magic bytes, and size, stored on local disk under `uploads/` with UUID names, and streamed through an auth- and row-scoped endpoint (`/api/attachments/file/:id`).
+- See [`docs/PROJECT_ASSIGNMENT_AND_TALLY.md`](./docs/PROJECT_ASSIGNMENT_AND_TALLY.md) for the full delegation rules and Tally LAN setup.
 
 ## Architecture
 
-- Next.js 16 (App Router, TypeScript) + Tailwind CSS
-- Prisma + SQLite (port the DATABASE_URL to MySQL for production — the schema is production-shaped with Decimal money/qty columns)
-- One catch-all REST dispatcher (`src/app/api/[...path]/route.ts`) with document services
-- Business rules in `src/lib`: `numbering` (race-free doc numbers), `tax` (GST split), `stock` (single-door movement ledger), `journal` (balanced GL posting)
-- JWT cookie auth with roles (ADMIN/MANAGER/STAFF); bcrypt passwords
-
-## Stock discipline (audited from UTech ERP)
-
-A purchase order never moves stock; an accepted GRN brings stock IN. Invoices and payments never reduce stock; dispatch does. Production completion posts finished goods IN and consumes materials. Every mutation writes one StockLedger row with a running balance and cannot go negative.
+- Next.js 16 (App Router, TypeScript) + React 19 + Tailwind CSS 4
+- Prisma 6 + SQLite with versioned migrations under `prisma/migrations/` (use `Decimal` money/qty columns; keep `prisma/schema.prisma` ready for PostgreSQL/MySQL migration if scaling beyond single-node SQLite)
+- Thin catch-all REST dispatcher (`src/app/api/[...path]/route.ts`) delegating to typed domain modules under `src/server/api/` (`rbac`, `helpers`, `reports`, `attachments`, `assignments`, `documents`, `actions`, `masters`, `misc`) with `zod` request validation (`src/lib/validation.ts`)
+- Core domain helpers in `src/lib/`: `auth` (HS256 JWT + DB-fresh lookup + origin check), `rate-limit`, `permissions`, `scoping`, `numbering`, `tax`, `stock`, `journal`, `notify`, `checklist`, `attachments`, `csv`, `words`, `gst-tally`
+- Auth: `HS256` JWT HttpOnly cookie across all 6 roles with bcrypt password hashing, per-IP/email login rate limiting, and nonce-based CSP headers

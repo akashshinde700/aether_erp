@@ -1,11 +1,12 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
-import { PageHeader, LinkButton, Badge } from "@/components/ui";
-import { fmtMoney, fmtDate } from "@/lib/format";
+import { PageHeader, LinkButton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function PaymentsPage() {
+  await requirePageAccess("payments");
   const rows = await prisma.payment.findMany({ orderBy: { id: "desc" }, include: { party: true, invoice: true } });
   const data = rows.map((p) => ({
     id: p.id, number: p.number, date: p.date, direction: p.direction,

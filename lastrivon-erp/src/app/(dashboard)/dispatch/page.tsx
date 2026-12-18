@@ -1,11 +1,12 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
-import { PageHeader, LinkButton, Badge } from "@/components/ui";
-import { fmtDate } from "@/lib/format";
+import { PageHeader, LinkButton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function DispatchPage() {
+  await requirePageAccess("dispatch");
   const rows = await prisma.dispatchChallan.findMany({ orderBy: { id: "desc" }, include: { party: true, lines: true } });
   const data = rows.map((d) => ({ id: d.id, number: d.number, date: d.date, party: d.party.name, vehicleNo: d.vehicleNo ?? "-", lines: d.lines.length, status: d.status }));
   return (

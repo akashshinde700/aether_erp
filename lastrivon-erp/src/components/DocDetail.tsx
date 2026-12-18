@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import { fmtMoney, fmtDate } from "../lib/format";
 
 /** Presentational pieces shared by document detail pages (server-safe). */
 
-export function DetailGrid({ items }: { items: { label: string; value: any }[] }) {
+export function DetailGrid({ items }: { items: { label: string; value: ReactNode }[] }) {
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
       {items.map((it) => (
@@ -19,7 +20,7 @@ export function LineTable({
   columns, rows,
 }: {
   columns: { label: string; w?: string }[];
-  rows: { cells: any[]; key: string | number }[];
+  rows: { cells: ReactNode[]; key: string | number }[];
 }) {
   return (
     <div className="overflow-x-auto rounded-lg ring-1 ring-slate-200">
@@ -59,4 +60,4 @@ export function TotalsBox({ subtotal, cgst, sgst, igst, total, extra }: {
   );
 }
 
-export function dateStr(d: any) { return fmtDate(d); }
+export function dateStr(d: Date | string | null | undefined) { return fmtDate(d); }

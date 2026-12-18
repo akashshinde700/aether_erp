@@ -1,11 +1,12 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
-import { PageHeader, LinkButton, Badge } from "@/components/ui";
-import { fmtMoney, fmtDate } from "@/lib/format";
+import { PageHeader, LinkButton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function JournalsPage() {
+  await requirePageAccess("journals");
   const rows = await prisma.journalEntry.findMany({ orderBy: { id: "desc" }, include: { lines: true } });
   const data = rows.map((j) => ({
     id: j.id, number: j.number, date: j.date, narration: j.narration ?? "",

@@ -1,11 +1,12 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
-import { PageHeader, LinkButton, Badge } from "@/components/ui";
-import { fmtMoney } from "@/lib/format";
+import { PageHeader, LinkButton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function PartiesPage() {
+  await requirePageAccess("parties");
   const rows = await prisma.party.findMany({ orderBy: { name: "asc" } });
   const data = rows.map((p) => ({
     id: p.id, code: p.code, name: p.name, type: p.type, gstin: p.gstin,

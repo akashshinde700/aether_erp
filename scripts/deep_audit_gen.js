@@ -1,3 +1,5 @@
+const path = require("node:path");
+const REPO_ROOT = process.env.REPO_ROOT || path.resolve(__dirname, "..");
 /* Lastrivon ERP — Module Deep Audit report (docx)
  * Dispatch / Accounts / Scheduling / Workflow / RBAC deep audit of UTech +
  * ERPNext + Mapsoft, with the Lastrivon implementation map.
@@ -193,13 +195,13 @@ bodyChildren.push(table(["Feature", "Where", "Try it as"], [
 ], [30, 34, 36]));
 bodyChildren.push(GAP());
 bodyChildren.push(H2("7.1 Demo credentials"));
-bodyChildren.push(table(["Role", "Login", "Password"], [
-  ["Admin", "admin@shreeforge.example.com", "forge123"],
-  ["Manager", "manager@shreeforge.example.com", "manager123"],
-  ["Staff", "staff@shreeforge.example.com", "staff123"],
-  ["Project Engineer", "pe.rahul@shreeforge.example.com", "engineer123"],
-  ["Department Head (Machining)", "dh.suresh@shreeforge.example.com", "dept123"],
-  ["Operator", "op.ganesh@shreeforge.example.com", "operator123"],
+bodyChildren.push(table(["Role", "Login", "Password env var"], [
+  ["Admin", "admin@shreeforge.example.com", "SEED_ADMIN_PASSWORD (local seed only)"],
+  ["Manager", "manager@shreeforge.example.com", "SEED_MANAGER_PASSWORD (local seed only)"],
+  ["Staff", "staff@shreeforge.example.com", "SEED_STAFF_PASSWORD (local seed only)"],
+  ["Project Engineer", "pe.rahul@shreeforge.example.com", "SEED_ENGINEER_PASSWORD (local seed only)"],
+  ["Department Head (Machining)", "dh.suresh@shreeforge.example.com", "SEED_DEPT_PASSWORD (local seed only)"],
+  ["Operator", "op.ganesh@shreeforge.example.com", "SEED_OPERATOR_PASSWORD (local seed only)"],
 ], [34, 40, 26]));
 bodyChildren.push(GAP());
 
@@ -244,6 +246,6 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then((buf) => {
-  fs.writeFileSync("/home/z/my-project/download/Lastrivon_ERP_Module_Deep_Audit.docx", buf);
+  fs.writeFileSync(path.join(REPO_ROOT, "download/Lastrivon_ERP_Module_Deep_Audit.docx"), buf);
   console.log("docx written", buf.length, "bytes");
 });

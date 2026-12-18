@@ -1,16 +1,18 @@
-import { prisma } from "./db";
+import { prisma, type DbClient } from "./db";
+import { HttpError } from "./api";
 
 /**
- * Every stock mutation in the app goes through postMovement() — the single
- * door to the StockLedger (UTech ERP discipline). Balances are computed per
- * (item, warehouse) at posting time, and a movement can never take stock
- * negative.
+ * Single door to the StockLedger.
+ * - Accepts an optional transaction client `db` so multi-line mutations are atomic.
+ * - Rejects negative, NaN, or zero-delta quantities.
+ * - Recomputes and validates running balances chronologically if a backdated
+ *   entry is inserted so balances never drift or drop below zero.
  */
 export type Movement = {
   itemId: number;
   warehouseId: number;
   date: Date;
-  refType: string; // OPENING | GRN | GRN_RETURN | DISPATCH | SALES_RETURN | PRODUCTION_IN | PRODUCTION_CONSUME | JOBWORK_OUT | JOBWORK_IN | ADJUSTMENT
+  refType: string;
   refId?: number | null;
   refNo?: string | null;
   qtyIn?: number;
@@ -18,8 +20,14 @@ export type Movement = {
   notes?: string | null;
 };
 
-export async function currentBalance(itemId: number, warehouseId: number): Promise<number> {
-  const last = await prisma.stockLedger.findFirst({
+const r3 = (n: number) => Math.round(n * 1000) / 1000;
+
+export async function currentBalance(
+  itemId: number,
+  warehouseId: number,
+  db: DbClient = prisma,
+): Promise<number> {
+  const last = await db.stockLedger.findFirst({
     where: { itemId, warehouseId },
     orderBy: [{ date: "desc" }, { id: "desc" }],
     select: { balance: true },
@@ -27,18 +35,88 @@ export async function currentBalance(itemId: number, warehouseId: number): Promi
   return last ? Number(last.balance) : 0;
 }
 
-export async function postMovement(m: Movement) {
+async function insufficientError(
+  itemId: number,
+  available: number,
+  requestedOut: number,
+  db: DbClient,
+): Promise<HttpError> {
+  const item = await db.item.findUnique({ where: { id: itemId }, select: { code: true } });
+  return new HttpError(
+    `Insufficient stock for ${item?.code ?? `item #${itemId}`}: available ${available}, requested out ${requestedOut}`,
+    409,
+  );
+}
+
+export async function postMovement(m: Movement, db: DbClient = prisma) {
   const qtyIn = Number(m.qtyIn ?? 0);
   const qtyOut = Number(m.qtyOut ?? 0);
-  const prev = await currentBalance(m.itemId, m.warehouseId);
-  const balance = Math.round((prev + qtyIn - qtyOut) * 1000) / 1000;
-  if (balance < 0) {
-    const item = await prisma.item.findUnique({ where: { id: m.itemId }, select: { code: true } });
-    throw new Error(
-      `Insufficient stock for ${item?.code ?? "item"}: available ${prev}, requested out ${qtyOut}`
-    );
+  if (!Number.isFinite(qtyIn) || !Number.isFinite(qtyOut) || qtyIn < 0 || qtyOut < 0) {
+    throw new HttpError("Stock movement quantities must be finite non-negative numbers", 400);
   }
-  return prisma.stockLedger.create({
+  if (qtyIn === 0 && qtyOut === 0) {
+    throw new HttpError("Stock movement must have a non-zero quantity", 400);
+  }
+  const delta = r3(qtyIn - qtyOut);
+
+  const latest = await db.stockLedger.findFirst({
+    where: { itemId: m.itemId, warehouseId: m.warehouseId },
+    orderBy: [{ date: "desc" }, { id: "desc" }],
+    select: { id: true, date: true, balance: true },
+  });
+
+  // Fast append-only path (new entry is chronologically at or after latest)
+  if (!latest || m.date.getTime() >= new Date(latest.date).getTime()) {
+    const prev = latest ? Number(latest.balance) : 0;
+    const balance = r3(prev + delta);
+    if (balance < -0.0005) {
+      throw await insufficientError(m.itemId, prev, qtyOut, db);
+    }
+    return db.stockLedger.create({
+      data: {
+        itemId: m.itemId,
+        warehouseId: m.warehouseId,
+        date: m.date,
+        refType: m.refType,
+        refId: m.refId ?? null,
+        refNo: m.refNo ?? null,
+        qtyIn: r3(qtyIn),
+        qtyOut: r3(qtyOut),
+        balance: Math.max(0, balance),
+        notes: m.notes ?? null,
+      },
+    });
+  }
+
+  // Backdated entry: verify balance at insertion point and at every subsequent row
+  const prior = await db.stockLedger.findFirst({
+    where: { itemId: m.itemId, warehouseId: m.warehouseId, date: { lte: m.date } },
+    orderBy: [{ date: "desc" }, { id: "desc" }],
+    select: { balance: true },
+  });
+  const priorBal = prior ? Number(prior.balance) : 0;
+  const insertedBal = r3(priorBal + delta);
+  if (insertedBal < -0.0005) {
+    throw await insufficientError(m.itemId, priorBal, qtyOut, db);
+  }
+
+  const laterRows = await db.stockLedger.findMany({
+    where: { itemId: m.itemId, warehouseId: m.warehouseId, date: { gt: m.date } },
+    orderBy: [{ date: "asc" }, { id: "asc" }],
+    select: { id: true, qtyIn: true, qtyOut: true },
+  });
+
+  let running = Math.max(0, insertedBal);
+  const updates: { id: number; balance: number }[] = [];
+  for (const row of laterRows) {
+    running = r3(running + Number(row.qtyIn) - Number(row.qtyOut));
+    if (running < -0.0005) {
+      throw await insufficientError(m.itemId, r3(running - delta), qtyOut, db);
+    }
+    updates.push({ id: row.id, balance: Math.max(0, running) });
+  }
+
+  const created = await db.stockLedger.create({
     data: {
       itemId: m.itemId,
       warehouseId: m.warehouseId,
@@ -46,25 +124,43 @@ export async function postMovement(m: Movement) {
       refType: m.refType,
       refId: m.refId ?? null,
       refNo: m.refNo ?? null,
-      qtyIn,
-      qtyOut,
-      balance,
+      qtyIn: r3(qtyIn),
+      qtyOut: r3(qtyOut),
+      balance: Math.max(0, insertedBal),
       notes: m.notes ?? null,
     },
   });
+
+  for (const u of updates) {
+    await db.stockLedger.update({ where: { id: u.id }, data: { balance: u.balance } });
+  }
+  return created;
 }
 
-export async function postMany(movements: Movement[]) {
-  for (const m of movements) await postMovement(m);
+export async function postMany(movements: Movement[], db: DbClient = prisma): Promise<void> {
+  for (const m of movements) {
+    await postMovement(m, db);
+  }
 }
 
-/** Current stock per item across all warehouses. */
-export async function stockByItem(): Promise<Record<number, number>> {
-  const rows = await prisma.stockLedger.findMany({
-    orderBy: [{ itemId: "asc" }, { date: "asc" }, { id: "asc" }],
-    select: { itemId: true, qtyIn: true, qtyOut: true },
+/** Current stock per item across all warehouses (aggregated in SQL). */
+export async function stockByItem(db: DbClient = prisma): Promise<Record<number, number>> {
+  const rows = await db.stockLedger.groupBy({
+    by: ["itemId"],
+    _sum: { qtyIn: true, qtyOut: true },
   });
   const map: Record<number, number> = {};
-  for (const r of rows) map[r.itemId] = (map[r.itemId] ?? 0) + Number(r.qtyIn) - Number(r.qtyOut);
+  for (const r of rows) {
+    map[r.itemId] = r3(Number(r._sum.qtyIn ?? 0) - Number(r._sum.qtyOut ?? 0));
+  }
   return map;
+}
+
+/** Current stock for a single item summed across all warehouses. */
+export async function itemStock(itemId: number, db: DbClient = prisma): Promise<number> {
+  const agg = await db.stockLedger.aggregate({
+    where: { itemId },
+    _sum: { qtyIn: true, qtyOut: true },
+  });
+  return r3(Number(agg._sum.qtyIn ?? 0) - Number(agg._sum.qtyOut ?? 0));
 }
