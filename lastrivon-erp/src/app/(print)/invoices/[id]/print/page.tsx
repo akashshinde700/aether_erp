@@ -1,20 +1,25 @@
+import { posInt } from "@/lib/api";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { PrintBar } from "../../../PrintBar";
 import { rupeesInWords } from "@/lib/words";
+import { requirePageAccess } from "@/lib/scoping";
 
 export const dynamic = "force-dynamic";
 
 export default async function InvoicePrintPage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePageAccess("invoices");
   const { id } = await params;
+  const recordId = posInt(id);
+  if (!recordId) notFound();
   const [inv, company] = await Promise.all([
-    prisma.salesInvoice.findUnique({ where: { id: Number(id) }, include: { party: true, lines: { include: { item: true } } } }),
+    prisma.salesInvoice.findUnique({ where: { id: recordId }, include: { party: true, lines: { include: { item: true } } } }),
     prisma.company.findFirst(),
   ]);
   if (!inv) notFound();
 
   const statePair = company && inv.party.stateCode === company.stateCode ? "CGST + SGST" : "IGST";
-  const money = (n: any) => Number(n ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (n: unknown) => Number(n ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   return (
     <div className="bg-white p-8 print:p-0" style={{ fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" }}>
@@ -97,9 +102,11 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
         </div>
         <div className="w-64 text-[12px]">
           <div className="flex justify-between border-b border-slate-200 py-1"><span>Subtotal</span><span className="tabular-nums">₹{money(inv.subtotal)}</span></div>
+          {Number(inv.discount) > 0 && <div className="flex justify-between border-b border-slate-200 py-1"><span>Discount</span><span className="tabular-nums">-₹{money(inv.discount)}</span></div>}
           {Number(inv.cgst) > 0 && <div className="flex justify-between border-b border-slate-200 py-1"><span>CGST</span><span className="tabular-nums">₹{money(inv.cgst)}</span></div>}
           {Number(inv.sgst) > 0 && <div className="flex justify-between border-b border-slate-200 py-1"><span>SGST</span><span className="tabular-nums">₹{money(inv.sgst)}</span></div>}
           {Number(inv.igst) > 0 && <div className="flex justify-between border-b border-slate-200 py-1"><span>IGST</span><span className="tabular-nums">₹{money(inv.igst)}</span></div>}
+          {Number(inv.roundOff) !== 0 && <div className="flex justify-between border-b border-slate-200 py-1"><span>Round off</span><span className="tabular-nums">{Number(inv.roundOff) > 0 ? "" : "-"}₹{money(Math.abs(Number(inv.roundOff)))}</span></div>}
           <div className="flex justify-between border-y-2 border-slate-800 py-1 text-sm font-bold"><span>Total</span><span className="tabular-nums">₹{money(inv.total)}</span></div>
           {Number(inv.amountPaid) > 0 && (
             <>

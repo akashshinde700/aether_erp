@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { PaymentAllocForm } from "@/components/PaymentAllocForm";
@@ -5,6 +6,7 @@ import { PaymentAllocForm } from "@/components/PaymentAllocForm";
 export const dynamic = "force-dynamic";
 
 export default async function NewPaymentPage() {
+  await requirePageAccess("payments", "write");
   const [parties, invoices] = await Promise.all([
     prisma.party.findMany({ where: { type: { in: ["CUSTOMER", "BOTH"] } }, orderBy: { name: "asc" } }),
     prisma.salesInvoice.findMany({

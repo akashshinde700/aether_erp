@@ -1,17 +1,48 @@
 import { NextRequest, NextResponse } from "next/server";
-import { login, signSession, SESSION_COOKIE } from "@/lib/auth";
+import { login, signSession, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/auth";
 import { prisma } from "@/lib/db";
+import { loginEmailLimiter, loginIpLimiter } from "@/lib/rate-limit";
+import { loginSchema } from "@/lib/validation";
+
+function clientIp(req: NextRequest): string {
+  const fwd = req.headers.get("x-forwarded-for");
+  if (fwd) return fwd.split(",")[0].trim() || "unknown";
+  return req.headers.get("x-real-ip")?.trim() || "unknown";
+}
 
 export async function POST(req: NextRequest) {
   try {
-    const { email, password } = await req.json();
-    if (!email || !password) {
-      return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
+    const ip = clientIp(req);
+    const ipCheck = loginIpLimiter.check(ip);
+    if (!ipCheck.allowed) {
+      return NextResponse.json(
+        { error: "Too many sign-in attempts. Please wait and try again." },
+        { status: 429, headers: { "retry-after": String(ipCheck.retryAfterSec) } },
+      );
     }
-    const user = await login(email, password);
+
+    const raw: unknown = await req.json().catch(() => null);
+    const parsed = loginSchema.safeParse(raw);
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Valid email and password are required" }, { status: 400 });
+    }
+    const { email, password } = parsed.data;
+    const normalizedEmail = email.toLowerCase();
+
+    const emailCheck = loginEmailLimiter.check(normalizedEmail);
+    if (!emailCheck.allowed) {
+      return NextResponse.json(
+        { error: "Too many sign-in attempts for this account. Please wait and try again." },
+        { status: 429, headers: { "retry-after": String(emailCheck.retryAfterSec) } },
+      );
+    }
+
+    const user = await login(normalizedEmail, password);
     if (!user) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
+
+    loginEmailLimiter.reset(normalizedEmail);
     const token = await signSession(user);
     await prisma.auditLog.create({
       data: { userEmail: user.email, action: "LOGIN", entity: "User", entityId: user.id },
@@ -22,11 +53,11 @@ export async function POST(req: NextRequest) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7,
+      maxAge: SESSION_MAX_AGE_SECONDS,
     });
     return res;
-  } catch {
-    // Keep internal database/runtime errors out of the unauthenticated response.
+  } catch (err) {
+    console.error("[auth/login] unexpected error:", err);
     return NextResponse.json({ error: "Unable to sign in right now" }, { status: 500 });
   }
 }

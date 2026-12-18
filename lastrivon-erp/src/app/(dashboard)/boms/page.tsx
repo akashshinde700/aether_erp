@@ -1,11 +1,12 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
-import { fmtQty } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function BomsPage() {
+  await requirePageAccess("boms");
   const rows = await prisma.bom.findMany({ orderBy: { id: "desc" }, include: { finishedItem: true, items: { include: { item: true } } } });
   const data = rows.map((b) => ({ id: b.id, code: b.code, name: b.name, finished: b.finishedItem.name, components: b.items.length, qty: b.items.reduce((s, i) => s + Number(i.qty), 0) }));
   return (

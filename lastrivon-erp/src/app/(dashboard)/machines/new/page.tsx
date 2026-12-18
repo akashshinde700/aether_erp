@@ -1,9 +1,11 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { EntityForm } from "@/components/EntityForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewMachinePage() {
+  await requirePageAccess("machines", "write");
   const departments = await prisma.department.findMany({ orderBy: { name: "asc" } });
   return (
     <EntityForm title="New Machine" subtitle="Machines appear on the scheduling board and in production batches"

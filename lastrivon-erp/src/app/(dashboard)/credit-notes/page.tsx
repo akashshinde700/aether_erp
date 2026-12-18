@@ -2,19 +2,18 @@ import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader } from "@/components/ui";
 import { MiniForm } from "@/components/MiniForm";
-import { getSessionUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
+import { requirePageAccess } from "@/lib/scoping";
 
 export const dynamic = "force-dynamic";
 
 export default async function CreditNotesPage() {
-  const [rows, parties, user] = await Promise.all([
+  const user = await requirePageAccess("credit-notes");
+  const [rows, parties] = await Promise.all([
     prisma.creditDebitNote.findMany({ orderBy: { id: "desc" }, include: { party: true } }),
     prisma.party.findMany({ where: { isActive: true }, orderBy: { name: "asc" } }),
-    getSessionUser(),
   ]);
-  const role = (user?.role ?? "STAFF") as any;
-  const canManage = can(role, "credit-notes", "write");
+  const canManage = can(user.role, "credit-notes", "write");
   const data = rows.map((n) => ({
     id: n.id, number: n.number, kind: n.kind, date: n.date, party: n.party.name,
     refType: n.refType, refNo: n.refNo ?? "-", qty: Number(n.qty), amount: Number(n.amount),

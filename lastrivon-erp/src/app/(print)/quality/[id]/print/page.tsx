@@ -1,15 +1,18 @@
+import { posInt } from "@/lib/api";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { PrintBar } from "../../../PrintBar";
+import { requirePageAccess } from "@/lib/scoping";
 
 export const dynamic = "force-dynamic";
 
-/** UTech QualityCertificate parity: a printable inspection certificate per
- *  quality check, with the parameter table and overall verdict. */
 export default async function QualityCertificatePage({ params }: { params: Promise<{ id: string }> }) {
+  await requirePageAccess("quality");
   const { id } = await params;
+  const recordId = posInt(id);
+  if (!recordId) notFound();
   const [q, company] = await Promise.all([
-    prisma.qualityCheck.findUnique({ where: { id: Number(id) }, include: { lines: true } }),
+    prisma.qualityCheck.findUnique({ where: { id: recordId }, include: { lines: true } }),
     prisma.company.findFirst(),
   ]);
   if (!q) notFound();

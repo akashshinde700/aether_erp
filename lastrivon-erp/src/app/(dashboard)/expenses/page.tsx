@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
@@ -6,6 +7,7 @@ import { fmtMoney } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function ExpensesPage() {
+  await requirePageAccess("expenses");
   const rows = await prisma.expense.findMany({ orderBy: { id: "desc" }, include: { party: { select: { name: true } } } });
   const total = rows.reduce((s, e) => s + Number(e.amount) + Number(e.taxAmount), 0);
   const data = rows.map((e) => ({

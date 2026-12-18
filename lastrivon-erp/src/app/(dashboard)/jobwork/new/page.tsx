@@ -1,9 +1,11 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DocForm } from "@/components/DocForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewJobworkPage() {
+  await requirePageAccess("jobwork", "write");
   const [parties, items] = await Promise.all([
     prisma.party.findMany({ where: { OR: [{ type: "SUPPLIER" }, { type: "BOTH" }] }, orderBy: { name: "asc" } }),
     prisma.item.findMany({ orderBy: { code: "asc" } }),

@@ -44,8 +44,8 @@ export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; pa
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Payment failed");
       router.push("/payments");
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Request failed");
     } finally {
       setBusy(false);
     }

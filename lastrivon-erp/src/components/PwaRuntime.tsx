@@ -154,31 +154,29 @@ export function PwaRuntime() {
 
   return (
     <>
-      {(showInstall || online || updateReady) && (
-        <div className="pwa-floating fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-3 z-[60] flex max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2 sm:right-5 md:bottom-5">
-          {!online ? (
-            <div role="status" aria-live="polite" className="flex max-w-sm items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-950 shadow-lg">
-              <WifiOff className="mt-0.5 h-4 w-4 shrink-0" />
-              <span><strong>Offline.</strong> Read-only shell only; ERP records and transactions require a connection.</span>
-            </div>
-          ) : (
-            <div role="status" className="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-3 py-1.5 text-[11px] font-medium text-emerald-800 shadow-sm">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" /> Online
-            </div>
-          )}
-          {updateReady && (
-            <div role="status" className="flex items-center gap-2 rounded-xl border border-indigo-100 bg-white p-2.5 text-xs shadow-lg">
-              <span className="text-slate-700">A new app version is ready.</span>
-              <button onClick={applyUpdate} className="min-h-10 rounded-lg bg-indigo-700 px-3 font-semibold text-white hover:bg-indigo-800">Update now</button>
-            </div>
-          )}
-          {showInstall && (
-            <button onClick={install} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-indigo-700 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-950/20 hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" aria-label="Install Lastrivon ERP">
-              <Download className="h-4 w-4" /> {canPrompt ? "Install app" : "Install help"}
-            </button>
-          )}
-        </div>
-      )}
+      <div className="pwa-floating fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-3 z-[60] flex max-w-[calc(100vw-1.5rem)] flex-col items-end gap-2 sm:right-5 md:bottom-5">
+        {!online ? (
+          <div role="status" aria-live="polite" className="flex max-w-sm items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs text-amber-950 shadow-lg">
+            <WifiOff className="mt-0.5 h-4 w-4 shrink-0" />
+            <span><strong>Offline.</strong> Read-only shell only; ERP records and transactions require a connection.</span>
+          </div>
+        ) : (
+          <div role="status" className="inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-white/95 px-3 py-1.5 text-[11px] font-medium text-emerald-800 shadow-sm">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" /> Online
+          </div>
+        )}
+        {updateReady && (
+          <div role="status" className="flex items-center gap-2 rounded-xl border border-indigo-100 bg-white p-2.5 text-xs shadow-lg">
+            <span className="text-slate-700">A new app version is ready.</span>
+            <button onClick={applyUpdate} className="min-h-10 rounded-lg bg-indigo-700 px-3 font-semibold text-white hover:bg-indigo-800">Update now</button>
+          </div>
+        )}
+        {showInstall && (
+          <button onClick={install} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-indigo-700 px-4 text-sm font-semibold text-white shadow-lg shadow-indigo-950/20 hover:bg-indigo-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700" aria-label="Install Lastrivon ERP">
+            <Download className="h-4 w-4" /> {canPrompt ? "Install app" : "Install help"}
+          </button>
+        )}
+      </div>
 
       {instructionsOpen && (
         <div className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/50 p-3 sm:items-center" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setInstructionsOpen(false); }}>

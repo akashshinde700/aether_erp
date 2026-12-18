@@ -1,39 +1,40 @@
+import { posInt } from "@/lib/api";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
 import { DetailGrid, LineTable } from "@/components/DocDetail";
 import { fmtDate, fmtQty, fmtMoney } from "@/lib/format";
-import { getSessionUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
+import { requirePageAccess } from "@/lib/scoping";
 import { SimpleAttachmentPanel } from "@/components/SimpleAttachmentPanel";
 import { JobworkReceiveForm } from "./JobworkReceiveForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function JobworkDetail({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requirePageAccess("jobwork");
   const { id } = await params;
-  const [j, user] = await Promise.all([
-    prisma.jobworkChallan.findUnique({
-      where: { id: Number(id) },
-      include: {
-        party: true,
-        lines: { include: { item: true } },
-      },
-    }),
-    getSessionUser(),
-  ]);
+  const recordId = posInt(id);
+  if (!recordId) notFound();
+  const j = await prisma.jobworkChallan.findUnique({
+    where: { id: recordId },
+    include: {
+      party: true,
+      lines: { include: { item: true } },
+    },
+  });
   if (!j) notFound();
   const attachments = await prisma.attachment.findMany({
     where: { refType: "JOBWORK", refId: j.id },
     orderBy: { createdAt: "desc" },
+    select: { id: true, filename: true, mimeType: true, size: true, category: true, refType: true, refId: true, uploadedById: true, createdAt: true },
   });
   const notes = await prisma.creditDebitNote.findMany({
     where: { refType: "JOBWORK", refId: j.id },
     orderBy: { id: "desc" },
   });
-  const role = (user?.role ?? "STAFF") as any;
-  const canTrack = can(role, "jobwork", "read");
-  const canReceive = can(role, "jobwork", "write") && (j.status === "ISSUED" || j.status === "PARTIAL_RECEIVED");
+  const canTrack = can(user.role, "jobwork", "read");
+  const canReceive = can(user.role, "jobwork", "write") && (j.status === "ISSUED" || j.status === "PARTIAL_RECEIVED");
 
   const lineStats = j.lines.map((l) => {
     const sent = Number(l.qtySent), used = Number(l.qtyUsed), good = Number(l.qtyReceived);
@@ -42,7 +43,7 @@ export default async function JobworkDetail({ params }: { params: Promise<{ id: 
   });
   const totalPending = lineStats.reduce((s, x) => s + Math.max(0, x.pending), 0);
   const overdueDays = j.expectedReturnDate
-    ? Math.floor((Date.now() - new Date(j.expectedReturnDate).getTime()) / 86400000) : 0;
+    ? Math.floor((new Date().getTime() - new Date(j.expectedReturnDate).getTime()) / 86400000) : 0;
   const isLate = totalPending > 0.001 && overdueDays > 3;
 
   return (
@@ -111,7 +112,7 @@ export default async function JobworkDetail({ params }: { params: Promise<{ id: 
         <JobworkReceiveForm
           challanId={j.id}
           canReceive={canReceive}
-          lines={lineStats.map(({ l, sent, used, good, returned, rejected, pending }) => ({
+          lines={lineStats.map(({ l, sent, used, good, returned }) => ({
             id: l.id, itemCode: l.item.code, itemName: l.item.name,
             qtySent: sent, qtyUsed: used, qtyReceived: good, qtyReturned: returned,
             rate: l.rate ? Number(l.rate) : null, rejectLocation: l.rejectLocation,
@@ -136,7 +137,7 @@ export default async function JobworkDetail({ params }: { params: Promise<{ id: 
           heading="Vendor calculation sheets & drawings"
           uploadLabel="Upload calculation"
           emptyText="No vendor calculation or drawing uploaded for this challan yet."
-          canUpload={can(role, "jobwork", "write")} />
+          canUpload={can(user.role, "jobwork", "write")} />
       )}
     </div>
   );

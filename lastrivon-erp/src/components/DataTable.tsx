@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { isValidElement, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Search, Download, Filter } from "lucide-react";
 import { Badge, Input } from "./ui";
 import { fmtMoney, fmtQty, fmtDate } from "../lib/format";
+import { csvCell } from "../lib/csv";
 
 /**
  * Serializable column contract (server components can pass this to the client):
@@ -17,24 +18,24 @@ export type Col = {
 
 export type TableFilter = { key: string; label: string; options: { value: string; label: string }[] };
 
-function cell(v: any, t?: Col["type"]) {
+function cell(v: unknown, t?: Col["type"]) {
   switch (t) {
     case "strong": return <span className="font-medium text-slate-900">{String(v ?? "-")}</span>;
     case "docnum": return <span className="font-medium text-indigo-700">{String(v ?? "-")}</span>;
-    case "money": return <span className="tabular-nums">{fmtMoney(v)}</span>;
-    case "qty": return <span className="tabular-nums">{fmtQty(v)}</span>;
+    case "money": return <span className="tabular-nums">{fmtMoney(v as number | string | null | undefined)}</span>;
+    case "qty": return <span className="tabular-nums">{fmtQty(v as number | string | null | undefined)}</span>;
     case "num": return <span className="tabular-nums">{Number(v ?? 0).toLocaleString("en-IN")}</span>;
-    case "date": return fmtDate(v);
+    case "date": return fmtDate(v as Date | string | null | undefined);
     case "state": return v != null ? String(v).padStart(2, "0") : "-";
     case "status": return <Badge status={String(v ?? "")} />;
     case "badge": return <Badge status="PLAIN" label={String(v ?? "-").replace(/_/g, " ")} />;
-    default: return String(v ?? "-");
+    default: return isValidElement(v) ? v : String(v ?? "-");
   }
 }
 
 const RIGHT: Col["type"][] = ["money", "qty", "num"];
 
-export function DataTable<T extends Record<string, any>>({
+export function DataTable<T extends Record<string, unknown>>({
   rows, columns, searchKeys, pageSize = 12, rowHrefPattern, idKey = "id", emptyText, exportName, filters,
 }: {
   rows: T[]; columns: Col[]; searchKeys?: string[]; pageSize?: number;
@@ -62,8 +63,11 @@ export function DataTable<T extends Record<string, any>>({
 
   function exportCsv() {
     const cols = columns.map((c) => c.label);
-    const DQ = String.fromCharCode(34);
-    const esc = (v: any) => DQ + String(v ?? "").split(DQ).join(DQ + DQ).replace(/[\r\n]+/g, " ") + DQ;
+    const esc = (v: unknown) => {
+      if (isValidElement(v)) return csvCell("");
+      const normalized = typeof v === "string" ? v.replace(/[\r\n]+/g, " ") : v;
+      return csvCell(normalized);
+    };
     const lines = [cols.map(esc).join(",")];
     for (const r of filtered) lines.push(columns.map((c) => esc(r[c.key])).join(","));
     const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
@@ -122,9 +126,10 @@ export function DataTable<T extends Record<string, any>>({
           <tbody className="divide-y divide-slate-100 bg-white">
             {slice.length === 0 && <tr><td colSpan={columns.length} className="px-3 py-8 text-center text-sm text-slate-400">{emptyText ?? "No records yet."}</td></tr>}
             {slice.map((row, i) => {
-              const href = rowHrefPattern && row[idKey] != null ? `${rowHrefPattern}${row[idKey]}` : undefined;
+              const href = rowHrefPattern && row[idKey] != null ? `${rowHrefPattern}${String(row[idKey])}` : undefined;
+              const rowKey = row[idKey] != null ? String(row[idKey]) : String(i);
               return (
-                <tr key={row[idKey] ?? i} className={href ? "cursor-pointer hover:bg-indigo-50/40" : undefined}
+                <tr key={rowKey} className={href ? "cursor-pointer hover:bg-indigo-50/40" : undefined}
                   onClick={() => href && (window.location.href = href)}>
                   {columns.map((c) => (
                     <td key={c.key} className={`px-3 py-2 text-sm text-slate-700 ${RIGHT.includes(c.type) ? "text-right" : ""}`}>

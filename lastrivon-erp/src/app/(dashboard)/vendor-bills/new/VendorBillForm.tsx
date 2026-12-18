@@ -47,8 +47,8 @@ export function VendorBillForm({ suppliers, grns }: {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Could not save the bill");
       router.push(`/vendor-bills/${data.id}`);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Request failed");
     } finally {
       setBusy(false);
     }

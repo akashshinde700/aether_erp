@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, Plus, Bell, Keyboard, X } from "lucide-react";
+import { can, moduleForPath, type Role } from "../lib/permissions";
 
 /* ─────────────── static navigation registry (command palette + shortcuts) ─────────────── */
 
@@ -23,21 +25,27 @@ export const NAV_ENTRIES: NavEntry[] = [
   { href: "/sales-returns", label: "Sales Returns", group: "Selling" },
   { href: "/back-orders", label: "Back Orders", group: "Selling" },
   { href: "/purchase-orders", label: "Purchase Orders", group: "Purchasing" },
+  { href: "/purchase-suggestions", label: "Purchase Suggestions", group: "Purchasing" },
   { href: "/grn", label: "Goods Receipts", group: "Purchasing" },
   { href: "/vendor-bills", label: "Vendor Bills", group: "Purchasing" },
   { href: "/purchase-returns", label: "Purchase Returns", group: "Purchasing" },
-  { href: "/items", label: "Items", group: "Inventory", key: "i2" },
+  { href: "/items", label: "Items", group: "Inventory" },
+  { href: "/hsn-approvals", label: "HSN Approvals", group: "Inventory" },
   { href: "/warehouses", label: "Warehouses", group: "Inventory" },
   { href: "/stock", label: "Stock Ledger", group: "Inventory" },
   { href: "/stock-entries", label: "Stock Entries", group: "Inventory" },
+  { href: "/issue-slips", label: "Issue Slips (Bays)", group: "Inventory" },
   { href: "/accounts", label: "Chart of Accounts", group: "Accounting" },
   { href: "/journals", label: "Journal Entries", group: "Accounting" },
   { href: "/payments", label: "Payments", group: "Accounting" },
+  { href: "/credit-notes", label: "Credit & Debit Notes", group: "Accounting" },
   { href: "/expenses", label: "Expenses", group: "Accounting" },
   { href: "/reports/general-ledger", label: "General Ledger", group: "Reports" },
   { href: "/reports/trial-balance", label: "Trial Balance", group: "Reports" },
   { href: "/reports/pnl", label: "P&L Statement", group: "Reports" },
   { href: "/reports/party-ledger", label: "Party Ledger", group: "Reports" },
+  { href: "/reports/receivables-aging", label: "Receivables Aging", group: "Reports" },
+  { href: "/gst-returns", label: "GST Returns & Exports", group: "Reports" },
   { href: "/boms", label: "BOMs", group: "Manufacturing" },
   { href: "/machines", label: "Machines", group: "Manufacturing", key: "m" },
   { href: "/processes", label: "Processes", group: "Manufacturing" },
@@ -81,47 +89,65 @@ const QUICK_ACTIONS = [
 /* ─────────────── command palette (Ctrl/Cmd+K) ─────────────── */
 
 type Hit = { href: string; label: string; sub?: string };
+type RemoteGroup = { label: string; results: { id: number; title: string; sub?: string; href: string }[] };
+type NotificationItem = { id: number; title: string; body?: string | null; link?: string | null; isRead: boolean; createdAt: string };
 
-function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+function CommandPalette({
+  onClose,
+  navEntries,
+  quickActions,
+}: {
+  onClose: () => void;
+  navEntries: NavEntry[];
+  quickActions: NavEntry[];
+}) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
-  const [remote, setRemote] = useState<{ label: string; results: { id: number; title: string; sub?: string; href: string }[] }[]>([]);
+  const [remote, setRemote] = useState<RemoteGroup[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) {
-      setQ("");
-      setIdx(0);
-      setRemote([]);
-      setTimeout(() => inputRef.current?.focus(), 30);
-    }
-  }, [open]);
+    const timer = setTimeout(() => inputRef.current?.focus(), 30);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
-    if (q.trim().length < 2) { setRemote([]); return; }
+    const trimmed = q.trim();
+    if (trimmed.length < 2) return;
+    let cancelled = false;
     const t = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(q.trim())}`);
-        const data = await res.json();
-        setRemote(Array.isArray(data.groups) ? data.groups.filter((g: any) => g.results?.length) : []);
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`);
+        const data = (await res.json()) as { groups?: RemoteGroup[] };
+        if (!cancelled) {
+          setRemote(Array.isArray(data.groups) ? data.groups.filter((g) => g.results?.length) : []);
+        }
       } catch { /* offline-safe */ }
     }, 180);
-    return () => clearTimeout(t);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [q]);
 
   const localHits: Hit[] = [];
   if (q.trim()) {
     const needle = q.trim().toLowerCase();
-    for (const e of [...NAV_ENTRIES, ...QUICK_ACTIONS]) {
+    for (const e of [...navEntries, ...quickActions]) {
       if (e.label.toLowerCase().includes(needle) || e.group.toLowerCase().includes(needle)) {
         localHits.push({ href: e.href, label: e.label, sub: e.group });
       }
     }
   }
-  const remoteHits: Hit[] = remote.flatMap((g) => g.results.map((r) => ({ href: r.href, label: `${g.label}: ${r.title}`, sub: r.sub })));
-  const all = localHits.length || remoteHits.length ? [...localHits, ...remoteHits].slice(0, 24) :
-    q.trim() ? [] : [...NAV_ENTRIES.slice(0, 10)].map((e) => ({ href: e.href, label: e.label, sub: e.group }));
+  const remoteHits: Hit[] = remote.flatMap((g) =>
+    g.results.map((r) => ({ href: r.href, label: `${g.label}: ${r.title}`, sub: r.sub })),
+  );
+  const all = localHits.length || remoteHits.length
+    ? [...localHits, ...remoteHits].slice(0, 24)
+    : q.trim()
+      ? []
+      : navEntries.slice(0, 10).map((e) => ({ href: e.href, label: e.label, sub: e.group }));
 
   function go(hit?: Hit) {
     const target = hit ?? all[idx];
@@ -130,28 +156,40 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
     router.push(target.href);
   }
 
-  if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/40 pt-[12vh]" onClick={onClose}>
       <div className="w-full max-w-xl overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-slate-200" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-2 border-b border-slate-100 px-4">
           <Search className="h-4 w-4 text-slate-400" />
-          <input ref={inputRef} value={q} onChange={(e) => { setQ(e.target.value); setIdx(0); }}
+          <input
+            ref={inputRef}
+            value={q}
+            onChange={(e) => {
+              const next = e.target.value;
+              setQ(next);
+              setIdx(0);
+              if (next.trim().length < 2) setRemote([]);
+            }}
             onKeyDown={(e) => {
-              if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => Math.min(i + 1, all.length - 1)); }
+              if (e.key === "ArrowDown") { e.preventDefault(); setIdx((i) => Math.min(i + 1, Math.max(all.length - 1, 0))); }
               if (e.key === "ArrowUp") { e.preventDefault(); setIdx((i) => Math.max(i - 1, 0)); }
               if (e.key === "Enter") { e.preventDefault(); go(); }
               if (e.key === "Escape") onClose();
             }}
             placeholder="Search parties, items, invoices, jobcards, pages… (Ctrl+K)"
-            className="w-full py-3.5 text-sm outline-none" />
+            className="w-full py-3.5 text-sm outline-none"
+          />
           <kbd className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">esc</kbd>
         </div>
         <div className="max-h-[46vh] overflow-y-auto py-1.5">
           {all.length === 0 && <div className="px-4 py-6 text-center text-sm text-slate-400">No matches for “{q}”</div>}
           {all.map((hit, i) => (
-            <button key={hit.href + i} onMouseEnter={() => setIdx(i)} onClick={() => go(hit)}
-              className={`flex w-full items-center justify-between px-4 py-2 text-left text-sm ${i === idx ? "bg-indigo-50" : ""}`}>
+            <button
+              key={hit.href + i}
+              onMouseEnter={() => setIdx(i)}
+              onClick={() => go(hit)}
+              className={`flex w-full items-center justify-between px-4 py-2 text-left text-sm ${i === idx ? "bg-indigo-50" : ""}`}
+            >
               <span className="font-medium text-slate-800">{hit.label}</span>
               <span className="text-[11px] text-slate-400">{hit.sub ?? ""}</span>
             </button>
@@ -170,29 +208,33 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
 function BellMenu() {
   const [count, setCount] = useState(0);
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState<any[]>([]);
-
-  const refresh = useCallback(async () => {
-    try {
-      const r = await fetch("/api/notifications/unread-count");
-      const d = await r.json();
-      setCount(Number(d.count) || 0);
-    } catch { /* ignore */ }
-  }, []);
+  const [items, setItems] = useState<NotificationItem[]>([]);
 
   useEffect(() => {
-    refresh();
-    const t = setInterval(refresh, 30000);
-    return () => clearInterval(t);
-  }, [refresh]);
+    let cancelled = false;
+    async function loadCount() {
+      try {
+        const r = await fetch("/api/notifications/unread-count");
+        const d = (await r.json()) as { count?: number };
+        if (!cancelled) setCount(Number(d.count) || 0);
+      } catch { /* ignore */ }
+    }
+    void loadCount();
+    const t = setInterval(() => { void loadCount(); }, 30000);
+    return () => {
+      cancelled = true;
+      clearInterval(t);
+    };
+  }, []);
 
   async function openBell() {
-    setOpen((v) => !v);
-    if (!open) {
+    const next = !open;
+    setOpen(next);
+    if (next) {
       try {
         const r = await fetch("/api/notifications");
-        const d = await r.json();
-        setItems(Array.isArray(d) ? d.slice(0, 10) : []);
+        const d = (await r.json()) as unknown;
+        setItems(Array.isArray(d) ? (d as NotificationItem[]).slice(0, 10) : []);
       } catch { /* ignore */ }
     }
   }
@@ -201,7 +243,6 @@ function BellMenu() {
     await fetch("/api/notifications/read-all", { method: "POST" }).catch(() => {});
     setCount(0);
     setItems((xs) => xs.map((x) => ({ ...x, isRead: true })));
-    refresh();
   }
 
   return (
@@ -223,15 +264,19 @@ function BellMenu() {
           <div className="max-h-80 overflow-y-auto">
             {items.length === 0 && <div className="px-3 py-6 text-center text-xs text-slate-400">Nothing here yet.</div>}
             {items.map((n) => (
-              <a key={n.id} href={n.link || "/notifications"}
-                className={`block border-b border-slate-50 px-3 py-2 hover:bg-indigo-50/50 ${n.isRead ? "opacity-60" : ""}`}>
+              <Link
+                key={n.id}
+                href={n.link || "/notifications"}
+                onClick={() => setOpen(false)}
+                className={`block border-b border-slate-50 px-3 py-2 hover:bg-indigo-50/50 ${n.isRead ? "opacity-60" : ""}`}
+              >
                 <div className="text-xs font-medium text-slate-800">{n.title}</div>
                 {n.body && <div className="mt-0.5 line-clamp-2 text-[11px] text-slate-500">{n.body}</div>}
                 <div className="mt-0.5 text-[10px] text-slate-400">{new Date(n.createdAt).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</div>
-              </a>
+              </Link>
             ))}
           </div>
-          <a href="/notifications" className="block bg-slate-50 px-3 py-2 text-center text-[11px] text-indigo-600 hover:bg-slate-100">View all notifications</a>
+          <Link href="/notifications" onClick={() => setOpen(false)} className="block bg-slate-50 px-3 py-2 text-center text-[11px] text-indigo-600 hover:bg-slate-100">View all notifications</Link>
         </div>
       )}
     </div>
@@ -240,9 +285,10 @@ function BellMenu() {
 
 /* ─────────────── quick create ─────────────── */
 
-function QuickCreate() {
+function QuickCreate({ actions }: { actions: NavEntry[] }) {
   const [open, setOpen] = useState(false);
-  const common = QUICK_ACTIONS.slice(0, 8);
+  const common = actions.slice(0, 8);
+  if (common.length === 0) return null;
   return (
     <div className="relative">
       <button onClick={() => setOpen((v) => !v)}
@@ -252,9 +298,9 @@ function QuickCreate() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-9 z-50 w-56 overflow-hidden rounded-lg bg-white py-1 shadow-xl ring-1 ring-slate-200">
+          <div className="absolute right-0 top-12 z-50 w-56 overflow-hidden rounded-lg bg-white py-1 shadow-xl ring-1 ring-slate-200">
             {common.map((a) => (
-              <a key={a.href} href={a.href} className="flex min-h-11 items-center px-3 py-2 text-sm text-slate-700 hover:bg-indigo-50">{a.label}</a>
+              <Link key={a.href} href={a.href} onClick={() => setOpen(false)} className="flex min-h-11 items-center px-3 py-2 text-sm text-slate-700 hover:bg-indigo-50">{a.label}</Link>
             ))}
           </div>
         </>
@@ -303,13 +349,29 @@ function ShortcutHelp({ open, onClose }: { open: boolean; onClose: () => void })
 
 export function TopBar({ user }: { user: { name: string; role: string } }) {
   const router = useRouter();
+  const role = user.role as Role;
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const gPressed = useRef(false);
 
+  const allowedNav = useMemo(
+    () => NAV_ENTRIES.filter((e) => {
+      const mod = moduleForPath(e.href);
+      return mod ? can(role, mod, "read") : false;
+    }),
+    [role],
+  );
+  const allowedQuick = useMemo(
+    () => QUICK_ACTIONS.filter((a) => {
+      const mod = moduleForPath(a.href);
+      return mod ? can(role, mod, "write") : false;
+    }),
+    [role],
+  );
+
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      const target = e.target as HTMLElement;
+      const target = e.target as HTMLElement | null;
       const typing = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable);
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -323,12 +385,17 @@ export function TopBar({ user }: { user: { name: string; role: string } }) {
       if (gPressed.current) {
         const map: Record<string, string> = { h: "/home", p: "/parties", i: "/items", j: "/jobcards", m: "/machines", q: "/quotations" };
         const dest = map[e.key.toLowerCase()];
-        if (dest) { e.preventDefault(); gPressed.current = false; router.push(dest); }
+        const mod = dest ? moduleForPath(dest) : null;
+        if (dest && mod && can(role, mod, "read")) {
+          e.preventDefault();
+          gPressed.current = false;
+          router.push(dest);
+        }
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, [router, role]);
 
   return (
     <>
@@ -344,14 +411,20 @@ export function TopBar({ user }: { user: { name: string; role: string } }) {
             <Keyboard className="h-4 w-4" />
           </button>
           <BellMenu />
-          <QuickCreate />
+          <QuickCreate actions={allowedQuick} />
           <div className="ml-1 hidden text-right sm:block">
             <div className="text-xs font-semibold leading-4 text-slate-800">{user.name}</div>
             <div className="text-[10px] leading-3 text-slate-400">{user.role.replace("_", " ")}</div>
           </div>
         </div>
       </div>
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      {paletteOpen && (
+        <CommandPalette
+          onClose={() => setPaletteOpen(false)}
+          navEntries={allowedNav}
+          quickActions={allowedQuick}
+        />
+      )}
       <ShortcutHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
     </>
   );

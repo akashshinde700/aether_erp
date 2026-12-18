@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # End-to-end test of the UTech assignment + PDF-upload flow in Lastrivon ERP
 set -e
-BASE=http://localhost:3000
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BASE="${BASE:-http://localhost:3000}"
+: "${ADMIN_PW:?Set ADMIN_PW}" "${PE_PW:?Set PE_PW}" "${DH_PW:?Set DH_PW}" "${OP_PW:?Set OP_PW}"
 J=/tmp/e2e
 rm -rf $J && mkdir -p $J
 
@@ -11,13 +13,13 @@ login() { # email password jarfile
 }
 
 echo "── 1. logins"
-login pe.rahul@shreeforge.example.com engineer123 pe.jar
-login dh.suresh@shreeforge.example.com dept123 dh.jar
-login op.kiran@shreeforge.example.com operator123 op.jar
-login admin@shreeforge.example.com forge123 admin.jar
+login pe.rahul@shreeforge.example.com "$PE_PW" pe.jar
+login dh.suresh@shreeforge.example.com "$DH_PW" dh.jar
+login op.kiran@shreeforge.example.com "$OP_PW" op.jar
+login admin@shreeforge.example.com "$ADMIN_PW" admin.jar
 
 echo "── 2. PE uploads a PDF on jobcard 9 (multipart, category ASSEMBLY)"
-PDF=$(ls /home/z/my-project/lastrivon-erp/uploads/*.pdf | head -1)
+PDF=$(ls "$ROOT_DIR/lastrivon-erp/prisma/fixtures/uploads"/*.pdf | head -1)
 curl -s -b $J/pe.jar -X POST $BASE/api/attachments/JOBCARD/9 \
   -F "category=ASSEMBLY" -F "files=@$PDF" | head -c 300; echo
 
@@ -51,7 +53,7 @@ for a in json.load(sys.stdin):
   if a['assignedTo']['id']==7 and a['status']=='ASSIGNED': print(a['id']); break")
 echo "   assignment id: $ASG"
 curl -s -b $J/op.jar -X POST $BASE/api/assignments/$ASG/start -H 'content-type: application/json' -d '{}' | head -c 120; echo
-login op.ganesh@shreeforge.example.com operator123 ganesh.jar
+login op.ganesh@shreeforge.example.com "$OP_PW" ganesh.jar
 curl -s -b $J/ganesh.jar -X POST $BASE/api/assignments/$ASG/start -H 'content-type: application/json' -d '{}' | head -c 120; echo
 curl -s -b $J/ganesh.jar -X POST $BASE/api/assignments/$ASG/complete -H 'content-type: application/json' -d '{"completionRemarks":"Sheet 2 done, 10 pcs"}' | head -c 160; echo
 

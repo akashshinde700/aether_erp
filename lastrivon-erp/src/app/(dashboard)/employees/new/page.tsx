@@ -1,6 +1,10 @@
 import { EntityForm } from "@/components/EntityForm";
+import { requirePageAccess } from "@/lib/scoping";
 
-export default function NewEmployeePage() {
+export const dynamic = "force-dynamic";
+
+export default async function NewEmployeePage() {
+  await requirePageAccess("employees", "write");
   return (
     <EntityForm title="New Employee" endpoint="/api/employees" successHref="/employees" back="/employees"
       fields={[

@@ -1,15 +1,15 @@
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
-import { redirect } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
 import { MiniForm } from "@/components/MiniForm";
+import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
-/** Departments master — org setup for the assignment chain (UTech Role/Dept master). */
+/** Departments master — org setup for the assignment chain. */
 export default async function DepartmentsPage() {
-  const user = await getSessionUser();
-  if (!user) redirect("/login");
+  const user = await requirePageAccess("departments");
+  const canWrite = can(user.role, "departments", "write");
 
   const [departments, users] = await Promise.all([
     prisma.department.findMany({
@@ -20,13 +20,15 @@ export default async function DepartmentsPage() {
         assignments: { select: { id: true, status: true } },
       },
     }),
-    prisma.user.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true, role: true } }),
+    canWrite
+      ? prisma.user.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true, role: true } })
+      : Promise.resolve([]),
   ]);
 
   return (
     <div className="space-y-5">
       <PageHeader title="Departments" subtitle="Org structure behind the assignment chain — each drawing is delegated into a department"
-        actions={
+        actions={canWrite ? (
           <MiniForm label="New department" endpoint="/api/departments" title="New Department"
             fields={[
               { key: "name", label: "Name", type: "text", required: true, hint: "e.g. Machining" },
@@ -35,7 +37,7 @@ export default async function DepartmentsPage() {
               { key: "headUserId", label: "Department head", type: "select",
                 opts: [{ value: "", label: "— none —" }, ...users.map((u) => ({ value: u.id, label: `${u.name} · ${u.role.replace("_", " ").toLowerCase()}` }))] },
             ]} />
-        } />
+        ) : undefined} />
 
       <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
         <table className="min-w-full divide-y divide-slate-100 text-sm">

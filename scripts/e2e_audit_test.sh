@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
 # E2E: deep-audit features — dispatch lifecycle, expenses GL, payment allocations, RBAC gates
 set -e
-BASE=http://localhost:3000
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BASE="${BASE:-http://localhost:3000}"
+DB_PATH="${DB_PATH:-$ROOT_DIR/lastrivon-erp/prisma/dev.db}"
+: "${ADMIN_PW:?Set ADMIN_PW}" "${PE_PW:?Set PE_PW}" "${OP_PW:?Set OP_PW}" "${STAFF_PW:?Set STAFF_PW}"
 J=/tmp/e2e2; rm -rf $J; mkdir -p $J
 login() { curl -s -c "$J/$3" -X POST $BASE/api/auth/login -H 'content-type: application/json' -d "{\"email\":\"$1\",\"password\":\"$2\"}" >/dev/null; }
 
-login admin@shreeforge.example.com forge123 admin.jar
-login pe.rahul@shreeforge.example.com engineer123 pe.jar
-login op.kiran@shreeforge.example.com operator123 op.jar
-login staff@shreeforge.example.com staff123 staff.jar
+login admin@shreeforge.example.com "$ADMIN_PW" admin.jar
+login pe.rahul@shreeforge.example.com "$PE_PW" pe.jar
+login op.kiran@shreeforge.example.com "$OP_PW" op.jar
+login staff@shreeforge.example.com "$STAFF_PW" staff.jar
 
 echo "── 1. RBAC: operator blocked from invoices list (403)"
 curl -s -b $J/op.jar $BASE/api/invoices | head -c 120; echo
@@ -68,12 +71,12 @@ DC2ID=$(echo $DC2 | python3 -c "import json,sys; print(json.load(sys.stdin)['id'
 curl -s -b $J/admin.jar -X POST $BASE/api/dispatch/$DC2ID/dispatch -H 'content-type: application/json' -d '{}' >/dev/null
 BAL_BEFORE=$(python3 -c "
 import sqlite3
-c=sqlite3.connect('/home/z/my-project/db/custom.db')
+c=sqlite3.connect('$DB_PATH')
 print(c.execute('select coalesce(sum(qtyIn),0)-coalesce(sum(qtyOut),0) from StockLedger where itemId=?', ($ITEM,)).fetchone()[0])")
 curl -s -b $J/admin.jar -X POST $BASE/api/dispatch/$DC2ID/cancel -H 'content-type: application/json' -d '{}' | head -c 40; echo
 BAL_AFTER=$(python3 -c "
 import sqlite3
-c=sqlite3.connect('/home/z/my-project/db/custom.db')
+c=sqlite3.connect('$DB_PATH')
 print(c.execute('select coalesce(sum(qtyIn),0)-coalesce(sum(qtyOut),0) from StockLedger where itemId=?', ($ITEM,)).fetchone()[0])")
 echo "   balance before-cancel=$BAL_BEFORE after-cancel=$BAL_AFTER (must be equal: cancel restores 2)"
 

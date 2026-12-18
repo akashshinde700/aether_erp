@@ -1,16 +1,22 @@
+import { posInt } from "@/lib/api";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
-import { PageHeader, Badge } from "@/components/ui";
+import { PageHeader, Badge, LinkButton } from "@/components/ui";
 import { DetailGrid, LineTable } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
-import { LinkButton } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
+import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
 export default async function QualityDetail({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requirePageAccess("quality");
+  const canWrite = can(user.role, "quality", "write");
   const { id } = await params;
-  const q = await prisma.qualityCheck.findUnique({ where: { id: Number(id) }, include: { lines: true } });
+  const recordId = posInt(id);
+  if (!recordId) notFound();
+  const q = await prisma.qualityCheck.findUnique({ where: { id: recordId }, include: { lines: true } });
   if (!q) notFound();
   return (
     <div>
@@ -18,8 +24,8 @@ export default async function QualityDetail({ params }: { params: Promise<{ id: 
         actions={<>
           <LinkButton href={`/quality/${q.id}/print`} variant="secondary" label="Certificate (print)" />
           <DocActions backHref="/quality" actions={[
-            { label: "Mark PASS", endpoint: `/api/quality/${q.id}/result`, variant: "success", hidden: q.result !== "PENDING", confirm: "Mark this check PASS (all lines)?" },
-            { label: "Mark FAIL", endpoint: `/api/quality/${q.id}/result`, variant: "danger", hidden: q.result !== "PENDING", confirm: "Mark this check FAIL (all lines)?" },
+            { label: "Mark PASS", endpoint: `/api/quality/${q.id}/result`, body: { result: "PASS" }, variant: "success", hidden: !canWrite || q.result !== "PENDING", confirm: "Mark this check PASS (all lines)?" },
+            { label: "Mark FAIL", endpoint: `/api/quality/${q.id}/result`, body: { result: "FAIL" }, variant: "danger", hidden: !canWrite || q.result !== "PENDING", confirm: "Mark this check FAIL (all lines)?" },
           ]} />
         </>} />
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
@@ -31,7 +37,7 @@ export default async function QualityDetail({ params }: { params: Promise<{ id: 
         ]} />
         <div className="mt-5">
           <LineTable columns={[{ label: "Parameter" }, { label: "Expected" }, { label: "Actual" }, { label: "Result" }]}
-            rows={q.lines.map((l) => ({ key: l.id, cells: [l.parameter, l.expected ?? "-", l.actual ?? "-", <Badge status={l.result} />] }))} />
+            rows={q.lines.map((l) => ({ key: l.id, cells: [l.parameter, l.expected ?? "-", l.actual ?? "-", <Badge key={l.id} status={l.result} />] }))} />
         </div>
         {q.remarks && <p className="mt-3 text-sm text-slate-500">{q.remarks}</p>}
       </div>

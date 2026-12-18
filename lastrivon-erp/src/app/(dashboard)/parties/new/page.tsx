@@ -1,6 +1,10 @@
 import { EntityForm } from "@/components/EntityForm";
+import { requirePageAccess } from "@/lib/scoping";
 
-export default function NewPartyPage() {
+export const dynamic = "force-dynamic";
+
+export default async function NewPartyPage() {
+  await requirePageAccess("parties", "write");
   return (
     <EntityForm
       title="New Party" subtitle="Customer, supplier or both"

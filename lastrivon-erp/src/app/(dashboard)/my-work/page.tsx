@@ -1,19 +1,15 @@
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
-import { redirect } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
 import { computeProgress } from "@/lib/checklist";
 import { AssignmentItem } from "@/components/AssignmentItem";
+import { requirePageAccess } from "@/lib/scoping";
 import Link from "next/link";
-import { ClipboardList, HardHat, Inbox, CheckCircle2 } from "lucide-react";
+import { ClipboardList, HardHat, Inbox, CheckCircle2, type LucideIcon } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-/** Operator workspace — UTech's OperatorDashboard, extended with drawing
- *  assignments: my jobcards + my delegated drawings in one place. */
 export default async function MyWorkPage() {
-  const user = await getSessionUser();
-  if (!user) redirect("/login");
+  const user = await requirePageAccess("my-work");
   const uid = user.id;
 
   const myAssignments = await prisma.assignment.findMany({
@@ -64,7 +60,7 @@ export default async function MyWorkPage() {
           {myAssignments.length === 0 && (
             <p className="px-4 py-6 text-sm text-slate-400">No drawings delegated to you yet. When a Department Head assigns you pages, they appear here.</p>
           )}
-          {myAssignments.map((a: any) => (
+          {myAssignments.map((a) => (
             <AssignmentItem key={a.id} a={a} viewerId={uid} showFile
               linkToJobcard />
           ))}
@@ -85,7 +81,7 @@ export default async function MyWorkPage() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {myCards.map((jc) => {
-              const pct = computeProgress({ ...jc, checklist: jc.checklist, operations: jc.operations as any });
+              const pct = computeProgress({ ...jc, checklist: jc.checklist, operations: jc.operations });
               return (
                 <Link key={jc.id} href={`/jobcards/${jc.id}`}
                   className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md hover:ring-indigo-200">
@@ -120,7 +116,7 @@ export default async function MyWorkPage() {
   );
 }
 
-function StatCard({ icon: Icon, label, value, tone }: any) {
+function StatCard({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: number; tone: string }) {
   const tones: Record<string, string> = {
     indigo: "bg-indigo-50 text-indigo-700",
     amber: "bg-amber-50 text-amber-700",

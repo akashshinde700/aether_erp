@@ -81,7 +81,7 @@ Manifest, icons, root-scope worker, explicit install prompt and browser-specific
 
 | Check | Result |
 | --- | --- |
-| `npm run test:pwa` | **Passed: 5/5** Node tests for manifest/icon dimensions, shell-only precache, cache cleanup, API bypass, offline fallback and static bundle caching. |
+| `npm run test:pwa` | **Passed: 6/6** Node tests for manifest/icon dimensions, shell-only precache, cache cleanup, API bypass, offline fallback, static bundle caching, and absence of hardcoded demo passwords. |
 | Targeted ESLint on changed PWA/auth/layout files | **Passed** with no findings at the last targeted run. |
 | Full `npm run lint -- --format json` | **Failed:** 278 errors and 74 warnings across 173 files, mostly existing `any`, hook and link rule findings. |
 | `npm run build` | Next production compilation passed; TypeScript stage failed. Generated Prisma Client is still the uninitialized placeholder (`PrismaClient` missing), causing widespread follow-on implicit-any diagnostics. |
