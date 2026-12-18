@@ -27,6 +27,7 @@ import {
   qcVerdictSchema,
 } from "@/lib/validation";
 import { assignmentReopen, assignmentTransition } from "./assignments";
+import { businessDay } from "@/lib/format";
 import {
   createNoteRecord,
   dispatchWarehouseForItemType,
@@ -173,7 +174,7 @@ export async function runAction(
         const created = await tx.salesOrder.create({
           data: {
             number,
-            date: new Date(),
+            date: businessDay(),
             partyId: q.partyId,
             quotationId: q.id,
             status: "CONFIRMED",
@@ -413,7 +414,7 @@ export async function runAction(
             if (qty <= 0) continue;
             const wh = await dispatchWarehouseForItemType(l.item?.type, tx);
             await postMovement(
-              { itemId: l.itemId, warehouseId: wh.id, date: new Date(), refType: "DISPATCH_CANCEL", refId: dc.id, refNo: dc.number, qtyIn: qty, notes: `Dispatch ${dc.number} cancelled` },
+              { itemId: l.itemId, warehouseId: wh.id, date: businessDay(), refType: "DISPATCH_CANCEL", refId: dc.id, refNo: dc.number, qtyIn: qty, notes: `Dispatch ${dc.number} cancelled` },
               tx,
             );
           }
@@ -866,7 +867,10 @@ export async function runAction(
         if (jw.status === "RECEIVED" || jw.status === "CANCELLED") {
           throw new HttpError("Challan already closed", 409);
         }
-        const wh = await requireWarehouse("WH-MAIN", tx);
+        // Goods come back to the store they left from (older challans have none: WH-MAIN).
+        const wh = jw.warehouseId
+          ? await tx.warehouse.findUniqueOrThrow({ where: { id: jw.warehouseId } })
+          : await requireWarehouse("WH-MAIN", tx);
 
         for (const l of jw.lines) {
           const good = r3(num(recMap[String(l.id)]));
@@ -894,7 +898,7 @@ export async function runAction(
           }
           if (good > 0) {
             await postMovement(
-              { itemId: l.itemId, warehouseId: wh.id, date: new Date(), refType: "JOBWORK_IN", refId: jw.id, refNo: jw.number, qtyIn: good },
+              { itemId: l.itemId, warehouseId: wh.id, date: businessDay(), refType: "JOBWORK_IN", refId: jw.id, refNo: jw.number, qtyIn: good },
               tx,
             );
             await tx.jobworkLine.update({ where: { id: l.id }, data: { qtyReceived: { increment: good } } });
@@ -904,7 +908,7 @@ export async function runAction(
               {
                 itemId: l.itemId,
                 warehouseId: wh.id,
-                date: new Date(),
+                date: businessDay(),
                 refType: "JOBWORK_IN",
                 refId: jw.id,
                 refNo: jw.number,
@@ -1055,7 +1059,7 @@ export async function runAction(
           }
           if (q > 0) {
             await postMovement(
-              { itemId: l.itemId, warehouseId: bayWh.id, date: new Date(), refType: "BAY_CONSUME", refId: slip.id, refNo: slip.number, qtyOut: q, notes: `Consumed at ${slip.bay}` },
+              { itemId: l.itemId, warehouseId: bayWh.id, date: businessDay(), refType: "BAY_CONSUME", refId: slip.id, refNo: slip.number, qtyOut: q, notes: `Consumed at ${slip.bay}` },
               tx,
             );
           }
@@ -1332,7 +1336,7 @@ export async function runAction(
           await autoJournalVendorBillCancel(
             {
               number: vb.number,
-              date: new Date(),
+              date: businessDay(),
               subtotal: r2(Number(vb.subtotal)),
               gstTotal: r2(Number(vb.gstTotal)),
               total: r2(Number(vb.total)),

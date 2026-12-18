@@ -21,7 +21,7 @@ export default async function DepartmentsPage() {
       },
     }),
     canWrite
-      ? prisma.user.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, name: true, role: true } })
+      ? prisma.user.findMany({ where: { isActive: true, role: { in: ["DEPARTMENT_HEAD", "MANAGER", "ADMIN"] } }, orderBy: { name: "asc" }, select: { id: true, name: true, role: true } })
       : Promise.resolve([]),
   ]);
 

@@ -3,6 +3,7 @@ import { checkSameOrigin } from "@/lib/api";
 import { login, signSession, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { loginEmailLimiter, loginIpLimiter } from "@/lib/rate-limit";
+import { isHttpsRequest } from "@/lib/http-security";
 import { loginSchema } from "@/lib/validation";
 
 function clientIp(req: NextRequest): string {
@@ -46,6 +47,9 @@ export async function POST(req: NextRequest) {
     }
 
     loginEmailLimiter.reset(normalizedEmail);
+    // Only failed attempts count against the IP: a whole factory often shares one NAT address,
+    // and 20 successful logins at shift start must not lock everyone else out.
+    loginIpLimiter.refund(ip);
     const token = await signSession(user);
     await prisma.auditLog.create({
       data: { userEmail: user.email, action: "LOGIN", entity: "User", entityId: user.id },
@@ -53,7 +57,7 @@ export async function POST(req: NextRequest) {
     const res = NextResponse.json({ user });
     res.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure: isHttpsRequest(req),
       sameSite: "lax",
       path: "/",
       maxAge: SESSION_MAX_AGE_SECONDS,

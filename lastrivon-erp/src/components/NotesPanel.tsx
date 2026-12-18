@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDateTime } from "@/lib/format";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "./ui";
@@ -50,7 +51,7 @@ export function NotesPanel({ jobcardId, notes }: { jobcardId: number; notes: Not
             <div className="flex items-center gap-2 text-xs text-slate-400">
               {n.kind === "WORK_UPDATE" ? <Wrench className="h-3 w-3 text-indigo-400" /> : <MessageSquare className="h-3 w-3 text-slate-400" />}
               <span className="font-medium text-slate-600">{n.author?.name ?? "system"}</span>
-              <span>· {new Date(n.createdAt).toLocaleString()}</span>
+              <span>· {fmtDateTime(n.createdAt)}</span>
               {n.kind === "WORK_UPDATE" && <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-600">work update</span>}
             </div>
             <p className="mt-1 text-sm text-slate-700">{n.body}</p>

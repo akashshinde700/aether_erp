@@ -1,4 +1,5 @@
 "use client";
+import { todayISO } from "@/lib/format";
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -15,7 +16,7 @@ export type OutInv = {
 export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; parties: { id: number; name: string }[] }) {
   const router = useRouter();
   const [partyId, setPartyId] = useState<string>(String(invoices[0]?.partyId ?? parties[0]?.id ?? ""));
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(todayISO());
   const [mode, setMode] = useState("BANK");
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");

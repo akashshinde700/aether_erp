@@ -42,19 +42,19 @@ export default async function GeneralLedgerPage({ searchParams }: { searchParams
       <PageHeader title="General Ledger" subtitle="Posted journal lines with running balance — filter by account and date range" />
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">Account</label>
-          <select name="accountId" defaultValue={sp.accountId ?? ""} className="rounded-md border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300">
+          <label htmlFor="f-accountId" className="mb-1 block text-xs font-medium text-slate-600">Account</label>
+          <select id="f-accountId" name="accountId" defaultValue={sp.accountId ?? ""} className="rounded-md border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300">
             <option value="">All accounts</option>
             {accounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">From</label>
-          <input type="date" name="from" defaultValue={from} className="rounded-md border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300" />
+          <label htmlFor="f-from" className="mb-1 block text-xs font-medium text-slate-600">From</label>
+          <input type="date" id="f-from" name="from" defaultValue={from} className="rounded-md border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300" />
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">To</label>
-          <input type="date" name="to" defaultValue={to} className="rounded-md border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300" />
+          <label htmlFor="f-to" className="mb-1 block text-xs font-medium text-slate-600">To</label>
+          <input type="date" id="f-to" name="to" defaultValue={to} className="rounded-md border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300" />
         </div>
         <button className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">Run</button>
       </form>

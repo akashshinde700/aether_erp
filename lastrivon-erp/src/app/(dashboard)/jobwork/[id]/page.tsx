@@ -20,6 +20,7 @@ export default async function JobworkDetail({ params }: { params: Promise<{ id: 
     where: { id: recordId },
     include: {
       party: true,
+      warehouse: true,
       lines: { include: { item: true } },
     },
   });
@@ -54,6 +55,7 @@ export default async function JobworkDetail({ params }: { params: Promise<{ id: 
         <DetailGrid items={[
           { label: "Status", value: <Badge status={j.status} /> },
           { label: "Issued", value: fmtDate(j.date) },
+          { label: "Store", value: j.warehouse?.name ?? "Main Store" },
           { label: "Expected back", value: fmtDate(j.expectedReturnDate) },
           { label: "Drawing ref", value: j.drawingRef ?? "-" },
           { label: "GSTIN", value: j.party.gstin ?? "-" },

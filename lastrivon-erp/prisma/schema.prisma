@@ -249,6 +249,7 @@ model Warehouse {
   stockLedger  StockLedger[]
   stockEntries StockEntry[]
   issueSlips   IssueSlip[]
+  jobworkChallans JobworkChallan[]
 }
 
 // ─────────── Stock ───────────
@@ -896,6 +897,9 @@ model JobworkChallan {
   partyId            Int
   party              Party         @relation(fields: [partyId], references: [id])
   status             JobworkStatus @default(ISSUED)
+  /// Store the material leaves from and returns to (null on old challans = WH-MAIN).
+  warehouseId        Int?
+  warehouse          Warehouse?    @relation(fields: [warehouseId], references: [id])
   expectedReturnDate DateTime?
   drawingRef         String?
   returnNotifiedAt   DateTime?

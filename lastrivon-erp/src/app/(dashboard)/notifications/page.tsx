@@ -1,3 +1,4 @@
+import { fmtDateTime } from "@/lib/format";
 import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
@@ -16,7 +17,7 @@ export default async function NotificationsPage() {
   const data = rows.map((n) => ({
     id: n.id, type: n.type, title: n.title, body: n.body ?? "",
     link: n.link ?? "/notifications", isRead: n.isRead,
-    createdAt: new Date(n.createdAt).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }),
+    createdAt: fmtDateTime(n.createdAt),
   }));
   const unread = data.filter((d) => !d.isRead).length;
   return (

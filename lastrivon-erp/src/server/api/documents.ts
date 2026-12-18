@@ -788,6 +788,20 @@ export async function createDoc(
           if (denied) throw denied;
           if (jc.status === "CANCELLED") throw new HttpError("Cannot plan production against a cancelled jobcard", 409);
         }
+        const bomId = posInt(body.bomId);
+        let materials = ls;
+        if (bomId) {
+          const bom = await tx.bom.findUnique({ where: { id: bomId }, include: { items: true } });
+          if (!bom) throw new HttpError("BOM not found", 404);
+          if (bom.finishedItemId !== itemId) throw new HttpError("The selected BOM is for a different item", 422);
+          // No explicit material lines: plan them from the BOM (qty per unit × planned qty), otherwise
+          // completing the batch would add finished stock without consuming any raw material.
+          if (materials.length === 0) {
+            materials = bom.items
+              .map((bi) => ({ itemId: bi.itemId, qtyPlanned: r3(Number(bi.qty) * qtyPlanned), qtyConsumed: 0 }))
+              .filter((m) => m.qtyPlanned > 0);
+          }
+        }
         const number = await nextNumber("PB", tx);
         const created = await tx.productionBatch.create({
           data: {
@@ -795,12 +809,12 @@ export async function createDoc(
             date,
             jobcardId,
             itemId,
-            bomId: posInt(body.bomId),
+            bomId,
             status: "PLANNED",
             qtyPlanned,
             machineName: optionalStr(body.machineName),
             notes: optionalStr(body.notes),
-            materials: { create: ls },
+            materials: { create: materials },
           },
         });
         await audit(user.email, "CREATE", "ProductionBatch", created.id, tx);
@@ -856,13 +870,19 @@ export async function createDoc(
       const doc = await prisma.$transaction(async (tx) => {
         const party = await tx.party.findUnique({ where: { id: partyId }, select: { id: true, type: true } });
         if (!party || party.type === "CUSTOMER") throw new HttpError("Select a vendor", 400);
-        const wh = await requireWarehouse("WH-MAIN", tx);
+        // Material can leave from any active store (raw stock sits in WH-RM, finished in WH-FG).
+        const fromId = posInt(body.warehouseId);
+        const wh = fromId
+          ? await tx.warehouse.findFirst({ where: { id: fromId, isActive: true } })
+          : await requireWarehouse("WH-MAIN", tx);
+        if (!wh) throw new HttpError("Select an active warehouse to send material from", 400);
         const number = await nextNumber("JW", tx);
         const created = await tx.jobworkChallan.create({
           data: {
             number,
             date,
             partyId,
+            warehouseId: wh.id,
             status: "ISSUED",
             expectedReturnDate: optionalDate(body.expectedReturnDate),
             drawingRef: optionalStr(body.drawingRef),

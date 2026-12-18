@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
 import { DetailGrid, LineTable, TotalsBox } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
+import { DocLinks } from "@/components/DocLink";
 import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export default async function PurchaseOrderDetail({ params }: { params: Promise<
   const { id } = await params;
   const recordId = posInt(id);
   if (!recordId) notFound();
-  const o = await prisma.purchaseOrder.findUnique({ where: { id: recordId }, include: { party: true, lines: true, grns: true } });
+  const o = await prisma.purchaseOrder.findUnique({ where: { id: recordId }, include: { party: true, lines: { include: { item: true } }, grns: true } });
   if (!o) notFound();
   return (
     <div>
@@ -33,13 +34,13 @@ export default async function PurchaseOrderDetail({ params }: { params: Promise<
           { label: "Status", value: <Badge status={o.status} /> },
           { label: "Date", value: fmtDate(o.date) },
           { label: "Expected", value: fmtDate(o.expectedDate) },
-          { label: "GRNs", value: o.grns.length ? o.grns.map((g) => g.number).join(", ") : "-" },
+          { label: "GRNs", value: <DocLinks base="/grn" docs={o.grns} /> },
           { label: "Approved at", value: fmtDate(o.approvedAt) },
           { label: "GSTIN", value: o.party.gstin ?? "-" },
         ]} />
         <div className="mt-5">
           <LineTable columns={[{ label: "Item" }, { label: "Description" }, { label: "Qty" }, { label: "Received" }, { label: "Rate" }, { label: "Amount" }]}
-            rows={o.lines.map((l) => ({ key: l.id, cells: [l.itemId ? `#${l.itemId}` : "-", l.description, fmtQty(Number(l.qty)), fmtQty(Number(l.qtyReceived)), fmtMoney(Number(l.rate)), fmtMoney(Number(l.amount))] }))} />
+            rows={o.lines.map((l) => ({ key: l.id, cells: [l.itemId ? (l.item?.code ?? `#${l.itemId}`) : "-", l.description, fmtQty(Number(l.qty)), fmtQty(Number(l.qtyReceived)), fmtMoney(Number(l.rate)), fmtMoney(Number(l.amount))] }))} />
           <TotalsBox subtotal={Number(o.subtotal)} total={Number(o.total)} extra={[{ label: "GST", value: fmtMoney(Number(o.gstTotal)) }]} />
         </div>
       </div>

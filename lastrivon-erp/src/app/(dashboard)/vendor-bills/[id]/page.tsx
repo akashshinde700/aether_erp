@@ -7,6 +7,7 @@ import { DocActions } from "@/components/DocActions";
 import { SimpleAttachmentPanel } from "@/components/SimpleAttachmentPanel";
 import { can } from "@/lib/permissions";
 import { requirePageAccess } from "@/lib/scoping";
+import { DocLink } from "@/components/DocLink";
 import { fmtMoney, fmtDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -52,7 +53,7 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
           { label: "Date", value: fmtDate(vb.date) },
           { label: "Due date", value: fmtDate(vb.dueDate) },
           { label: "Status", value: <Badge status={vb.status} /> },
-          { label: "Linked GRN", value: vb.grn ? vb.grn.number : "-" },
+          { label: "Linked GRN", value: <DocLink base="/grn" doc={vb.grn} /> },
           { label: "Paid so far", value: fmtMoney(Number(vb.amountPaid)) },
           { label: "Outstanding", value: fmtMoney(outstanding) },
         ]} />

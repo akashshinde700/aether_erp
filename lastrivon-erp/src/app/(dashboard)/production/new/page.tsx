@@ -18,7 +18,7 @@ export default async function NewProductionBatchPage() {
   const producibleItems = allItems.filter((i) => i.type === "SEMI_FINISHED" || i.type === "FINISHED");
   const requireJobcard = isJobcardScopedRole(user.role);
   return (
-    <DocForm title="New Production Batch" subtitle="Plan materials from the BOM; completing the batch updates item stock in the master directly"
+    <DocForm title="New Production Batch" subtitle="Pick a BOM and leave the material lines empty to plan them from the BOM automatically; completing the batch consumes raw material and adds finished stock"
       endpoint="/api/production" successBase="/production" back="/production" taxMode="plain"
       items={allItems.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}
       headers={[

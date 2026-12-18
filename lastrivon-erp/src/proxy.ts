@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
+import { isHttpsRequest, sameSiteRedirect } from "@/lib/http-security";
 import { can, isRoleName, moduleForPath, requiresWriteForPath } from "@/lib/permissions";
 
 const SESSION_COOKIE = "lastrivon_session";
@@ -13,10 +14,10 @@ if (!jwtSecret || (process.env.NODE_ENV === "production" && new TextEncoder().en
 }
 const secret = new TextEncoder().encode(jwtSecret);
 
-function clearSessionCookie(res: NextResponse): NextResponse {
+function clearSessionCookie(req: NextRequest, res: NextResponse): NextResponse {
   res.cookies.set(SESSION_COOKIE, "", {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
+    secure: isHttpsRequest(req),
     sameSite: "lax",
     path: "/",
     maxAge: 0,
@@ -24,12 +25,9 @@ function clearSessionCookie(res: NextResponse): NextResponse {
   return res;
 }
 
-function safeRedirect(pathname: string, clearCookie = false): NextResponse {
-  const safePath = pathname.startsWith("/") && !pathname.startsWith("//") ? pathname : "/login";
-  const configuredOrigin = process.env.APP_ORIGIN?.trim();
-  const location = configuredOrigin ? new URL(safePath, configuredOrigin).toString() : safePath;
-  const res = new NextResponse(null, { status: 307, headers: { location } });
-  return clearCookie ? clearSessionCookie(res) : res;
+function safeRedirect(req: NextRequest, pathname: string, clearCookie = false): NextResponse {
+  const res = sameSiteRedirect(pathname, 307, req.nextUrl.origin);
+  return clearCookie ? clearSessionCookie(req, res) : res;
 }
 
 function continueWithSecurityPolicy(req: NextRequest, clearCookie = false): NextResponse {
@@ -50,7 +48,8 @@ function continueWithSecurityPolicy(req: NextRequest, clearCookie = false): Next
     `connect-src 'self'${process.env.NODE_ENV === "production" ? "" : " ws: wss:"}`,
     "worker-src 'self'",
     "manifest-src 'self'",
-    ...(process.env.NODE_ENV === "production" ? ["upgrade-insecure-requests"] : []),
+    // Only on HTTPS: over plain-HTTP LAN deployments this would rewrite every request to https and fail.
+    ...(isHttpsRequest(req) ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
   const requestHeaders = new Headers(req.headers);
   requestHeaders.set("x-nonce", nonce);
@@ -60,7 +59,7 @@ function continueWithSecurityPolicy(req: NextRequest, clearCookie = false): Next
   if (req.nextUrl.pathname !== "/offline") {
     response.headers.set("Cache-Control", "private, no-store, max-age=0");
   }
-  return clearCookie ? clearSessionCookie(response) : response;
+  return clearCookie ? clearSessionCookie(req, response) : response;
 }
 
 export async function proxy(req: NextRequest) {
@@ -92,11 +91,11 @@ export async function proxy(req: NextRequest) {
     if (pathname === "/login" && expired) {
       return continueWithSecurityPolicy(req, Boolean(token));
     }
-    if (valid) return safeRedirect("/home");
+    if (valid) return safeRedirect(req, "/home");
     return continueWithSecurityPolicy(req, Boolean(token));
   }
   if (!valid || !role) {
-    return safeRedirect("/login", Boolean(token));
+    return safeRedirect(req, "/login", Boolean(token));
   }
 
   // Page-level RBAC (fail closed when a module matches or when /new requires write)
@@ -104,7 +103,7 @@ export async function proxy(req: NextRequest) {
   if (mod) {
     const action = requiresWriteForPath(pathname) ? "write" : "read";
     if (!can(role, mod, action)) {
-      return safeRedirect("/home");
+      return safeRedirect(req, "/home");
     }
   }
 

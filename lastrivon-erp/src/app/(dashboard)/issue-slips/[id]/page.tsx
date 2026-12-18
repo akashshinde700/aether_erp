@@ -6,6 +6,7 @@ import { DetailGrid, LineTable } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
 import { can } from "@/lib/permissions";
 import { requirePageAccess } from "@/lib/scoping";
+import { DocLink } from "@/components/DocLink";
 import { fmtDate, fmtQty } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -38,9 +39,9 @@ export default async function IssueSlipDetail({ params }: { params: Promise<{ id
           { label: "Issued from", value: s.warehouse.name },
           { label: "Bay", value: s.bay },
           { label: "Equipment", value: s.equipment ?? "-" },
-          { label: "Jobcard", value: s.jobcard?.number ?? "-" },
+          { label: "Jobcard", value: <DocLink base="/jobcards" doc={s.jobcard} /> },
           { label: "Project", value: s.jobcard?.projectNumber ?? "-" },
-          { label: "BOM", value: s.bom?.code ?? "-" },
+          { label: "BOM", value: <DocLink base="/boms" doc={s.bom} /> },
           { label: "Issued to", value: s.issuedTo ?? "-" },
         ]} />
         {s.notes && <p className="mt-3 text-sm text-slate-500">{s.notes}</p>}

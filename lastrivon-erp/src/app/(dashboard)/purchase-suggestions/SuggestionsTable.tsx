@@ -1,7 +1,9 @@
 "use client";
+import { todayISO } from "@/lib/format";
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export type SuggestionRow = {
   itemId: number;
@@ -27,6 +29,7 @@ export function SuggestionsTable({ rows, canWrite }: { rows: SuggestionRow[]; ca
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+  const [createdPos, setCreatedPos] = useState<{ id: number; label: string }[]>([]);
 
   const selected = rows.filter((r) => checked[r.itemId]);
   const byVendor = useMemo(() => {
@@ -41,30 +44,31 @@ export function SuggestionsTable({ rows, canWrite }: { rows: SuggestionRow[]; ca
   }, [selected]);
 
   async function createPos() {
-    setBusy(true); setError(""); setDone("");
+    setBusy(true); setError(""); setDone(""); setCreatedPos([]);
     try {
       const createable = byVendor.filter((g) => g.vendorId);
       const skipped = byVendor.filter((g) => !g.vendorId);
       if (!createable.length) throw new Error("Pick items with a purchase history first — items without a last vendor need one set on the PO");
-      const created: string[] = [];
+      const created: { id: number; label: string }[] = [];
       for (const g of createable) {
         const res = await fetch("/api/purchase-orders", {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             partyId: g.vendorId,
-            date: new Date().toISOString().slice(0, 10),
+            date: todayISO(),
             notes: "Auto-created from purchase suggestions",
             lines: g.lines.map((r) => ({ itemId: r.itemId, qty: r.suggestedQty, rate: r.lastRate ?? 0 })),
           }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "PO creation failed");
-        created.push(`${g.vendorName} · ${g.lines.length} line(s)`);
+        created.push({ id: Number(data.id), label: `${g.vendorName} · ${g.lines.length} line(s)` });
       }
       setChecked({});
       const skippedNote = skipped.length ? ` Skipped (no last vendor): ${skipped.flatMap((s) => s.lines.map((l) => l.code)).join(", ")}.` : "";
-      setDone(`Draft POs created: ${created.join(" · ")} — review them under Purchase Orders.${skippedNote}`);
+      setCreatedPos(created);
+      setDone(`Draft PO${created.length > 1 ? "s" : ""} created — open to review and submit.${skippedNote}`);
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Request failed");
@@ -76,7 +80,22 @@ export function SuggestionsTable({ rows, canWrite }: { rows: SuggestionRow[]; ca
   return (
     <div className="space-y-4">
       {error && <p className="rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-200">{error}</p>}
-      {done && <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-emerald-200">{done}</p>}
+      {done && (
+        <div className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-emerald-200">
+          <p>{done}</p>
+          {createdPos.length > 0 && (
+            <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+              {createdPos.map((po) => (
+                <li key={po.id}>
+                  <Link href={`/purchase-orders/${po.id}`} className="font-medium underline underline-offset-2 hover:text-emerald-900">
+                    {po.label} →
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       <div className="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
         <table className="w-full border-collapse">

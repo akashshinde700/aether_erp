@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
 import { DetailGrid, LineTable, TotalsBox } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
+import { DocLink } from "@/components/DocLink";
 import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ export default async function PurchaseReturnDetail({ params }: { params: Promise
         <DetailGrid items={[
           { label: "Status", value: <Badge status={r.status} /> },
           { label: "Date", value: fmtDate(r.date) },
-          { label: "Against GRN", value: r.grn.number },
+          { label: "Against GRN", value: <DocLink base="/grn" doc={r.grn} /> },
           { label: "Notes", value: r.notes ?? "-" },
         ]} />
         <div className="mt-5">

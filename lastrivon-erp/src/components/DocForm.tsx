@@ -1,4 +1,5 @@
 "use client";
+import { todayISO } from "@/lib/format";
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -50,7 +51,7 @@ export function DocForm({
   const [hv, setHv] = useState<Record<string, string | number>>(() => {
     const v: Record<string, string | number> = {};
     for (const f of headers) {
-      if (f.type === "date" && !f.defaultValue) v[f.key] = new Date().toISOString().slice(0, 10);
+      if (f.type === "date" && !f.defaultValue) v[f.key] = todayISO();
       // Do not silently pre-select the first option; callers set defaultValue explicitly when desired.
       else if (f.type === "select") v[f.key] = f.defaultValue ?? "";
       else v[f.key] = f.defaultValue ?? "";

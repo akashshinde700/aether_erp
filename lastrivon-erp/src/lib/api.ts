@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { ZodError } from "zod";
 import { prisma, type DbClient } from "./db";
+import { businessDay } from "./format";
 import type { SessionUser } from "./auth";
 
 export class HttpError extends Error {
@@ -82,7 +83,7 @@ export function posInt(v: unknown): number | null {
 }
 
 export function dateOf(v: unknown): Date {
-  if (v === null || v === undefined || v === "") return new Date();
+  if (v === null || v === undefined || v === "") return businessDay();
   if (v instanceof Date) {
     if (Number.isNaN(v.getTime())) throw new HttpError("Invalid date value", 400);
     return v;

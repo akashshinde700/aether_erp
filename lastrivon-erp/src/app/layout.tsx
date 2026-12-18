@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { PwaRuntime } from "@/components/PwaRuntime";
 import "./globals.css";
 
@@ -31,7 +32,11 @@ export const viewport: Viewport = {
   themeColor: "#312e81",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // The proxy sends a per-request CSP nonce ('strict-dynamic'). Next.js can only stamp that
+  // nonce onto its scripts when a page renders per request; a prerendered static page
+  // (e.g. /login) would ship nonce-less scripts that the browser blocks, killing hydration.
+  await connection();
   return (
     <html lang="en">
       <body className="font-sans antialiased">

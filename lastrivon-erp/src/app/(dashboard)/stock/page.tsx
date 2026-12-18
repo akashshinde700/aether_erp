@@ -25,15 +25,15 @@ export default async function StockPage({ searchParams }: { searchParams: Promis
       <PageHeader title="Stock Ledger" subtitle="Every movement posts qty-in / qty-out with a running balance per item and warehouse" />
       <form method="get" className="mb-4 flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">Item</label>
-          <select name="itemId" defaultValue={sp.itemId ?? ""} className="rounded-md border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300">
+          <label htmlFor="f-itemId" className="mb-1 block text-xs font-medium text-slate-600">Item</label>
+          <select id="f-itemId" name="itemId" defaultValue={sp.itemId ?? ""} className="rounded-md border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300">
             <option value="">All items</option>
             {items.map((i) => <option key={i.id} value={i.id}>{i.code} · {i.name}</option>)}
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-xs font-medium text-slate-600">Warehouse</label>
-          <select name="warehouseId" defaultValue={sp.warehouseId ?? ""} className="rounded-md border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300">
+          <label htmlFor="f-warehouseId" className="mb-1 block text-xs font-medium text-slate-600">Warehouse</label>
+          <select id="f-warehouseId" name="warehouseId" defaultValue={sp.warehouseId ?? ""} className="rounded-md border-0 bg-white px-3 py-2 text-sm ring-1 ring-slate-300">
             <option value="">All warehouses</option>
             {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
           </select>

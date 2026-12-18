@@ -17,7 +17,10 @@ export default async function NewJobcardPage() {
     prisma.process.findMany({ where: { }, orderBy: { name: "asc" }, select: { name: true } }),
     prisma.machine.findMany({ where: { status: "ACTIVE" }, orderBy: { name: "asc" }, select: { name: true } }),
   ]);
-  const operators = users.filter((u) => u.role === "OPERATOR" || u.role === "STAFF");
+  // Operators first; Staff are allowed by the API but listed after, with their role shown.
+  const operators = users
+    .filter((u) => u.role === "OPERATOR" || u.role === "STAFF")
+    .sort((a, b) => Number(a.role !== "OPERATOR") - Number(b.role !== "OPERATOR"));
   const engineers = users.filter((u) => u.role === "PROJECT_ENGINEER");
 
   return (
@@ -39,7 +42,7 @@ export default async function NewJobcardPage() {
         { key: "startDate", label: "Start date", type: "date" },
         { key: "endDate", label: "Target end date", type: "date" },
         { key: "assignedOperatorId", label: "Assigned operator", type: "select",
-          opts: [{ value: "", label: "— unassigned —" }, ...operators.map((u) => ({ value: u.id, label: `${u.name}${u.department ? ` (${u.department.name})` : ""}` }))] },
+          opts: [{ value: "", label: "— unassigned —" }, ...operators.map((u) => ({ value: u.id, label: `${u.name} · ${u.role === "OPERATOR" ? "operator" : "staff"}${u.department ? ` (${u.department.name})` : ""}` }))] },
         { key: "projectEngineerId", label: "Project engineer", type: "select",
           opts: [{ value: "", label: "— unassigned —" }, ...engineers.map((u) => ({ value: u.id, label: u.name }))] },
         { key: "remarks", label: "Remarks", type: "textarea", wide: true },
