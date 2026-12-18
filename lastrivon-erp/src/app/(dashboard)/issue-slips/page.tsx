@@ -1,10 +1,13 @@
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
+import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
 export default async function IssueSlipsPage() {
+  const user = await requirePageAccess("issue-slips");
   const rows = await prisma.issueSlip.findMany({
     orderBy: { id: "desc" },
     include: { warehouse: true, jobcard: true, bom: true, lines: { include: { item: true } } },
@@ -22,7 +25,7 @@ export default async function IssueSlipsPage() {
   return (
     <div>
       <PageHeader title="Issue Slips" subtitle="Material issued from the store to a shop-floor bay — against a project and its BOM; stock moves Main Store → Bay"
-        actions={<LinkButton href="/issue-slips/new" label="New Issue Slip" />} />
+        actions={can(user.role, "issue-slips", "write") ? <LinkButton href="/issue-slips/new" label="New Issue Slip" /> : undefined} />
       <DataTable rows={data} searchKeys={["number", "bay", "equipment", "jobcard", "project", "bom"]} rowHrefPattern="/issue-slips/"
         exportName="issue-slips"
         columns={[

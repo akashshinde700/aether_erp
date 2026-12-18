@@ -1,6 +1,5 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
-import { redirect } from "next/navigation";
 import { can } from "@/lib/permissions";
 import { PageHeader } from "@/components/ui";
 import { stockByItem } from "@/lib/stock";
@@ -12,8 +11,7 @@ export const dynamic = "force-dynamic";
  *  min-stock level, with the last purchase rate and vendor, ready to raise
  *  one draft PO per vendor. */
 export default async function PurchaseSuggestionsPage() {
-  const me = await getSessionUser();
-  if (!me) redirect("/login");
+  const me = await requirePageAccess("purchase-orders");
   if (!can(me.role, "purchase-orders", "read")) {
     return (
       <div>
@@ -35,7 +33,7 @@ export default async function PurchaseSuggestionsPage() {
       orderBy: [{ po: { date: "desc" } }, { id: "desc" }],
     }),
   ]);
-  const lastByItem = new Map<number, any>();
+  const lastByItem = new Map<number, (typeof lastLines)[number]>();
   for (const l of lastLines) if (!lastByItem.has(l.itemId)) lastByItem.set(l.itemId, l);
 
   const rows: SuggestionRow[] = items

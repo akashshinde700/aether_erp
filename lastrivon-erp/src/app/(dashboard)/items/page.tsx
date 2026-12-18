@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
@@ -6,6 +7,7 @@ import { stockByItem } from "@/lib/stock";
 export const dynamic = "force-dynamic";
 
 export default async function ItemsPage() {
+  await requirePageAccess("items");
   const [rows, stock] = await Promise.all([
     prisma.item.findMany({ orderBy: { code: "asc" }, include: { uom: true, category: true } }),
     stockByItem(),

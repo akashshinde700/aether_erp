@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/db";
 import { PageHeader, Badge } from "@/components/ui";
+import { requirePageAccess } from "@/lib/scoping";
+import type { ReactNode } from "react";
 
 export const dynamic = "force-dynamic";
 
@@ -12,12 +14,13 @@ const tone: Record<string, string> = {
 };
 
 export default async function AccountsPage() {
+  await requirePageAccess("accounts");
   const all = await prisma.account.findMany({ orderBy: { code: "asc" } });
   const roots = all.filter((a) => !a.parentId);
   const byParent: Record<number, typeof all> = {};
   for (const a of all) if (a.parentId) (byParent[a.parentId] ??= []).push(a);
 
-  function node(a: any, depth: number) {
+  function node(a: (typeof all)[number], depth: number): ReactNode {
     const children = byParent[a.id] ?? [];
     return (
       <div key={a.id} className={depth === 0 ? "mb-2" : ""}>

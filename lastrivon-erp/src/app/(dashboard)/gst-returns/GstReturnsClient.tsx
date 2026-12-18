@@ -1,16 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Badge } from "@/components/ui";
 
+type B2bInvoice = { inum: string; val: number };
 type Gstr1Res = {
   filing: {
     gstin: string; fp: string;
-    b2b: { ctin: string; inv: any[] }[];
-    b2cs: any[];
-    cdnr: any[];
+    b2b: { ctin: string; inv: B2bInvoice[] }[];
+    b2cs: unknown[];
+    cdnr: unknown[];
     hsn: { hsn: string; uqc: string; rt: number; qty: number; txval: number; camt: number; samt: number; iamt: number }[];
-    doc_issue: any | null;
+    doc_issue: unknown | null;
   };
   warnings: string[];
   invoiceCount: number;
@@ -43,6 +44,24 @@ function saveJson(name: string, data: unknown) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
+async function downloadXml(endpoint: string, fallbackName: string, onError: (msg: string) => void) {
+  onError("");
+  try {
+    const res = await fetch(endpoint);
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({})) as { error?: string };
+      throw new Error(data.error || "Download failed");
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = fallbackName; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  } catch (e) {
+    onError(e instanceof Error ? e.message : "Download failed");
+  }
+}
+
 export function GstReturnsClient() {
   const [month, setMonth] = useState(monthNow());
   const [g1, setG1] = useState<Gstr1Res | null>(null);
@@ -55,27 +74,40 @@ export function GstReturnsClient() {
   const [from, setFrom] = useState(() => { const d = new Date(Date.now() - 30 * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
   const [to, setTo] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
 
-  const period = month.replace("-", ""); // YYYY-MM → MMYYYY
-  const load = useCallback(async () => {
+  // Send YYYY-MM directly (API accepts YYYY-MM or MMYYYY; compacting to YYYYMM was inverted).
+  const fetchPeriod = useCallback(async (targetMonth: string, signal?: { cancelled: boolean }) => {
     setBusy(true); setError("");
     try {
+      const qs = encodeURIComponent(targetMonth);
       const [r1, r3] = await Promise.all([
-        fetch(`/api/reports/gstr-1?period=${period}`),
-        fetch(`/api/reports/gstr-3b?period=${period}`),
+        fetch(`/api/reports/gstr-1?period=${qs}`),
+        fetch(`/api/reports/gstr-3b?period=${qs}`),
       ]);
-      const d1 = await r1.json().catch(() => ({}));
-      const d3 = await r3.json().catch(() => ({}));
+      const d1 = (await r1.json().catch(() => ({}))) as Gstr1Res & { error?: string };
+      const d3 = (await r3.json().catch(() => ({}))) as Gstr3bRes & { error?: string };
       if (!r1.ok) throw new Error(d1.error || "GSTR-1 failed");
       if (!r3.ok) throw new Error(d3.error || "GSTR-3B failed");
-      setG1(d1); setG3(d3);
-    } catch (e: any) {
-      setError(e.message);
+      if (!signal?.cancelled) {
+        setG1(d1);
+        setG3(d3);
+      }
+    } catch (e) {
+      if (!signal?.cancelled) setError(e instanceof Error ? e.message : "Failed to load GST returns");
     } finally {
-      setBusy(false);
+      if (!signal?.cancelled) setBusy(false);
     }
-  }, [period]);
+  }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const signal = { cancelled: false };
+    const timer = setTimeout(() => { void fetchPeriod(month, signal); }, 0);
+    return () => {
+      signal.cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [month, fetchPeriod]);
+
+  const load = () => { void fetchPeriod(month); };
 
   async function syncToTally(type: "parties" | "items" | "vouchers") {
     setTallySyncBusy(true); setTallySyncError(""); setTallySyncMessage("");
@@ -84,11 +116,11 @@ export function GstReturnsClient() {
         method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ type, from, to }),
       });
-      const data = await res.json().catch(() => ({}));
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; message?: string };
       if (!res.ok || data.ok === false) throw new Error(data.error || data.message || "Tally import failed");
       setTallySyncMessage(data.message || "Tally sync completed.");
-    } catch (e: any) {
-      setTallySyncError(e.message);
+    } catch (e) {
+      setTallySyncError(e instanceof Error ? e.message : "Tally sync failed");
     } finally {
       setTallySyncBusy(false);
     }
@@ -118,10 +150,10 @@ export function GstReturnsClient() {
         </button>
         {g1 && (
           <div className="ml-auto flex flex-wrap gap-2">
-            <button onClick={() => saveJson(`gstr1-${period}.json`, f)}
+            <button onClick={() => saveJson(`gstr1-${month}.json`, f)}
               className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download GSTR-1 JSON</button>
             {g3 && (
-              <button onClick={() => saveJson(`gstr3b-${period}.json`, g3.worksheet)}
+              <button onClick={() => saveJson(`gstr3b-${month}.json`, g3.worksheet)}
                 className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download GSTR-3B JSON</button>
             )}
           </div>
@@ -147,7 +179,7 @@ export function GstReturnsClient() {
                 {g1.warnings.slice(0, 8).map((w, i) => <li key={i}>{w}</li>)}
                 {g1.warnings.length > 8 && <li>…and {g1.warnings.length - 8} more</li>}
               </ul>
-              <a href="/hsn-approvals" className="mt-2 inline-block text-xs font-semibold text-amber-900 underline">Open HSN Approvals →</a>
+              <Link href="/hsn-approvals" className="mt-2 inline-block text-xs font-semibold text-amber-900 underline">Open HSN Approvals →</Link>
             </div>
           )}
 
@@ -166,8 +198,8 @@ export function GstReturnsClient() {
                   {f.b2b.map((b) => (
                     <tr key={b.ctin}>
                       <td className="px-3 py-2 font-mono text-xs">{b.ctin}</td>
-                      <td className="px-3 py-2 text-xs text-slate-600">{b.inv.map((i: any) => i.inum).join(", ")}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{money(b.inv.reduce((s: number, i: any) => s + i.val, 0))}</td>
+                      <td className="px-3 py-2 text-xs text-slate-600">{b.inv.map((i) => i.inum).join(", ")}</td>
+                      <td className="px-3 py-2 text-right tabular-nums">{money(b.inv.reduce((s, i) => s + i.val, 0))}</td>
                     </tr>
                   ))}
                   {f.b2b.length === 0 && <tr><td colSpan={3} className="px-3 py-5 text-center text-slate-400">No B2B invoices in the period.</td></tr>}
@@ -226,9 +258,9 @@ export function GstReturnsClient() {
               <div className="text-sm font-semibold text-slate-800">Tally XML exports</div>
               <p className="mt-1 text-xs text-slate-500">Download XML for manual import, or push directly to Tally over your private LAN. Required ledgers (Sales Account, Output CGST/SGST/IGST, Round Off) must already exist in the Tally company.</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <a href="/api/reports/tally-masters?type=parties" className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download parties XML</a>
+                <button type="button" onClick={() => void downloadXml("/api/reports/tally-masters?type=parties", "tally-parties.xml", setTallySyncError)} className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download parties XML</button>
                 <button onClick={() => syncToTally("parties")} disabled={tallySyncBusy} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40">{tallySyncBusy ? "Sending…" : "Push parties to Tally"}</button>
-                <a href="/api/reports/tally-masters?type=items" className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download items XML</a>
+                <button type="button" onClick={() => void downloadXml("/api/reports/tally-masters?type=items", "tally-items.xml", setTallySyncError)} className="rounded-md bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700">Download items XML</button>
                 <button onClick={() => syncToTally("items")} disabled={tallySyncBusy} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-40">{tallySyncBusy ? "Sending…" : "Push items to Tally"}</button>
               </div>
               <div className="mt-3 flex flex-wrap items-end gap-2">

@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { PageHeader, Card } from "@/components/ui";
 import { BarChart, StatTile } from "@/components/charts";
@@ -7,6 +8,7 @@ import { fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function ProductionAnalyticsPage() {
+  await requirePageAccess("analytics");
   const [batches, jobcards, ops] = await Promise.all([
     prisma.productionBatch.findMany({ include: { item: true, jobcard: true } }),
     prisma.jobcard.findMany({ include: { party: true, operations: true } }),
@@ -19,7 +21,7 @@ export default async function ProductionAnalyticsPage() {
   for (let i = 7; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const label = d.toLocaleString("en-IN", { month: "short" });
-    const inMonth = (x: any) => { const xd = new Date(x.date); return xd.getFullYear() === d.getFullYear() && xd.getMonth() === d.getMonth(); };
+    const inMonth = (x: { date: Date | string }) => { const xd = new Date(x.date); return xd.getFullYear() === d.getFullYear() && xd.getMonth() === d.getMonth(); };
     const planned = batches.filter(inMonth).reduce((s, b) => s + Number(b.qtyPlanned), 0);
     const produced = batches.filter(inMonth).reduce((s, b) => s + Number(b.qtyProduced), 0);
     months.push({ label, value: planned, value2: produced });

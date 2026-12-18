@@ -1,39 +1,31 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
-import { redirect } from "next/navigation";
-import { can } from "@/lib/permissions";
+import { requirePageAccess } from "@/lib/scoping";
 import { PageHeader } from "@/components/ui";
 import { fmtMoney } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 const BUCKETS = ["0-30", "31-60", "61-90", "90+"] as const;
+type Bucket = (typeof BUCKETS)[number];
+type PartyAgingRow = { party: string; total: number } & Record<Bucket, number>;
 
-/** Receivables aging (UTech ReceivablesAgingPage parity): every issued
- *  invoice's outstanding amount slotted by days-since-invoice-date. */
+/** Every issued invoice's outstanding amount slotted by days-since-invoice-date. */
 export default async function ReceivablesAgingPage() {
-  const me = await getSessionUser();
-  if (!me) redirect("/login");
-  if (!can(me.role, "reports", "read")) {
-    return (
-      <div>
-        <PageHeader title="Receivables Aging" />
-        <p className="rounded-xl bg-white p-6 text-sm text-slate-500 ring-1 ring-slate-200">Your role ({me.role}) cannot read reports.</p>
-      </div>
-    );
-  }
+  await requirePageAccess("reports");
   const invoices = await prisma.salesInvoice.findMany({
     where: { status: { in: ["ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE"] } },
     include: { party: true },
     orderBy: { date: "asc" },
   });
-  const now = Date.now();
+  const now = new Date().getTime();
   const rows = invoices
     .map((inv) => {
       const outstanding = Math.round((Number(inv.total) - Number(inv.amountPaid)) * 100) / 100;
       const age = Math.floor((now - new Date(inv.date).getTime()) / 86400000);
-      const bucket = age <= 30 ? BUCKETS[0] : age <= 60 ? BUCKETS[1] : age <= 90 ? BUCKETS[2] : BUCKETS[3];
+      const bucket: Bucket = age <= 30 ? BUCKETS[0] : age <= 60 ? BUCKETS[1] : age <= 90 ? BUCKETS[2] : BUCKETS[3];
       return {
+        id: inv.id,
         number: inv.number, party: inv.party.name,
         date: new Date(inv.date).toISOString().slice(0, 10),
         total: Number(inv.total), paid: Number(inv.amountPaid), outstanding, age, bucket,
@@ -42,15 +34,15 @@ export default async function ReceivablesAgingPage() {
     .filter((r) => r.outstanding > 0.005)
     .sort((a, b) => b.age - a.age);
 
-  const byParty = new Map<string, Record<string, number>>();
-  const totals: Record<string, number> = { "0-30": 0, "31-60": 0, "61-90": 0, "90+": 0 };
+  const byParty = new Map<string, Record<Bucket, number>>();
+  const totals: Record<Bucket, number> = { "0-30": 0, "31-60": 0, "61-90": 0, "90+": 0 };
   for (const r of rows) {
     const p = byParty.get(r.party) ?? { "0-30": 0, "31-60": 0, "61-90": 0, "90+": 0 };
     p[r.bucket] = Math.round((p[r.bucket] + r.outstanding) * 100) / 100;
     totals[r.bucket] = Math.round((totals[r.bucket] + r.outstanding) * 100) / 100;
     byParty.set(r.party, p);
   }
-  const partyRows = [...byParty.entries()]
+  const partyRows: PartyAgingRow[] = [...byParty.entries()]
     .map(([party, cells]) => ({ party, ...cells, total: Object.values(cells).reduce((s, x) => s + x, 0) }))
     .sort((a, b) => b.total - a.total);
   const grand = Object.values(totals).reduce((s, x) => s + x, 0);
@@ -122,7 +114,7 @@ export default async function ReceivablesAgingPage() {
           <tbody className="divide-y divide-slate-100">
             {rows.map((r) => (
               <tr key={r.number}>
-                <td className="px-3 py-2 text-sm"><a href={`/invoices`} className="font-medium text-indigo-700 hover:underline">{r.number}</a></td>
+                <td className="px-3 py-2 text-sm"><Link href={`/invoices/${r.id}`} className="font-medium text-indigo-700 hover:underline">{r.number}</Link></td>
                 <td className="px-3 py-2 text-sm">{r.party}</td>
                 <td className="px-3 py-2 text-sm">{r.date}</td>
                 <td className="px-3 py-2 text-right text-sm tabular-nums">{fmtMoney(r.total)}</td>

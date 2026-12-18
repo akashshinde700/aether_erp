@@ -3,10 +3,11 @@
 # customer material, vendor bills (post+pay GL), back orders (short dispatch),
 # numbering, print pages, RBAC gates.
 set -e
-B=http://localhost:3000/api
+B="${BASE:-http://localhost:3000}/api"
+: "${ADMIN_PW:?Set ADMIN_PW}" "${OP_PW:?Set OP_PW}"
 J() { python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('$2', d) if isinstance(d,dict) else d)" 2>/dev/null; }
 C="curl -s -b /tmp/cj2.txt"
-LOGIN='{"email":"admin@shreeforge.example.com","password":"forge123"}'
+LOGIN="{\"email\":\"admin@shreeforge.example.com\",\"password\":\"$ADMIN_PW\"}"
 
 echo "== auth =="
 curl -s -c /tmp/cj2.txt -X POST $B/auth/login -H 'content-type: application/json' -d "$LOGIN" | head -c 120; echo
@@ -93,7 +94,7 @@ for p in /invoices/1/print /quotations/1/print /jobcards/1/print; do
 done
 
 echo "== operator RBAC: machines read blocked =="
-curl -s -c /tmp/cj_op.txt -X POST $B/auth/login -H 'content-type: application/json' -d '{"email":"op.ganesh@shreeforge.example.com","password":"operator123"}' > /dev/null
+curl -s -c /tmp/cj_op.txt -X POST $B/auth/login -H 'content-type: application/json' -d "{\"email\":\"op.ganesh@shreeforge.example.com\",\"password\":\"$OP_PW\"}" > /dev/null
 curl -s -b /tmp/cj_op.txt $B/machines | head -c 120; echo
 curl -s -b /tmp/cj_op.txt $B/notifications/unread-count | head -c 80; echo " <- operator CAN read own notifications"
 echo "== done =="

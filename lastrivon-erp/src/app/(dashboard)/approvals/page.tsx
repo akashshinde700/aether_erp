@@ -1,5 +1,5 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
 import { DocActions } from "@/components/DocActions";
@@ -12,8 +12,7 @@ export const dynamic = "force-dynamic";
  *  action + "Update" list, distilled to Lastrivon's real gates):
  *  purchase orders · leave requests · quality checks. */
 export default async function ApprovalsPage() {
-  const user = await getSessionUser();
-  if (!user) redirect("/login");
+  const user = await requirePageAccess("approvals");
   // approvals are the ADMIN/MANAGER workflow gate (permission matrix)
   if (user.role !== "ADMIN" && user.role !== "MANAGER") redirect("/home");
 

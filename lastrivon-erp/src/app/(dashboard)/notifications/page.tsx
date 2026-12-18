@@ -1,4 +1,4 @@
-import { getSessionUser } from "@/lib/auth";
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { NotificationsList } from "./NotificationsList";
@@ -7,9 +7,9 @@ import { Badge } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 export default async function NotificationsPage() {
-  const user = await getSessionUser();
+  const user = await requirePageAccess("notifications");
   const rows = await prisma.notification.findMany({
-    where: { userId: user!.id },
+    where: { userId: user.id },
     orderBy: { createdAt: "desc" },
     take: 100,
   });

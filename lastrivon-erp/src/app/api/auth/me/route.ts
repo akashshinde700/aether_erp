@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { getSessionUser } from "@/lib/auth";
+import { getFreshSessionUser } from "@/lib/auth";
 
 export async function GET() {
-  const user = await getSessionUser();
+  const user = await getFreshSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   return NextResponse.json({ user });
 }

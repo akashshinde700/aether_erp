@@ -1,21 +1,18 @@
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
-import { redirect } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
 import { AssignmentItem } from "@/components/AssignmentItem";
+import { requirePageAccess } from "@/lib/scoping";
 import Link from "next/link";
-import { ClipboardList, GitBranch, AlertTriangle, Layers } from "lucide-react";
+import { ClipboardList, GitBranch, AlertTriangle, Layers, type LucideIcon } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-/** Project Engineer workspace — the "queue" UTech never had: engineered
- *  projects, the assignment chains I started, and their department state. */
+/** Project Engineer workspace — engineered projects, assignment chains I started, and their department state. */
 export default async function MyProjectsPage() {
-  const user = await getSessionUser();
-  if (!user) redirect("/login");
+  const user = await requirePageAccess("my-projects");
   const uid = user.id;
 
-  const [chains, deptLoad] = await Promise.all([
+  const [chains, received, deptLoad] = await Promise.all([
     prisma.assignment.findMany({
       where: { assignedById: uid },
       orderBy: { createdAt: "desc" },
@@ -26,16 +23,21 @@ export default async function MyProjectsPage() {
         assignedTo: { select: { id: true, name: true, role: true } },
       },
     }),
+    prisma.assignment.findMany({
+      where: { assignedToId: uid, attachment: { refType: "JOBCARD" } },
+      select: { attachment: { select: { refId: true } } },
+    }),
     prisma.assignment.groupBy({
       by: ["status"],
       where: { assignedById: uid },
       _count: { _all: true },
     }),
   ]);
-  // cards I engineer, operate, or reach through drawing assignments
-  const assignedCardIds = [...new Set(
-    chains.filter((a) => a.assignedToId === uid && a.attachment?.refType === "JOBCARD").map((a) => a.attachment.refId),
-  )];
+  // cards I engineer, operate, or reach through drawing assignments sent to me or initiated by me
+  const assignedCardIds = [...new Set([
+    ...received.map((a) => a.attachment.refId),
+    ...chains.filter((a) => a.attachment?.refType === "JOBCARD").map((a) => a.attachment.refId),
+  ])];
   const myCards = await prisma.jobcard.findMany({
     where: {
       OR: [
@@ -82,7 +84,7 @@ export default async function MyProjectsPage() {
               No assignment chains yet — open a project below, upload assembly drawings, and use <span className="font-medium text-slate-600">Assign</span> to hand them to a Department Head.
             </p>
           )}
-          {chains.map((a: any) => (
+          {chains.map((a) => (
             <AssignmentItem key={a.id} a={a} viewerId={uid} showFile
               linkToJobcard />
           ))}
@@ -133,7 +135,7 @@ export default async function MyProjectsPage() {
   );
 }
 
-function Stat({ icon: Icon, label, value, tone = "indigo" }: any) {
+function Stat({ icon: Icon, label, value, tone = "indigo" }: { icon: LucideIcon; label: string; value: number; tone?: string }) {
   const tones: Record<string, string> = {
     indigo: "bg-indigo-50 text-indigo-700",
     amber: "bg-amber-50 text-amber-700",

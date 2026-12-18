@@ -1,11 +1,12 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
-import { PageHeader, LinkButton, Badge } from "@/components/ui";
-import { fmtMoney, fmtDate } from "@/lib/format";
+import { PageHeader, LinkButton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function SalesReturnsPage() {
+  await requirePageAccess("sales-returns");
   const rows = await prisma.salesReturn.findMany({ orderBy: { id: "desc" }, include: { party: true, invoice: true } });
   const data = rows.map((r) => ({ id: r.id, number: r.number, date: r.date, party: r.party.name, invoice: r.invoice.number, total: Number(r.total), status: r.status }));
   return (

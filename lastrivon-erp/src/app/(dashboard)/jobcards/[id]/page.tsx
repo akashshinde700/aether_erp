@@ -1,24 +1,28 @@
+import { posInt } from "@/lib/api";
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge, LinkButton } from "@/components/ui";
 import { DetailGrid } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
 import { fmtDate, fmtQty } from "@/lib/format";
 import { effectiveChecklist, computeProgress } from "@/lib/checklist";
-import { AttachmentPanel, Att } from "@/components/AttachmentPanel";
+import { AttachmentPanel, type Att } from "@/components/AttachmentPanel";
 import { ChecklistPanel } from "@/components/ChecklistPanel";
 import { NotesPanel } from "@/components/NotesPanel";
 import { JobcardAssignPanel } from "@/components/JobcardAssignPanel";
 import { AssignmentItem } from "@/components/AssignmentItem";
+import { jobcardAccessError, requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
 export default async function JobcardDetail({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requirePageAccess("jobcards");
   const { id } = await params;
-  const user = await getSessionUser();
+  const recordId = posInt(id);
+  if (!recordId) notFound();
   const j = await prisma.jobcard.findUnique({
-    where: { id: Number(id) },
+    where: { id: recordId },
     include: {
       party: true, item: true,
       operations: { orderBy: { sequence: "asc" } },
@@ -30,29 +34,33 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
   });
   if (!j) notFound();
 
-  // Enforce the same row scope in the server-rendered page as the JSON API:
-  // direct navigation must not reveal another operator's or engineer's project.
-  const myAssignmentsOnCard = await prisma.assignment.count({
-    where: { assignedToId: user?.id ?? -1, attachment: { refType: "JOBCARD", refId: j.id } },
-  });
-  if (user?.role === "OPERATOR" && j.assignedOperatorId !== user.id && myAssignmentsOnCard === 0) notFound();
-  if (user?.role === "PROJECT_ENGINEER" && j.projectEngineerId !== user.id && j.assignedOperatorId !== user.id && myAssignmentsOnCard === 0) notFound();
+  if (await jobcardAccessError(user, j)) notFound();
   let viewerDepartmentId: number | null = null;
-  if (user?.role === "DEPARTMENT_HEAD") {
-    const member = await prisma.user.findUnique({ where: { id: user.id }, select: { departmentId: true } });
-    viewerDepartmentId = member?.departmentId ?? null;
+  if (user.role === "DEPARTMENT_HEAD") {
+    viewerDepartmentId = user.departmentId ?? null;
     if (!viewerDepartmentId) notFound();
-    const departmentWork = await prisma.assignment.count({
-      where: { departmentId: viewerDepartmentId, attachment: { refType: "JOBCARD", refId: j.id } },
-    });
-    if (!departmentWork) notFound();
   }
+  const restrictOperatorAttachments = user.role === "OPERATOR" && j.assignedOperatorId !== user.id;
 
   const [attachments, users] = await Promise.all([
     prisma.attachment.findMany({
-      where: { refType: "JOBCARD", refId: j.id, ...(viewerDepartmentId ? { assignments: { some: { departmentId: viewerDepartmentId } } } : {}) },
+      where: {
+        refType: "JOBCARD",
+        refId: j.id,
+        ...(viewerDepartmentId ? { assignments: { some: { departmentId: viewerDepartmentId } } } : {}),
+        ...(restrictOperatorAttachments ? { assignments: { some: { assignedToId: user.id } } } : {}),
+      },
       orderBy: { createdAt: "desc" },
-      include: {
+      select: {
+        id: true,
+        filename: true,
+        mimeType: true,
+        size: true,
+        category: true,
+        refType: true,
+        refId: true,
+        uploadedById: true,
+        createdAt: true,
         assignments: {
           where: viewerDepartmentId ? { departmentId: viewerDepartmentId } : undefined,
           include: {
@@ -70,23 +78,30 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
     }),
   ]);
 
-  const assignmentInclude = { attachment: { select: { id: true, filename: true, category: true, refType: true, refId: true } }, department: true, assignedBy: { select: { id: true, name: true } }, assignedTo: { select: { id: true, name: true, role: true } } };
   const cardAssignments = await prisma.assignment.findMany({
-    where: { attachment: { refType: "JOBCARD", refId: j.id }, ...(viewerDepartmentId ? { departmentId: viewerDepartmentId } : {}) },
+    where: {
+      attachment: { refType: "JOBCARD", refId: j.id },
+      ...(viewerDepartmentId ? { departmentId: viewerDepartmentId } : {}),
+      ...(restrictOperatorAttachments ? { assignedToId: user.id } : {}),
+    },
     orderBy: { createdAt: "desc" },
-    include: assignmentInclude as any,
+    include: {
+      attachment: { select: { id: true, filename: true, category: true, refType: true, refId: true } },
+      department: true,
+      assignedBy: { select: { id: true, name: true } },
+      assignedTo: { select: { id: true, name: true, role: true } },
+    },
   });
 
   const checklist = effectiveChecklist(j.checklist);
-  const progress = computeProgress({ ...j, operations: j.operations as any });
-  const canAssignCard = !!user && ["ADMIN", "MANAGER", "PROJECT_ENGINEER"].includes(user.role);
+  const progress = computeProgress({ ...j, operations: j.operations });
+  const canAssignCard = ["ADMIN", "MANAGER", "PROJECT_ENGINEER"].includes(user.role);
+  const canFlowWrite = can(user.role, "jobcardFlow", "write");
+  const canWriteCard = can(user.role, "jobcards", "write");
   const operators = users.filter((u) => u.role === "OPERATOR" || u.role === "STAFF");
   const engineers = users.filter((u) => u.role === "PROJECT_ENGINEER");
 
-  const atts: Att[] = attachments.map((a: any) => ({
-    ...a,
-    assignments: a.assignments.map((x: any) => ({ ...x })),
-  }));
+  const atts: Att[] = attachments as unknown as Att[];
 
   return (
     <div className="space-y-5">
@@ -94,9 +109,9 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
         actions={<div className="flex flex-wrap items-center gap-2">
           <LinkButton href={`/jobcards/${j.id}/print`} label="🖨 Print" variant="secondary" />
           <DocActions backHref="/jobcards" actions={[
-          { label: "Start jobcard", endpoint: `/api/jobcards/${j.id}/status`, hidden: j.status !== "DRAFT", variant: "primary" },
+          { label: "Start jobcard", endpoint: `/api/jobcards/${j.id}/status`, body: { status: "IN_PROGRESS" }, hidden: !canWriteCard || j.status !== "DRAFT", variant: "primary" },
           { label: "Complete project", endpoint: `/api/jobcards/${j.id}/complete`,
-            hidden: j.status === "COMPLETED" || j.status === "CANCELLED", variant: "success",
+            hidden: !canFlowWrite || j.status === "COMPLETED" || j.status === "CANCELLED", variant: "success",
             confirm: "Mark this project completed? Requires recorded production and all drawing assignments closed." },
         ]} /></div>} />
 
@@ -152,8 +167,8 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
               No drawing assignments yet — upload a drawing above and use its <span className="font-medium text-slate-600">Assign</span> button to hand it down the chain.
             </p>
           )}
-          {cardAssignments.map((a: any) => (
-            <AssignmentItem key={a.id} a={a} viewerId={user?.id ?? 0} />
+          {cardAssignments.map((a) => (
+            <AssignmentItem key={a.id} a={a} viewerId={user.id} />
           ))}
         </div>
       </div>
@@ -174,11 +189,11 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
               </div>
               <div className="ml-auto flex items-center gap-2">
                 <Badge status={o.status} />
-                {o.status === "NOT_STARTED" && (
-                  <OpActions opId={o.id} jobcardId={j.id} can={["IN_PROGRESS"]} />
+                {canFlowWrite && o.status === "NOT_STARTED" && (
+                  <OpActions opId={o.id} jobcardId={j.id} nextStatuses={["IN_PROGRESS"]} />
                 )}
-                {o.status === "IN_PROGRESS" && (
-                  <OpActions opId={o.id} jobcardId={j.id} can={["COMPLETED", "SKIPPED"]} />
+                {canFlowWrite && o.status === "IN_PROGRESS" && (
+                  <OpActions opId={o.id} jobcardId={j.id} nextStatuses={["COMPLETED", "SKIPPED"]} />
                 )}
               </div>
             </div>
@@ -186,17 +201,18 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
         </div>
       </div>
 
-      <NotesPanel jobcardId={j.id} notes={j.notes.map((n: any) => ({ ...n }))} />
+      <NotesPanel jobcardId={j.id} notes={j.notes} />
     </div>
   );
 }
 
-function OpActions({ opId, jobcardId, can }: { opId: number; jobcardId: number; can: string[] }) {
+function OpActions({ opId, jobcardId, nextStatuses }: { opId: number; jobcardId: number; nextStatuses: string[] }) {
   const labels: Record<string, string> = { IN_PROGRESS: "Start", COMPLETED: "Complete", SKIPPED: "Skip", NOT_STARTED: "Start" };
   return (
-    <DocActions actions={can.map((st) => ({
+    <DocActions actions={nextStatuses.map((st) => ({
       label: labels[st] ?? st,
       endpoint: `/api/jobcards/${jobcardId}/operations/${opId}/status`,
+      body: { status: st },
       variant: st === "COMPLETED" ? "success" : st === "SKIPPED" ? "danger" : "secondary",
       confirm: st === "COMPLETED" ? `Mark operation ${opId} complete?` : undefined,
     }))} />

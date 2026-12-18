@@ -1,3 +1,5 @@
+import { posInt } from "@/lib/api";
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
@@ -8,8 +10,11 @@ import { fmtDate, fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function StockEntryDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requirePageAccess("stock-entries");
   const { id } = await params;
-  const s = await prisma.stockEntry.findUnique({ where: { id: Number(id) }, include: { warehouse: true, lines: { include: { item: true } } } });
+  const recordId = posInt(id);
+  if (!recordId) notFound();
+  const s = await prisma.stockEntry.findUnique({ where: { id: recordId }, include: { warehouse: true, lines: { include: { item: true } } } });
   if (!s) notFound();
   return (
     <div>

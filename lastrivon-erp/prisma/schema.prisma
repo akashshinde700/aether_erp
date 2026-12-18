@@ -118,6 +118,8 @@ model JournalEntry {
   totalDebit  Decimal       @default(0)
   totalCredit Decimal       @default(0)
   lines       JournalLine[]
+
+  @@index([status, date])
 }
 
 model JournalLine {
@@ -266,6 +268,7 @@ model StockLedger {
   notes       String?
 
   @@index([itemId, date])
+  @@index([itemId, warehouseId, date])
   @@index([warehouseId])
 }
 
@@ -426,6 +429,9 @@ model SalesInvoice {
   paymentEntries     Payment[]
   salesReturns       SalesReturn[]
   paymentAllocations PaymentAllocation[]
+
+  @@index([status, date])
+  @@index([partyId])
 }
 
 model SalesInvoiceLine {
@@ -765,6 +771,9 @@ model Jobcard {
   notes      JobcardNote[]
   material   CustomerMaterialMovement[]
   issueSlips IssueSlip[]
+
+  @@index([projectEngineerId])
+  @@index([assignedOperatorId])
 }
 
 model JobcardNote {
@@ -978,6 +987,7 @@ model Assignment {
   @@index([assignedById])
   @@index([departmentId])
   @@index([status])
+  @@index([parentAssignmentId])
 }
 
 // ─────────── Expenses (UTech port) ───────────
@@ -1232,6 +1242,7 @@ model HsnTask {
   notes         String?
 
   @@index([status])
+  @@index([status, dueAt])
 }
 
 // ─────────── Credit / Debit notes (jobwork rejections, invoice adjustments) ───────────
@@ -1264,6 +1275,7 @@ model CreditDebitNote {
 
   @@index([partyId])
   @@index([refType, refId])
+  @@index([kind, status, date])
 }
 
 // ─────────── Issue slips (store → bay transfer for project/BOM) ───────────

@@ -1,9 +1,11 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DocForm } from "@/components/DocForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewPurchaseReturnPage() {
+  await requirePageAccess("purchase-returns", "write");
   const [grns, items] = await Promise.all([
     prisma.gRN.findMany({ where: { status: "ACCEPTED" }, include: { party: true }, orderBy: { id: "desc" } }),
     prisma.item.findMany({ orderBy: { code: "asc" } }),

@@ -1,3 +1,4 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DocForm } from "@/components/DocForm";
 
@@ -6,6 +7,7 @@ export const dynamic = "force-dynamic";
 const BAYS = ["BAY-01", "BAY-02", "BAY-03", "BAY-04", "BAY-05", "BAY-06", "BAY-07", "BAY-08"];
 
 export default async function NewIssueSlipPage() {
+  await requirePageAccess("issue-slips", "write");
   const [items, warehouses, jobcards, boms] = await Promise.all([
     prisma.item.findMany({ where: { type: { in: ["RAW_MATERIAL", "SEMI_FINISHED"] } }, orderBy: { code: "asc" } }),
     prisma.warehouse.findMany({ where: { isActive: true }, orderBy: { code: "asc" } }),

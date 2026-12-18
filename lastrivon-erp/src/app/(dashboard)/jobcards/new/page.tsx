@@ -1,13 +1,11 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
-import { getSessionUser } from "@/lib/auth";
-import { redirect } from "next/navigation";
 import { DocForm } from "@/components/DocForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewJobcardPage() {
-  const user = await getSessionUser();
-  if (!user) redirect("/login");
+  await requirePageAccess("jobcards", "write");
   const [parties, items, users, processes, machines] = await Promise.all([
     prisma.party.findMany({ where: { OR: [{ type: "CUSTOMER" }, { type: "BOTH" }] }, orderBy: { name: "asc" } }),
     prisma.item.findMany({ orderBy: { code: "asc" } }),

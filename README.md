@@ -1,0 +1,46 @@
+# Aether ERP — Lastrivon ERP Workspace
+
+Clean-room manufacturing ERP for **ShreeForge Industries** (Pune), built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Prisma 6, and SQLite.
+
+The application lives in [`lastrivon-erp/`](./lastrivon-erp).
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `lastrivon-erp/` | Next.js ERP application, Prisma schema/migrations/seed, tests, and PWA assets |
+| `lastrivon-erp/docs/` | Architecture, drawing/Tally workflow, PWA audit, and operations/deployment guides |
+| `download/` | Generated `.docx` audit reports, charts, and archived browser test screenshots |
+| `audit-evidence/` | Reference screenshots used by the audit reports |
+| `scripts/` | Audit report generators (`.js`) and live-server smoke/E2E scripts (`.sh`) |
+| `.github/workflows/ci.yml` | CI workflow (schema validate, migrate, seed, typecheck, lint, tests, build) |
+
+## Quick start
+
+```bash
+cp .env.example lastrivon-erp/.env
+# Edit lastrivon-erp/.env and set a random 32+ byte JWT_SECRET (e.g. `openssl rand -base64 36`)
+
+cd lastrivon-erp
+npm ci
+npm run db:generate
+npm run db:migrate:deploy   # applies prisma/migrations/ baseline
+npm run db:seed             # optional: seeds demo ShreeForge dataset + drawing PDF fixtures
+npm run dev                 # http://localhost:3000
+```
+
+You can also invoke common commands from the repository root via the forwarding `package.json`:
+
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+```
+
+## Documentation
+
+- Application overview & module catalog: [`lastrivon-erp/README.md`](./lastrivon-erp/README.md)
+- Operations, deployment, reverse proxy, backups & security: [`lastrivon-erp/docs/OPERATIONS.md`](./lastrivon-erp/docs/OPERATIONS.md)
+- Project drawing delegation & Tally XML integration: [`lastrivon-erp/docs/PROJECT_ASSIGNMENT_AND_TALLY.md`](./lastrivon-erp/docs/PROJECT_ASSIGNMENT_AND_TALLY.md)
+- PWA security & audit report: [`lastrivon-erp/docs/PWA_AUDIT_REPORT.md`](./lastrivon-erp/docs/PWA_AUDIT_REPORT.md)

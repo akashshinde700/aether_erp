@@ -1,3 +1,4 @@
+import { posInt } from "@/lib/api";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge, LinkButton } from "@/components/ui";
@@ -7,19 +8,27 @@ import { MiniForm } from "@/components/MiniForm";
 import { SimpleAttachmentPanel } from "@/components/SimpleAttachmentPanel";
 import { EInvoiceButton } from "./EInvoiceButton";
 import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
+import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
 export default async function InvoiceDetail({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requirePageAccess("invoices");
+  const canWrite = can(user.role, "invoices", "write");
+  const canPay = can(user.role, "payments", "write");
   const { id } = await params;
+  const recordId = posInt(id);
+  if (!recordId) notFound();
   const inv = await prisma.salesInvoice.findUnique({
-    where: { id: Number(id) },
+    where: { id: recordId },
     include: { party: true, lines: true, payments: { orderBy: { date: "asc" } }, salesOrder: true },
   });
   if (!inv) notFound();
   const attachments = await prisma.attachment.findMany({
     where: { refType: "INVOICE", refId: inv.id },
     orderBy: { createdAt: "desc" },
+    select: { id: true, filename: true, mimeType: true, size: true, category: true, refType: true, refId: true, uploadedById: true, createdAt: true },
   });
 
   return (
@@ -29,13 +38,13 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
           <div className="flex flex-wrap items-center gap-2">
             <LinkButton href={`/invoices/${inv.id}/print`} label="🖨 Print" variant="secondary" />
             {inv.status !== "DRAFT" && inv.status !== "CANCELLED" && <EInvoiceButton invoiceId={inv.id} />}
-            {inv.status === "DRAFT" && (
+            {canWrite && inv.status === "DRAFT" && (
               <DocActions actions={[
                 { label: "Issue Invoice", endpoint: `/api/invoices/${inv.id}/issue`, variant: "primary",
                   confirm: `Issue ${inv.number}? A sales journal posts to the GL.` },
               ]} />
             )}
-            {["ISSUED", "PARTIALLY_PAID", "OVERDUE"].includes(inv.status) && (
+            {canPay && ["ISSUED", "PARTIALLY_PAID", "OVERDUE"].includes(inv.status) && (
               <MiniForm label="Record Payment" title={`Record payment — ${inv.number}`}
                 endpoint={`/api/invoices/${inv.id}/payments`}
                 fields={[
@@ -98,7 +107,8 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
           refType="INVOICE" refId={inv.id} attachments={attachments}
           heading="Customer payment proofs (UPI screenshot / cheque / bank advice)"
           uploadLabel="Upload payment proof"
-          emptyText="No payment proof uploaded by the customer for this bill yet — jobcard bill payments land here." />
+          emptyText="No payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+          canUpload={canWrite} />
       </div>
     </div>
   );

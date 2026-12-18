@@ -1,6 +1,6 @@
 # Project drawing workflow and Tally connection
 
-This is a clean implementation of the relevant workflow patterns reviewed in `akashshinde700/utech`; it is not a copy of that repository. The Lastrivon implementation is in `prisma/schema.prisma`, the catch-all API route, `AttachmentPanel`, `AssignmentItem`, and the GST/Tally screen.
+This is a clean implementation of the relevant workflow patterns reviewed in `akashshinde700/utech`; it is not a copy of that repository. The Lastrivon implementation is in `prisma/schema.prisma`, `src/server/api/` (dispatched by `src/app/api/[...path]/route.ts`), `src/lib/gst-tally.ts`, `AttachmentPanel`, `AssignmentItem`, and the GST/Tally screen.
 
 ## Drawing and assignment flow
 
@@ -12,7 +12,7 @@ This is a clean implementation of the relevant workflow patterns reviewed in `ak
 
 Blank/whole-document is represented as `pageNumbers = null`; selected pages are stored as a canonical, sorted JSON integer list. The entry field supports comma/space-separated values and inclusive ranges. Page indices are one-based. The app currently does not inspect the PDF's internal page tree, so it validates positive page indices and delegation scope but does not prove that a requested page is below the PDF's actual page count; the user should confirm against the viewer.
 
-The schema adds a nullable `Assignment.parentAssignmentId` for the delegation chain. Apply the additive change to an existing database with `npx prisma db push` from `lastrivon-erp/` before using the updated assignment API.
+The schema includes a nullable `Assignment.parentAssignmentId` for the delegation chain, tracked in the baseline migration under `prisma/migrations/`. Apply migrations with `npm run db:migrate:deploy` (`npx prisma migrate deploy`) from `lastrivon-erp/`.
 
 ### Access and roles
 

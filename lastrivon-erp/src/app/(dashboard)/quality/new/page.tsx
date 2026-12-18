@@ -1,8 +1,10 @@
 import { DocForm } from "@/components/DocForm";
+import { requirePageAccess } from "@/lib/scoping";
 
 export const dynamic = "force-dynamic";
 
-export default function NewQualityCheckPage() {
+export default async function NewQualityCheckPage() {
+  await requirePageAccess("quality", "write");
   return (
     <DocForm title="New Quality Check" subtitle="Record measured parameters; finalise the result from the detail page"
       endpoint="/api/quality" successBase="/quality" back="/quality" taxMode="plain"

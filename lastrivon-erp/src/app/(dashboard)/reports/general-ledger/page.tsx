@@ -1,10 +1,12 @@
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { fmtMoney, fmtDate } from "@/lib/format";
+import { requirePageAccess } from "@/lib/scoping";
 
 export const dynamic = "force-dynamic";
 
 export default async function GeneralLedgerPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
+  await requirePageAccess("reports");
   const sp = await searchParams;
   const accounts = await prisma.account.findMany({ where: { isGroup: false }, orderBy: { code: "asc" } });
   const accountId = sp.accountId ? Number(sp.accountId) : null;
@@ -23,11 +25,15 @@ export default async function GeneralLedgerPage({ searchParams }: { searchParams
     if (to && d > new Date(to + "T23:59:59")) return false;
     return true;
   });
-  let balance = 0;
-  const ledger = filtered.map((r) => {
-    balance += Number(r.debit) - Number(r.credit);
-    return { ...r, balance };
-  });
+  const { ledger, balance } = filtered.reduce<{ ledger: ((typeof filtered)[number] & { balance: number })[]; balance: number }>(
+    (acc, r) => {
+      const next = Math.round((acc.balance + Number(r.debit) - Number(r.credit)) * 100) / 100;
+      acc.ledger.push({ ...r, balance: next });
+      acc.balance = next;
+      return acc;
+    },
+    { ledger: [], balance: 0 },
+  );
   const totalDr = ledger.reduce((s, r) => s + Number(r.debit), 0);
   const totalCr = ledger.reduce((s, r) => s + Number(r.credit), 0);
 

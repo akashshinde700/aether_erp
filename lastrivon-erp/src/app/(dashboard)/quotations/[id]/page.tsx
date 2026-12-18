@@ -1,3 +1,5 @@
+import { posInt } from "@/lib/api";
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge, LinkButton } from "@/components/ui";
@@ -8,9 +10,12 @@ import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function QuotationDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requirePageAccess("quotations");
   const { id } = await params;
+  const recordId = posInt(id);
+  if (!recordId) notFound();
   const q = await prisma.quotation.findUnique({
-    where: { id: Number(id) },
+    where: { id: recordId },
     include: { party: true, lines: true, salesOrder: true },
   });
   if (!q) notFound();

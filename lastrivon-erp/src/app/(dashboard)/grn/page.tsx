@@ -1,11 +1,12 @@
+import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
-import { PageHeader, LinkButton, Badge } from "@/components/ui";
-import { fmtDate } from "@/lib/format";
+import { PageHeader, LinkButton } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export default async function GrnPage() {
+  await requirePageAccess("grn");
   const rows = await prisma.gRN.findMany({ orderBy: { id: "desc" }, include: { party: true, po: true, lines: true } });
   const data = rows.map((g) => ({ id: g.id, number: g.number, date: g.date, party: g.party.name, po: g.po?.number ?? "-", lines: g.lines.length, status: g.status }));
   return (
