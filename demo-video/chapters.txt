@@ -1,0 +1,52 @@
+00:00:00 Intro
+00:00:15 Login
+00:00:28 Dashboard
+00:00:39 Parties
+00:01:05 Warehouses
+00:01:12 Items
+00:01:34 Machines
+00:01:43 Processes
+00:01:50 Purchase Orders
+00:02:08 GRN
+00:02:26 Vendor Bills
+00:02:45 Stock Entries
+00:02:52 Stock
+00:03:01 Customer Material
+00:03:10 BOMs
+00:03:21 Jobcards
+00:03:35 Issue Slips
+00:03:44 Production
+00:03:55 Quality
+00:04:03 Jobwork
+00:04:14 Quotations
+00:04:31 Sales Orders
+00:04:41 Invoices
+00:04:52 Dispatch
+00:05:03 Payments
+00:05:12 Sales Returns
+00:05:19 Credit Notes
+00:05:26 Expenses
+00:05:34 Journals
+00:05:41 Reports
+00:05:51 GST Returns
+00:05:58 Leads
+00:06:05 Employees
+00:06:11 Leaves
+00:06:17 Purchase Returns
+00:06:28 Purchase Suggestions
+00:06:36 HSN Approvals
+00:06:42 Back Orders
+00:06:47 Assignments
+00:07:21 Login
+00:07:24 Departments
+00:07:29 Users
+00:07:36 Settings
+00:07:43 Approvals
+00:07:50 Analytics
+00:07:56 Scheduling
+00:08:02 Projects
+00:08:11 Printing
+00:08:17 Tools
+00:08:24 Search
+00:08:31 Notifications
+00:08:36 Outro
