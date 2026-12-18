@@ -1,0 +1,6 @@
+[submodule "repos/playwright-mcp"]
+	path = repos/playwright-mcp
+	url = https://github.com/microsoft/playwright-mcp.git
+[submodule "repos/utech"]
+	path = repos/utech
+	url = https://github.com/akashshinde700/utech.git
