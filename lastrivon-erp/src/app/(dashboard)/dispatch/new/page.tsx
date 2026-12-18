@@ -13,7 +13,7 @@ export default async function NewDispatchPage() {
     prisma.salesInvoice.findMany({ where: { status: { not: "CANCELLED" } }, include: { party: true } }),
   ]);
   return (
-    <DocForm title="New Dispatch Challan" subtitle="Dispatching posts stock OUT from Main Store · shipment can never exceed the linked order or invoice"
+    <DocForm title="New Dispatch Challan" subtitle="Dispatching posts stock OUT from FG / Main Store · shipment can never exceed the linked order or invoice"
       endpoint="/api/dispatch" successBase="/dispatch" back="/dispatch" taxMode="plain"
       parties={parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}
       items={items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}

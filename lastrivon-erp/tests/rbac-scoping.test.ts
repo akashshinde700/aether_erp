@@ -17,9 +17,14 @@ import {
 import {
   departmentAttachmentAccessError,
   hsnApproverGate,
+  isJobcardScopedRole,
   jobcardAccessError,
   jobcardWhereForUser,
+  operatorAttachmentAccessError,
+  productionBatchAccessError,
+  productionBatchWhereForUser,
 } from "../src/lib/scoping";
+import { noteRefTypeSchema } from "../src/lib/validation";
 import { authorizeRoute, resolveRoutePermission } from "../src/server/api/rbac";
 import { PUBLIC_ATTACHMENT_SELECT } from "../src/server/api/assignments";
 
@@ -187,10 +192,63 @@ describe("row scoping & DB-fresh HSN gate", () => {
     assert.equal(await hsnApproverGate(4, mockScopingDb({ userRow: { role: "MANAGER", canApproveHsn: false, isActive: true } })), false);
     assert.equal(await hsnApproverGate(5, mockScopingDb({ userRow: null })), false);
   });
+
+  it("scopes operator attachments and production batches consistently", async () => {
+    assert.equal(isJobcardScopedRole("OPERATOR"), true);
+    assert.equal(isJobcardScopedRole("DEPARTMENT_HEAD"), true);
+    assert.equal(isJobcardScopedRole("PROJECT_ENGINEER"), true);
+    assert.equal(isJobcardScopedRole("STAFF"), false);
+    assert.equal(isJobcardScopedRole("ADMIN"), false);
+
+    const op = userOf("OPERATOR", { id: 7 });
+    const staff = userOf("STAFF", { id: 8 });
+    const pe = userOf("PROJECT_ENGINEER", { id: 9 });
+
+    assert.equal(
+      await operatorAttachmentAccessError(op, 50, { assignedOperatorId: 7 }, mockScopingDb({})),
+      null,
+    );
+    assert.equal(
+      await operatorAttachmentAccessError(op, 50, { assignedOperatorId: 99 }, mockScopingDb({ deptAttachmentCount: 1 })),
+      null,
+    );
+    assert.equal(
+      (await operatorAttachmentAccessError(op, 50, { assignedOperatorId: 99 }, mockScopingDb({ deptAttachmentCount: 0 })))?.status,
+      403,
+    );
+    assert.equal(
+      await operatorAttachmentAccessError(staff, 50, { assignedOperatorId: 99 }, mockScopingDb({ deptAttachmentCount: 0 })),
+      null,
+    );
+
+    assert.deepEqual(await productionBatchWhereForUser(staff, mockScopingDb({})), {});
+    const peWhere = await productionBatchWhereForUser(pe, mockScopingDb({}));
+    assert.ok("jobcard" in peWhere);
+
+    assert.equal(await productionBatchAccessError(staff, { jobcardId: null, jobcard: null }, mockScopingDb({})), null);
+    assert.equal((await productionBatchAccessError(pe, { jobcardId: null, jobcard: null }, mockScopingDb({})))?.status, 403);
+    assert.equal(
+      await productionBatchAccessError(pe, { jobcardId: 3, jobcard: { id: 3, assignedOperatorId: null, projectEngineerId: 9 } }, mockScopingDb({})),
+      null,
+    );
+    assert.equal(
+      (await productionBatchAccessError(pe, { jobcardId: 3, jobcard: { id: 3, assignedOperatorId: null, projectEngineerId: 12 } }, mockScopingDb({})))?.status,
+      403,
+    );
+  });
+
+  it("restricts credit/debit note refType to allowed document types", () => {
+    for (const v of ["JOBWORK", "INVOICE", "VENDOR_BILL", "SALES_RETURN", "PURCHASE_RETURN", "GRN", "OTHER"]) {
+      assert.equal(noteRefTypeSchema.safeParse(v).success, true, v);
+    }
+    assert.equal(noteRefTypeSchema.safeParse("User").success, false);
+    assert.equal(noteRefTypeSchema.safeParse("").success, false);
+  });
 });
 
 describe("static security contracts across pages", () => {
-  const appRoot = path.resolve(__dirname, "..", "src", "app");
+  const srcRoot = path.resolve(__dirname, "..", "src");
+  const appRoot = path.join(srcRoot, "app");
 
   function walkPages(dir: string): string[] {
     const out: string[] = [];
@@ -202,11 +260,26 @@ describe("static security contracts across pages", () => {
     return out;
   }
 
+  function walkTs(dir: string): string[] {
+    const out: string[] = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walkTs(full));
+      else if (entry.name.endsWith(".ts") || entry.name.endsWith(".tsx")) out.push(full);
+    }
+    return out;
+  }
+
+  it("uses Next.js 16 src/proxy.ts instead of deprecated src/middleware.ts", () => {
+    assert.equal(fs.existsSync(path.join(srcRoot, "proxy.ts")), true);
+    assert.equal(fs.existsSync(path.join(srcRoot, "middleware.ts")), false);
+  });
+
   it("never exposes storedName in PUBLIC_ATTACHMENT_SELECT", () => {
     assert.equal("storedName" in PUBLIC_ATTACHMENT_SELECT, false);
   });
 
-  it("guards every RSC dashboard and print page with requirePageAccess", () => {
+  it("guards every dashboard and print page.tsx with server-side requirePageAccess", () => {
     const pages = [
       ...walkPages(path.join(appRoot, "(dashboard)")),
       ...walkPages(path.join(appRoot, "(print)")),
@@ -215,14 +288,53 @@ describe("static security contracts across pages", () => {
     const unguarded: string[] = [];
     for (const p of pages) {
       const src = fs.readFileSync(p, "utf8");
-      if (src.trimStart().startsWith('"use client"') || src.trimStart().startsWith("'use client'")) {
-        continue; // client pages rely on middleware + layout requirePageAccess
-      }
       if (!src.includes("requirePageAccess(")) {
         unguarded.push(path.relative(appRoot, p));
       }
     }
-    assert.deepEqual(unguarded, [], `Unguarded RSC pages: ${unguarded.join(", ")}`);
+    assert.deepEqual(unguarded, [], `Unguarded pages: ${unguarded.join(", ")}`);
+  });
+
+  it("gates DocActions on every dashboard [id] page with an explicit permission helper", () => {
+    const idPages = walkPages(path.join(appRoot, "(dashboard)")).filter((p) => p.includes(`${path.sep}[id]${path.sep}`));
+    const ungated: string[] = [];
+    for (const p of idPages) {
+      const src = fs.readFileSync(p, "utf8");
+      if (!src.includes("<DocActions")) continue;
+      if (!src.includes("can(") && !src.includes("isManager(")) {
+        ungated.push(path.relative(appRoot, p));
+      }
+    }
+    assert.deepEqual(ungated, [], `Ungated DocActions on [id] pages: ${ungated.join(", ")}`);
+  });
+
+  it("uses explicit select on every prisma.user.find* call outside login()", () => {
+    const files = walkTs(srcRoot);
+    const bad: string[] = [];
+    for (const f of files) {
+      const rel = path.relative(srcRoot, f);
+      const src = fs.readFileSync(f, "utf8");
+      const re = /\buser\.find(?:Unique|First|Many)\s*\(\s*\{/g;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(src)) !== null) {
+        let depth = 1;
+        let i = m.index + m[0].length;
+        while (i < src.length && depth > 0) {
+          if (src[i] === "{") depth++;
+          else if (src[i] === "}") depth--;
+          i++;
+        }
+        const body = src.slice(m.index + m[0].length, i - 1);
+        // Only login() in lib/auth.ts needs passwordHash for bcrypt.compare.
+        if (rel === path.join("lib", "auth.ts") && body.includes("email: email.trim().toLowerCase()")) {
+          continue;
+        }
+        if (!/\bselect\s*:/.test(body)) {
+          bad.push(`${rel}: ${src.slice(m.index, Math.min(i, m.index + 80)).replace(/\s+/g, " ")}`);
+        }
+      }
+    }
+    assert.deepEqual(bad, [], `user.find* missing explicit select: ${bad.join("; ")}`);
   });
 
   it("guards every [id] page with posInt instead of raw Number(id)", () => {

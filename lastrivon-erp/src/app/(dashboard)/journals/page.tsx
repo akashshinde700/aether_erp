@@ -1,4 +1,5 @@
 import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
@@ -6,7 +7,7 @@ import { PageHeader, LinkButton } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 export default async function JournalsPage() {
-  await requirePageAccess("journals");
+  const user = await requirePageAccess("journals");
   const rows = await prisma.journalEntry.findMany({ orderBy: { id: "desc" }, include: { lines: true } });
   const data = rows.map((j) => ({
     id: j.id, number: j.number, date: j.date, narration: j.narration ?? "",
@@ -15,7 +16,7 @@ export default async function JournalsPage() {
   return (
     <div>
       <PageHeader title="Journal Entries" subtitle="Double-entry journals — posting requires debits to equal credits"
-        actions={<LinkButton href="/journals/new" label="New Journal" />} />
+        actions={can(user.role, "journals", "write") ? <LinkButton href="/journals/new" label="New Journal" /> : undefined} />
       <DataTable rows={data} searchKeys={["number", "narration"]} rowHrefPattern="/journals/"
         columns={[
           { key: "number", label: "Number", type: "docnum" },

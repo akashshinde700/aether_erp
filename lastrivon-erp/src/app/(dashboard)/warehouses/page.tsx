@@ -1,4 +1,5 @@
 import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
@@ -6,7 +7,7 @@ import { PageHeader, LinkButton } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 export default async function WarehousesPage() {
-  await requirePageAccess("warehouses");
+  const user = await requirePageAccess("warehouses");
   const rows = await prisma.warehouse.findMany({ orderBy: { code: "asc" } });
   const ledger = await prisma.stockLedger.findMany({ select: { warehouseId: true, qtyIn: true, qtyOut: true } });
   const stock: Record<number, number> = {};
@@ -15,7 +16,7 @@ export default async function WarehousesPage() {
   return (
     <div>
       <PageHeader title="Warehouses" subtitle="Physical stock locations"
-        actions={<LinkButton href="/warehouses/new" label="New Warehouse" />} />
+        actions={can(user.role, "warehouses", "write") ? <LinkButton href="/warehouses/new" label="New Warehouse" /> : undefined} />
       <DataTable rows={data} searchKeys={["code", "name"]} columns={[
         { key: "code", label: "Code" },
         { key: "name", label: "Name", type: "strong" },

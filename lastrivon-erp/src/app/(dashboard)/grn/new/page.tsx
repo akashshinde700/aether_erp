@@ -12,7 +12,7 @@ export default async function NewGrnPage() {
     prisma.purchaseOrder.findMany({ where: { status: { in: ["APPROVED", "PARTIALLY_RECEIVED"] } }, include: { party: true } }),
   ]);
   return (
-    <DocForm title="New Goods Receipt" subtitle="Accept posts stock IN to RM Store and a Dr Stock / Cr Creditors journal"
+    <DocForm title="New Goods Receipt" subtitle="Accept posts stock IN to RM Store and a Dr Stock / Cr GRN Clearing (2110) journal"
       endpoint="/api/grn" successBase="/grn" back="/grn" taxMode="plain" usePurchaseRate
       parties={parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}
       items={items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}

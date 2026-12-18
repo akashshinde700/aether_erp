@@ -1,14 +1,15 @@
-import { requirePageAccess } from "@/lib/scoping";
+import { jobcardWhereForUser, requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { EntityForm } from "@/components/EntityForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewCustomerMaterialPage() {
-  await requirePageAccess("customer-material", "write");
+  const user = await requirePageAccess("customer-material", "write");
+  const jcScope = await jobcardWhereForUser(user);
   const [parties, jobcards] = await Promise.all([
     prisma.party.findMany({ where: { type: { in: ["CUSTOMER", "BOTH"] }, isActive: true }, orderBy: { name: "asc" } }),
-    prisma.jobcard.findMany({ where: { status: { not: "CANCELLED" } }, orderBy: { id: "desc" }, take: 50, select: { id: true, number: true, itemDescription: true } }),
+    prisma.jobcard.findMany({ where: { AND: [jcScope, { status: { not: "CANCELLED" } }] }, orderBy: { id: "desc" }, take: 50, select: { id: true, number: true, itemDescription: true } }),
   ]);
   return (
     <EntityForm title="Record Customer Material Movement"

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader } from "@/components/ui";
 import { BackOrderActions } from "./BackOrderActions";
+import { isManager } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { requirePageAccess } from "@/lib/scoping";
 import type { ReactNode } from "react";
@@ -24,13 +25,14 @@ type BackOrderRow = {
 export default async function BackOrdersPage() {
   const user = await requirePageAccess("back-orders");
   const rows = await prisma.backOrder.findMany({ orderBy: { id: "desc" }, include: { salesOrder: { include: { party: true } }, item: true } });
-  const canEdit = can(user.role, "back-orders", "write");
+  const canEdit = isManager(user);
+  const canWrite = can(user.role, "back-orders", "write");
   const data: BackOrderRow[] = rows.map((b) => ({
     id: b.id, so: b.salesOrder.number, party: b.salesOrder.party.name,
     item: b.item?.name ?? b.description, qtyOrdered: Number(b.qtyOrdered),
     qtyShipped: Number(b.qtyShipped), qtyShort: Number(b.qtyShort),
     status: b.status, createdAt: b.createdAt,
-    actions: <BackOrderActions id={b.id} status={b.status} canEdit={canEdit}
+    actions: <BackOrderActions id={b.id} status={b.status} canEdit={canEdit} canWrite={canWrite}
       qtyOrdered={Number(b.qtyOrdered)} qtyShipped={Number(b.qtyShipped)} />,
   }));
   return (

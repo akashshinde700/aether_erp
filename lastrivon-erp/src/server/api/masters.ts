@@ -5,7 +5,7 @@ import type { SessionUser } from "@/lib/auth";
 import { isAdmin } from "@/lib/auth";
 import { audit, bad, dateOf, num, ok, optionalStr, posInt } from "@/lib/api";
 import { notifyRoles, notifyUsers } from "@/lib/notify";
-import { hsnApproverGate, hsnApproverIds, jobcardWhereForUser } from "@/lib/scoping";
+import { hsnApproverGate, hsnApproverIds, jobcardWhereForUser, productionBatchWhereForUser } from "@/lib/scoping";
 import {
   createUserSchema,
   hsnCodeSchema,
@@ -37,6 +37,7 @@ export async function listResource(resource: string, user: SessionUser): Promise
     case "users":
       return ok(
         await prisma.user.findMany({
+          where: user.role === "DEPARTMENT_HEAD" ? { departmentId: user.departmentId ?? -1 } : undefined,
           orderBy: { id: "asc" },
           select: {
             id: true,
@@ -44,6 +45,7 @@ export async function listResource(resource: string, user: SessionUser): Promise
             name: true,
             role: true,
             isActive: true,
+            canApproveHsn: true,
             departmentId: true,
             department: { select: { id: true, name: true } },
           },
@@ -100,13 +102,16 @@ export async function listResource(resource: string, user: SessionUser): Promise
         }),
       );
     }
-    case "production":
+    case "production": {
+      const where = await productionBatchWhereForUser(user);
       return ok(
         await prisma.productionBatch.findMany({
+          where,
           orderBy: { id: "desc" },
           include: { item: true, jobcard: true, bom: true, materials: { include: { item: true } } },
         }),
       );
+    }
     case "quality":
       return ok(await prisma.qualityCheck.findMany({ orderBy: { id: "desc" }, include: { lines: true } }));
     case "jobwork":
@@ -155,6 +160,10 @@ export async function createMaster(
       const type: PartyType = typeParsed.data;
       const code = optionalStr(body.code) || `P-${Date.now().toString().slice(-6)}`;
       const extra = stringFields(body, ["email", "phone", "gstin", "addressLine", "city", "pincode", "msebNo"]);
+      const creditLimit = body.creditLimit !== undefined && body.creditLimit !== "" ? r2(num(body.creditLimit)) : 0;
+      const creditDays = body.creditDays !== undefined && body.creditDays !== "" ? Math.trunc(num(body.creditDays)) : 0;
+      if (creditLimit < 0) return bad("Credit limit cannot be negative", 422);
+      if (creditDays < 0) return bad("Credit days cannot be negative", 422);
       const row = await prisma.party.create({
         data: {
           code,
@@ -162,8 +171,8 @@ export async function createMaster(
           type,
           ...extra,
           stateCode: body.stateCode !== undefined && body.stateCode !== "" ? posInt(body.stateCode) : null,
-          creditLimit: body.creditLimit !== undefined && body.creditLimit !== "" ? r2(num(body.creditLimit)) : 0,
-          creditDays: body.creditDays !== undefined && body.creditDays !== "" ? Math.max(0, Math.trunc(num(body.creditDays))) : 0,
+          creditLimit,
+          creditDays,
         },
       });
       await audit(user.email, "CREATE", "Party", row.id);
@@ -181,6 +190,16 @@ export async function createMaster(
       if (hsnRaw && !hsnCodeSchema.safeParse(hsnRaw).success) {
         return bad("HSN code must be 4–8 digits", 422);
       }
+      const gstRate = body.gstRate !== undefined && body.gstRate !== "" ? r2(num(body.gstRate)) : 18;
+      const purchaseRate = body.purchaseRate !== undefined && body.purchaseRate !== "" ? r2(num(body.purchaseRate)) : null;
+      const saleRate = body.saleRate !== undefined && body.saleRate !== "" ? r2(num(body.saleRate)) : null;
+      const minStock = body.minStock !== undefined && body.minStock !== "" ? r3(num(body.minStock)) : 0;
+      const weightKg = body.weightKg !== undefined && body.weightKg !== "" ? r3(num(body.weightKg)) : null;
+      if (gstRate < 0 || gstRate > 100) return bad("GST rate must be between 0 and 100", 422);
+      if (purchaseRate !== null && purchaseRate < 0) return bad("Purchase rate cannot be negative", 422);
+      if (saleRate !== null && saleRate < 0) return bad("Sale rate cannot be negative", 422);
+      if (minStock < 0) return bad("Minimum stock cannot be negative", 422);
+      if (weightKg !== null && weightKg < 0) return bad("Weight cannot be negative", 422);
 
       const approver = await hsnApproverGate(user.id);
       const data: Prisma.ItemUncheckedCreateInput = {
@@ -192,11 +211,11 @@ export async function createMaster(
         metal: optionalStr(body.metal),
         shape: optionalStr(body.shape),
         size: optionalStr(body.size),
-        gstRate: body.gstRate !== undefined && body.gstRate !== "" ? r2(num(body.gstRate)) : 18,
-        purchaseRate: body.purchaseRate !== undefined && body.purchaseRate !== "" ? r2(num(body.purchaseRate)) : null,
-        saleRate: body.saleRate !== undefined && body.saleRate !== "" ? r2(num(body.saleRate)) : null,
-        minStock: body.minStock !== undefined && body.minStock !== "" ? r3(num(body.minStock)) : 0,
-        weightKg: body.weightKg !== undefined && body.weightKg !== "" ? r3(num(body.weightKg)) : null,
+        gstRate,
+        purchaseRate,
+        saleRate,
+        minStock,
+        weightKg,
         categoryId: posInt(body.categoryId),
         uomId: posInt(body.uomId),
       };
@@ -264,6 +283,8 @@ export async function createMaster(
       const name = optionalStr(body.name);
       if (!name) return bad("Employee name is required");
       const code = optionalStr(body.code) || `EMP-${Date.now().toString().slice(-5)}`;
+      const salary = body.salary !== undefined && body.salary !== "" ? r2(num(body.salary)) : null;
+      if (salary !== null && salary < 0) return bad("Salary cannot be negative", 422);
       const row = await prisma.employee.create({
         data: {
           code,
@@ -273,7 +294,7 @@ export async function createMaster(
           department: optionalStr(body.department),
           designation: optionalStr(body.designation),
           joinDate: dateOf(body.joinDate),
-          salary: body.salary !== undefined && body.salary !== "" ? r2(num(body.salary)) : null,
+          salary,
         },
       });
       await audit(user.email, "CREATE", "Employee", row.id);
@@ -304,12 +325,14 @@ export async function createMaster(
       const statusParsed = leadStatusSchema.safeParse(body.status ?? "NEW");
       if (!statusParsed.success) return bad("Invalid lead status");
       const status: LeadStatus = statusParsed.data;
+      const value = body.value !== undefined && body.value !== "" ? r2(num(body.value)) : null;
+      if (value !== null && value < 0) return bad("Lead value cannot be negative", 422);
       const row = await prisma.lead.create({
         data: {
           name,
           status,
           ...stringFields(body, ["company", "email", "phone", "source", "notes"]),
-          value: body.value !== undefined && body.value !== "" ? r2(num(body.value)) : null,
+          value,
         },
       });
       await audit(user.email, "CREATE", "Lead", row.id);
@@ -422,8 +445,16 @@ export async function updateMaster(
       }
       if (body.isActive !== undefined) data.isActive = parseBool(body.isActive);
       if (body.stateCode !== undefined && body.stateCode !== "") data.stateCode = posInt(body.stateCode);
-      if (body.creditLimit !== undefined && body.creditLimit !== "") data.creditLimit = r2(num(body.creditLimit));
-      if (body.creditDays !== undefined && body.creditDays !== "") data.creditDays = Math.max(0, Math.trunc(num(body.creditDays)));
+      if (body.creditLimit !== undefined && body.creditLimit !== "") {
+        const creditLimit = r2(num(body.creditLimit));
+        if (creditLimit < 0) return bad("Credit limit cannot be negative", 422);
+        data.creditLimit = creditLimit;
+      }
+      if (body.creditDays !== undefined && body.creditDays !== "") {
+        const creditDays = Math.trunc(num(body.creditDays));
+        if (creditDays < 0) return bad("Credit days cannot be negative", 422);
+        data.creditDays = creditDays;
+      }
       await prisma.party.update({ where: { id }, data });
       await audit(user.email, "UPDATE", "Party", id);
       return ok({ id });
@@ -438,8 +469,19 @@ export async function updateMaster(
       const parsed = parseBody(updateUserSchema, cleaned);
       const udata: Prisma.UserUncheckedUpdateInput = {};
       if (parsed.name !== undefined) udata.name = parsed.name;
-      if (parsed.role !== undefined) udata.role = parsed.role;
-      if (parsed.isActive !== undefined) udata.isActive = parseBool(parsed.isActive);
+      if (parsed.role !== undefined) {
+        if (id === user.id && parsed.role !== "ADMIN") {
+          return bad("You cannot demote your own administrator account", 409);
+        }
+        udata.role = parsed.role;
+      }
+      if (parsed.isActive !== undefined) {
+        const nextActive = parseBool(parsed.isActive);
+        if (id === user.id && !nextActive) {
+          return bad("You cannot deactivate your own account", 409);
+        }
+        udata.isActive = nextActive;
+      }
       if (parsed.departmentId !== undefined) {
         udata.departmentId = parsed.departmentId ? posInt(parsed.departmentId) : null;
       }
@@ -468,11 +510,31 @@ export async function updateMaster(
       };
       if (hsnChanged && approver) data.hsnCode = hsnProposed || null;
       if (body.isActive !== undefined) data.isActive = parseBool(body.isActive);
-      if (body.gstRate !== undefined && body.gstRate !== "") data.gstRate = r2(num(body.gstRate));
-      if (body.purchaseRate !== undefined && body.purchaseRate !== "") data.purchaseRate = r2(num(body.purchaseRate));
-      if (body.saleRate !== undefined && body.saleRate !== "") data.saleRate = r2(num(body.saleRate));
-      if (body.minStock !== undefined && body.minStock !== "") data.minStock = r3(num(body.minStock));
-      if (body.weightKg !== undefined && body.weightKg !== "") data.weightKg = r3(num(body.weightKg));
+      if (body.gstRate !== undefined && body.gstRate !== "") {
+        const gstRate = r2(num(body.gstRate));
+        if (gstRate < 0 || gstRate > 100) return bad("GST rate must be between 0 and 100", 422);
+        data.gstRate = gstRate;
+      }
+      if (body.purchaseRate !== undefined && body.purchaseRate !== "") {
+        const purchaseRate = r2(num(body.purchaseRate));
+        if (purchaseRate < 0) return bad("Purchase rate cannot be negative", 422);
+        data.purchaseRate = purchaseRate;
+      }
+      if (body.saleRate !== undefined && body.saleRate !== "") {
+        const saleRate = r2(num(body.saleRate));
+        if (saleRate < 0) return bad("Sale rate cannot be negative", 422);
+        data.saleRate = saleRate;
+      }
+      if (body.minStock !== undefined && body.minStock !== "") {
+        const minStock = r3(num(body.minStock));
+        if (minStock < 0) return bad("Minimum stock cannot be negative", 422);
+        data.minStock = minStock;
+      }
+      if (body.weightKg !== undefined && body.weightKg !== "") {
+        const weightKg = r3(num(body.weightKg));
+        if (weightKg < 0) return bad("Weight cannot be negative", 422);
+        data.weightKg = weightKg;
+      }
 
       await prisma.$transaction(async (tx) => {
         const fresh = await tx.item.update({ where: { id }, data });
@@ -509,6 +571,7 @@ export async function updateMaster(
                 status: "SUBMITTED",
                 hsn: hsnProposed || null,
                 requestedById: user.id,
+                submittedAt: new Date(),
                 dueAt: new Date(Date.now() + 7 * 86400000),
                 notes: "Change proposed via item edit",
               },

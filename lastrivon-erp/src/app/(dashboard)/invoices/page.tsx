@@ -1,4 +1,5 @@
 import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
@@ -6,7 +7,7 @@ import { PageHeader, LinkButton } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 export default async function InvoicesPage() {
-  await requirePageAccess("invoices");
+  const user = await requirePageAccess("invoices");
   const rows = await prisma.salesInvoice.findMany({ orderBy: { id: "desc" }, include: { party: true } });
   const data = rows.map((i) => ({
     id: i.id, number: i.number, date: i.date, dueDate: i.dueDate, party: i.party.name,
@@ -16,7 +17,7 @@ export default async function InvoicesPage() {
   return (
     <div>
       <PageHeader title="Sales Invoices" subtitle="GST invoices with CGST/SGST or IGST split by party state"
-        actions={<LinkButton href="/invoices/new" label="New Invoice" />} />
+        actions={can(user.role, "invoices", "write") ? <LinkButton href="/invoices/new" label="New Invoice" /> : undefined} />
       <DataTable
         rows={data} searchKeys={["number", "party"]} rowHrefPattern="/invoices/"
         columns={[
