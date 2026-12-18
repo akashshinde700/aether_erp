@@ -1,0 +1,106 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:58:40.323Z",
+  "finishedAt": "2026-12-18T18:59:09.999Z",
+  "dbBefore": "1ac42704c7dc6c3d0c0ae14c5324f8cc8d11908d6df33a41a351e2f81af8101e",
+  "dbAfter": "4b0ba1071d6768393f99307c60b2936cc25973c0d6196bdd93cc6691f4046758",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "negative-returns"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "negative-returns",
+      "module": "Validation and Common Errors",
+      "title": "Empty and cumulative-over-limit sales/purchase returns",
+      "ok": true,
+      "seconds": 20.632,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/payments/new",
+        "/login",
+        "/home",
+        "/sales-returns/new",
+        "/purchase-returns/new"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/payments/new",
+        "heading": "New Payment (Receipt)",
+        "text": "New Payment (Receipt)\n\nERPNext-style payment entry — one receipt allocated across several invoices; each invoice's status updates independently\n\nCustomer\nAnand Marine Engineering\nAurangabad Auto Ancillaries\nBharat Forge Equipment\nDeccan Thermal Systems\nGujarat Forge Works LLP\nHyderabad Pumps Co\nKarnataka Machine Tools\nKirloskar Hydraulics Ltd\nMumbai Port Fabricators\nNagpur Foundry Cluster\nPrecision Auto Components Pvt Ltd\nRajkot Engineering Works\nSahyadri Valves G6AM\nShakti Gearboxes India\nSiddhi Steel Traders\nTamil Nadu Agro Machinery\nVikrant Pumps & Valves\nDate\nMode\nBANK\nUPI\nCASH\nCHEQUE\nReference (UTR / cheque)\nNotes\nOutstanding invoices — allocate\nINVOICE\tTOTAL\tPAID\tOUTSTANDING\tALLOCATE (₹)\t\nINV-26-00006\t₹48,675\t₹36,677.5\t₹11,997.5\t\tFull\nINV-26-00015\t₹17,110\t₹6,844\t₹10,266\t\tFull\nTotal allocated\t₹0\t\nCancel\nPost receipt of ₹0"
+      },
+      "evidence": {
+        "checks": [
+          {
+            "mode": "sales",
+            "emptyError": "Enter a positive return quantity for at least one source line. Every sales line also needs a dispatched source.",
+            "sourceLineId": 17,
+            "maximum": 38,
+            "excessive": 39,
+            "nativeMessage": "Value must be less than or equal to 38.",
+            "nativeRequestSent": false,
+            "server": {
+              "status": 422,
+              "error": "Return exceeds invoice line 17: remaining 38, requested 39"
+            },
+            "recordsBefore": 2,
+            "recordsAfter": 2,
+            "rejectedReturnSaved": false
+          },
+          {
+            "mode": "purchase",
+            "emptyError": "Enter a positive return quantity for at least one source line. Every sales line also needs a dispatched source.",
+            "sourceLineId": 10,
+            "maximum": 480,
+            "excessive": 481,
+            "nativeMessage": "Value must be less than or equal to 480.",
+            "nativeRequestSent": false,
+            "server": {
+              "status": 422,
+              "error": "Return exceeds GRN line 10: accepted remaining 480, requested 481"
+            },
+            "recordsBefore": 2,
+            "recordsAfter": 2,
+            "rejectedReturnSaved": false
+          }
+        ]
+      },
+      "after": {
+        "url": "[local-training-server]/purchase-returns/new",
+        "heading": "New Purchase Return",
+        "text": "New Purchase Return\n\nAvailable quantities exclude earlier returns · processing posts stock OUT from the original receipt warehouse\n\nAccepted GRN\nGRN-26-00009 · Mahavir Metals & Alloys\nGRN-26-00008 · Deccan Metals G6AM\nGRN-26-00004 · Kamdhenu Ispat Ltd\nGRN-26-00003 · Jindal Steel Distribution\nGRN-26-00002 · Shah Alloys Rajkot\nGRN-26-00001 · Mahavir Metals & Alloys\nReturn date\nReason / notes\nSource line / item\tAvailable / original qty\tReturn qty\tRate (snapshot)\tGST\tOriginal warehouse\n\nRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\nLine ID 10 · Item ID 31\n\t480 / 500\t\t240.00\t18%\tRaw Material Store\n\nRate, GST and warehouse are derived from the selected source on the server. Cumulative earlier returns are revalidated on save.\n\nEnter a positive return quantity for at least one source line. Every sales line also needs a dispatched source.\n\nCreate Return\nCancel"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

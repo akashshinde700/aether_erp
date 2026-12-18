@@ -1,0 +1,130 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:35:45.871Z",
+  "finishedAt": "2026-12-18T18:36:07.088Z",
+  "dbBefore": "c75cd558e78258c0431649207432cfd1a870f56ff3e024d36570fc52187a5208",
+  "dbAfter": "6297dbd747b33da4211b823b2c11798cf11dcf0e884417a9bbe120d52fd82177",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "backorder-so-a",
+    "backorder-dispatch-a1",
+    "backorder-edit-rejected"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "backorder-so-a",
+      "module": "Back Orders",
+      "title": "Create a two-line order for partial dispatch",
+      "ok": true,
+      "seconds": 11.901,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/sales-orders",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/sales-orders/12/confirm",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/sales-orders/12/process",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/invoices/16",
+        "/login",
+        "/home",
+        "/sales-orders/new",
+        "/sales-orders/12"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/invoices/16",
+        "heading": "Invoice INV-26-00016",
+        "text": "Invoice INV-26-00016\n\nCustomer: Sahyadri Valves G6AM\n\n🖨 Print\ne-Invoice JSON\n← Back\nSTATUS\nPaid\nINVOICE DATE\n18 Dec 2026\nDUE DATE\n17 Jan 2027\nFROM SO\n-\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\n-\nORIGINAL BILL TO PARTY\nSahyadri Valves G6AM\nJOBCARD / INWARD\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nAMOUNT PAID\n₹87,320.00\nPROCESSED RETURNS\n₹4,366.00\nBALANCE\n₹0.00\nCUSTOMER CREDIT / REFUND PENDING\n₹4,366.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-G6AM\tBall valve body DN40, SS304, hydro-tested\t40\t₹1,850.00\t18\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPayments\n18 Dec 2026 · BANK\n₹87,320.00\nRef: HDFCRG6AM88231\n\nAgainst PO SV/G6AM/26\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      },
+      "after": {
+        "url": "[local-training-server]/sales-orders/12",
+        "heading": "Sales Order SO-26-00012",
+        "text": "Sales Order SO-26-00012\n\nCustomer: Sahyadri Valves G6AM\n\n← Back\nSTATUS\nProcessing\nDATE\n19 Dec 2026\nFROM QUOTATION\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nINVOICES\n-\nDISPATCHES\n-\nITEM\tDESCRIPTION\tQTY\tDISPATCHED\tRATE\tAMOUNT\nFG-FLANGE-DN50-SS304\tBack-order flange G6AM\t6\t0\t₹1,200.00\t₹7,200.00\nFG-STUD-BOLT-KIT\tBack-order studs G6AM\t2\t0\t₹500.00\t₹1,000.00\nSubtotal\n₹8,200.00\nCGST\n₹738.00\nSGST\n₹738.00\nTotal\n₹9,676.00"
+      }
+    },
+    {
+      "id": "backorder-dispatch-a1",
+      "module": "Back Orders",
+      "title": "Partially dispatch both lines and create shortfalls",
+      "ok": false,
+      "seconds": 9.204,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch/8/dispatch",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/dispatch/new",
+        "/dispatch/8",
+        "/back-orders"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/sales-orders/12",
+        "heading": "Sales Order SO-26-00012",
+        "text": "Sales Order SO-26-00012\n\nCustomer: Sahyadri Valves G6AM\n\n← Back\nSTATUS\nProcessing\nDATE\n19 Dec 2026\nFROM QUOTATION\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nINVOICES\n-\nDISPATCHES\n-\nITEM\tDESCRIPTION\tQTY\tDISPATCHED\tRATE\tAMOUNT\nFG-FLANGE-DN50-SS304\tBack-order flange G6AM\t6\t0\t₹1,200.00\t₹7,200.00\nFG-STUD-BOLT-KIT\tBack-order studs G6AM\t2\t0\t₹500.00\t₹1,000.00\nSubtotal\n₹8,200.00\nCGST\n₹738.00\nSGST\n₹738.00\nTotal\n₹9,676.00"
+      },
+      "error": "expect(locator).toContainText(expected) failed\n\nLocator: locator('main tbody tr').filter({ hasText: 'SO-26-00012' }).filter({ hasText: 'FG-FLANGE-DN50-SS304' })\nExpected pattern: /open/i\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toContainText\" locator('main tbody tr').filter({ hasText: 'SO-26-00012' }).filter({ hasText: 'FG-FLANGE-DN50-SS304' }) with timeout 5000ms\n  - waiting for locator('main tbody tr').filter({ hasText: 'SO-26-00012' }).filter({ hasText: 'FG-FLANGE-DN50-SS304' })",
+      "after": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00012\tSahyadri Valves G6AM\tStud Bolt Kit ASTM\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves G6AM\tMachined Flange DN50 SS304\t6\t4\t2\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

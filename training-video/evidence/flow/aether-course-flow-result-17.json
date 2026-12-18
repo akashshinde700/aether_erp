@@ -1,0 +1,174 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:43:50.390Z",
+  "finishedAt": "2026-12-18T18:47:01.502Z",
+  "dbBefore": "472099483fad306945fdbcd8e69070413dc04f3ddccb93e2b940ac4798ff76db",
+  "dbAfter": "57cfe0a85b77ca2dff32e0f6651288623024ce11cf4cf477a15b008749bac710",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "backorder-so-b",
+    "backorder-dispatch-b",
+    "backorder-cancel"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "backorder-so-b",
+      "module": "Back Orders",
+      "title": "Create a separate order for cancellation",
+      "ok": true,
+      "seconds": 6.522,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/sales-orders",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/sales-orders/13/confirm",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/sales-orders/13/process",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/back-orders",
+        "/sales-orders/new",
+        "/sales-orders/13"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00012\tSahyadri Valves G6AM\tStud Bolt Kit ASTM\t2\t1\t1\tFulfilled\t19 Dec 2026\t—\nSO-26-00012\tSahyadri Valves G6AM\tMachined Flange DN50 SS304\t6\t6\t0\tFulfilled\t19 Dec 2026\t—"
+      },
+      "after": {
+        "url": "[local-training-server]/sales-orders/13",
+        "heading": "Sales Order SO-26-00013",
+        "text": "Sales Order SO-26-00013\n\nCustomer: Sahyadri Valves G6AM\n\n← Back\nSTATUS\nProcessing\nDATE\n19 Dec 2026\nFROM QUOTATION\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nINVOICES\n-\nDISPATCHES\n-\nITEM\tDESCRIPTION\tQTY\tDISPATCHED\tRATE\tAMOUNT\nFG-GEAR-BLANK-EN19\tBack-order cancellation G6AM\t2\t0\t₹900.00\t₹1,800.00\nSubtotal\n₹1,800.00\nCGST\n₹162.00\nSGST\n₹162.00\nTotal\n₹2,124.00"
+      }
+    },
+    {
+      "id": "backorder-dispatch-b",
+      "module": "Back Orders",
+      "title": "Create the cancellation example by partial dispatch",
+      "ok": true,
+      "seconds": 5.224,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch/10/dispatch",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/dispatch/new",
+        "/dispatch/10",
+        "/back-orders"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/sales-orders/13",
+        "heading": "Sales Order SO-26-00013",
+        "text": "Sales Order SO-26-00013\n\nCustomer: Sahyadri Valves G6AM\n\n← Back\nSTATUS\nProcessing\nDATE\n19 Dec 2026\nFROM QUOTATION\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nINVOICES\n-\nDISPATCHES\n-\nITEM\tDESCRIPTION\tQTY\tDISPATCHED\tRATE\tAMOUNT\nFG-GEAR-BLANK-EN19\tBack-order cancellation G6AM\t2\t0\t₹900.00\t₹1,800.00\nSubtotal\n₹1,800.00\nCGST\n₹162.00\nSGST\n₹162.00\nTotal\n₹2,124.00"
+      },
+      "after": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00013\tSahyadri Valves G6AM\tGear Blank EN19\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves G6AM\tStud Bolt Kit ASTM\t2\t1\t1\tFulfilled\t19 Dec 2026\t—\nSO-26-00012\tSahyadri Valves G6AM\tMachined Flange DN50 SS304\t6\t6\t0\tFulfilled\t19 Dec 2026\t—"
+      }
+    },
+    {
+      "id": "backorder-cancel",
+      "module": "Back Orders",
+      "title": "Cancel the separate open back order",
+      "ok": false,
+      "seconds": 179.354,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/back-orders/3/cancel",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/back-orders"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00013\tSahyadri Valves G6AM\tGear Blank EN19\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves G6AM\tStud Bolt Kit ASTM\t2\t1\t1\tFulfilled\t19 Dec 2026\t—\nSO-26-00012\tSahyadri Valves G6AM\tMachined Flange DN50 SS304\t6\t6\t0\tFulfilled\t19 Dec 2026\t—"
+      },
+      "error": "expect(locator).toContainText(expected) failed\n\nLocator: locator('main tbody tr').filter({ hasText: 'SO-26-00013' })\nExpected pattern: /cancelled/i\nReceived string:  \"\"\n",
+      "after": null
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

@@ -1,0 +1,292 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T19:35:09.187Z",
+  "finishedAt": "2026-12-18T19:35:17.331Z",
+  "dbBefore": "9f201b024962c4453b7e001e48eefe92510469b439718f367c63026cf86d1fce",
+  "dbAfter": "54079c8552d52d4ba2a3a313fdf15aa180c21c69eb5acfa250be3c30edea3631",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "vwo-action-audit-delivery"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "vwo-action-audit-delivery",
+      "module": "Vendor Portal",
+      "title": "Guard early/over-delivery then return four kg and submit",
+      "ok": true,
+      "seconds": 7.743,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-portal/deliveries",
+          "status": 201
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-work-orders/4/submit",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/vendor-work-orders/4",
+        "/login",
+        "/home",
+        "/vendor-portal"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-work-orders/4",
+        "heading": "Vendor Work Order VWO-26-00004",
+        "text": "Vendor Work Order VWO-26-00004\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00004\nIssued\n\nMahavir Metals & Alloys · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VWO-ACTION-G6AM\n\nIsolated field-level vendor action audit G6AM\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-G6AM · Vendor action audit G6AM\nSS304 Round Bar 40mm G6AM\n\t4\t4\t0\t0\t0\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00007\nSent\nTO_VENDOR\n19 Dec 2026\nJW-26-00006 · ISSUED\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-G6AM · Valve Line Store G6AM\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRM-SS304-G6AM · Vendor action audit G6AM\nIssue balance 0; sent 4/4\nNotes\nIssue selected quantities"
+      },
+      "evidence": {
+        "vwoId": 4,
+        "deliveryId": 8,
+        "grnId": 10,
+        "grnNumber": "GRN-26-00010",
+        "before": {
+          "id": 4,
+          "number": "VWO-26-00004",
+          "status": "ISSUED",
+          "submittedAt": null,
+          "lines": [
+            {
+              "id": 4,
+              "qtyOrdered": 4,
+              "qtySent": 4,
+              "qtyReceived": 0,
+              "qtyRejected": 0,
+              "warehouseId": 2
+            }
+          ],
+          "deliveries": [
+            {
+              "id": 7,
+              "number": "VDC-26-00007",
+              "direction": "TO_VENDOR",
+              "status": "SENT",
+              "grn": null,
+              "lines": [
+                {
+                  "workOrderLineId": 4,
+                  "qty": 4,
+                  "qtyAccepted": 0,
+                  "qtyRejected": 0
+                }
+              ]
+            }
+          ],
+          "jobworkChallans": [
+            {
+              "id": 6,
+              "number": "JW-26-00006",
+              "status": "ISSUED"
+            }
+          ]
+        },
+        "afterRejectedAttempts": {
+          "id": 4,
+          "number": "VWO-26-00004",
+          "status": "ISSUED",
+          "submittedAt": null,
+          "lines": [
+            {
+              "id": 4,
+              "qtyOrdered": 4,
+              "qtySent": 4,
+              "qtyReceived": 0,
+              "qtyRejected": 0,
+              "warehouseId": 2
+            }
+          ],
+          "deliveries": [
+            {
+              "id": 7,
+              "number": "VDC-26-00007",
+              "direction": "TO_VENDOR",
+              "status": "SENT",
+              "grn": null,
+              "lines": [
+                {
+                  "workOrderLineId": 4,
+                  "qty": 4,
+                  "qtyAccepted": 0,
+                  "qtyRejected": 0
+                }
+              ]
+            }
+          ],
+          "jobworkChallans": [
+            {
+              "id": 6,
+              "number": "JW-26-00006",
+              "status": "ISSUED"
+            }
+          ]
+        },
+        "intermediate": {
+          "id": 4,
+          "number": "VWO-26-00004",
+          "status": "IN_PROGRESS",
+          "submittedAt": null,
+          "lines": [
+            {
+              "id": 4,
+              "qtyOrdered": 4,
+              "qtySent": 4,
+              "qtyReceived": 0,
+              "qtyRejected": 0,
+              "warehouseId": 2
+            }
+          ],
+          "deliveries": [
+            {
+              "id": 8,
+              "number": "VDC-26-00008",
+              "direction": "FROM_VENDOR",
+              "status": "SUBMITTED",
+              "grn": {
+                "id": 10,
+                "number": "GRN-26-00010",
+                "status": "PENDING"
+              },
+              "lines": [
+                {
+                  "workOrderLineId": 4,
+                  "qty": 4,
+                  "qtyAccepted": 0,
+                  "qtyRejected": 0
+                }
+              ]
+            },
+            {
+              "id": 7,
+              "number": "VDC-26-00007",
+              "direction": "TO_VENDOR",
+              "status": "SENT",
+              "grn": null,
+              "lines": [
+                {
+                  "workOrderLineId": 4,
+                  "qty": 4,
+                  "qtyAccepted": 0,
+                  "qtyRejected": 0
+                }
+              ]
+            }
+          ],
+          "jobworkChallans": [
+            {
+              "id": 6,
+              "number": "JW-26-00006",
+              "status": "ISSUED"
+            }
+          ]
+        },
+        "after": {
+          "id": 4,
+          "number": "VWO-26-00004",
+          "status": "SUBMITTED",
+          "submittedAt": "2026-12-18T19:35:16.510Z",
+          "lines": [
+            {
+              "id": 4,
+              "qtyOrdered": 4,
+              "qtySent": 4,
+              "qtyReceived": 0,
+              "qtyRejected": 0,
+              "warehouseId": 2
+            }
+          ],
+          "deliveries": [
+            {
+              "id": 8,
+              "number": "VDC-26-00008",
+              "direction": "FROM_VENDOR",
+              "status": "SUBMITTED",
+              "grn": {
+                "id": 10,
+                "number": "GRN-26-00010",
+                "status": "PENDING"
+              },
+              "lines": [
+                {
+                  "workOrderLineId": 4,
+                  "qty": 4,
+                  "qtyAccepted": 0,
+                  "qtyRejected": 0
+                }
+              ]
+            },
+            {
+              "id": 7,
+              "number": "VDC-26-00007",
+              "direction": "TO_VENDOR",
+              "status": "SENT",
+              "grn": null,
+              "lines": [
+                {
+                  "workOrderLineId": 4,
+                  "qty": 4,
+                  "qtyAccepted": 0,
+                  "qtyRejected": 0
+                }
+              ]
+            }
+          ],
+          "jobworkChallans": [
+            {
+              "id": 6,
+              "number": "JW-26-00006",
+              "status": "ISSUED"
+            }
+          ]
+        },
+        "guards": {
+          "earlySubmit": {
+            "status": 409,
+            "error": "Work order is not in your party scope or has no return delivery / is already submitted"
+          },
+          "overDelivery": {
+            "status": 422,
+            "error": "Delivery exceeds returnable balance 4 on line 4 (sent − used − delivered)"
+          },
+          "repeatSubmit": {
+            "status": 409,
+            "error": "Work order is not in your party scope or has no return delivery / is already submitted"
+          }
+        }
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-portal",
+        "heading": "Vendor Portal",
+        "text": "Vendor Portal\n\nS-0001 Vendor Portal · work orders, deliveries and rejection status restricted to your supplier party\n\nAap material/work return delivery submit kar sakte hain. Company QC accepted quantity hi stock mein legi. Aap GRN accept, stock issue ya rejection disposition nahi kar sakte.\nVWO-26-00004\nSubmitted\n\nMahavir Metals & Alloys · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VWO-ACTION-G6AM\n\nIsolated field-level vendor action audit G6AM\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-G6AM · Vendor action audit G6AM\nSS304 Round Bar 40mm G6AM\n\t4\t4\t4\t0\t0\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00008\nSubmitted\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00010 · PENDING\nVDC-26-00007\nSent\nTO_VENDOR\n19 Dec 2026\nVWO-26-00002\nCompleted\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-G6AM\n\nMachine six kilograms; return with measurement report\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-G6AM · Vendor machining G6AM\nSS304 Round Bar 40mm G6AM\n\t6\t6\t6\t3\t3\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00006\nSent\nTO_VENDOR\n19 Dec 2026\nVDC-26-00005\nReceived\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00009 · ACCEPTED\nVDC-26-00004\nSent\nTO_VENDOR\n19 Dec 2026\nVWO-26-00003\nDraft\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-G6AM\n\nRework of VWO-26-00002\n\nRework rejection VREJ-26-00002: Rework one kg to drawing tolerance G6AM\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-G6AM · Vendor machining G6AM\nSS304 Round Bar 40mm G6AM\n\t1\t0\t0\t0\t0\tSet on first issue\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nVWO-26-00001\nIn Progress\n\nMahavir Metals & Alloys · JC-26-00007 · Machining\n\nDate 16 Dec 2026 · Expected return 23 Dec 2026 · Drawing DRG-GB-114 / Rev C\n\nMachine the gear-blank hub to the approved drawing; return material with the inspection slip.\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRB-20-SS304 · Gear-blank hub machining — SS304 bar\nSS 304 Round Bar 20mm\n\t20\t10\t10\t0\t2\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00003\nReceived\nFROM_VENDOR\n18 Dec 2026\nGRN GRN-26-00007 · REJECTED\nVDC-26-00002\nSubmitted\nFROM_VENDOR\n18 Dec 2026\nGRN GRN-26-00006 · PENDING\nVDC-26-00001\nSent\nTO_VENDOR\n18 Dec 2026\nSubmit return delivery challan\nDate\nVehicle no.\nRB-20-SS304 · Gear-blank hub machining — SS304 bar\nReturn balance 0; used 0, accepted 0, rejected 2\nNotes\nSubmit delivery for company GRN/QC\nSubmit work order after delivery\nMy rejection status (read only)\nVREJ-26-00002\nResolved\nRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\nRejected 3 · unresolved 0\n\nGRN GRN-26-00009 · 19 Dec 2026 · Reason: Vendor dimension outside tolerance G6AM\n\nCompany disposition: SCRAP 1, RETURN 1 (VDC-26-00006), REWORK 1 (VWO-26-00003)\n\nVREJ-26-00001\nPending\nRB-20-SS304 · SS 304 Round Bar 20mm\nRejected 2 · unresolved 2\n\nGRN GRN-26-00007 · 17 Dec 2026 · Reason: Bore measures 60.08 mm against the 60H7 drawing tolerance."
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

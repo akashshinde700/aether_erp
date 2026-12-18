@@ -1,0 +1,996 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:53:37.030Z",
+  "finishedAt": "2026-12-18T18:56:12.052Z",
+  "dbBefore": "2881c37a4e8dbad76d210f88f363a71e2b79eb46445b0f4eba7c0a09cad92a50",
+  "dbAfter": "1cb05a2df6d4720b6cd7d608fe05772401e015a7e94952a27a445e3751c4edfc",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "form-sweep-2",
+    "form-sweep-3",
+    "form-sweep-4",
+    "form-sweep-5",
+    "form-sweep-6"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "form-sweep-2",
+      "module": "Validation and Cancel",
+      "title": "Required-field and Cancel sweep 2 of 6",
+      "ok": true,
+      "seconds": 32.307,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/warehouses/new",
+        "/login",
+        "/home",
+        "/customer-material/new",
+        "/customer-material",
+        "/issue-slips/new",
+        "/issue-slips",
+        "/leads/new",
+        "/leads",
+        "/production/new",
+        "/production",
+        "/sales-returns/new",
+        "/sales-returns"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/warehouses/new",
+        "heading": "New Warehouse",
+        "text": "New Warehouse\nCancel\nSave\nCode\nName"
+      },
+      "evidence": {
+        "checks": [
+          {
+            "route": "/customer-material/new",
+            "invalid": [
+              {
+                "label": "Inward Party / material owner",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              },
+              {
+                "label": "Material description",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              },
+              {
+                "label": "Quantity",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/customer-material",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/issue-slips/new",
+            "invalid": [
+              {
+                "label": "Issue from",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/issue-slips",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/leads/new",
+            "invalid": [
+              {
+                "label": "Contact name",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please fill out this field.",
+            "cancelFound": true,
+            "cancelFinalPath": "/leads",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/production/new",
+            "invalid": [
+              {
+                "label": "Producing item",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              },
+              {
+                "label": "Qty planned",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/production",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/sales-returns/new",
+            "invalid": [],
+            "emptySubmit": "not-attempted-no-native-invalid-control",
+            "validationHttp": null,
+            "activeValidationMessage": "",
+            "cancelFound": true,
+            "cancelFinalPath": "/sales-returns",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          }
+        ],
+        "nativeInvalidForms": 4,
+        "cancelFound": 5,
+        "serverRejected": 0
+      },
+      "after": {
+        "url": "[local-training-server]/sales-returns/new",
+        "heading": "New Sales Return",
+        "text": "New Sales Return\n\nAvailable quantities exclude earlier returns · processing restores stock to the actual dispatch warehouse\n\nInvoice\nINV-26-00017 · Precision Auto Components Pvt Ltd\nINV-26-00016 · Sahyadri Valves G6AM\nReturn date\nReason / notes\nSource line / item\tAvailable / original qty\tReturn qty\tRate (snapshot)\tGST\tDispatched source / warehouse\n\nFG-VALVE-G6AM · Linked customer-material billing G6AM\nLine ID 18 · Item ID 32\n\t5 / 5\t\t1850.00\t18%\t\nLine 9 · available 5 / 5 · Finished Goods Store\nFinished Goods Store\n\nRate, GST and warehouse are derived from the selected source on the server. Cumulative earlier returns are revalidated on save.\n\nCreate Return\nCancel"
+      }
+    },
+    {
+      "id": "form-sweep-3",
+      "module": "Validation and Cancel",
+      "title": "Required-field and Cancel sweep 3 of 6",
+      "ok": true,
+      "seconds": 30.905,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/dispatch/new",
+        "/dispatch",
+        "/items/new",
+        "/items",
+        "/leaves/new",
+        "/leaves",
+        "/purchase-orders/new",
+        "/purchase-orders",
+        "/settings"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/sales-returns/new",
+        "heading": "New Sales Return",
+        "text": "New Sales Return\n\nAvailable quantities exclude earlier returns · processing restores stock to the actual dispatch warehouse\n\nInvoice\nINV-26-00017 · Precision Auto Components Pvt Ltd\nINV-26-00016 · Sahyadri Valves G6AM\nReturn date\nReason / notes\nSource line / item\tAvailable / original qty\tReturn qty\tRate (snapshot)\tGST\tDispatched source / warehouse\n\nFG-VALVE-G6AM · Linked customer-material billing G6AM\nLine ID 18 · Item ID 32\n\t5 / 5\t\t1850.00\t18%\t\nLine 9 · available 5 / 5 · Finished Goods Store\nFinished Goods Store\n\nRate, GST and warehouse are derived from the selected source on the server. Cumulative earlier returns are revalidated on save.\n\nCreate Return\nCancel"
+      },
+      "evidence": {
+        "checks": [
+          {
+            "route": "/dispatch/new",
+            "invalid": [
+              {
+                "label": "Outward Party (not necessarily Bill To)",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/dispatch",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/items/new",
+            "invalid": [
+              {
+                "label": "Name",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please fill out this field.",
+            "cancelFound": true,
+            "cancelFinalPath": "/items",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/leaves/new",
+            "invalid": [
+              {
+                "label": "Reason",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please fill out this field.",
+            "cancelFound": true,
+            "cancelFinalPath": "/leaves",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/purchase-orders/new",
+            "invalid": [
+              {
+                "label": "Supplier",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/purchase-orders",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/settings",
+            "invalid": [],
+            "emptySubmit": "not-attempted-no-native-invalid-control",
+            "validationHttp": null,
+            "activeValidationMessage": "",
+            "cancelFound": true,
+            "cancelFinalPath": "/settings",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          }
+        ],
+        "nativeInvalidForms": 4,
+        "cancelFound": 5,
+        "serverRejected": 0
+      },
+      "after": {
+        "url": "[local-training-server]/settings",
+        "heading": "Settings",
+        "text": "Settings\n\nCompany profile, users and the role permission matrix\n\nCompany\nCancel\nSave\nCompany name\nGSTIN\nGST state code\nAddress\nCity\nPincode\nEmail\nPhone\nUsers\nNAME\tEMAIL\tROLE\tSTATUS\nRajesh Forge (Admin)\t[email-redacted]\tADMIN\tActive\nMeera Joshi (Manager)\t[email-redacted]\tMANAGER\tActive\nSunil Pawar (Staff)\t[email-redacted]\tSTAFF\tActive\nAsha Kulkarni (HSN Approver)\t[email-redacted]\tSTAFF\tActive\nRahul Deshmukh\t[email-redacted]\tPROJECT_ENGINEER\tActive\nSuresh Mane\t[email-redacted]\tDEPARTMENT_HEAD\tActive\nPrakash Jadhav\t[email-redacted]\tDEPARTMENT_HEAD\tActive\nGanesh Patil\t[email-redacted]\tOPERATOR\tActive\nKiran Shinde\t[email-redacted]\tOPERATOR\tActive\nMahesh Raut\t[email-redacted]\tOPERATOR\tActive\nS-0001 Vendor Portal\t[email-redacted]\tVENDOR\tActive\nS-0004 Vendor Portal\t[email-redacted]\tVENDOR\tActive\nSwati Jagtap G6AM\t[email-redacted]\tSTAFF\tActive\nPermission matrix — kisko kitna dikhta hai\nMODULE\tADMIN\tMANAGER\tSTAFF\tPROJECT ENGINEER\tDEPARTMENT HEAD\tOPERATOR\tVENDOR\ndashboard\tR\tR\tR\tR\tR\tR\tR\nvendor-portal\t–\t–\t–\t–\t–\t–\tR\nvendor-work-orders\tW\tW\tW\tW\tW\t–\t–\nvendor-rejections\tW\tW\tW\tR\tR\t–\tR\nmy-work\tR\tR\tR\tR\tR\tR\t–\nmy-projects\tR\tR\t–\tR\t–\t–\t–\ndepartment\tR\tR\t–\tR\tR\t–\t–\napprovals\tW\tW\t–\t–\t–\t–\t–\nhsn-approvals\tW\tW\tW\tR\t–\t–\t–\nparties\tW\tW\tW\tR\tR\t–\t–\nquotations\tW\tW\tW\tW\t–\t–\t–\nsales-orders\tW\tW\tW\tR\t–\t–\t–\ninvoices\tW\tW\tW\tR\t–\t–\t–\ndispatch\tW\tW\tW\tR\t–\t–\t–\nsales-returns\tW\tW\tW\t–\t–\t–\t–\npurchase-orders\tW\tW\tW\tR\t–\t–\t–\ngrn\tW\tW\tW\tR\t–\t–\t–\npurchase-returns\tW\tW\tW\t–\t–\t–\t–\nvendor-bills\tW\tW\tW\tR\t–\t–\t–\ncredit-notes\tW\tW\t–\t–\t–\t–\t–\nitems\tW\tW\tW\tR\tR\tR\t–\nwarehouses\tW\tW\tR\t–\t–\t–\t–\nstock\tR\tR\tR\tR\t–\t–\t–\nstock-entries\tW\tW\tW\t–\t–\t–\t–\nissue-slips\tW\tW\tW\tR\tR\tR\t–\ncustomer-material\tW\tW\tR\tW\tR\t–\t–\nback-orders\tW\tW\tW\tR\t–\t–\t–\naccounts\tW\tW\tR\t–\t–\t–\t–\njournals\tW\tW\tR\t–\t–\t–\t–\npayments\tW\tW\tW\t–\t–\t–\t–\nexpenses\tW\tW\tW\t–\t–\t–\t–\nreports\tR\tR\tR\t–\t–\t–\t–\nboms\tW\tW\tW\tW\tR\t–\t–\njobcards\tW\tW\tW\tW\tW\tR\t–\nproduction\tW\tW\tW\tW\tW\tR\t–\nquality\tW\tW\tW\tW\tW\tW\t–\njobwork\tW\tW\t–\t–\t–\t–\t–\njobwork-transactions\tW\tW\tW\tR\tR\t–\t–\nscheduling\tR\tR\tR\tR\tR\tR\t–\nmachines\tW\tW\tW\tR\tR\t–\t–\nprocesses\tW\tW\tW\tR\tR\t–\t–\nprojects\tR\tR\tR\tR\tR\t–\t–\nanalytics\tR\tR\tR\tR\tR\t–\t–\nanalytics-sales\tR\tR\tR\t–\t–\t–\t–\nanalytics-inventory\tR\tR\tR\t–\t–\t–\t–\nanalytics-production\tR\tR\tR\tR\tR\t–\t–\nemployees\tW\tW\tR\t–\tR\t–\t–\ndepartments\tW\tR\t–\tR\tR\t–\t–\nleaves\tW\tW\tW\t–\t–\t–\t–\nleads\tW\tW\tW\t–\t–\t–\t–\njobcardFlow\tW\tW\tW\tW\tW\tW\t–\nusers\tW\tR\t–\tR\tR\t–\t–\nsettings\tW\tR\t–\t–\t–\t–\t–\nnumbering\tW\tR\t–\t–\t–\t–\t–\nnotifications\tR\tR\tR\tR\tR\tR\tR\ntools\tR\tR\tR\tR\tR\tR\t–\n\nW = read + write · R = read-only · – = hidden from sidebar AND blocked at the API (403). Distilled from UTech's RolePermission seed, ERPNext module profiles and Lastrivon's role set."
+      }
+    },
+    {
+      "id": "form-sweep-4",
+      "module": "Validation and Cancel",
+      "title": "Required-field and Cancel sweep 4 of 6",
+      "ok": true,
+      "seconds": 32.208,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/employees/new",
+        "/employees",
+        "/jobcards/new",
+        "/jobcards",
+        "/machines/new",
+        "/machines",
+        "/purchase-returns/new",
+        "/purchase-returns",
+        "/stock-entries/new",
+        "/stock-entries"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/settings",
+        "heading": "Settings",
+        "text": "Settings\n\nCompany profile, users and the role permission matrix\n\nCompany\nCancel\nSave\nCompany name\nGSTIN\nGST state code\nAddress\nCity\nPincode\nEmail\nPhone\nUsers\nNAME\tEMAIL\tROLE\tSTATUS\nRajesh Forge (Admin)\t[email-redacted]\tADMIN\tActive\nMeera Joshi (Manager)\t[email-redacted]\tMANAGER\tActive\nSunil Pawar (Staff)\t[email-redacted]\tSTAFF\tActive\nAsha Kulkarni (HSN Approver)\t[email-redacted]\tSTAFF\tActive\nRahul Deshmukh\t[email-redacted]\tPROJECT_ENGINEER\tActive\nSuresh Mane\t[email-redacted]\tDEPARTMENT_HEAD\tActive\nPrakash Jadhav\t[email-redacted]\tDEPARTMENT_HEAD\tActive\nGanesh Patil\t[email-redacted]\tOPERATOR\tActive\nKiran Shinde\t[email-redacted]\tOPERATOR\tActive\nMahesh Raut\t[email-redacted]\tOPERATOR\tActive\nS-0001 Vendor Portal\t[email-redacted]\tVENDOR\tActive\nS-0004 Vendor Portal\t[email-redacted]\tVENDOR\tActive\nSwati Jagtap G6AM\t[email-redacted]\tSTAFF\tActive\nPermission matrix — kisko kitna dikhta hai\nMODULE\tADMIN\tMANAGER\tSTAFF\tPROJECT ENGINEER\tDEPARTMENT HEAD\tOPERATOR\tVENDOR\ndashboard\tR\tR\tR\tR\tR\tR\tR\nvendor-portal\t–\t–\t–\t–\t–\t–\tR\nvendor-work-orders\tW\tW\tW\tW\tW\t–\t–\nvendor-rejections\tW\tW\tW\tR\tR\t–\tR\nmy-work\tR\tR\tR\tR\tR\tR\t–\nmy-projects\tR\tR\t–\tR\t–\t–\t–\ndepartment\tR\tR\t–\tR\tR\t–\t–\napprovals\tW\tW\t–\t–\t–\t–\t–\nhsn-approvals\tW\tW\tW\tR\t–\t–\t–\nparties\tW\tW\tW\tR\tR\t–\t–\nquotations\tW\tW\tW\tW\t–\t–\t–\nsales-orders\tW\tW\tW\tR\t–\t–\t–\ninvoices\tW\tW\tW\tR\t–\t–\t–\ndispatch\tW\tW\tW\tR\t–\t–\t–\nsales-returns\tW\tW\tW\t–\t–\t–\t–\npurchase-orders\tW\tW\tW\tR\t–\t–\t–\ngrn\tW\tW\tW\tR\t–\t–\t–\npurchase-returns\tW\tW\tW\t–\t–\t–\t–\nvendor-bills\tW\tW\tW\tR\t–\t–\t–\ncredit-notes\tW\tW\t–\t–\t–\t–\t–\nitems\tW\tW\tW\tR\tR\tR\t–\nwarehouses\tW\tW\tR\t–\t–\t–\t–\nstock\tR\tR\tR\tR\t–\t–\t–\nstock-entries\tW\tW\tW\t–\t–\t–\t–\nissue-slips\tW\tW\tW\tR\tR\tR\t–\ncustomer-material\tW\tW\tR\tW\tR\t–\t–\nback-orders\tW\tW\tW\tR\t–\t–\t–\naccounts\tW\tW\tR\t–\t–\t–\t–\njournals\tW\tW\tR\t–\t–\t–\t–\npayments\tW\tW\tW\t–\t–\t–\t–\nexpenses\tW\tW\tW\t–\t–\t–\t–\nreports\tR\tR\tR\t–\t–\t–\t–\nboms\tW\tW\tW\tW\tR\t–\t–\njobcards\tW\tW\tW\tW\tW\tR\t–\nproduction\tW\tW\tW\tW\tW\tR\t–\nquality\tW\tW\tW\tW\tW\tW\t–\njobwork\tW\tW\t–\t–\t–\t–\t–\njobwork-transactions\tW\tW\tW\tR\tR\t–\t–\nscheduling\tR\tR\tR\tR\tR\tR\t–\nmachines\tW\tW\tW\tR\tR\t–\t–\nprocesses\tW\tW\tW\tR\tR\t–\t–\nprojects\tR\tR\tR\tR\tR\t–\t–\nanalytics\tR\tR\tR\tR\tR\t–\t–\nanalytics-sales\tR\tR\tR\t–\t–\t–\t–\nanalytics-inventory\tR\tR\tR\t–\t–\t–\t–\nanalytics-production\tR\tR\tR\tR\tR\t–\t–\nemployees\tW\tW\tR\t–\tR\t–\t–\ndepartments\tW\tR\t–\tR\tR\t–\t–\nleaves\tW\tW\tW\t–\t–\t–\t–\nleads\tW\tW\tW\t–\t–\t–\t–\njobcardFlow\tW\tW\tW\tW\tW\tW\t–\nusers\tW\tR\t–\tR\tR\t–\t–\nsettings\tW\tR\t–\t–\t–\t–\t–\nnumbering\tW\tR\t–\t–\t–\t–\t–\nnotifications\tR\tR\tR\tR\tR\tR\tR\ntools\tR\tR\tR\tR\tR\tR\t–\n\nW = read + write · R = read-only · – = hidden from sidebar AND blocked at the API (403). Distilled from UTech's RolePermission seed, ERPNext module profiles and Lastrivon's role set."
+      },
+      "evidence": {
+        "checks": [
+          {
+            "route": "/employees/new",
+            "invalid": [
+              {
+                "label": "Name",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please fill out this field.",
+            "cancelFound": true,
+            "cancelFinalPath": "/employees",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/jobcards/new",
+            "invalid": [
+              {
+                "label": "Job description",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              },
+              {
+                "label": "Qty ordered",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please fill out this field.",
+            "cancelFound": true,
+            "cancelFinalPath": "/jobcards",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/machines/new",
+            "invalid": [
+              {
+                "label": "Code",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              },
+              {
+                "label": "Machine name",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please fill out this field.",
+            "cancelFound": true,
+            "cancelFinalPath": "/machines",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/purchase-returns/new",
+            "invalid": [],
+            "emptySubmit": "not-attempted-no-native-invalid-control",
+            "validationHttp": null,
+            "activeValidationMessage": "",
+            "cancelFound": true,
+            "cancelFinalPath": "/purchase-returns",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/stock-entries/new",
+            "invalid": [
+              {
+                "label": "Warehouse",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/stock-entries",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          }
+        ],
+        "nativeInvalidForms": 4,
+        "cancelFound": 5,
+        "serverRejected": 0
+      },
+      "after": {
+        "url": "[local-training-server]/stock-entries/new",
+        "heading": "New Stock Entry",
+        "text": "New Stock Entry\n\nOpening (qty positive) or adjustment (negative qty removes stock)\n\nCancel\nCreate\nWarehouse\nSelect…\nMain Store\nRaw Material Store\nFinished Goods Store\nDispatch Area\nShop Floor Bays\nValve Line Store G6AM\nType\nSelect…\nOpening balance\nAdjustment\nDate\nNotes\nITEM\tQTY (+IN / -OUT)\t\n\nSelect item…\nCON-COOLANT · Cutting Coolant 20L\nCON-DRAWING-INK · Drawing Ink (blueprint)\nCON-GLOVES · Safety Gloves (pair)\nFG-BRACKET-QT · Quenched & Tempered Bracket\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304\nFG-FLANGE-DN80-SS316 · Machined Flange DN80 SS316\nFG-GEAR-BLANK-EN19 · Gear Blank EN19\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nFG-SHAFT-EN8-40 · Machined Shaft EN8 40mm\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\nFG-STUD-BOLT-KIT · Stud Bolt Kit ASTM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nFL-BLK-DN50 · Flange Blank DN50\nFL-BLK-DN80 · Flange Blank DN80\nHW-BOLT-M16 · Hex Bolt M16 x 60\nHW-NUT-M16 · Hex Nut M16\nPL-12-SS304 · SS 304 Plate 12mm\nPL-20-MS · MS Plate 20mm\nPL-25-SS316 · SS 316 Plate 25mm\nPP-100-MS · MS Pipe 100 NB\nPP-50-SS304 · SS 304 Pipe 50 NB Sch 40\nPP-80-SS316 · SS 316 Pipe 80 NB Sch 40\nRB-20-SS304 · SS 304 Round Bar 20mm\nRB-25-EN8 · EN8 Round Bar 25mm\nRB-30-EN19 · EN19 Round Bar 30mm\nRB-40-SS316 · SS 316 Round Bar 40mm\nRB-50-EN8 · EN8 Round Bar 50mm\nRB-60-MS · MS Round Bar 60mm\nRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\nSF-SHAFT-ROUGH · Rough Turned Shaft\nSRV-MACHINING · CNC Machining Service\n\t\t\nAdd line\nSubtotal\n₹0.00\nTotal\n₹0.00"
+      }
+    },
+    {
+      "id": "form-sweep-5",
+      "module": "Validation and Cancel",
+      "title": "Required-field and Cancel sweep 5 of 6",
+      "ok": true,
+      "seconds": 29.546,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/expenses/new",
+        "/expenses",
+        "/jobwork-transactions/new",
+        "/jobwork-transactions",
+        "/parties/new",
+        "/parties",
+        "/quality/new",
+        "/quality",
+        "/vendor-bills/new"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/stock-entries/new",
+        "heading": "New Stock Entry",
+        "text": "New Stock Entry\n\nOpening (qty positive) or adjustment (negative qty removes stock)\n\nCancel\nCreate\nWarehouse\nSelect…\nMain Store\nRaw Material Store\nFinished Goods Store\nDispatch Area\nShop Floor Bays\nValve Line Store G6AM\nType\nSelect…\nOpening balance\nAdjustment\nDate\nNotes\nITEM\tQTY (+IN / -OUT)\t\n\nSelect item…\nCON-COOLANT · Cutting Coolant 20L\nCON-DRAWING-INK · Drawing Ink (blueprint)\nCON-GLOVES · Safety Gloves (pair)\nFG-BRACKET-QT · Quenched & Tempered Bracket\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304\nFG-FLANGE-DN80-SS316 · Machined Flange DN80 SS316\nFG-GEAR-BLANK-EN19 · Gear Blank EN19\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nFG-SHAFT-EN8-40 · Machined Shaft EN8 40mm\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\nFG-STUD-BOLT-KIT · Stud Bolt Kit ASTM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nFL-BLK-DN50 · Flange Blank DN50\nFL-BLK-DN80 · Flange Blank DN80\nHW-BOLT-M16 · Hex Bolt M16 x 60\nHW-NUT-M16 · Hex Nut M16\nPL-12-SS304 · SS 304 Plate 12mm\nPL-20-MS · MS Plate 20mm\nPL-25-SS316 · SS 316 Plate 25mm\nPP-100-MS · MS Pipe 100 NB\nPP-50-SS304 · SS 304 Pipe 50 NB Sch 40\nPP-80-SS316 · SS 316 Pipe 80 NB Sch 40\nRB-20-SS304 · SS 304 Round Bar 20mm\nRB-25-EN8 · EN8 Round Bar 25mm\nRB-30-EN19 · EN19 Round Bar 30mm\nRB-40-SS316 · SS 316 Round Bar 40mm\nRB-50-EN8 · EN8 Round Bar 50mm\nRB-60-MS · MS Round Bar 60mm\nRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\nSF-SHAFT-ROUGH · Rough Turned Shaft\nSRV-MACHINING · CNC Machining Service\n\t\t\nAdd line\nSubtotal\n₹0.00\nTotal\n₹0.00"
+      },
+      "evidence": {
+        "checks": [
+          {
+            "route": "/expenses/new",
+            "invalid": [
+              {
+                "label": "Description",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              },
+              {
+                "label": "Amount (₹)",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please fill out this field.",
+            "cancelFound": true,
+            "cancelFinalPath": "/expenses",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/jobwork-transactions/new",
+            "invalid": [
+              {
+                "label": "Inward Party (material owner)",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              },
+              {
+                "label": "Outward Party (dispatch customer)",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              },
+              {
+                "label": "Bill To Party (invoice customer)",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/jobwork-transactions",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/parties/new",
+            "invalid": [
+              {
+                "label": "Name",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please fill out this field.",
+            "cancelFound": true,
+            "cancelFinalPath": "/parties",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/quality/new",
+            "invalid": [
+              {
+                "label": "Reference no",
+                "required": true,
+                "validationMessage": "Please fill out this field."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please fill out this field.",
+            "cancelFound": true,
+            "cancelFinalPath": "/quality",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/vendor-bills/new",
+            "invalid": [],
+            "emptySubmit": "not-attempted-no-native-invalid-control",
+            "validationHttp": null,
+            "activeValidationMessage": "",
+            "cancelFound": false,
+            "markerFilled": true
+          }
+        ],
+        "nativeInvalidForms": 4,
+        "cancelFound": 4,
+        "serverRejected": 0
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-bills/new",
+        "heading": "New Vendor Bill",
+        "text": "New Vendor Bill\n\nSuppliers invoice you for goods or services — GST 18% is applied by default\n\n← Back\nSupplier\n— Select supplier —\nBhagwati Lubricants\nDeccan Metals G6AM\nJindal Steel Distribution\nKamdhenu Ispat Ltd\nMahavir Metals & Alloys\nPrecision Tool Room Services\nShah Alloys Rajkot\nSunrise Hardware & Fasteners\nVenkateswara Steels\nBill date\nDue date\nLink GRN (optional)\n— None —\nGRN-26-00009 · Mahavir Metals & Alloys\nGRN-26-00008 · Deccan Metals G6AM\nGRN-26-00004 · Kamdhenu Ispat Ltd\nGRN-26-00003 · Jindal Steel Distribution\nGRN-26-00002 · Shah Alloys Rajkot\nGRN-26-00001 · Mahavir Metals & Alloys\nDESCRIPTION / SERVICE\tQTY\tRATE\tAMOUNT\t\n\t\t\t0.00\t✕\n+ Add line\nNotes\nSubtotal\n₹0.00\nGST 18%\n₹0.00\nTotal\n₹0.00\nSave Vendor Bill"
+      }
+    },
+    {
+      "id": "form-sweep-6",
+      "module": "Validation and Cancel",
+      "title": "Required-field and Cancel sweep 6 of 6",
+      "ok": true,
+      "seconds": 29.931,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/grn/new",
+        "/grn",
+        "/jobwork/new",
+        "/jobwork",
+        "/payments/new",
+        "/payments",
+        "/quotations/new",
+        "/quotations",
+        "/vendor-work-orders/new",
+        "/vendor-work-orders"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-bills/new",
+        "heading": "New Vendor Bill",
+        "text": "New Vendor Bill\n\nSuppliers invoice you for goods or services — GST 18% is applied by default\n\n← Back\nSupplier\n— Select supplier —\nBhagwati Lubricants\nDeccan Metals G6AM\nJindal Steel Distribution\nKamdhenu Ispat Ltd\nMahavir Metals & Alloys\nPrecision Tool Room Services\nShah Alloys Rajkot\nSunrise Hardware & Fasteners\nVenkateswara Steels\nBill date\nDue date\nLink GRN (optional)\n— None —\nGRN-26-00009 · Mahavir Metals & Alloys\nGRN-26-00008 · Deccan Metals G6AM\nGRN-26-00004 · Kamdhenu Ispat Ltd\nGRN-26-00003 · Jindal Steel Distribution\nGRN-26-00002 · Shah Alloys Rajkot\nGRN-26-00001 · Mahavir Metals & Alloys\nDESCRIPTION / SERVICE\tQTY\tRATE\tAMOUNT\t\n\t\t\t0.00\t✕\n+ Add line\nNotes\nSubtotal\n₹0.00\nGST 18%\n₹0.00\nTotal\n₹0.00\nSave Vendor Bill"
+      },
+      "evidence": {
+        "checks": [
+          {
+            "route": "/grn/new",
+            "invalid": [
+              {
+                "label": "Supplier",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/grn",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/jobwork/new",
+            "invalid": [
+              {
+                "label": "Vendor (processor)",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/jobwork",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/payments/new",
+            "invalid": [],
+            "emptySubmit": "not-attempted-no-native-invalid-control",
+            "validationHttp": null,
+            "activeValidationMessage": "",
+            "cancelFound": true,
+            "cancelFinalPath": "/payments",
+            "cancelMutations": 0,
+            "markerFilled": false,
+            "markerAbsent": true
+          },
+          {
+            "route": "/quotations/new",
+            "invalid": [
+              {
+                "label": "Customer",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/quotations",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          },
+          {
+            "route": "/vendor-work-orders/new",
+            "invalid": [
+              {
+                "label": "Supplier",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              },
+              {
+                "label": "Responsible department",
+                "required": true,
+                "validationMessage": "Please select an item in the list."
+              }
+            ],
+            "emptySubmit": "native-validation-blocked-no-api-mutation",
+            "validationHttp": null,
+            "activeValidationMessage": "Please select an item in the list.",
+            "cancelFound": true,
+            "cancelFinalPath": "/vendor-work-orders",
+            "cancelMutations": 0,
+            "markerFilled": true,
+            "markerAbsent": true
+          }
+        ],
+        "nativeInvalidForms": 4,
+        "cancelFound": 5,
+        "serverRejected": 0
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-work-orders/new",
+        "heading": "New Vendor Work Order",
+        "text": "New Vendor Work Order\n\nLink supplier, jobcard/drawing and responsible department. Issue partial quantities later; every return delivery creates a pending GRN.\n\nCancel\nCreate\nDate\nSupplier\nSelect…\nS-0007 · Bhagwati Lubricants\nP-206916 · Deccan Metals G6AM\nS-0002 · Jindal Steel Distribution\nS-0005 · Kamdhenu Ispat Ltd\nS-0001 · Mahavir Metals & Alloys\nS-0008 · Precision Tool Room Services\nS-0003 · Shah Alloys Rajkot\nS-0006 · Sunrise Hardware & Fasteners\nS-0004 · Venkateswara Steels\nJobcard\nSelect…\nJC-26-00011 · Customer-supplied valve bodies G6AM\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves G6AM\nJC-26-00009 · Flange DN80 lot 10\nJC-26-00008 · Flange DN50 lot 80\nJC-26-00007 · Gear blanks EN19 x15\nDrawing assignment\nSelect…\n#13 · DRG-VB40-G6AM-assembly.pdf · JC 10\n#12 · DRG-VB40-G6AM-assembly.pdf · JC 10\n#11 · flange-DN50-gasket-subpart.pdf · JC 8\n#10 · flange-DN50-gasket-subpart.pdf · JC 8\n#9 · flange-DN50-assembly-rev-B.pdf · JC 8\n#8 · inspection-plan-GB114.pdf · JC 7\n#7 · gear-blank-keyway-subpart.pdf · JC 7\n#6 · gear-blank-keyway-subpart.pdf · JC 7\n#5 · gear-blank-hub-subassembly.pdf · JC 7\n#4 · gear-blank-hub-subassembly.pdf · JC 7\n#3 · gear-blank-EN19-assembly-rev-C.pdf · JC 7\n#2 · flange-DN50-assembly-rev-A.pdf · JC 1\n#1 · flange-DN50-assembly-rev-A.pdf · JC 1\nResponsible department\nSelect…\nFAB · Fabrication & Welding\nMCH · Machining\nQA-G6AM · Quality Assurance G6AM\nPurchase order (optional)\nSelect…\nPO-26-00007 · Deccan Metals G6AM\nPO-26-00005 · Bhagwati Lubricants\nPO-26-00004 · Sunrise Hardware & Fasteners\nPO-26-00003 · Jindal Steel Distribution\nPO-26-00002 · Shah Alloys Rajkot\nPO-26-00001 · Mahavir Metals & Alloys\nExpected return\nDrawing reference\nWork instructions\nNotes\nITEM\tDESCRIPTION\tDRAWING NO.\tPART NO.\tUOM\tQTY ORDERED\tRATE\tGST %\tLINE NOTES\t\n\nSelect item…\nCON-COOLANT · Cutting Coolant 20L\nCON-DRAWING-INK · Drawing Ink (blueprint)\nCON-GLOVES · Safety Gloves (pair)\nFG-BRACKET-QT · Quenched & Tempered Bracket\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304\nFG-FLANGE-DN80-SS316 · Machined Flange DN80 SS316\nFG-GEAR-BLANK-EN19 · Gear Blank EN19\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nFG-SHAFT-EN8-40 · Machined Shaft EN8 40mm\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\nFG-STUD-BOLT-KIT · Stud Bolt Kit ASTM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nFL-BLK-DN50 · Flange Blank DN50\nFL-BLK-DN80 · Flange Blank DN80\nHW-BOLT-M16 · Hex Bolt M16 x 60\nHW-NUT-M16 · Hex Nut M16\nPL-12-SS304 · SS 304 Plate 12mm\nPL-20-MS · MS Plate 20mm\nPL-25-SS316 · SS 316 Plate 25mm\nPP-100-MS · MS Pipe 100 NB\nPP-50-SS304 · SS 304 Pipe 50 NB Sch 40\nPP-80-SS316 · SS 316 Pipe 80 NB Sch 40\nRB-20-SS304 · SS 304 Round Bar 20mm\nRB-25-EN8 · EN8 Round Bar 25mm\nRB-30-EN19 · EN19 Round Bar 30mm\nRB-40-SS316 · SS 316 Round Bar 40mm\nRB-50-EN8 · EN8 Round Bar 50mm\nRB-60-MS · MS Round Bar 60mm\nRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\nSF-SHAFT-ROUGH · Rough Turned Shaft\nSRV-MACHINING · CNC Machining Service\n\t\t\t\t\t\t\t\t\t\nAdd line\nSubtotal\n₹0.00\nTotal\n₹0.00"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

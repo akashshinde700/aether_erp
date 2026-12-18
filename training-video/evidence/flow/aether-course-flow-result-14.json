@@ -1,0 +1,103 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:36:36.212Z",
+  "finishedAt": "2026-12-18T18:36:43.252Z",
+  "dbBefore": "6297dbd747b33da4211b823b2c11798cf11dcf0e884417a9bbe120d52fd82177",
+  "dbAfter": "6297dbd747b33da4211b823b2c11798cf11dcf0e884417a9bbe120d52fd82177",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "backorder-dispatch-a1",
+    "backorder-edit-rejected"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "backorder-dispatch-a1",
+      "module": "Back Orders",
+      "title": "Partially dispatch both lines and create shortfalls",
+      "ok": true,
+      "seconds": 4.495,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/back-orders",
+        "/dispatch/8"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00012\tSahyadri Valves G6AM\tStud Bolt Kit ASTM\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves G6AM\tMachined Flange DN50 SS304\t6\t4\t2\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel"
+      },
+      "after": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00012\tSahyadri Valves G6AM\tStud Bolt Kit ASTM\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves G6AM\tMachined Flange DN50 SS304\t6\t4\t2\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel"
+      }
+    },
+    {
+      "id": "backorder-edit-rejected",
+      "module": "Back Orders",
+      "title": "Demonstrate that controlled-field Edit is rejected",
+      "ok": true,
+      "seconds": 2.444,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "PUT",
+          "path": "/api/back-orders/1",
+          "status": 409
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/back-orders"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00012\tSahyadri Valves G6AM\tStud Bolt Kit ASTM\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves G6AM\tMachined Flange DN50 SS304\t6\t4\t2\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel"
+      },
+      "evidence": {
+        "status": 409,
+        "error": "Back-order quantities, source links and status are derived/controlled; use dispatch and fulfill/cancel actions instead",
+        "quantitiesUnchanged": {
+          "ordered": 6,
+          "shipped": 4,
+          "short": 2
+        },
+        "functionality": "incomplete-as-wired"
+      },
+      "after": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00012\tSahyadri Valves G6AM\tStud Bolt Kit ASTM\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves G6AM\tMachined Flange DN50 SS304\t6\t4\t2\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

@@ -1,0 +1,164 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T19:34:51.511Z",
+  "finishedAt": "2026-12-18T19:35:01.058Z",
+  "dbBefore": "0757877b86483fe720248df73b2e62fdaa912419e0e176e662f2f0e7a09207bc",
+  "dbAfter": "9f201b024962c4453b7e001e48eefe92510469b439718f367c63026cf86d1fce",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "vwo-action-audit-issue"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "vwo-action-audit-issue",
+      "module": "Vendor Work Orders",
+      "title": "Guard duplicate/over-issue then issue four kg once",
+      "ok": true,
+      "seconds": 8.411,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-work-orders/4/issue",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/vendor-work-orders/4"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-work-orders/4",
+        "heading": "Vendor Work Order VWO-26-00004",
+        "text": "Vendor Work Order VWO-26-00004\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00004\nDraft\n\nMahavir Metals & Alloys · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VWO-ACTION-G6AM\n\nIsolated field-level vendor action audit G6AM\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-G6AM · Vendor action audit G6AM\nSS304 Round Bar 40mm G6AM\n\t4\t0\t0\t0\t0\tSet on first issue\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-G6AM · Valve Line Store G6AM\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRM-SS304-G6AM · Vendor action audit G6AM\nIssue balance 4; sent 0/4\nNotes\nIssue selected quantities"
+      },
+      "evidence": {
+        "vwoId": 4,
+        "workOrderLineId": 4,
+        "jobworkId": 6,
+        "outgoingDeliveryId": 7,
+        "before": {
+          "id": 4,
+          "number": "VWO-26-00004",
+          "status": "DRAFT",
+          "submittedAt": null,
+          "lines": [
+            {
+              "id": 4,
+              "qtyOrdered": 4,
+              "qtySent": 0,
+              "qtyReceived": 0,
+              "qtyRejected": 0,
+              "warehouseId": null
+            }
+          ],
+          "deliveries": [],
+          "jobworkChallans": []
+        },
+        "afterRejectedAttempts": {
+          "id": 4,
+          "number": "VWO-26-00004",
+          "status": "DRAFT",
+          "submittedAt": null,
+          "lines": [
+            {
+              "id": 4,
+              "qtyOrdered": 4,
+              "qtySent": 0,
+              "qtyReceived": 0,
+              "qtyRejected": 0,
+              "warehouseId": null
+            }
+          ],
+          "deliveries": [],
+          "jobworkChallans": []
+        },
+        "after": {
+          "id": 4,
+          "number": "VWO-26-00004",
+          "status": "ISSUED",
+          "submittedAt": null,
+          "lines": [
+            {
+              "id": 4,
+              "qtyOrdered": 4,
+              "qtySent": 4,
+              "qtyReceived": 0,
+              "qtyRejected": 0,
+              "warehouseId": 2
+            }
+          ],
+          "deliveries": [
+            {
+              "id": 7,
+              "number": "VDC-26-00007",
+              "direction": "TO_VENDOR",
+              "status": "SENT",
+              "grn": null,
+              "lines": [
+                {
+                  "workOrderLineId": 4,
+                  "qty": 4,
+                  "qtyAccepted": 0,
+                  "qtyRejected": 0
+                }
+              ]
+            }
+          ],
+          "jobworkChallans": [
+            {
+              "id": 6,
+              "number": "JW-26-00006",
+              "status": "ISSUED"
+            }
+          ]
+        },
+        "guards": {
+          "duplicate": {
+            "status": 422,
+            "error": "Combine duplicate work-order lines before issuing"
+          },
+          "overIssue": {
+            "status": 422,
+            "error": "Issue exceeds remaining quantity 4 on line 4"
+          },
+          "repeat": {
+            "status": 422,
+            "error": "Issue exceeds remaining quantity 0 on line 4"
+          }
+        }
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-work-orders/4",
+        "heading": "Vendor Work Order VWO-26-00004",
+        "text": "Vendor Work Order VWO-26-00004\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00004\nIssued\n\nMahavir Metals & Alloys · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VWO-ACTION-G6AM\n\nIsolated field-level vendor action audit G6AM\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-G6AM · Vendor action audit G6AM\nSS304 Round Bar 40mm G6AM\n\t4\t4\t0\t0\t0\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00007\nSent\nTO_VENDOR\n19 Dec 2026\nJW-26-00006 · ISSUED\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-G6AM · Valve Line Store G6AM\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRM-SS304-G6AM · Vendor action audit G6AM\nIssue balance 0; sent 4/4\nNotes\nIssue selected quantities"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

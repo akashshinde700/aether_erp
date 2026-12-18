@@ -1,0 +1,83 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:28:56.375Z",
+  "finishedAt": "2026-12-18T18:29:01.336Z",
+  "dbBefore": "11751c497e464e5ac86a9c8d4b0148422fc505586e27ca92c9e157ff72c9ce32",
+  "dbAfter": "11751c497e464e5ac86a9c8d4b0148422fc505586e27ca92c9e157ff72c9ce32",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "search",
+    "notifications"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "search",
+      "module": "Search",
+      "title": "Global search (Ctrl+K)",
+      "ok": true,
+      "seconds": 3.397,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/machines",
+        "/home"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/machines",
+        "heading": "Machines",
+        "text": "Machines\n\nShop-floor resources — retire instead of delete, history stays intact\n\nNew Machine\nExport CSV\nCODE\tNAME\tDEPARTMENT\tSTATUS\tNOTES\nCNC-G6AM\tCNC Turning Centre LT-20 G6AM\tMachining\tActive\tInstalled Dec 2026, 8-station turret\nFB-01\tMIG Welding Station A\tFabrication & Welding\tActive\t300A inverter\nFB-02\tHydraulic Press 100T\tFabrication & Welding\tActive\tBending + forming dies\nMC-01\tCNC Vertical Mill VMC-850\tMachining\tActive\t3-axis, 850mm travel\nMC-02\tCNC Turning Centre LC-250\tMachining\tActive\tBar capacity 52mm\nMC-03\tSurface Grinder 400x200\tMachining\tActive\tHydraulic, magnetic chuck\nMC-04\tRadial Drill RD-32\tMachining\tActive\t32mm capacity"
+      },
+      "after": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 18 Dec 2026\n\nAll systems operational\nSales this month\n₹3,65,328.00\nOpen invoice value\n₹2,57,591.50\nCustomers\n17\nSuppliers\n9\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n4 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n8 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n6 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n28 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n18 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nStock 10 ≤ min 10\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n3\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves G6AM · 50 pcsJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nUPDATE · Company #1\n[email-redacted] · 18 Dec 2026\nCREATE · User #13\n[email-redacted] · 18 Dec 2026\nCREATE · Department #3\n[email-redacted] · 18 Dec 2026\nLOGIN · User #1\n[email-redacted] · 18 Dec 2026\nAPPROVE · Assignment #12\n[email-redacted] · 18 Dec 2026\nLOGIN · User #5\n[email-redacted] · 18 Dec 2026\nSUBMIT · Assignment #12\n[email-redacted] · 18 Dec 2026\nAPPROVE · Assignment #13\n[email-redacted] · 18 Dec 2026\nGo to invoicing"
+      }
+    },
+    {
+      "id": "notifications",
+      "module": "Notifications",
+      "title": "Notifications feed",
+      "ok": true,
+      "seconds": 1.502,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/notifications"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 18 Dec 2026\n\nAll systems operational\nSales this month\n₹3,65,328.00\nOpen invoice value\n₹2,57,591.50\nCustomers\n17\nSuppliers\n9\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n4 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n8 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n6 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n28 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n18 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nStock 10 ≤ min 10\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n3\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves G6AM · 50 pcsJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nUPDATE · Company #1\n[email-redacted] · 18 Dec 2026\nCREATE · User #13\n[email-redacted] · 18 Dec 2026\nCREATE · Department #3\n[email-redacted] · 18 Dec 2026\nLOGIN · User #1\n[email-redacted] · 18 Dec 2026\nAPPROVE · Assignment #12\n[email-redacted] · 18 Dec 2026\nLOGIN · User #5\n[email-redacted] · 18 Dec 2026\nSUBMIT · Assignment #12\n[email-redacted] · 18 Dec 2026\nAPPROVE · Assignment #13\n[email-redacted] · 18 Dec 2026\nGo to invoicing"
+      },
+      "after": {
+        "url": "[local-training-server]/notifications",
+        "heading": "Notifications",
+        "text": "Notifications\n\n7 unread of 7 — assignment, approval and workflow events\n\n7 unread\nMark all read\nLeave request from Swati Jagtap G6AM needs review\nAPPROVAL\n·\n18 Dec 2026, 11:56 pm\nMark read\nPurchase order PO-26-00007 awaits approval\nAPPROVAL\n·\n18 Dec 2026, 11:54 pm\nMark read\nPurchase order PO-26-00004 awaits approval\nSunrise Hardware & Fasteners\nAPPROVAL\n·\n18 Dec 2026, 11:52 pm\nMark read\nLeave request from Sunil Pawar needs review\nAPPROVAL\n·\n18 Dec 2026, 11:52 pm\nMark read\nTwo HSN approval tasks are overdue\nINFO\n·\n18 Dec 2026, 11:52 pm\nMark read\nVendor delivery GRN-26-00006 awaits GRN/QC\nAccept good quantity only; record a reason for every rejected piece.\nAPPROVAL\n·\n18 Dec 2026, 11:52 pm\nMark read\nVREJ-26-00001 awaits disposition\nTwo rejected hubs are quarantined; choose rework, return or scrap.\nAPPROVAL\n·\n18 Dec 2026, 11:52 pm\nMark read"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

@@ -1,0 +1,144 @@
+{
+  "generatedBy": "training-video/scripts/verify-course-postconditions.py",
+  "suffix": "G6AM",
+  "disposableDbSha256": "3a580c700252d3fe33ec6fd59eda5df17ad0448593de712098a4f5bcb8542181",
+  "originalDbSha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+  "allPassed": true,
+  "checks": [
+    {
+      "id": "original-db-unchanged",
+      "passed": true,
+      "actualSha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79"
+    },
+    {
+      "id": "operation-skip-persisted",
+      "passed": true,
+      "operation": {
+        "id": 40,
+        "jobcardId": 11,
+        "processName": "Linked inspection",
+        "status": "SKIPPED",
+        "startedAt": "2026-12-18T19:17:57.954+00:00",
+        "completedAt": "2026-12-18T19:18:03.126+00:00",
+        "notes": "Skipped by [email-redacted]: Not required for this disposable linked inspection G6AM"
+      }
+    },
+    {
+      "id": "jobcard-post-skip-status",
+      "passed": true,
+      "jobcard": {
+        "id": 11,
+        "status": "IN_PROGRESS",
+        "workStatus": "TESTING"
+      }
+    },
+    {
+      "id": "fresh-vendor-bill-cancelled",
+      "passed": true,
+      "bill": {
+        "id": 4,
+        "number": "VB-26-00004",
+        "status": "CANCELLED",
+        "amountPaid": 0,
+        "amountReturned": 0
+      },
+      "previousPaidBillId": 3
+    },
+    {
+      "id": "paid-vendor-bill-untouched",
+      "passed": true,
+      "before": {
+        "id": 3,
+        "number": "VB-26-00003",
+        "status": "PAID",
+        "amountPaid": 141600,
+        "amountReturned": 5664
+      },
+      "after": {
+        "id": 3,
+        "number": "VB-26-00003",
+        "status": "PAID",
+        "amountPaid": 141600,
+        "amountReturned": 5664
+      }
+    },
+    {
+      "id": "vendor-cancel-journal-count",
+      "passed": true,
+      "journalCount": 52
+    },
+    {
+      "id": "attachment-rows-cleaned",
+      "passed": true,
+      "counts": {
+        "INVOICE": 0,
+        "VENDOR_BILL": 0,
+        "JOBWORK": 0
+      }
+    },
+    {
+      "id": "attachment-parent-statuses-unchanged",
+      "passed": true,
+      "invoice": {
+        "id": 16,
+        "number": "INV-26-00016",
+        "status": "PAID"
+      },
+      "jobwork": {
+        "id": 4,
+        "number": "JW-26-00004",
+        "status": "RECEIVED"
+      }
+    },
+    {
+      "id": "online-bell-notifications-persisted",
+      "passed": true,
+      "unread": {
+        "ADMIN": 0,
+        "MANAGER": 0
+      }
+    },
+    {
+      "id": "upload-directory-cleaned",
+      "passed": true,
+      "beforeFileCount": 20,
+      "afterFileCount": 20,
+      "added": [],
+      "removed": []
+    },
+    {
+      "id": "no-unexpected-http-5xx",
+      "passed": true,
+      "errors": []
+    },
+    {
+      "id": "print-review-business-data-unchanged",
+      "passed": true,
+      "changedTables": []
+    },
+    {
+      "id": "print-review-login-audit-only",
+      "passed": true,
+      "newAuditEvents": [
+        {
+          "action": "LOGIN",
+          "entity": "User",
+          "entityId": 1
+        }
+      ]
+    },
+    {
+      "id": "new-results-passed",
+      "passed": true,
+      "resultNumbers": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37
+      ]
+    }
+  ],
+  "interpretation": "Scoped disposable-postcondition evidence only. This is not every-action certification, native print-dialog proof, Hindi approval, or final-media release approval."
+}

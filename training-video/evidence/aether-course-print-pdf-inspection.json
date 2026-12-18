@@ -1,0 +1,180 @@
+{
+  "generatedBy": "training-video/scripts/inspect-print-pdfs.py",
+  "fileCount": 8,
+  "allParsed": true,
+  "allExpectedMarkersPresent": true,
+  "interpretation": "pypdf successfully opened each file and extracted expected text. This is opened-PDF evidence, not proof of native print-dialog completion or final-video quality.",
+  "nativePrintDialogAutomated": false,
+  "files": [
+    {
+      "file": "aether-course-print-quotation-G6AM.pdf",
+      "bytes": 52463,
+      "sha256": "47a931a9e4a347504da46f603b382f26a84e260fcebc12f46f791b12bfaa85d1",
+      "pdfHeader": true,
+      "openedWith": "pypdf 7.4.1",
+      "parseOk": true,
+      "encrypted": false,
+      "pageCount": 1,
+      "pageTextCharacters": [
+        731
+      ],
+      "textCharacters": 732,
+      "textNormalization": "NFKC (PDF ligatures normalized for marker checks)",
+      "rawTextSha256": "f93e59d4325e6f20d3c28e214b1e2e95e2302560355f1437ade3aa98ceea9ed5",
+      "textSha256": "852147f648365c8b7242c4ebccf4e65c87474d16faef65b9fb383e2b0a3d781c",
+      "expectedMarkers": {
+        "QUOTATION": true,
+        "QUOTATION FOR": true
+      }
+    },
+    {
+      "file": "aether-course-print-invoice-G6AM.pdf",
+      "bytes": 55456,
+      "sha256": "d687af81bba6bd1fcb83c4a90717894f9d8db9d9f02a8fe1a7828de063babcfe",
+      "pdfHeader": true,
+      "openedWith": "pypdf 7.4.1",
+      "parseOk": true,
+      "encrypted": false,
+      "pageCount": 1,
+      "pageTextCharacters": [
+        985
+      ],
+      "textCharacters": 985,
+      "textNormalization": "NFKC (PDF ligatures normalized for marker checks)",
+      "rawTextSha256": "d520dbc688f30961adeb04e75f3182562773c0e9ffe4db5b159c5485a48450ec",
+      "textSha256": "d520dbc688f30961adeb04e75f3182562773c0e9ffe4db5b159c5485a48450ec",
+      "expectedMarkers": {
+        "TAX INVOICE": true,
+        "Invoice No.": true,
+        "BILL TO": true
+      }
+    },
+    {
+      "file": "aether-course-print-jobcard-G6AM.pdf",
+      "bytes": 46123,
+      "sha256": "898fcea6df4eba9e8e3abecef0faa521031c18f164bf6a348f758682f57bea5d",
+      "pdfHeader": true,
+      "openedWith": "pypdf 7.4.1",
+      "parseOk": true,
+      "encrypted": false,
+      "pageCount": 1,
+      "pageTextCharacters": [
+        967
+      ],
+      "textCharacters": 968,
+      "textNormalization": "NFKC (PDF ligatures normalized for marker checks)",
+      "rawTextSha256": "ec97742a8c18b7560668799525291ee3f7c535e89a7ee5cb64674eb8d26744c1",
+      "textSha256": "bd80de46ba0d116fed547df0de6973a3df71ba83dc7571a4b424d786c90d35ca",
+      "expectedMarkers": {
+        "JOB CARD": true,
+        "Work order for the shop": true
+      }
+    },
+    {
+      "file": "aether-course-print-quality-G6AM.pdf",
+      "bytes": 41440,
+      "sha256": "e74dd837a89ea267d94ed31246c99eb614a2dc4da0489d1f5c570ff973127ea0",
+      "pdfHeader": true,
+      "openedWith": "pypdf 7.4.1",
+      "parseOk": true,
+      "encrypted": false,
+      "pageCount": 1,
+      "pageTextCharacters": [
+        525
+      ],
+      "textCharacters": 527,
+      "textNormalization": "NFKC (PDF ligatures normalized for marker checks)",
+      "rawTextSha256": "9cb95bde16716d9e9547ccadf86676d10185797451953c089bce991581f8add2",
+      "textSha256": "c53d6af5533626a244648c7284e7173053e6d3ddae25a1b5636ebc0f318110d8",
+      "expectedMarkers": {
+        "QUALITY CERTIFICATE": true,
+        "Certificate No.": true
+      }
+    },
+    {
+      "file": "aether-course-printbar-quotation-G6AM.pdf",
+      "bytes": 55653,
+      "sha256": "d569926f9290fa3b6a8f51fb0c4eea574016ae2aefc86204dc9a0a22bab98c62",
+      "pdfHeader": true,
+      "openedWith": "pypdf 7.4.1",
+      "parseOk": true,
+      "encrypted": false,
+      "pageCount": 1,
+      "pageTextCharacters": [
+        731
+      ],
+      "textCharacters": 732,
+      "textNormalization": "NFKC (PDF ligatures normalized for marker checks)",
+      "rawTextSha256": "04fce5c060b291f1a4d538064e7e6d17085aaa9fe36eacbb5d82449a8802d86e",
+      "textSha256": "0a7da2934e0a8bbaa4be7e1fc786604b26203814c1c6f04e5df5448bc522a221",
+      "expectedMarkers": {
+        "QUOTATION": true,
+        "QUOTATION FOR": true
+      }
+    },
+    {
+      "file": "aether-course-printbar-invoice-G6AM.pdf",
+      "bytes": 58907,
+      "sha256": "d6ff6857df8168d40a4de9c053b933aa154444cf86fa038a8aaf6fe9c1a2725a",
+      "pdfHeader": true,
+      "openedWith": "pypdf 7.4.1",
+      "parseOk": true,
+      "encrypted": false,
+      "pageCount": 1,
+      "pageTextCharacters": [
+        986
+      ],
+      "textCharacters": 986,
+      "textNormalization": "NFKC (PDF ligatures normalized for marker checks)",
+      "rawTextSha256": "133a559d6b03e6fb1b8e4a3852d6f64516fee4e62d7993a3e13d777cf4216c86",
+      "textSha256": "133a559d6b03e6fb1b8e4a3852d6f64516fee4e62d7993a3e13d777cf4216c86",
+      "expectedMarkers": {
+        "TAX INVOICE": true,
+        "Invoice No.": true,
+        "BILL TO": true
+      }
+    },
+    {
+      "file": "aether-course-printbar-jobcard-G6AM.pdf",
+      "bytes": 49992,
+      "sha256": "6e664ccbb584d7b7bfb2600f9532f99ba822e9439a979fc1c5d72ebd43874f3c",
+      "pdfHeader": true,
+      "openedWith": "pypdf 7.4.1",
+      "parseOk": true,
+      "encrypted": false,
+      "pageCount": 1,
+      "pageTextCharacters": [
+        967
+      ],
+      "textCharacters": 968,
+      "textNormalization": "NFKC (PDF ligatures normalized for marker checks)",
+      "rawTextSha256": "f3395de35171d6344efc47d6160486c87531ecf3cb247be18b8d91b696c89f75",
+      "textSha256": "63f420c1174bc845881bb2181079d84bc82d274f7c32053c77b116d614cda5bb",
+      "expectedMarkers": {
+        "JOB CARD": true,
+        "Work order for the shop": true
+      }
+    },
+    {
+      "file": "aether-course-printbar-quality-G6AM.pdf",
+      "bytes": 43361,
+      "sha256": "8dac5c945a76bb17381f80535506955fad12d214dc7e14bd86a63cab92da202f",
+      "pdfHeader": true,
+      "openedWith": "pypdf 7.4.1",
+      "parseOk": true,
+      "encrypted": false,
+      "pageCount": 1,
+      "pageTextCharacters": [
+        525
+      ],
+      "textCharacters": 527,
+      "textNormalization": "NFKC (PDF ligatures normalized for marker checks)",
+      "rawTextSha256": "9cb95bde16716d9e9547ccadf86676d10185797451953c089bce991581f8add2",
+      "textSha256": "c53d6af5533626a244648c7284e7173053e6d3ddae25a1b5636ebc0f318110d8",
+      "expectedMarkers": {
+        "QUALITY CERTIFICATE": true,
+        "Certificate No.": true
+      }
+    }
+  ]
+}
