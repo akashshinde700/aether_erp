@@ -25,6 +25,8 @@ export type SessionUser = {
   /** Per-user HSN approval grant — always re-read from DB by getFreshSessionUser/requireUser. */
   canApproveHsn?: boolean;
   departmentId?: number | null;
+  /** Supplier portal scope. Always refreshed from User.partyId on authenticated requests. */
+  partyId?: number | null;
 };
 
 export async function signSession(user: SessionUser): Promise<string> {
@@ -34,6 +36,7 @@ export async function signSession(user: SessionUser): Promise<string> {
     name: user.name,
     role: user.role,
     canApproveHsn: user.canApproveHsn === true,
+    partyId: user.partyId ?? null,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -54,6 +57,7 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
       name: payload.name,
       role: payload.role,
       canApproveHsn: payload.canApproveHsn === true,
+      partyId: Number.isSafeInteger(Number(payload.partyId)) && Number(payload.partyId) > 0 ? Number(payload.partyId) : null,
     };
   } catch {
     return null;
@@ -82,9 +86,14 @@ export async function getFreshSessionUser(): Promise<SessionUser | null> {
   const { prisma } = await import("./db");
   const row = await prisma.user.findUnique({
     where: { id: tokenUser.id },
-    select: { id: true, email: true, name: true, role: true, isActive: true, canApproveHsn: true, departmentId: true },
+    select: { id: true, email: true, name: true, role: true, isActive: true, canApproveHsn: true, departmentId: true, partyId: true },
   });
   if (!row || !row.isActive || !isRoleName(row.role)) return null;
+  if (row.role === "VENDOR") {
+    if (!row.partyId) return null;
+    const party = await prisma.party.findUnique({ where: { id: row.partyId }, select: { type: true, isActive: true } });
+    if (!party?.isActive || party.type === "CUSTOMER") return null;
+  }
   return {
     id: row.id,
     email: row.email,
@@ -92,6 +101,7 @@ export async function getFreshSessionUser(): Promise<SessionUser | null> {
     role: row.role,
     canApproveHsn: row.canApproveHsn,
     departmentId: row.departmentId,
+    partyId: row.partyId,
   };
 }
 
@@ -99,6 +109,11 @@ export async function login(email: string, password: string): Promise<SessionUse
   const { prisma } = await import("./db");
   const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
   if (!user || !user.isActive || !isRoleName(user.role)) return null;
+  if (user.role === "VENDOR") {
+    if (!user.partyId) return null;
+    const party = await prisma.party.findUnique({ where: { id: user.partyId }, select: { type: true, isActive: true } });
+    if (!party?.isActive || party.type === "CUSTOMER") return null;
+  }
   const ok = await bcrypt.compare(password, user.passwordHash);
   if (!ok) return null;
   return {
@@ -108,6 +123,7 @@ export async function login(email: string, password: string): Promise<SessionUse
     role: user.role,
     canApproveHsn: user.canApproveHsn,
     departmentId: user.departmentId,
+    partyId: user.partyId,
   };
 }
 

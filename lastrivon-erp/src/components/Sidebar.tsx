@@ -17,11 +17,12 @@ import { can } from "../lib/permissions";
 import type { LucideIcon } from "lucide-react";
 
 type NavItem = { href: string; label: string; icon: LucideIcon; area: string; managerOnly?: boolean };
-type Role = "ADMIN" | "MANAGER" | "STAFF" | "PROJECT_ENGINEER" | "DEPARTMENT_HEAD" | "OPERATOR";
+type Role = "ADMIN" | "MANAGER" | "STAFF" | "PROJECT_ENGINEER" | "DEPARTMENT_HEAD" | "OPERATOR" | "VENDOR";
 
 const NAV: { group: string; items: NavItem[] }[] = [
   { group: "", items: [
     { href: "/home", label: "Dashboard", icon: LayoutDashboard, area: "dashboard" },
+    { href: "/vendor-portal", label: "Vendor Portal", icon: PackageCheck, area: "vendor-portal" },
     { href: "/my-work", label: "My Work", icon: HardHat, area: "my-work" },
     { href: "/my-projects", label: "My Projects", icon: Send, area: "my-projects" },
     { href: "/department", label: "Department", icon: Building2, area: "department" },
@@ -89,6 +90,8 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { href: "/scheduling", label: "Scheduling", icon: CalendarClock, area: "scheduling" },
       { href: "/quality", label: "Quality Checks", icon: ShieldCheck, area: "quality" },
       { href: "/jobwork", label: "Jobwork", icon: Hammer, area: "jobwork" },
+      { href: "/vendor-work-orders", label: "Vendor Work Orders", icon: ClipboardList, area: "vendor-work-orders" },
+      { href: "/vendor-rejections", label: "Vendor Rejections", icon: RotateCcw, area: "vendor-rejections" },
       { href: "/customer-material", label: "Customer Material", icon: PackageOpen, area: "customer-material" },
     ],
   },

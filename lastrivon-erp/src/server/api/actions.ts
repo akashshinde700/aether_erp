@@ -18,7 +18,7 @@ import {
 } from "@/lib/journal";
 import { notifyRoles, notifyUsers } from "@/lib/notify";
 import { validateChecklistPayload } from "@/lib/checklist";
-import { hsnApproverGate, hsnApproverIds, jobcardAccessError, productionBatchAccessError } from "@/lib/scoping";
+import { hsnApproverGate, hsnApproverIds, jobcardAccessError } from "@/lib/scoping";
 import {
   hsnCodeSchema,
   leadStatusSchema,
@@ -26,8 +26,12 @@ import {
   paymentModeSchema,
   qcVerdictSchema,
 } from "@/lib/validation";
-import { assignmentReopen, assignmentTransition } from "./assignments";
+import { assignmentReopen, assignmentReview, assignmentTransition } from "./assignments";
+import { operationTaskAction } from "./operationTasks";
+import { completeProductionBatch, reworkProductionBatch } from "./productionFlow";
+import { applyVendorGrnLineAcceptance, disposeVendorRejection, issueVendorWorkOrder, submitVendorWorkOrder } from "./vendorFlow";
 import { businessDay } from "@/lib/format";
+import { isJobworkLineComplete } from "@/lib/jobworkQuantities";
 import {
   createNoteRecord,
   dispatchWarehouseForItemType,
@@ -93,8 +97,17 @@ export async function runOperationStatus(
       throw new HttpError(`Cannot update operations on a ${jc.status.toLowerCase()} jobcard`, 409);
     }
 
-    const op = await tx.jobcardOperation.findUnique({ where: { id: opId } });
+    const op = await tx.jobcardOperation.findUnique({
+      where: { id: opId },
+      include: { assignees: { select: { userId: true, status: true } } },
+    });
     if (!op || op.jobcardId !== jcId) throw new HttpError("Operation not found on this jobcard", 404);
+    if (op.assignees.length && !isManager(user) && !["DEPARTMENT_HEAD", "PROJECT_ENGINEER"].includes(user.role)) {
+      throw new HttpError("Use your own operation task actions; the whole operation cannot be updated directly", 403);
+    }
+    if (st === "COMPLETED" && op.assignees.some((task) => !["COMPLETED", "CANCELLED"].includes(task.status))) {
+      throw new HttpError("Every assigned operator task must be submitted and approved before completing this operation", 409);
+    }
 
     const data: Prisma.JobcardOperationUpdateInput = { status: st };
     if (st === "IN_PROGRESS" && !op.startedAt) data.startedAt = new Date();
@@ -108,15 +121,9 @@ export async function runOperationStatus(
     const ops = await tx.jobcardOperation.findMany({ where: { jobcardId: jcId }, select: { status: true } });
     const allDone = ops.length > 0 && ops.every((o) => o.status === "COMPLETED" || o.status === "SKIPPED");
     if (allDone) {
-      // Do NOT bypass completion gates (qtyProduced > 0 and all drawing assignments closed)
-      const openAssignments = await tx.assignment.count({
-        where: { attachment: { refType: "JOBCARD", refId: jcId }, status: { notIn: ["COMPLETED", "CANCELLED"] } },
-      });
-      if (Number(jc.qtyProduced) > 0 && openAssignments === 0) {
-        await tx.jobcard.update({ where: { id: jcId }, data: { status: "COMPLETED", workStatus: "COMPLETED" } });
-      } else {
-        await tx.jobcard.update({ where: { id: jcId }, data: { workStatus: "COMPLETED" } });
-      }
+      // Operation completion must never bypass the central jobcard gate, which
+      // also checks production, drawing approvals and linked vendor orders.
+      await tx.jobcard.update({ where: { id: jcId }, data: { workStatus: "COMPLETED" } });
     } else if (st === "IN_PROGRESS" && jc.status === "DRAFT") {
       await tx.jobcard.update({ where: { id: jcId }, data: { status: "IN_PROGRESS", workStatus: "IN_PROGRESS" } });
     }
@@ -556,8 +563,12 @@ export async function runAction(
 
     case "grn/accept": {
       const acceptedMap = recordField(body, "accepted");
+      const rejectionReasonMap = recordField(body, "rejectionReasons");
       await prisma.$transaction(async (tx) => {
-        const g = await tx.gRN.findUnique({ where: { id }, include: { lines: true } });
+        const g = await tx.gRN.findUnique({
+          where: { id },
+          include: { lines: { include: { vendorWorkOrderLine: true, vendorDeliveryLine: true } } },
+        });
         if (!g) throw new HttpError("GRN not found", 404);
         if (g.status !== "PENDING") throw new HttpError("Only pending GRNs can be accepted", 409);
 
@@ -574,7 +585,7 @@ export async function runAction(
             throw new HttpError(`Cannot accept GRN against a ${poHead.status} purchase order`, 409);
           }
         }
-        const wh = await requireWarehouse("WH-RM", tx);
+        const defaultWh = await requireWarehouse("WH-RM", tx);
         const poLines = g.poId
           ? await tx.purchaseOrderLine.findMany({ where: { poId: g.poId }, orderBy: { id: "asc" } })
           : [];
@@ -583,6 +594,7 @@ export async function runAction(
         );
 
         let subtotal = 0;
+        let totalAccepted = 0;
         for (const l of g.lines) {
           const lineQty = Number(l.qty);
           const rawExplicit = acceptedMap[String(l.id)];
@@ -600,8 +612,16 @@ export async function runAction(
             throw new HttpError(`Accepted quantity (${qty}) must be between 0 and received quantity (${lineQty})`, 422);
           }
           const rejected = r3(Math.max(0, lineQty - qty));
+          totalAccepted = r3(totalAccepted + qty);
           const rate = Number(l.rate ?? 0);
           subtotal = r2(subtotal + qty * rate);
+          let wh = defaultWh;
+          if (l.vendorWorkOrderLineId) {
+            if (!l.vendorWorkOrderLine?.warehouseId) throw new HttpError("Vendor work-order line has no fixed return warehouse", 409);
+            const vendorWh = await tx.warehouse.findFirst({ where: { id: l.vendorWorkOrderLine.warehouseId, isActive: true } });
+            if (!vendorWh) throw new HttpError("Vendor line's return warehouse is inactive", 409);
+            wh = vendorWh;
+          }
 
           if (qty > 0) {
             await postMovement(
@@ -622,19 +642,40 @@ export async function runAction(
           }
 
           if (g.poId && qty > 0) {
-            const matching = poLines
-              .filter((pl) => pl.itemId === l.itemId)
-              .map((pl) => ({ id: pl.id, capacity: poRemaining.get(pl.id) ?? 0 }));
-            for (const step of distributeAcrossLines(matching, qty)) {
-              poRemaining.set(step.id, r3((poRemaining.get(step.id) ?? 0) - step.delta));
-              await tx.purchaseOrderLine.update({
-                where: { id: step.id },
-                data: { qtyReceived: { increment: step.delta } },
-              });
+            if (l.poLineId) {
+              const poLine = poLines.find((pl) => pl.id === l.poLineId);
+              if (!poLine || poLine.itemId !== l.itemId) throw new HttpError("GRN line does not match its linked PO line", 409);
+              const remaining = poRemaining.get(poLine.id) ?? 0;
+              if (qty > remaining + 0.001) throw new HttpError(`Accepted quantity exceeds PO line remaining quantity ${remaining}`, 422);
+              poRemaining.set(poLine.id, r3(remaining - qty));
+              await tx.purchaseOrderLine.update({ where: { id: poLine.id }, data: { qtyReceived: { increment: qty } } });
+            } else {
+              const matching = poLines
+                .filter((pl) => pl.itemId === l.itemId)
+                .map((pl) => ({ id: pl.id, capacity: poRemaining.get(pl.id) ?? 0 }));
+              for (const step of distributeAcrossLines(matching, qty)) {
+                poRemaining.set(step.id, r3((poRemaining.get(step.id) ?? 0) - step.delta));
+                await tx.purchaseOrderLine.update({
+                  where: { id: step.id },
+                  data: { qtyReceived: { increment: step.delta } },
+                });
+              }
             }
           }
+          await applyVendorGrnLineAcceptance(
+            tx,
+            g.id,
+            l,
+            qty,
+            rejected,
+            optionalStr(rejectionReasonMap[String(l.id)]),
+            user.email,
+          );
         }
 
+        if (g.lines.length > 0 && totalAccepted <= 0) {
+          await tx.gRN.update({ where: { id }, data: { status: "REJECTED" } });
+        }
         // Dr Stock (1300) / Cr GRN Clearing (2110) — cleared when the vendor bill posts
         await autoJournalGrn({ number: g.number, date: dateOf(g.date), subtotal }, tx);
 
@@ -655,6 +696,10 @@ export async function runAction(
     }
 
     case "grn/reject": {
+      const linked = await prisma.gRN.findUnique({ where: { id }, select: { vendorWorkOrderId: true } });
+      if (linked?.vendorWorkOrderId) {
+        return bad("Use GRN Accept with accepted quantity 0 for vendor lines so every rejected part gets a traceable disposition", 409);
+      }
       const claim = await prisma.gRN.updateMany({ where: { id, status: "PENDING" }, data: { status: "REJECTED" } });
       if (claim.count !== 1) {
         const exists = await prisma.gRN.findUnique({ where: { id }, select: { status: true } });
@@ -769,63 +814,18 @@ export async function runAction(
       return ok({ id });
     }
 
-    case "production/complete": {
-      const consumedMap = recordField(body, "consumed");
-      await prisma.$transaction(async (tx) => {
-        const pb = await tx.productionBatch.findUnique({
-          where: { id },
-          include: {
-            materials: true,
-            jobcard: { select: { id: true, assignedOperatorId: true, projectEngineerId: true } },
-          },
-        });
-        if (!pb) throw new HttpError("Production batch not found", 404);
-        const denied = await productionBatchAccessError(user, pb, tx);
-        if (denied) throw denied;
-        if (pb.status === "COMPLETED" || pb.status === "CANCELLED") {
-          throw new HttpError(`Production batch is already ${pb.status}`, 409);
-        }
-        const rawProduced = body.qtyProduced !== undefined && body.qtyProduced !== "" && body.qtyProduced !== null
-          ? r3(num(body.qtyProduced))
-          : r3(Number(pb.qtyPlanned));
-        if (rawProduced <= 0) throw new HttpError("Produced quantity must be greater than 0", 422);
-        const qtyRejected = Math.max(0, r3(num(body.qtyRejected)));
+    case "production/complete":
+      return completeProductionBatch(id, body, user);
+    case "production/rework":
+      return reworkProductionBatch(id, body, user);
+    case "vendor-work-orders/issue":
+      return issueVendorWorkOrder(id, body, user);
+    case "vendor-work-orders/submit":
+      return submitVendorWorkOrder(id, user);
+    case "vendor-rejections/dispose":
+      return disposeVendorRejection(id, body, user);
 
-        const claim = await tx.productionBatch.updateMany({
-          where: { id, status: { in: ["PLANNED", "IN_PROGRESS"] } },
-          data: { status: "COMPLETED", qtyProduced: rawProduced, qtyRejected },
-        });
-        if (claim.count !== 1) throw new HttpError("Production batch was already completed", 409);
-
-        const fg = await requireWarehouse("WH-FG", tx);
-        const rm = await requireWarehouse("WH-RM", tx);
-        await postMovement(
-          { itemId: pb.itemId, warehouseId: fg.id, date: dateOf(pb.date), refType: "PRODUCTION_IN", refId: pb.id, refNo: pb.number, qtyIn: rawProduced },
-          tx,
-        );
-        for (const m of pb.materials) {
-          const rawC = consumedMap[String(m.id)];
-          const consumed = rawC !== undefined && rawC !== "" && rawC !== null
-            ? r3(num(rawC))
-            : r3(Number(m.qtyPlanned));
-          if (consumed < 0) throw new HttpError("Consumed quantity cannot be negative", 422);
-          if (consumed > 0) {
-            await postMovement(
-              { itemId: m.itemId, warehouseId: rm.id, date: dateOf(pb.date), refType: "PRODUCTION_CONSUME", refId: pb.id, refNo: pb.number, qtyOut: consumed },
-              tx,
-            );
-          }
-          await tx.productionMaterial.update({ where: { id: m.id }, data: { qtyConsumed: consumed } });
-        }
-        if (pb.jobcardId) {
-          await tx.jobcard.update({ where: { id: pb.jobcardId }, data: { qtyProduced: { increment: rawProduced } } });
-        }
-        await audit(user.email, "COMPLETE", "ProductionBatch", id, tx);
-      });
-      return ok({ id });
-    }
-
-    case "quality/result": {
+    case "quality/result":  {
       const verdictParsed = qcVerdictSchema.safeParse(body.result);
       if (!verdictParsed.success) {
         return bad("Explicit result ('PASS' or 'FAIL') is required", 400);
@@ -864,6 +864,9 @@ export async function runAction(
           include: { party: true, lines: { include: { item: true } } },
         });
         if (!jw) throw new HttpError("Jobwork challan not found", 404);
+        if (jw.vendorWorkOrderId) {
+          throw new HttpError("This challan is linked to a vendor work order; receive it through its delivery challan and GRN to prevent double stock posting", 409);
+        }
         if (jw.status === "RECEIVED" || jw.status === "CANCELLED") {
           throw new HttpError("Challan already closed", 409);
         }
@@ -881,20 +884,14 @@ export async function runAction(
           if (good < 0 || used < 0 || rejected < 0 || returned < 0) {
             throw new HttpError(`Line ${l.item.code}: quantities cannot be negative`, 422);
           }
-          const totalBack = r3(Number(l.qtyReceived) + good + Number(l.qtyReturned) + returned);
-          if (totalBack > Number(l.qtySent) + 0.001) {
-            throw new HttpError(`Line ${l.item.code}: received + returned (${totalBack}) exceeds sent (${l.qtySent})`, 422);
-          }
-          const totalUsed = r3(Number(l.qtyUsed) + used);
-          if (totalUsed > Number(l.qtySent) + 0.001) {
-            throw new HttpError(`Line ${l.item.code}: used (${totalUsed}) exceeds sent (${l.qtySent})`, 422);
-          }
-          if (r3(totalBack + totalUsed) > Number(l.qtySent) + 0.001) {
-            throw new HttpError(`Line ${l.item.code}: received + returned + used (${r3(totalBack + totalUsed)}) exceeds sent (${l.qtySent})`, 422);
-          }
           const totalRejected = r3(Number(l.qtyRejected) + rejected);
-          if (totalRejected > Number(l.qtySent) + 0.001) {
-            throw new HttpError(`Line ${l.item.code}: rejected (${totalRejected}) exceeds sent (${l.qtySent})`, 422);
+          const totalReturned = r3(Number(l.qtyReturned) + returned);
+          const accounted = r3(Number(l.qtyReceived) + good + Number(l.qtyUsed) + used + totalRejected);
+          if (accounted > Number(l.qtySent) + 0.001) {
+            throw new HttpError(`Line ${l.item.code}: good + used + rejected (${accounted}) exceeds sent (${l.qtySent}); returned is a subset of rejected, not an extra quantity`, 422);
+          }
+          if (totalReturned > totalRejected + 0.001) {
+            throw new HttpError(`Line ${l.item.code}: rejected returned (${totalReturned}) cannot exceed total rejected (${totalRejected})`, 422);
           }
           if (good > 0) {
             await postMovement(
@@ -903,21 +900,13 @@ export async function runAction(
             );
             await tx.jobworkLine.update({ where: { id: l.id }, data: { qtyReceived: { increment: good } } });
           }
-          if (returned > 0) {
-            await postMovement(
-              {
-                itemId: l.itemId,
-                warehouseId: wh.id,
-                date: businessDay(),
-                refType: "JOBWORK_IN",
-                refId: jw.id,
-                refNo: jw.number,
-                qtyIn: returned,
-                notes: `Rejected/unused return from vendor (${rejectLocation || "unmarked location"})`,
-              },
-              tx,
-            );
-            await tx.jobworkLine.update({ where: { id: l.id }, data: { qtyReturned: { increment: returned } } });
+          if (returned > 0 || rejectLocation) {
+            // Rejected returns stay in quarantine history. They never enter
+            // available stock and must not create a second JOBWORK_IN posting.
+            await tx.jobworkLine.update({
+              where: { id: l.id },
+              data: { qtyReturned: { increment: returned }, rejectLocation: rejectLocation || l.rejectLocation },
+            });
           }
           if (used > 0 || rejected > 0 || rejectLocation) {
             await tx.jobworkLine.update({
@@ -954,9 +943,7 @@ export async function runAction(
         }
 
         const fresh = await tx.jobworkChallan.findUnique({ where: { id }, include: { lines: true } });
-        const fully = Boolean(fresh) && fresh!.lines.every(
-          (l) => Number(l.qtyReceived) + Number(l.qtyReturned) >= Number(l.qtySent) - Number(l.qtyUsed) - 0.001,
-        );
+        const fully = Boolean(fresh) && fresh!.lines.length > 0 && fresh!.lines.every((line) => isJobworkLineComplete(line));
         const claim = await tx.jobworkChallan.updateMany({
           where: { id, status: jw.status },
           data: { status: fully ? "RECEIVED" : "PARTIAL_RECEIVED", returnNotifiedAt: fully ? null : new Date() },
@@ -1102,12 +1089,24 @@ export async function runAction(
       return ok({ id });
     }
 
+    case "operation-tasks/start":
+      return operationTaskAction(user, id, "start", body);
+    case "operation-tasks/submit":
+      return operationTaskAction(user, id, "submit", body);
+    case "operation-tasks/approve":
+      return operationTaskAction(user, id, "approve", body);
+    case "operation-tasks/rework":
+      return operationTaskAction(user, id, "rework", body);
     case "assignments/start":
       return assignmentTransition(user, id, "start", ["ASSIGNED", "REOPENED"], "IN_PROGRESS", "startedAt", false, body);
     case "assignments/complete":
       return assignmentTransition(user, id, "complete", ["IN_PROGRESS"], "COMPLETED", "completedAt", false, body);
     case "assignments/reopen":
-      return assignmentReopen(user, id);
+      return assignmentReopen(user, id, body);
+    case "assignments/approve":
+      return assignmentReview(user, id, "approve", body);
+    case "assignments/rework":
+      return assignmentReview(user, id, "rework", body);
     case "assignments/cancel":
       return assignmentTransition(user, id, "cancel", ["ASSIGNED"], "CANCELLED", null, true, body);
 
@@ -1179,6 +1178,19 @@ export async function runAction(
         }
         if (!(Number(jc.qtyProduced) > 0)) {
           throw new HttpError("No production recorded yet — complete at least one production batch for this project before closing it", 400);
+        }
+        const openOperations = await tx.jobcardOperation.findMany({
+          where: { jobcardId: id, status: { notIn: ["COMPLETED", "SKIPPED"] } },
+          select: { id: true, processName: true, assignees: { where: { status: { notIn: ["COMPLETED", "CANCELLED"] } }, select: { id: true } } },
+        });
+        if (openOperations.length) {
+          throw new HttpError(`Operations still open: ${openOperations.map((op) => op.processName).join(", ")}. Complete and approve every operator task first.`, 409);
+        }
+        const openVendorOrders = await tx.vendorWorkOrder.count({
+          where: { jobcardId: id, status: { notIn: ["COMPLETED", "CANCELLED"] } },
+        });
+        if (openVendorOrders) {
+          throw new HttpError(`${openVendorOrders} linked vendor work order(s) are still open. Complete their delivery, GRN and rejection disposition first.`, 409);
         }
         const open = await tx.assignment.findMany({
           where: { attachment: { refType: "JOBCARD", refId: id }, status: { notIn: ["COMPLETED", "CANCELLED"] } },

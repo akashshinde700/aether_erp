@@ -1,5 +1,7 @@
 import { NextRequest } from "next/server";
-import { bad, checkSameOrigin, guard, isRecord, posInt } from "@/lib/api";
+import { bad, checkSameOrigin, guard, isRecord, ok, posInt } from "@/lib/api";
+import { explodeBom } from "@/lib/bom";
+import { createVendorDelivery, createVendorWorkOrder, listVendorRejections, listVendorWorkOrders } from "@/server/api/vendorFlow";
 import { authorizeRoute } from "@/server/api/rbac";
 import {
   eInvoiceJson,
@@ -13,10 +15,11 @@ import {
   tallyVouchers,
 } from "@/server/api/reports";
 import { deleteAttachment, downloadAttachment, listAttachments, uploadAttachments } from "@/server/api/attachments";
-import { createAssignment, listAssignments } from "@/server/api/assignments";
+import { createAssignment, createDepartmentTasks, listAssignments } from "@/server/api/assignments";
 import { createMaster, listResource, updateMaster } from "@/server/api/masters";
 import { createDoc } from "@/server/api/documents";
 import { runAction, runOperationStatus } from "@/server/api/actions";
+import { assignOperationTasks } from "@/server/api/operationTasks";
 import {
   createCreditDebitNote,
   createCustomerMaterial,
@@ -40,7 +43,7 @@ export async function GET(req: NextRequest, { params }: RouteContext): Promise<R
   return guard(async (user) => {
     const denied = authorizeRoute("GET", path, user);
     if (denied) return denied;
-    const [a, b, c] = path;
+    const [a, b, c, d] = path;
     if (a === "reports") {
       if (b === "general-ledger") return generalLedger(req, user);
       if (b === "gstr-1") return gstr1(req, user);
@@ -67,6 +70,14 @@ export async function GET(req: NextRequest, { params }: RouteContext): Promise<R
       return listAttachments(user, b, id);
     }
     if (a === "assignments" && !b) return listAssignments(req, user);
+    if ((a === "vendor-work-orders" || a === "vendor-portal") && !b) return listVendorWorkOrders(user);
+    if (a === "vendor-rejections" && !b) return listVendorRejections(user);
+    if (a === "boms" && b && c === "explosion" && !d) {
+      const bomId = posInt(b);
+      if (!bomId) return bad("Invalid BOM id");
+      const qty = Number(req.nextUrl.searchParams.get("qty") ?? "1");
+      return ok(await explodeBom(bomId, qty));
+    }
     if (a && !b) {
       const res = await listResource(a, user);
       if (res) return res;
@@ -103,15 +114,20 @@ export async function POST(req: NextRequest, { params }: RouteContext): Promise<
     const body = await readJsonBody(req);
     if (a === "reports" && b === "tally-sync") return pushToTally(req, body, user);
 
-    // 5-segment operation status update: POST /jobcards/:id/operations/:opId/status
-    if (a === "jobcards" && b && c === "operations" && d && e === "status") {
+    // 5-segment operation status/assignment: /jobcards/:id/operations/:opId/:action
+    if (a === "jobcards" && b && c === "operations" && d && (e === "status" || e === "assignees")) {
       const jcId = posInt(b);
       const opId = posInt(d);
       if (!jcId || !opId) return bad("Invalid jobcard or operation id");
-      return runOperationStatus(jcId, opId, body, user);
+      return e === "status"
+        ? runOperationStatus(jcId, opId, body, user)
+        : assignOperationTasks(jcId, opId, body, user);
     }
+    if (a === "assignments" && b === "delegate" && !c) return createDepartmentTasks(body, user);
+    if (a === "vendor-portal" && b === "deliveries" && !c) return createVendorDelivery(body, user);
 
     if (a && !b) {
+      if (a === "vendor-work-orders") return createVendorWorkOrder(body, user);
       if (a === "assignments") return createAssignment(body, user);
       if (a === "expenses") return createExpense(body, user);
       if (a === "customer-material") return createCustomerMaterial(body, user);

@@ -9,6 +9,7 @@ export const ROLE_VALUES = [
   "PROJECT_ENGINEER",
   "DEPARTMENT_HEAD",
   "OPERATOR",
+  "VENDOR",
 ] as const;
 
 export const loginSchema = z.object({
@@ -22,6 +23,7 @@ export const createUserSchema = z.object({
   role: z.enum(ROLE_VALUES).default("STAFF"),
   password: z.string().min(8, "Password must be at least 8 characters").max(200),
   departmentId: z.union([z.number().int().positive(), z.string(), z.null()]).optional(),
+  partyId: z.union([z.number().int().positive(), z.string(), z.null()]).optional(),
   canApproveHsn: z.union([z.boolean(), z.literal("true"), z.literal("false")]).optional(),
 });
 
@@ -31,6 +33,7 @@ export const updateUserSchema = z.object({
   password: z.string().min(8, "Password must be at least 8 characters").max(200).optional(),
   isActive: z.union([z.boolean(), z.literal("true"), z.literal("false")]).optional(),
   departmentId: z.union([z.number().int().positive(), z.string(), z.null()]).optional(),
+  partyId: z.union([z.number().int().positive(), z.string(), z.null()]).optional(),
   canApproveHsn: z.union([z.boolean(), z.literal("true"), z.literal("false")]).optional(),
 });
 
