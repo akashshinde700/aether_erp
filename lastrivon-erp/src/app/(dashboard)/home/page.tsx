@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { can } from "@/lib/permissions";
 import { jobcardWhereForUser, requirePageAccess } from "@/lib/scoping";
@@ -35,6 +36,7 @@ function Kpi({ label, value, icon, tone = "indigo" }: { label: string; value: st
 
 export default async function DashboardPage() {
   const user = await requirePageAccess("dashboard");
+  if (user.role === "VENDOR") redirect("/vendor-portal");
   const role = user.role;
   const showFinance = can(role, "invoices", "read");
   const showParties = can(role, "parties", "read");

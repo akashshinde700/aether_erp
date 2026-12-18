@@ -36,9 +36,13 @@ export const RESOURCE_MODULE: Record<string, string> = {
   "stock-entries": "stock-entries",
   boms: "boms",
   jobcards: "jobcards",
+  "operation-tasks": "jobcardFlow",
   production: "production",
   quality: "quality",
   jobwork: "jobwork",
+  "vendor-work-orders": "vendor-work-orders",
+  "vendor-rejections": "vendor-rejections",
+  "vendor-portal": "vendor-portal",
   expenses: "expenses",
   machines: "machines",
   processes: "processes",
@@ -83,6 +87,9 @@ export function resolveRoutePermission(method: HttpMethod, segments: string[]): 
     if (a === "assignments" && !b) {
       return { kind: "module", module: "jobcardFlow", action: "read" };
     }
+    if (a === "boms" && b && c === "explosion" && !d) {
+      return { kind: "module", module: "boms", action: "read" };
+    }
     if (!b && RESOURCE_MODULE[a]) {
       return { kind: "module", module: RESOURCE_MODULE[a], action: "read" };
     }
@@ -99,9 +106,15 @@ export function resolveRoutePermission(method: HttpMethod, segments: string[]): 
     if (a === "reports" && b === "tally-sync" && !c) {
       return { kind: "roles", roles: ["ADMIN", "MANAGER"], label: "send data directly to Tally" };
     }
+    if (a === "vendor-portal" && b === "deliveries" && !c) {
+      return { kind: "roles", roles: ["VENDOR"], label: "submit vendor delivery challans" };
+    }
     // 5-segment operation status update: POST /jobcards/:id/operations/:opId/status
-    if (segments.length === 5 && a === "jobcards" && b && c === "operations" && d && e === "status") {
+    if (segments.length === 5 && a === "jobcards" && b && c === "operations" && d && (e === "status" || e === "assignees")) {
       return { kind: "module", module: "jobcardFlow", action: "write" };
+    }
+    if (a === "assignments" && b === "delegate" && !c) {
+      return { kind: "roles", roles: ["DEPARTMENT_HEAD"], label: "delegate multi-operator department tasks" };
     }
     // 4-segment legacy operation status update: POST /operations/:jcId/status/:opId
     if (a === "operations" && b && c === "status" && d && !e) {
@@ -160,7 +173,14 @@ export function resolveRoutePermission(method: HttpMethod, segments: string[]): 
         case "stock-entries/post":
           return { kind: "module", module: "stock-entries", action: "write" };
         case "production/complete":
+        case "production/rework":
           return { kind: "module", module: "production", action: "write" };
+        case "vendor-work-orders/issue":
+          return { kind: "module", module: "vendor-work-orders", action: "write" };
+        case "vendor-work-orders/submit":
+          return { kind: "roles", roles: ["VENDOR"], label: "submit vendor work" };
+        case "vendor-rejections/dispose":
+          return { kind: "module", module: "vendor-rejections", action: "write" };
         case "quality/result":
           return { kind: "module", module: "quality", action: "write" };
         case "jobwork/receive":
@@ -182,7 +202,13 @@ export function resolveRoutePermission(method: HttpMethod, segments: string[]): 
         case "assignments/start":
         case "assignments/complete":
         case "assignments/reopen":
+        case "assignments/approve":
+        case "assignments/rework":
         case "assignments/cancel":
+        case "operation-tasks/start":
+        case "operation-tasks/submit":
+        case "operation-tasks/approve":
+        case "operation-tasks/rework":
           return { kind: "module", module: "jobcardFlow", action: "write" };
         case "jobcards/assign":
           return { kind: "roles", roles: ["ADMIN", "MANAGER", "PROJECT_ENGINEER"], label: "assign jobcards" };

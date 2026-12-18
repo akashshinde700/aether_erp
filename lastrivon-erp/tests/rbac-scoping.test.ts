@@ -69,8 +69,8 @@ function mockScopingDb(opts: {
 }
 
 describe("permissions matrix", () => {
-  it("recognizes exactly the six ERP roles and denies unknown roles/modules", () => {
-    assert.equal(ROLES.length, 6);
+  it("recognizes exactly the seven ERP roles and denies unknown roles/modules", () => {
+    assert.equal(ROLES.length, 7);
     assert.equal(isRoleName("ADMIN"), true);
     assert.equal(isRoleName("SUPERUSER"), false);
     assert.equal(accessOf(null, "invoices"), "none");
@@ -81,6 +81,10 @@ describe("permissions matrix", () => {
     assert.equal(can("ADMIN", "settings", "write"), true);
     assert.equal(can("MANAGER", "settings", "read"), true);
     assert.equal(can("MANAGER", "settings", "write"), false);
+    assert.equal(can("VENDOR", "vendor-portal", "read"), true);
+    assert.equal(can("VENDOR", "notifications", "read"), true);
+    assert.equal(can("VENDOR", "parties", "read"), false);
+    assert.equal(can("VENDOR", "grn", "write"), false);
     // Every role can land on /home after authorization redirects
     for (const r of ROLES) {
       assert.notEqual(MODULES.dashboard[r], "none", `${r} must have dashboard access`);
@@ -106,7 +110,12 @@ describe("API route RBAC (deny-by-default)", () => {
     const staff = userOf("STAFF");
     const pe = userOf("PROJECT_ENGINEER");
     const op = userOf("OPERATOR");
+    const vendor = userOf("VENDOR");
 
+    assert.equal(authorizeRoute("GET", ["notifications", "unread-count"], vendor), null);
+    assert.equal(authorizeRoute("GET", ["notifications"], vendor), null);
+    assert.equal(authorizeRoute("POST", ["notifications", "read-all"], vendor), null);
+    assert.equal(authorizeRoute("GET", ["parties"], vendor)?.status, 403);
     assert.equal(authorizeRoute("GET", ["invoices"], op)?.status, 403);
     assert.equal(authorizeRoute("POST", ["invoices"], op)?.status, 403);
     assert.equal(authorizeRoute("GET", ["items"], op), null);

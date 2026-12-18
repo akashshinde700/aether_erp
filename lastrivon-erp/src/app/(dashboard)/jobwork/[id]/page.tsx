@@ -8,6 +8,7 @@ import { can } from "@/lib/permissions";
 import { requirePageAccess } from "@/lib/scoping";
 import { SimpleAttachmentPanel } from "@/components/SimpleAttachmentPanel";
 import { JobworkReceiveForm } from "./JobworkReceiveForm";
+import { jobworkPendingQty } from "@/lib/jobworkQuantities";
 
 export const dynamic = "force-dynamic";
 
@@ -35,12 +36,12 @@ export default async function JobworkDetail({ params }: { params: Promise<{ id: 
     orderBy: { id: "desc" },
   });
   const canTrack = can(user.role, "jobwork", "read");
-  const canReceive = can(user.role, "jobwork", "write") && (j.status === "ISSUED" || j.status === "PARTIAL_RECEIVED");
+  const canReceive = can(user.role, "jobwork", "write") && !j.vendorWorkOrderId && (j.status === "ISSUED" || j.status === "PARTIAL_RECEIVED");
 
   const lineStats = j.lines.map((l) => {
     const sent = Number(l.qtySent), used = Number(l.qtyUsed), good = Number(l.qtyReceived);
     const rejected = Number(l.qtyRejected), returned = Number(l.qtyReturned);
-    return { l, sent, used, good, rejected, returned, pending: sent - used - good - returned };
+    return { l, sent, used, good, rejected, returned, pending: jobworkPendingQty(l) };
   });
   const totalPending = lineStats.reduce((s, x) => s + Math.max(0, x.pending), 0);
   const overdueDays = j.expectedReturnDate
@@ -49,7 +50,7 @@ export default async function JobworkDetail({ params }: { params: Promise<{ id: 
 
   return (
     <div className="space-y-5">
-      <PageHeader title={`Jobwork Challan ${j.number}`} subtitle={`Vendor: ${j.party.name} — admin-only vendor tracking, vendors do not log in`}
+      <PageHeader title={`Jobwork Challan ${j.number}`} subtitle={`Supplier: ${j.party.name} · ${j.vendorWorkOrderId ? "VWO-linked: receive through vendor delivery + GRN only" : "legacy challan: good quantity alone enters available stock"}`}
         actions={undefined} />
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <DetailGrid items={[
@@ -81,7 +82,7 @@ export default async function JobworkDetail({ params }: { params: Promise<{ id: 
                 <th className="px-3 py-2 text-right">Used at vendor</th>
                 <th className="px-3 py-2 text-right">Good back</th>
                 <th className="px-3 py-2 text-right">Rejected</th>
-                <th className="px-3 py-2 text-right">Rejected returned</th>
+                <th className="px-3 py-2 text-right">Rejected returned (subset; quarantine)</th>
                 <th className="px-3 py-2 text-left">Rejected location</th>
                 <th className="px-3 py-2 text-right">Pending return</th>
                 <th className="px-3 py-2 text-right">Rate</th>
@@ -106,7 +107,7 @@ export default async function JobworkDetail({ params }: { params: Promise<{ id: 
           </table>
         </div>
         <p className="border-t border-slate-100 px-4 py-3 text-[11px] text-slate-500">
-          e.g. 100 kg sent, 60 kg used at the vendor → {fmtQty(40)} must come back. 10 pcs with 2 rejected → credit note for 2 × rate is raised on receive.
+          Pending = sent − used − good − total rejected. Rejected returned is a subset of rejected and stays in quarantine; it never creates available stock. Example: 100 sent, 60 used, 30 good, 4 rejected → 6 unaccounted.
         </p>
       </div>
 
@@ -114,9 +115,9 @@ export default async function JobworkDetail({ params }: { params: Promise<{ id: 
         <JobworkReceiveForm
           challanId={j.id}
           canReceive={canReceive}
-          lines={lineStats.map(({ l, sent, used, good, returned }) => ({
+          lines={lineStats.map(({ l, sent, used, good, rejected, returned }) => ({
             id: l.id, itemCode: l.item.code, itemName: l.item.name,
-            qtySent: sent, qtyUsed: used, qtyReceived: good, qtyReturned: returned,
+            qtySent: sent, qtyUsed: used, qtyReceived: good, qtyRejected: rejected, qtyReturned: returned,
             rate: l.rate ? Number(l.rate) : null, rejectLocation: l.rejectLocation,
           }))} />
       )}

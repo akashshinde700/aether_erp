@@ -4,6 +4,10 @@ import { AssignmentItem } from "@/components/AssignmentItem";
 import { requirePageAccess } from "@/lib/scoping";
 import Link from "next/link";
 import { Users, GitBranch, AlertTriangle, Inbox, type LucideIcon } from "lucide-react";
+import { ASSIGNMENT_INCLUDE } from "@/server/api/assignments";
+import { OPERATION_TASK_INCLUDE } from "@/server/api/operationTasks";
+import { OperationTasksPanel } from "@/components/OperationTasksPanel";
+import { DepartmentDelegation } from "@/components/DepartmentDelegation";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +23,7 @@ export default async function DepartmentPage() {
   });
   const dept = me?.department;
 
-  const [members, deptAssignments] = await Promise.all([
+  const [members, deptAssignments, deptTasks] = await Promise.all([
     prisma.user.findMany({
       where: { departmentId: dept?.id ?? -1, isActive: true, role: { in: ["OPERATOR", "STAFF"] } },
       orderBy: { name: "asc" },
@@ -28,12 +32,12 @@ export default async function DepartmentPage() {
     prisma.assignment.findMany({
       where: { departmentId: dept?.id ?? -1 },
       orderBy: { createdAt: "desc" },
-      include: {
-        attachment: { select: { id: true, filename: true, category: true, refType: true, refId: true } },
-        department: { select: { id: true, name: true } },
-        assignedBy: { select: { id: true, name: true } },
-        assignedTo: { select: { id: true, name: true, role: true } },
-      },
+      include: ASSIGNMENT_INCLUDE,
+    }),
+    prisma.jobcardOperationAssignee.findMany({
+      where: { operation: { departmentId: dept?.id ?? -1 } },
+      orderBy: { createdAt: "desc" },
+      include: OPERATION_TASK_INCLUDE,
     }),
   ]);
 
@@ -86,6 +90,23 @@ export default async function DepartmentPage() {
         <Stat icon={GitBranch} label="Drawings delegated" value={deptAssignments.length} />
         <Stat icon={Inbox} label="Still open" value={open.length} tone="amber" />
         <Stat icon={AlertTriangle} label="Overdue" value={overdue.length} tone="rose" />
+      </div>
+
+      {user.role === "DEPARTMENT_HEAD" && (
+        <DepartmentDelegation
+          parents={deptAssignments.filter((assignment) => assignment.assignedToId === uid && !assignment.parentAssignmentId).map((assignment) => ({
+            id: assignment.id,
+            status: assignment.status,
+            pageNumbers: assignment.pageNumbers,
+            attachment: assignment.attachment ? { filename: assignment.attachment.filename, refId: assignment.attachment.refId } : null,
+          }))}
+          members={members}
+        />
+      )}
+
+      <div className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
+        <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">Operation tasks — operator submission and department review</div>
+        <OperationTasksPanel tasks={deptTasks} viewerId={uid} canReview={user.role === "DEPARTMENT_HEAD"} showJobcard />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">

@@ -17,10 +17,13 @@ import {
   LeadStatus,
   LeaveStatus,
   PartyType,
-  PrismaClient,
   Priority,
   PurchaseStatus,
   QcResult,
+  VendorWorkOrderStatus,
+  VendorDeliveryDirection,
+  VendorDeliveryStatus,
+  VendorRejectionStatus,
   DocStatus,
   Role,
   InvoiceStatus,
@@ -33,8 +36,7 @@ import {
   type BatchStatus,
 } from "@prisma/client";
 import bcrypt from "bcryptjs";
-
-const prisma = new PrismaClient();
+import { prisma } from "../src/lib/db";
 const COMPANY_STATE = 27;
 const YY = "26";
 const D = (s: string) => new Date(s);
@@ -80,12 +82,19 @@ function gstSplit(amount: number, partyState: number | null, rate = 0.18) {
 async function wipeAll(): Promise<void> {
   // Break circular / self-referential FKs first so foreign_keys=ON always succeeds.
   await prisma.department.updateMany({ data: { headUserId: null } });
-  await prisma.user.updateMany({ data: { departmentId: null } });
+  await prisma.user.updateMany({ data: { departmentId: null, partyId: null } });
   await prisma.assignment.updateMany({ data: { parentAssignmentId: null } });
   await prisma.account.updateMany({ data: { parentId: null } });
+  await prisma.vendorWorkOrder.updateMany({ data: { parentWorkOrderId: null } });
+  await prisma.productionBatch.updateMany({ data: { reworkOfBatchId: null } });
 
+  // Strict child -> parent order, including every new manufacturing/vendor FK.
   await prisma.auditLog.deleteMany();
   await prisma.notification.deleteMany();
+  await prisma.assignmentEvent.deleteMany();
+  await prisma.jobcardOperationTaskEvent.deleteMany();
+  await prisma.vendorRejectionDisposition.deleteMany();
+  await prisma.vendorRejection.deleteMany();
   await prisma.assignment.deleteMany();
   await prisma.attachment.deleteMany();
   await prisma.jobcardNote.deleteMany();
@@ -107,12 +116,11 @@ async function wipeAll(): Promise<void> {
   await prisma.employee.deleteMany();
   await prisma.machine.deleteMany();
   await prisma.process.deleteMany();
-  await prisma.jobworkLine.deleteMany();
-  await prisma.jobworkChallan.deleteMany();
   await prisma.qualityCheckLine.deleteMany();
   await prisma.qualityCheck.deleteMany();
   await prisma.productionMaterial.deleteMany();
   await prisma.productionBatch.deleteMany();
+  await prisma.jobcardOperationAssignee.deleteMany();
   await prisma.jobcardOperation.deleteMany();
   await prisma.jobcard.deleteMany();
   await prisma.bomItem.deleteMany();
@@ -123,6 +131,12 @@ async function wipeAll(): Promise<void> {
   await prisma.purchaseReturn.deleteMany();
   await prisma.grnLine.deleteMany();
   await prisma.gRN.deleteMany();
+  await prisma.vendorDeliveryLine.deleteMany();
+  await prisma.vendorDeliveryChallan.deleteMany();
+  await prisma.jobworkLine.deleteMany();
+  await prisma.jobworkChallan.deleteMany();
+  await prisma.vendorWorkOrderLine.deleteMany();
+  await prisma.vendorWorkOrder.deleteMany();
   await prisma.purchaseOrderLine.deleteMany();
   await prisma.purchaseOrder.deleteMany();
   await prisma.salesReturnLine.deleteMany();
@@ -251,7 +265,7 @@ async function main(): Promise<void> {
     name: string,
     role: Role,
     password: string,
-    opts?: { hsn?: boolean; deptId?: number },
+    opts?: { hsn?: boolean; deptId?: number; partyId?: number },
   ) =>
     prisma.user.create({
       data: {
@@ -261,6 +275,7 @@ async function main(): Promise<void> {
         passwordHash: await bcrypt.hash(password, 10),
         canApproveHsn: opts?.hsn ?? false,
         departmentId: opts?.deptId ?? null,
+        partyId: opts?.partyId ?? null,
       },
     });
 
@@ -419,6 +434,8 @@ async function main(): Promise<void> {
     });
     partyIds[code] = row.id;
   }
+  const vendorS1 = await mkUser("vendor.s0001@shreeforge.example.com", "S-0001 Vendor Portal", Role.VENDOR, seedPassword("SEED_VENDOR_PASSWORD", "vendor123"), { partyId: partyIds["S-0001"] });
+  await mkUser("vendor.s0004@shreeforge.example.com", "S-0004 Vendor Portal", Role.VENDOR, seedPassword("SEED_VENDOR_PASSWORD", "vendor123"), { partyId: partyIds["S-0004"] });
 
   /* ── items + sizes + rate history ── */
   const sizes: Record<string, string> = {
@@ -897,6 +914,8 @@ async function main(): Promise<void> {
     ["BOM-SH-40", "Shaft EN8 40mm machining", "FG-SHAFT-EN8-40", [["RB-25-EN8", 1]]],
     ["BOM-GB-EN19", "Gear blank EN19", "FG-GEAR-BLANK-EN19", [["RB-30-EN19", 1]]],
     ["BOM-SB-KIT", "Stud bolt kit assembly", "FG-STUD-BOLT-KIT", [["RB-20-SS304", 1], ["HW-NUT-M16", 8]]],
+    ["BOM-FL-BLK-DN50", "DN50 flange blank machining", "FL-BLK-DN50", [["RB-20-SS304", 1]]],
+    ["BOM-PIPE-SPOOL-DN50", "DN50 pipe spool with machined flange blanks", "FG-PIPE-SPOOL-SS304", [["FL-BLK-DN50", 2], ["PP-50-SS304", 1], ["HW-BOLT-M16", 8]]],
   ];
   const bomIds: Record<string, number> = {};
   for (const [code, name, fg, comps] of boms) {
@@ -985,6 +1004,50 @@ async function main(): Promise<void> {
   await prisma.jobcard.update({
     where: { id: jc9.id },
     data: { projectEngineerId: rahul.id, projectNumber: "PRJ-2026-016", drawingNumber: "DRG-FL-455", endDate: inDays(20) },
+  });
+
+  // Structured operation work: one submitted task awaiting DH review and one
+  // reopened task with its reason/history visible in My Work.
+  const demoOperation = await prisma.jobcardOperation.findFirstOrThrow({ where: { jobcardId: jc7.id, sequence: 2 } });
+  await prisma.jobcardOperation.update({
+    where: { id: demoOperation.id },
+    data: { departmentId: mch.id, instructions: "Machine the hub bore to H7; record the final gauge reading before submission." },
+  });
+  const submittedTask = await prisma.jobcardOperationAssignee.create({
+    data: {
+      operationId: demoOperation.id,
+      userId: ganesh.id,
+      instructions: "Complete the hub bore and attach the gauge reading in your remarks.",
+      status: "SUBMITTED",
+      submissionRemarks: "Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.",
+      startedAt: daysAgo(2),
+      submittedAt: daysAgo(1),
+    },
+  });
+  const reopenedTask = await prisma.jobcardOperationAssignee.create({
+    data: {
+      operationId: demoOperation.id,
+      userId: kiran.id,
+      instructions: "Deburr the keyway and verify the 12 mm slot width.",
+      status: "REOPENED",
+      revision: 2,
+      reworkReason: "Slot width is 12.14 mm; re-machine to the drawing tolerance and resubmit.",
+      reviewRemarks: "Drawing tolerance not met.",
+      startedAt: daysAgo(3),
+      submittedAt: daysAgo(2),
+      reviewedAt: daysAgo(1),
+    },
+  });
+  await prisma.jobcardOperationTaskEvent.createMany({
+    data: [
+      { taskId: submittedTask.id, actorId: suresh.id, action: "ASSIGN", toStatus: "NOT_STARTED" },
+      { taskId: submittedTask.id, actorId: ganesh.id, action: "START", fromStatus: "NOT_STARTED", toStatus: "IN_PROGRESS", createdAt: daysAgo(2) },
+      { taskId: submittedTask.id, actorId: ganesh.id, action: "SUBMIT", fromStatus: "IN_PROGRESS", toStatus: "SUBMITTED", remarks: "Gauge reading recorded.", createdAt: daysAgo(1) },
+      { taskId: reopenedTask.id, actorId: suresh.id, action: "ASSIGN", toStatus: "NOT_STARTED" },
+      { taskId: reopenedTask.id, actorId: kiran.id, action: "START", fromStatus: "NOT_STARTED", toStatus: "IN_PROGRESS", createdAt: daysAgo(3) },
+      { taskId: reopenedTask.id, actorId: kiran.id, action: "SUBMIT", fromStatus: "IN_PROGRESS", toStatus: "SUBMITTED", createdAt: daysAgo(2) },
+      { taskId: reopenedTask.id, actorId: suresh.id, action: "REWORK", fromStatus: "SUBMITTED", toStatus: "REOPENED", remarks: "Slot width is outside tolerance.", createdAt: daysAgo(1) },
+    ],
   });
 
   let pbSeq = 0;
@@ -1295,6 +1358,201 @@ async function main(): Promise<void> {
     { item: "HW-BOLT-M16", sent: 300, rate: 20 },
   ], "Galvanising lot — drawing-wise calculation awaited from vendor", "DRG-1087 / Rev C");
 
+  /* ── linked VWO demo: issued stock, pending QC and quarantined rejection ── */
+  let vwoSeq = 0;
+  let vdcSeq = 0;
+  let vrejSeq = 0;
+  let jwSeq = 2;
+  const demoAssignment = await prisma.assignment.findFirst({
+    where: { attachment: { refType: "JOBCARD", refId: jc7.id }, assignedToId: suresh.id },
+    orderBy: { id: "asc" },
+    select: { id: true },
+  });
+  vwoSeq += 1;
+  const demoVwoNumber = `VWO-${YY}-${String(vwoSeq).padStart(5, "0")}`;
+  const demoVwo = await prisma.vendorWorkOrder.create({
+    data: {
+      number: demoVwoNumber,
+      date: daysAgo(2),
+      partyId: partyIds["S-0001"],
+      jobcardId: jc7.id,
+      assignmentId: demoAssignment?.id ?? null,
+      departmentId: mch.id,
+      status: VendorWorkOrderStatus.IN_PROGRESS,
+      instructions: "Machine the gear-blank hub to the approved drawing; return material with the inspection slip.",
+      expectedReturnDate: inDays(5),
+      drawingRef: "DRG-GB-114 / Rev C",
+      lines: {
+        create: {
+          itemId: itemIds["RB-20-SS304"],
+          description: "Gear-blank hub machining — SS304 bar",
+          drawingNumber: "DRG-GB-114",
+          partNumber: "GB114-HUB",
+          uom: "PCS",
+          qtyOrdered: 20,
+          qtySent: 10,
+          qtyRejected: 2,
+          rate: 125,
+          gstRate: 18,
+          warehouseId: whIds["WH-RM"],
+        },
+      },
+    },
+    include: { lines: true },
+  });
+  const demoVwoLine = demoVwo.lines[0]!;
+  jwSeq += 1;
+  const demoJwNumber = `JW-${YY}-${String(jwSeq).padStart(5, "0")}`;
+  const demoJobwork = await prisma.jobworkChallan.create({
+    data: {
+      number: demoJwNumber,
+      date: daysAgo(2),
+      partyId: demoVwo.partyId,
+      warehouseId: whIds["WH-RM"],
+      vendorWorkOrderId: demoVwo.id,
+      status: "PARTIAL_RECEIVED",
+      expectedReturnDate: demoVwo.expectedReturnDate,
+      drawingRef: demoVwo.drawingRef,
+      notes: "Linked VWO issue; rejected pieces remain in vendor QC quarantine.",
+      returnNotifiedAt: daysAgo(1),
+      lines: {
+        create: {
+          itemId: itemIds["RB-20-SS304"],
+          qtySent: 10,
+          qtyRejected: 2,
+          rejectLocation: "VENDOR_QC_QUARANTINE",
+          rate: 125,
+          vendorWorkOrderLineId: demoVwoLine.id,
+        },
+      },
+    },
+  });
+  await move(itemIds["RB-20-SS304"], whIds["WH-RM"], daysAgo(2), "JOBWORK_OUT", demoJobwork.id, demoJwNumber, 0, 10, `Vendor work order ${demoVwoNumber}`);
+
+  vdcSeq += 1;
+  const outgoingNumber = `VDC-${YY}-${String(vdcSeq).padStart(5, "0")}`;
+  await prisma.vendorDeliveryChallan.create({
+    data: {
+      number: outgoingNumber,
+      date: daysAgo(2),
+      workOrderId: demoVwo.id,
+      partyId: demoVwo.partyId,
+      jobworkChallanId: demoJobwork.id,
+      direction: VendorDeliveryDirection.TO_VENDOR,
+      status: VendorDeliveryStatus.SENT,
+      vehicleNo: "MH12 AB 1206",
+      lines: { create: { workOrderLineId: demoVwoLine.id, itemId: itemIds["RB-20-SS304"], qty: 10 } },
+    },
+  });
+
+  vdcSeq += 1;
+  const pendingDeliveryNumber = `VDC-${YY}-${String(vdcSeq).padStart(5, "0")}`;
+  const pendingDelivery = await prisma.vendorDeliveryChallan.create({
+    data: {
+      number: pendingDeliveryNumber,
+      date: daysAgo(1),
+      workOrderId: demoVwo.id,
+      partyId: demoVwo.partyId,
+      direction: VendorDeliveryDirection.FROM_VENDOR,
+      status: VendorDeliveryStatus.SUBMITTED,
+      vehicleNo: "MH12 AB 1206",
+      submittedAt: daysAgo(1),
+      notes: "Eight machined hubs with inspection slip; QC pending.",
+      lines: { create: { workOrderLineId: demoVwoLine.id, itemId: itemIds["RB-20-SS304"], qty: 8, notes: "Inspection slip enclosed" } },
+    },
+    include: { lines: true },
+  });
+  grnSeq += 1;
+  const pendingGrnNumber = `GRN-${YY}-${String(grnSeq).padStart(5, "0")}`;
+  const pendingGrn = await prisma.gRN.create({
+    data: {
+      number: pendingGrnNumber,
+      date: daysAgo(1),
+      partyId: demoVwo.partyId,
+      vendorWorkOrderId: demoVwo.id,
+      vendorDeliveryChallanId: pendingDelivery.id,
+      status: "PENDING",
+      vehicleNo: "MH12 AB 1206",
+      notes: `Auto-created from vendor delivery ${pendingDeliveryNumber}; no stock until QC acceptance.`,
+      lines: {
+        create: {
+          itemId: itemIds["RB-20-SS304"],
+          qty: 8,
+          rate: 125,
+          vendorWorkOrderLineId: demoVwoLine.id,
+          vendorDeliveryLineId: pendingDelivery.lines[0]!.id,
+        },
+      },
+    },
+  });
+
+  vdcSeq += 1;
+  const rejectedDeliveryNumber = `VDC-${YY}-${String(vdcSeq).padStart(5, "0")}`;
+  const rejectedDelivery = await prisma.vendorDeliveryChallan.create({
+    data: {
+      number: rejectedDeliveryNumber,
+      date: daysAgo(1),
+      workOrderId: demoVwo.id,
+      partyId: demoVwo.partyId,
+      direction: VendorDeliveryDirection.FROM_VENDOR,
+      status: VendorDeliveryStatus.RECEIVED,
+      submittedAt: daysAgo(1),
+      receivedAt: daysAgo(1),
+      notes: "Two hubs rejected at incoming QC; held in quarantine.",
+      lines: { create: { workOrderLineId: demoVwoLine.id, itemId: itemIds["RB-20-SS304"], qty: 2, qtyRejected: 2, notes: "Bore oversize" } },
+    },
+    include: { lines: true },
+  });
+  grnSeq += 1;
+  const rejectedGrnNumber = `GRN-${YY}-${String(grnSeq).padStart(5, "0")}`;
+  const rejectedGrn = await prisma.gRN.create({
+    data: {
+      number: rejectedGrnNumber,
+      date: daysAgo(1),
+      partyId: demoVwo.partyId,
+      vendorWorkOrderId: demoVwo.id,
+      vendorDeliveryChallanId: rejectedDelivery.id,
+      status: "REJECTED",
+      notes: "All two pieces rejected; no available-stock or accounting entry.",
+      lines: {
+        create: {
+          itemId: itemIds["RB-20-SS304"],
+          qty: 2,
+          qtyAccepted: 0,
+          qtyRejected: 2,
+          rate: 125,
+          vendorWorkOrderLineId: demoVwoLine.id,
+          vendorDeliveryLineId: rejectedDelivery.lines[0]!.id,
+          notes: "Bore oversize",
+        },
+      },
+    },
+    include: { lines: true },
+  });
+  vrejSeq += 1;
+  const demoRejectionNumber = `VREJ-${YY}-${String(vrejSeq).padStart(5, "0")}`;
+  await prisma.vendorRejection.create({
+    data: {
+      number: demoRejectionNumber,
+      grnLineId: rejectedGrn.lines[0]!.id,
+      workOrderLineId: demoVwoLine.id,
+      itemId: itemIds["RB-20-SS304"],
+      partyId: demoVwo.partyId,
+      warehouseId: whIds["WH-RM"],
+      qty: 2,
+      status: VendorRejectionStatus.PENDING,
+      reason: "Bore measures 60.08 mm against the 60H7 drawing tolerance.",
+      createdAt: daysAgo(1),
+    },
+  });
+  await prisma.notification.createMany({
+    data: [
+      { userId: admin.id, type: "APPROVAL", title: `Vendor delivery ${pendingGrnNumber} awaits GRN/QC`, body: "Accept good quantity only; record a reason for every rejected piece.", link: `/grn/${pendingGrn.id}` },
+      { userId: admin.id, type: "APPROVAL", title: `${demoRejectionNumber} awaits disposition`, body: "Two rejected hubs are quarantined; choose rework, return or scrap.", link: "/vendor-rejections" },
+      { userId: vendorS1.id, type: "ASSIGNMENT", title: `Material issued for ${demoVwoNumber}`, body: `Outgoing challan ${outgoingNumber}; return delivery and inspection slip are due.`, link: "/vendor-portal" },
+    ],
+  });
+
   /* ── customer material ledger ── */
   await prisma.customerMaterialMovement.createMany({
     data: [
@@ -1381,6 +1639,7 @@ async function main(): Promise<void> {
       { userId: admin.id, type: "APPROVAL", title: "Leave request from Sunil Pawar needs review", link: "/leaves" },
       { userId: admin.id, type: "INFO", title: "Two HSN approval tasks are overdue", link: "/hsn-approvals" },
       { userId: rahul.id, type: "ASSIGNMENT", title: "Gear blank hub subassembly delegated to Machining", link: "/my-projects" },
+      { userId: suresh.id, type: "APPROVAL", title: "Hub bore operation task awaits review", body: "Ganesh submitted a gauge reading; review it from Department Work.", link: "/department" },
       { userId: rahul.id, type: "INFO", title: "Welcome to the notifications feed", body: "Assignments, approvals and workflow events land here.", link: "/notifications" },
     ],
   });
@@ -1407,7 +1666,10 @@ async function main(): Promise<void> {
     [`JC-${YY}`, jcSeq],
     [`PB-${YY}`, pbSeq],
     [`QC-${YY}`, qcSeq],
-    [`JW-${YY}`, 2],
+    [`JW-${YY}`, jwSeq],
+    [`VWO-${YY}`, vwoSeq],
+    [`VDC-${YY}`, vdcSeq],
+    [`VREJ-${YY}`, vrejSeq],
     [`IS-${YY}`, 1],
     [`CN-${YY}`, 1],
     [`EXP-${YY}`, expSeq],
@@ -1432,6 +1694,9 @@ async function main(): Promise<void> {
     journals: await prisma.journalEntry.count(),
     attachments: await prisma.attachment.count(),
     assignments: await prisma.assignment.count(),
+    operationTasks: await prisma.jobcardOperationAssignee.count(),
+    vendorWorkOrders: await prisma.vendorWorkOrder.count(),
+    vendorRejections: await prisma.vendorRejection.count(),
   });
 }
 
