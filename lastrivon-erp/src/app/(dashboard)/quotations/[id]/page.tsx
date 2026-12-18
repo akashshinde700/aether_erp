@@ -1,5 +1,6 @@
 import { posInt } from "@/lib/api";
 import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge, LinkButton } from "@/components/ui";
@@ -10,7 +11,8 @@ import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function QuotationDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requirePageAccess("quotations");
+  const user = await requirePageAccess("quotations");
+  const canConvert = can(user.role, "sales-orders", "write");
   const { id } = await params;
   const recordId = posInt(id);
   if (!recordId) notFound();
@@ -26,7 +28,7 @@ export default async function QuotationDetail({ params }: { params: Promise<{ id
         actions={<div className="flex flex-wrap items-center gap-2">
           <LinkButton href={`/quotations/${q.id}/print`} label="🖨 Print" variant="secondary" />
           <DocActions backHref="/quotations" actions={[
-          { label: "Convert to Sales Order", endpoint: `/api/quotations/${q.id}/convert`, variant: "primary", hidden: q.status !== "SENT" && q.status !== "APPROVED",
+          { label: "Convert to Sales Order", endpoint: `/api/quotations/${q.id}/convert`, variant: "primary", hidden: !canConvert || (q.status !== "SENT" && q.status !== "APPROVED"),
             confirm: `Create a confirmed sales order from ${q.number}?` },
         ]} /></div>} />
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">

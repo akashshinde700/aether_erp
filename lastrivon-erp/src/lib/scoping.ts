@@ -1,9 +1,15 @@
 import type { Prisma } from "@prisma/client";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma, type DbClient } from "./db";
-import { getFreshSessionUser, isHsnApprover, type SessionUser } from "./auth";
+import { getFreshSessionUser, isHsnApprover, SESSION_COOKIE, type SessionUser } from "./auth";
 import { can } from "./permissions";
 import { bad } from "./api";
+
+/** True for roles whose visibility into jobcards and linked production is row-scoped. */
+export function isJobcardScopedRole(role: string): boolean {
+  return role === "OPERATOR" || role === "PROJECT_ENGINEER" || role === "DEPARTMENT_HEAD";
+}
 
 export async function hasAssignmentAccess(
   userId: number,
@@ -105,6 +111,52 @@ export async function departmentAttachmentAccessError(
   return count ? null : bad("This drawing is not assigned to your department", 403);
 }
 
+/**
+ * Restrict an OPERATOR who is not the jobcard's overall `assignedOperatorId`
+ * to only the specific drawing attachment(s) assigned directly to them.
+ */
+export async function operatorAttachmentAccessError(
+  user: SessionUser,
+  attachmentId: number,
+  jobcard: { assignedOperatorId: number | null },
+  db: DbClient = prisma,
+): Promise<Response | null> {
+  if (user.role !== "OPERATOR" || jobcard.assignedOperatorId === user.id) return null;
+  const count = await db.assignment.count({ where: { attachmentId, assignedToId: user.id } });
+  return count ? null : bad("This drawing is not assigned to you", 403);
+}
+
+/** Row-scoping filter on `ProductionBatch` matching `jobcardWhereForUser` for scoped roles. */
+export async function productionBatchWhereForUser(
+  user: SessionUser,
+  db: DbClient = prisma,
+): Promise<Prisma.ProductionBatchWhereInput> {
+  if (!isJobcardScopedRole(user.role)) return {};
+  const jcWhere = await jobcardWhereForUser(user, db);
+  return { jobcard: { is: jcWhere } };
+}
+
+/** Enforce row-level access on a single `ProductionBatch` for scoped roles. */
+export async function productionBatchAccessError(
+  user: SessionUser,
+  batch: { jobcardId: number | null; jobcard?: { id: number; assignedOperatorId: number | null; projectEngineerId: number | null } | null },
+  db: DbClient = prisma,
+): Promise<Response | null> {
+  if (!isJobcardScopedRole(user.role)) return null;
+  if (!batch.jobcardId) {
+    return bad("This production batch is not linked to a project assigned to you", 403);
+  }
+  const jc =
+    batch.jobcard !== undefined
+      ? batch.jobcard
+      : await db.jobcard.findUnique({
+          where: { id: batch.jobcardId },
+          select: { id: true, assignedOperatorId: true, projectEngineerId: true },
+        });
+  if (!jc) return bad("This production batch is not linked to an accessible project", 403);
+  return jobcardAccessError(user, jc, db);
+}
+
 /** DB-fresh HSN approver check (also rejects deactivated accounts). */
 export async function hsnApproverGate(userId: number, db: DbClient = prisma): Promise<boolean> {
   const u = await db.user.findUnique({
@@ -123,16 +175,24 @@ export async function hsnApproverIds(db: DbClient = prisma): Promise<number[]> {
   return us.map((u) => u.id);
 }
 
+/** Redirect to `/login?expired=1` when a session cookie was present so proxy clears it and breaks redirect loops. */
+export async function redirectToLogin(): Promise<never> {
+  const store = await cookies();
+  const hasCookie = Boolean(store.get(SESSION_COOKIE)?.value);
+  redirect(hasCookie ? "/login?expired=1" : "/login");
+}
+
 /**
  * Server Component guard: verifies an active DB user and RBAC access,
- * redirecting unauthenticated users to `/login` and unauthorized users to `/home`.
+ * redirecting unauthenticated users to `/login` (clearing stale cookies)
+ * and unauthorized users to `/home`.
  */
 export async function requirePageAccess(
   module?: string,
   action: "read" | "write" = "read",
 ): Promise<SessionUser> {
   const user = await getFreshSessionUser();
-  if (!user) redirect("/login");
+  if (!user) return redirectToLogin();
   if (module && !can(user.role, module, action)) redirect("/home");
   return user;
 }

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 import { can, isRoleName, moduleForPath, requiresWriteForPath } from "@/lib/permissions";
 
+const SESSION_COOKIE = "lastrivon_session";
+
 const jwtSecret =
   process.env.JWT_SECRET ||
   (process.env.NODE_ENV === "production" ? "" : "local-only-development-secret-not-for-deployment");
@@ -11,14 +13,26 @@ if (!jwtSecret || (process.env.NODE_ENV === "production" && new TextEncoder().en
 }
 const secret = new TextEncoder().encode(jwtSecret);
 
-function safeRedirect(pathname: string): NextResponse {
+function clearSessionCookie(res: NextResponse): NextResponse {
+  res.cookies.set(SESSION_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
+  return res;
+}
+
+function safeRedirect(pathname: string, clearCookie = false): NextResponse {
   const safePath = pathname.startsWith("/") && !pathname.startsWith("//") ? pathname : "/login";
   const configuredOrigin = process.env.APP_ORIGIN?.trim();
   const location = configuredOrigin ? new URL(safePath, configuredOrigin).toString() : safePath;
-  return new NextResponse(null, { status: 307, headers: { location } });
+  const res = new NextResponse(null, { status: 307, headers: { location } });
+  return clearCookie ? clearSessionCookie(res) : res;
 }
 
-function continueWithSecurityPolicy(req: NextRequest): NextResponse {
+function continueWithSecurityPolicy(req: NextRequest, clearCookie = false): NextResponse {
   const bytes = crypto.getRandomValues(new Uint8Array(18));
   const nonce = btoa(String.fromCharCode(...bytes));
   const scriptSrc = `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`;
@@ -46,11 +60,11 @@ function continueWithSecurityPolicy(req: NextRequest): NextResponse {
   if (req.nextUrl.pathname !== "/offline") {
     response.headers.set("Cache-Control", "private, no-store, max-age=0");
   }
-  return response;
+  return clearCookie ? clearSessionCookie(response) : response;
 }
 
-export async function middleware(req: NextRequest) {
-  const token = req.cookies.get("lastrivon_session")?.value;
+export async function proxy(req: NextRequest) {
+  const token = req.cookies.get(SESSION_COOKIE)?.value;
   let valid = false;
   let role: string | null = null;
   if (token) {
@@ -66,16 +80,23 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  const { pathname } = req.nextUrl;
+  const { pathname, searchParams } = req.nextUrl;
+  const expired = searchParams.get("expired") === "1";
+
   if (pathname === "/offline" || pathname === "/sw.js" || pathname === "/manifest.webmanifest") {
     return continueWithSecurityPolicy(req);
   }
   if (pathname === "/" || pathname === "/login") {
+    // Break redirect loops when a server component rejected a still-signed JWT
+    // (e.g. account deactivated or deleted) by clearing the cookie and showing /login.
+    if (pathname === "/login" && expired) {
+      return continueWithSecurityPolicy(req, Boolean(token));
+    }
     if (valid) return safeRedirect("/home");
-    return continueWithSecurityPolicy(req);
+    return continueWithSecurityPolicy(req, Boolean(token));
   }
   if (!valid || !role) {
-    return safeRedirect("/login");
+    return safeRedirect("/login", Boolean(token));
   }
 
   // Page-level RBAC (fail closed when a module matches or when /new requires write)

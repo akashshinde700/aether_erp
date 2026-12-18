@@ -1,11 +1,9 @@
-import { redirect } from "next/navigation";
-import { getFreshSessionUser } from "@/lib/auth";
+import { requirePageAccess } from "@/lib/scoping";
 import { Sidebar } from "@/components/Sidebar";
 import { TopBar } from "@/components/TopBar";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const user = await getFreshSessionUser();
-  if (!user) redirect("/login");
+  const user = await requirePageAccess();
   return (
     <div className="flex min-h-dvh flex-col overflow-x-hidden bg-slate-50 md:h-dvh md:flex-row md:overflow-hidden">
       <Sidebar user={user} />

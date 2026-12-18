@@ -36,7 +36,7 @@ export const HSN_OPTIONS = [
   { value: "820770", label: "820770 — Forging dies & tools" },
 ];
 
-export function HsnApprovalsTable({ rows, canDecide }: { rows: HsnRow[]; canDecide: boolean }) {
+export function HsnApprovalsTable({ rows, canDecide, canSubmit }: { rows: HsnRow[]; canDecide: boolean; canSubmit: boolean }) {
   const router = useRouter();
   const [picks, setPicks] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState(0);
@@ -91,14 +91,19 @@ export function HsnApprovalsTable({ rows, canDecide }: { rows: HsnRow[]; canDeci
                     <span className="block text-xs text-slate-500">{r.itemName}</span>
                   </td>
                   <td className="px-3 py-2">
-                    <button
-                      onClick={() => call(r.id, "urgency", { urgency: r.urgency === "URGENT" ? "OPTIONAL" : "URGENT" })}
-                      className="text-[11px] font-medium rounded-full px-2 py-1 ring-1 cursor-pointer"
-                      title="Toggle urgent/optional">
-                      {r.urgency === "URGENT"
-                        ? <span className="bg-rose-50 text-rose-700 ring-rose-200">URGENT ⇄</span>
-                        : <span className="bg-slate-100 text-slate-600 ring-slate-200">optional ⇄</span>}
-                    </button>
+                    {canSubmit ? (
+                      <button
+                        disabled={busy === r.id}
+                        onClick={() => call(r.id, "urgency", { urgency: r.urgency === "URGENT" ? "OPTIONAL" : "URGENT" })}
+                        className="text-[11px] font-medium rounded-full px-2 py-1 ring-1 cursor-pointer disabled:opacity-40"
+                        title="Toggle urgent/optional">
+                        {r.urgency === "URGENT"
+                          ? <span className="bg-rose-50 text-rose-700 ring-rose-200">URGENT ⇄</span>
+                          : <span className="bg-slate-100 text-slate-600 ring-slate-200">optional ⇄</span>}
+                      </button>
+                    ) : (
+                      <Badge status={r.urgency === "URGENT" ? "URGENT" : "PLAIN"} label={r.urgency === "URGENT" ? "URGENT" : "optional"} />
+                    )}
                   </td>
                   <td className="px-3 py-2 text-sm"><Badge status={r.status === "SUBMITTED" ? "CONFIRMED" : "PENDING"} label={r.status === "SUBMITTED" ? "awaiting approval" : r.status.toLowerCase()} /></td>
                   <td className="px-3 py-2 text-sm">{r.requestedBy}{r.hsn && r.status === "SUBMITTED" && <span className="block text-xs text-slate-500">proposed <b>{r.hsn}</b></span>}</td>
@@ -110,7 +115,8 @@ export function HsnApprovalsTable({ rows, canDecide }: { rows: HsnRow[]; canDeci
                   </td>
                   <td className="px-3 py-2">
                     <select
-                      className="rounded-md border-0 px-2.5 py-1.5 text-xs ring-1 ring-slate-200"
+                      disabled={!canSubmit}
+                      className="rounded-md border-0 px-2.5 py-1.5 text-xs ring-1 ring-slate-200 disabled:bg-slate-50 disabled:text-slate-400"
                       value={picks[r.id] ?? r.hsn ?? ""}
                       onChange={(e) => setPicks((s) => ({ ...s, [r.id]: e.target.value }))}>
                       <option value="">Pick HSN…</option>
@@ -120,11 +126,16 @@ export function HsnApprovalsTable({ rows, canDecide }: { rows: HsnRow[]; canDeci
                   </td>
                   <td className="px-3 py-2">
                     <div className="flex gap-1.5">
-                      <button disabled={busy === r.id} onClick={() => call(r.id, "submit", { hsn: picks[r.id] ?? r.hsn })}
-                        className="rounded bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-700 ring-1 ring-indigo-100 hover:bg-indigo-100 disabled:opacity-40">Send</button>
+                      {canSubmit && (
+                        <button disabled={busy === r.id || !(picks[r.id] ?? r.hsn)} onClick={() => call(r.id, "submit", { hsn: picks[r.id] ?? r.hsn })}
+                          className="rounded bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-700 ring-1 ring-indigo-100 hover:bg-indigo-100 disabled:opacity-40">Send</button>
+                      )}
                       {canDecide && (
                         <>
-                          <button disabled={busy === r.id || !(picks[r.id] ?? r.hsn)} onClick={() => call(r.id, "approve")}
+                          <button
+                            disabled={busy === r.id || !r.hsn || (picks[r.id] !== undefined && picks[r.id] !== r.hsn)}
+                            title={picks[r.id] !== undefined && picks[r.id] !== r.hsn ? "Click Send first to save the selected HSN code" : undefined}
+                            onClick={() => call(r.id, "approve")}
                             className="rounded bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-100 hover:bg-emerald-100 disabled:opacity-40">Approve</button>
                           <button disabled={busy === r.id} onClick={() => call(r.id, "close")}
                             className="rounded bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 disabled:opacity-40">Close</button>

@@ -1,6 +1,8 @@
 # Lastrivon ERP — PWA implementation and audit report
 
-**Status: PWA foundation implemented; not production sign-off.** This report records what was changed and what could actually be verified in this environment. The existing ERP was extended in place; no new project or business database was created.
+> **Historical snapshot notice:** This report was recorded immediately after the initial PWA pass and before the subsequent full-repo remediation. The ESLint backlog (278 errors / 74 warnings), TypeScript/Prisma build errors, missing migration/CI setup, and lack of login rate limiting listed in Sections 7, 10, and 12 have since been resolved (0 ESLint errors/warnings, 0 TypeScript errors, `prisma/migrations` baseline, rate-limited auth, same-origin CSRF guard, Next.js 16 `src/proxy.ts`, `prisma.config.ts`, automated `node:test` suites, and passing GitHub Actions CI). Real-browser/device install, Lighthouse, and production TLS verification remain deployment-time checks. See [`OPERATIONS.md`](./OPERATIONS.md) for current deployment and dependency-advisory guidance.
+
+**Status: PWA foundation implemented; historical snapshot retained for reference.** This report records what was changed and what could actually be verified in this environment. The existing ERP was extended in place; no new project or business database was created.
 
 ## 1. Existing architecture and PWA condition
 

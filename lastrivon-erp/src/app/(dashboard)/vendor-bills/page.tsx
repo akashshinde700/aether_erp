@@ -1,4 +1,5 @@
 import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
@@ -6,7 +7,7 @@ import { PageHeader, LinkButton } from "@/components/ui";
 export const dynamic = "force-dynamic";
 
 export default async function VendorBillsPage() {
-  await requirePageAccess("vendor-bills");
+  const user = await requirePageAccess("vendor-bills");
   const rows = await prisma.vendorBill.findMany({ orderBy: { id: "desc" }, include: { party: true } });
   const data = rows.map((v) => ({
     id: v.id, number: v.number, date: v.date,
@@ -18,7 +19,7 @@ export default async function VendorBillsPage() {
     <div>
       <PageHeader title="Vendor Bills"
         subtitle="Purchase invoices from suppliers — posting raises the payable and paying settles it in the ledger"
-        actions={<LinkButton href="/vendor-bills/new" label="New Vendor Bill" />} />
+        actions={can(user.role, "vendor-bills", "write") ? <LinkButton href="/vendor-bills/new" label="New Vendor Bill" /> : undefined} />
       <DataTable rows={data} searchKeys={["number", "party"]} rowHrefPattern="/vendor-bills/" exportName="vendor-bills"
         columns={[
           { key: "number", label: "Bill No.", type: "docnum" },

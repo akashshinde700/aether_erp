@@ -109,3 +109,56 @@ export function optionalStr(v: unknown): string | null {
 export function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
+
+/**
+ * Defense-in-depth CSRF check for state-changing API requests (POST/PUT/DELETE/PATCH).
+ * Rejects `Sec-Fetch-Site: cross-site` and cross-origin/null `Origin` headers.
+ * Requests without `Origin` (non-browser API/CLI callers) remain allowed because
+ * browsers always attach `Origin` on cross-site and same-origin state-changing requests
+ * and the session cookie is `SameSite=Lax`.
+ */
+export function checkSameOrigin(req: Request): Response | null {
+  const fetchSite = req.headers.get("sec-fetch-site")?.trim().toLowerCase();
+  if (fetchSite === "cross-site") {
+    return bad("Cross-site request rejected", 403);
+  }
+  const originHeader = req.headers.get("origin")?.trim();
+  if (!originHeader) return null;
+  if (originHeader === "null") {
+    return bad("Cross-site request rejected", 403);
+  }
+  let origin: string;
+  try {
+    origin = new URL(originHeader).origin;
+  } catch {
+    return bad("Invalid Origin header", 403);
+  }
+
+  const allowed = new Set<string>();
+  const configured = process.env.APP_ORIGIN?.trim();
+  if (configured) {
+    try {
+      allowed.add(new URL(configured).origin);
+    } catch {
+      /* ignore malformed APP_ORIGIN */
+    }
+  }
+  try {
+    const reqUrl = new URL(req.url);
+    allowed.add(reqUrl.origin);
+    const fwdHost = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const host = fwdHost || req.headers.get("host")?.trim();
+    const fwdProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+    const proto = fwdProto === "http" || fwdProto === "https" ? fwdProto : reqUrl.protocol.replace(":", "");
+    if (host && (proto === "http" || proto === "https")) {
+      allowed.add(new URL(`${proto}://${host}`).origin);
+    }
+  } catch {
+    /* ignore malformed URL/Host */
+  }
+
+  if (!allowed.has(origin)) {
+    return bad("Cross-site request rejected", 403);
+  }
+  return null;
+}

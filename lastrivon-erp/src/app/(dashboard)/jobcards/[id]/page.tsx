@@ -62,7 +62,11 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
         uploadedById: true,
         createdAt: true,
         assignments: {
-          where: viewerDepartmentId ? { departmentId: viewerDepartmentId } : undefined,
+          where: viewerDepartmentId
+            ? { departmentId: viewerDepartmentId }
+            : restrictOperatorAttachments
+              ? { assignedToId: user.id }
+              : undefined,
           include: {
             assignedTo: { select: { id: true, name: true, role: true } },
             assignedBy: { select: { id: true, name: true } },
@@ -71,11 +75,13 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
         },
       },
     }),
-    prisma.user.findMany({
-      where: { isActive: true, ...(viewerDepartmentId ? { departmentId: viewerDepartmentId } : {}) },
-      select: { id: true, name: true, role: true, department: { select: { id: true, name: true } } },
-      orderBy: { name: "asc" },
-    }),
+    user.role === "OPERATOR"
+      ? Promise.resolve([])
+      : prisma.user.findMany({
+          where: { isActive: true, ...(viewerDepartmentId ? { departmentId: viewerDepartmentId } : {}) },
+          select: { id: true, name: true, role: true, department: { select: { id: true, name: true } } },
+          orderBy: { name: "asc" },
+        }),
   ]);
 
   const cardAssignments = await prisma.assignment.findMany({
@@ -111,7 +117,7 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
           <DocActions backHref="/jobcards" actions={[
           { label: "Start jobcard", endpoint: `/api/jobcards/${j.id}/status`, body: { status: "IN_PROGRESS" }, hidden: !canWriteCard || j.status !== "DRAFT", variant: "primary" },
           { label: "Complete project", endpoint: `/api/jobcards/${j.id}/complete`,
-            hidden: !canFlowWrite || j.status === "COMPLETED" || j.status === "CANCELLED", variant: "success",
+            hidden: !canWriteCard || j.status === "COMPLETED" || j.status === "CANCELLED", variant: "success",
             confirm: "Mark this project completed? Requires recorded production and all drawing assignments closed." },
         ]} /></div>} />
 
@@ -153,7 +159,7 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
         <div className="p-4">
           <AttachmentPanel jobcardId={j.id} attachments={atts} users={users}
             viewer={{ id: user?.id ?? 0, role: user?.role ?? "STAFF" }}
-            canUpload={j.status !== "COMPLETED" && ["ADMIN", "MANAGER", "PROJECT_ENGINEER"].includes(user?.role ?? "")} />
+            canUpload={j.status !== "COMPLETED" && j.status !== "CANCELLED" && ["ADMIN", "MANAGER", "PROJECT_ENGINEER"].includes(user?.role ?? "")} />
         </div>
       </div>
 
@@ -189,10 +195,10 @@ export default async function JobcardDetail({ params }: { params: Promise<{ id: 
               </div>
               <div className="ml-auto flex items-center gap-2">
                 <Badge status={o.status} />
-                {canFlowWrite && o.status === "NOT_STARTED" && (
+                {canFlowWrite && j.status !== "COMPLETED" && j.status !== "CANCELLED" && o.status === "NOT_STARTED" && (
                   <OpActions opId={o.id} jobcardId={j.id} nextStatuses={["IN_PROGRESS"]} />
                 )}
-                {canFlowWrite && o.status === "IN_PROGRESS" && (
+                {canFlowWrite && j.status !== "COMPLETED" && j.status !== "CANCELLED" && o.status === "IN_PROGRESS" && (
                   <OpActions opId={o.id} jobcardId={j.id} nextStatuses={["COMPLETED", "SKIPPED"]} />
                 )}
               </div>

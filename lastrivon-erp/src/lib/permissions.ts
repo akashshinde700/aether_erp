@@ -1,6 +1,6 @@
 /**
  * Role -> module access matrix (single source of truth for the sidebar,
- * middleware page guards, API route authorization, and Settings screen).
+ * proxy page guards, API route authorization, and Settings screen).
  */
 export type RoleName =
   | "ADMIN"

@@ -1,5 +1,6 @@
 import { posInt } from "@/lib/api";
 import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
@@ -10,7 +11,8 @@ import { fmtMoney, fmtDate } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function JournalDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requirePageAccess("journals");
+  const user = await requirePageAccess("journals");
+  const canWrite = can(user.role, "journals", "write");
   const { id } = await params;
   const recordId = posInt(id);
   if (!recordId) notFound();
@@ -22,7 +24,7 @@ export default async function JournalDetail({ params }: { params: Promise<{ id: 
     <div>
       <PageHeader title={`Journal ${j.number}`} subtitle={j.narration ?? undefined}
         actions={<DocActions backHref="/journals" actions={[
-          { label: "Post journal", endpoint: `/api/journals/${j.id}/post`, variant: "success", hidden: j.status !== "DRAFT", confirm: `Post ${j.number}? Debits must equal credits.` },
+          { label: "Post journal", endpoint: `/api/journals/${j.id}/post`, variant: "success", hidden: !canWrite || j.status !== "DRAFT", confirm: `Post ${j.number}? Debits must equal credits.` },
         ]} />} />
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <DetailGrid items={[

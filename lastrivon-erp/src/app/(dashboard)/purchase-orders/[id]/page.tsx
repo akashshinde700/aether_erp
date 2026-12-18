@@ -1,5 +1,7 @@
 import { posInt } from "@/lib/api";
 import { requirePageAccess } from "@/lib/scoping";
+import { isManager } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge } from "@/components/ui";
@@ -10,7 +12,9 @@ import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export default async function PurchaseOrderDetail({ params }: { params: Promise<{ id: string }> }) {
-  await requirePageAccess("purchase-orders");
+  const user = await requirePageAccess("purchase-orders");
+  const canWrite = can(user.role, "purchase-orders", "write");
+  const canApprove = isManager(user);
   const { id } = await params;
   const recordId = posInt(id);
   if (!recordId) notFound();
@@ -20,9 +24,9 @@ export default async function PurchaseOrderDetail({ params }: { params: Promise<
     <div>
       <PageHeader title={`Purchase Order ${o.number}`} subtitle={`Supplier: ${o.party.name}`}
         actions={<DocActions backHref="/purchase-orders" actions={[
-          { label: "Submit for approval", endpoint: `/api/purchase-orders/${o.id}/submit`, hidden: o.status !== "DRAFT" },
-          { label: "Approve", endpoint: `/api/purchase-orders/${o.id}/approve`, variant: "success", hidden: o.status !== "PENDING_APPROVAL", confirm: `Approve ${o.number}?` },
-          { label: "Reject", endpoint: `/api/purchase-orders/${o.id}/reject`, variant: "danger", hidden: o.status !== "PENDING_APPROVAL", confirm: `Reject ${o.number}?` },
+          { label: "Submit for approval", endpoint: `/api/purchase-orders/${o.id}/submit`, hidden: !canWrite || o.status !== "DRAFT" },
+          { label: "Approve", endpoint: `/api/purchase-orders/${o.id}/approve`, variant: "success", hidden: !canApprove || o.status !== "PENDING_APPROVAL", confirm: `Approve ${o.number}?` },
+          { label: "Reject", endpoint: `/api/purchase-orders/${o.id}/reject`, variant: "danger", hidden: !canApprove || o.status !== "PENDING_APPROVAL", confirm: `Reject ${o.number}?` },
         ]} />} />
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <DetailGrid items={[

@@ -3,8 +3,12 @@ import type { AttachmentCategory, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
-import { audit, bad, ok } from "@/lib/api";
-import { departmentAttachmentAccessError, jobcardAccessError } from "@/lib/scoping";
+import { HttpError, audit, bad, errorResponse, ok } from "@/lib/api";
+import {
+  departmentAttachmentAccessError,
+  jobcardAccessError,
+  operatorAttachmentAccessError,
+} from "@/lib/scoping";
 import {
   ALLOWED_REF_TYPES,
   MAX_PER_RECORD,
@@ -26,7 +30,12 @@ async function checkAttachmentRefAccess(
   refType: string,
   refId: number,
   mode: "read" | "write",
-): Promise<{ denied: Response | null; completedJobcard?: boolean }> {
+): Promise<{
+  denied: Response | null;
+  lockedJobcard?: "COMPLETED" | "CANCELLED";
+  restrictOperatorAttachments?: boolean;
+  jobcardAssignedOperatorId?: number | null;
+}> {
   if (!ALLOWED_REF_TYPES.has(refType)) return { denied: bad("Invalid refType") };
   if (refType === "JOBCARD") {
     const jc = await prisma.jobcard.findUnique({ where: { id: refId } });
@@ -36,7 +45,12 @@ async function checkAttachmentRefAccess(
     if (mode === "write" && !["ADMIN", "MANAGER", "PROJECT_ENGINEER"].includes(user.role)) {
       return { denied: bad("Only Admin, Manager or the Project Engineer can modify project drawings", 403) };
     }
-    return { denied: null, completedJobcard: jc.status === "COMPLETED" };
+    return {
+      denied: null,
+      lockedJobcard: jc.status === "COMPLETED" || jc.status === "CANCELLED" ? jc.status : undefined,
+      restrictOperatorAttachments: user.role === "OPERATOR" && jc.assignedOperatorId !== user.id,
+      jobcardAssignedOperatorId: jc.assignedOperatorId,
+    };
   }
   if (refType === "VENDOR_BILL") {
     if (!can(user.role, "vendor-bills", mode)) {
@@ -65,6 +79,12 @@ async function checkAttachmentRefAccess(
   return { denied: bad("Invalid refType") };
 }
 
+function lockedJobcardMessage(status: "COMPLETED" | "CANCELLED", verb: "uploading" | "deleting"): string {
+  return status === "COMPLETED"
+    ? `Revert the job card before ${verb} files`
+    : `Cannot ${verb === "uploading" ? "upload" : "delete"} files on a cancelled job card`;
+}
+
 export async function uploadAttachments(
   req: NextRequest,
   user: SessionUser,
@@ -74,11 +94,17 @@ export async function uploadAttachments(
   if (!refId || refId <= 0) return bad("Invalid record id");
   const access = await checkAttachmentRefAccess(user, refType, refId, "write");
   if (access.denied) return access.denied;
-  if (refType === "JOBCARD" && access.completedJobcard) {
-    return bad("Revert the job card before uploading more files", 409);
+  if (refType === "JOBCARD" && access.lockedJobcard) {
+    return bad(lockedJobcardMessage(access.lockedJobcard, "uploading"), 409);
   }
 
-  const form = await req.formData();
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return bad("Expected a valid multipart/form-data upload");
+  }
+
   const catParsed = attachmentCategorySchema.safeParse(String(form.get("category") ?? "GENERAL"));
   if (!catParsed.success) return bad("Invalid category");
   const category: AttachmentCategory = catParsed.data;
@@ -91,17 +117,29 @@ export async function uploadAttachments(
     return bad(`Per-record attachment limit (${MAX_PER_RECORD}) exceeded`);
   }
 
-  const saved: { id: number; storedName: string }[] = [];
+  const savedIds: number[] = [];
+  const writtenFiles: string[] = [];
   const createdPublic: unknown[] = [];
+  const maxBytes = MAX_UPLOAD_MB * 1024 * 1024;
   try {
     for (const f of files) {
-      if (f.size > MAX_UPLOAD_MB * 1024 * 1024) {
-        throw new Error(`File too large (max ${MAX_UPLOAD_MB} MB): ${f.name}`);
+      if (f.size > maxBytes) {
+        throw new HttpError(`File too large (max ${MAX_UPLOAD_MB} MB): ${f.name}`, 400);
       }
-      if (f.size === 0) throw new Error(`File is empty: ${f.name}`);
+      if (f.size === 0) throw new HttpError(`File is empty: ${f.name}`, 400);
       const bytes = new Uint8Array(await f.arrayBuffer());
-      assertAllowed(f.name, f.type, bytes);
+      if (bytes.byteLength > maxBytes) {
+        throw new HttpError(`File too large (max ${MAX_UPLOAD_MB} MB): ${f.name}`, 400);
+      }
+      if (bytes.byteLength === 0) throw new HttpError(`File is empty: ${f.name}`, 400);
+      try {
+        assertAllowed(f.name, f.type, bytes);
+      } catch (err) {
+        throw new HttpError(err instanceof Error ? err.message : "File type not allowed", 400);
+      }
       const stored = await saveUpload(f.name, f.type, bytes);
+      // Track immediately so a subsequent DB insert failure never leaves an orphan file on disk.
+      writtenFiles.push(stored.storedName);
       const row = await prisma.attachment.create({
         data: {
           refType,
@@ -113,19 +151,19 @@ export async function uploadAttachments(
           size: stored.size,
           uploadedById: user.id,
         },
-        select: { ...PUBLIC_ATTACHMENT_SELECT, storedName: true },
+        select: PUBLIC_ATTACHMENT_SELECT,
       });
-      saved.push({ id: row.id, storedName: row.storedName });
-      const { storedName: _omit, ...pub } = row;
-      void _omit;
-      createdPublic.push(pub);
+      savedIds.push(row.id);
+      createdPublic.push(row);
     }
   } catch (e) {
-    for (const row of saved) {
-      await prisma.attachment.delete({ where: { id: row.id } }).catch(() => {});
-      await removeStored(row.storedName);
+    for (const id of savedIds) {
+      await prisma.attachment.delete({ where: { id } }).catch(() => {});
     }
-    return bad(e instanceof Error ? e.message : "Upload failed");
+    for (const storedName of writtenFiles) {
+      await removeStored(storedName);
+    }
+    return errorResponse(e);
   }
 
   await audit(user.email, "UPLOAD", `Attachment:${refType}`, refId);
@@ -138,11 +176,15 @@ export async function listAttachments(user: SessionUser, refType: string, refId:
   if (access.denied) return access.denied;
 
   let where: Prisma.AttachmentWhereInput = { refType, refId };
-  let assignmentDepartmentId: number | null = null;
+  let assignmentWhere: Prisma.AssignmentWhereInput | undefined;
   if (refType === "JOBCARD" && user.role === "DEPARTMENT_HEAD") {
     const member = await prisma.user.findUnique({ where: { id: user.id }, select: { departmentId: true } });
-    assignmentDepartmentId = member?.departmentId ?? null;
-    where = { ...where, assignments: { some: { departmentId: assignmentDepartmentId ?? -1 } } };
+    const deptId = member?.departmentId ?? -1;
+    where = { ...where, assignments: { some: { departmentId: deptId } } };
+    assignmentWhere = { departmentId: deptId };
+  } else if (refType === "JOBCARD" && access.restrictOperatorAttachments) {
+    where = { ...where, assignments: { some: { assignedToId: user.id } } };
+    assignmentWhere = { assignedToId: user.id };
   }
 
   const items = await prisma.attachment.findMany({
@@ -151,7 +193,7 @@ export async function listAttachments(user: SessionUser, refType: string, refId:
     select: {
       ...PUBLIC_ATTACHMENT_SELECT,
       assignments: {
-        where: assignmentDepartmentId ? { departmentId: assignmentDepartmentId } : undefined,
+        where: assignmentWhere,
         include: ASSIGNMENT_INCLUDE,
       },
     },
@@ -169,6 +211,10 @@ export async function downloadAttachment(user: SessionUser, id: number, req: Nex
   if (a.refType === "JOBCARD") {
     const departmentDenied = await departmentAttachmentAccessError(user, id);
     if (departmentDenied) return departmentDenied;
+    const operatorDenied = await operatorAttachmentAccessError(user, id, {
+      assignedOperatorId: access.jobcardAssignedOperatorId ?? null,
+    });
+    if (operatorDenied) return operatorDenied;
   }
 
   let bytes: Buffer;
@@ -203,6 +249,9 @@ export async function deleteAttachment(user: SessionUser, id: number): Promise<R
   const access = await checkAttachmentRefAccess(user, a.refType, a.refId, "write");
   if (access.denied) return access.denied;
   if (a.refType === "JOBCARD") {
+    if (access.lockedJobcard) {
+      return bad(lockedJobcardMessage(access.lockedJobcard, "deleting"), 409);
+    }
     const departmentDenied = await departmentAttachmentAccessError(user, id);
     if (departmentDenied) return departmentDenied;
   }
@@ -213,6 +262,11 @@ export async function deleteAttachment(user: SessionUser, id: number): Promise<R
   }
 
   await prisma.$transaction(async (tx) => {
+    // Clear self-referential parent links first so SQLite FK checks allow deleting delegated rows.
+    await tx.assignment.updateMany({
+      where: { attachmentId: id, parentAssignmentId: { not: null } },
+      data: { parentAssignmentId: null },
+    });
     await tx.assignment.deleteMany({ where: { attachmentId: id } });
     await tx.attachment.delete({ where: { id } });
     await audit(user.email, "DELETE", `Attachment:${a.refType}`, a.refId, tx);

@@ -93,18 +93,22 @@ export async function createAssignment(body: Record<string, unknown>, user: Sess
 
   const att = await prisma.attachment.findUnique({ where: { id: attachmentId } });
   if (!att) return bad("Attachment not found", 404);
-  if (att.refType === "JOBCARD") {
-    const jc = await prisma.jobcard.findUnique({ where: { id: att.refId } });
-    if (!jc) return bad("Jobcard not found", 404);
-    const denied = await jobcardAccessError(user, jc);
-    if (denied) return denied;
-    if (jc.status === "COMPLETED") return bad("Revert the job card before assigning or reopening work", 409);
-    if (jc.status === "CANCELLED") return bad("Cannot assign or reopen work on a cancelled job card", 409);
+  if (att.refType !== "JOBCARD") {
+    return bad("Drawing assignments are only supported on jobcard attachments", 400);
   }
+  const jc = await prisma.jobcard.findUnique({ where: { id: att.refId } });
+  if (!jc) return bad("Jobcard not found", 404);
+  const denied = await jobcardAccessError(user, jc);
+  if (denied) return denied;
+  if (jc.status === "COMPLETED") return bad("Revert the job card before assigning or reopening work", 409);
+  if (jc.status === "CANCELLED") return bad("Cannot assign or reopen work on a cancelled job card", 409);
 
   const assignedToId = posInt(body.assignedToId);
   if (!assignedToId) return bad("Select a valid assignee");
-  const assignee = await prisma.user.findUnique({ where: { id: assignedToId } });
+  const assignee = await prisma.user.findUnique({
+    where: { id: assignedToId },
+    select: { id: true, role: true, isActive: true, departmentId: true },
+  });
   if (!assignee || !assignee.isActive) return bad("Assignee not found or inactive");
   if (assignee.id === user.id) return bad("You cannot assign a drawing to yourself");
 
@@ -113,7 +117,10 @@ export async function createAssignment(body: Record<string, unknown>, user: Sess
     return bad("Selected department does not match the assignee's department");
   }
 
-  const me = await prisma.user.findUnique({ where: { id: user.id } });
+  const me = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { id: true, departmentId: true },
+  });
   let departmentId: number | null = requestedDeptId;
   let parentAssignmentId: number | null = null;
   let parentAllowedPages: number[] | null = null;
@@ -184,6 +191,13 @@ export async function createAssignment(body: Record<string, unknown>, user: Sess
     }
 
     if (parentAssignmentId) {
+      const freshParent = await tx.assignment.findUnique({
+        where: { id: parentAssignmentId },
+        select: { status: true, assignedToId: true },
+      });
+      if (!freshParent || freshParent.assignedToId !== user.id || freshParent.status === "COMPLETED" || freshParent.status === "CANCELLED") {
+        throw new HttpError("This source assignment was closed or changed; refresh and try again", 409);
+      }
       const siblings = await tx.assignment.findMany({
         where: { parentAssignmentId, status: { not: "CANCELLED" } },
         select: { pageNumbers: true },
@@ -326,6 +340,9 @@ export async function assignmentReopen(user: SessionUser, id: number): Promise<R
       const jc = await tx.jobcard.findUnique({ where: { id: a.attachment.refId } });
       if (jc && jc.status === "COMPLETED") {
         throw new HttpError("Revert the job card before reopening work on it", 409);
+      }
+      if (jc && jc.status === "CANCELLED") {
+        throw new HttpError("Cannot reopen work on a cancelled job card", 409);
       }
     }
     const claim = await tx.assignment.updateMany({

@@ -9,8 +9,8 @@ const BAYS = ["BAY-01", "BAY-02", "BAY-03", "BAY-04", "BAY-05", "BAY-06", "BAY-0
 export default async function NewIssueSlipPage() {
   await requirePageAccess("issue-slips", "write");
   const [items, warehouses, jobcards, boms] = await Promise.all([
-    prisma.item.findMany({ where: { type: { in: ["RAW_MATERIAL", "SEMI_FINISHED"] } }, orderBy: { code: "asc" } }),
-    prisma.warehouse.findMany({ where: { isActive: true }, orderBy: { code: "asc" } }),
+    prisma.item.findMany({ where: { type: { in: ["RAW_MATERIAL", "SEMI_FINISHED", "CONSUMABLE"] }, isActive: true }, orderBy: { code: "asc" } }),
+    prisma.warehouse.findMany({ where: { isActive: true, code: { not: "WH-BAY" } }, orderBy: { code: "asc" } }),
     prisma.jobcard.findMany({ where: { status: { in: ["DRAFT", "IN_PROGRESS", "ON_HOLD"] } }, orderBy: { id: "desc" } }),
     prisma.bom.findMany({ include: { finishedItem: true } }),
   ]);
