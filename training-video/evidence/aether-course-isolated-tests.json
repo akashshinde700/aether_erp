@@ -1,0 +1,204 @@
+{
+  "generatedAt": "2026-12-18T18:49:23.461Z",
+  "command": "cd lastrivon-erp && npm test",
+  "summary": {
+    "tests": "74",
+    "suites": "20",
+    "pass": "74",
+    "fail": "0",
+    "cancelled": "0",
+    "skipped": "0",
+    "todo": "0",
+    "duration_ms": "19939.62985"
+  },
+  "topLevelTests": [
+    {
+      "ok": true,
+      "number": 1,
+      "name": "material identity uses Item ID first and normalized description/UoM only as fallback"
+    },
+    {
+      "ok": true,
+      "number": 2,
+      "name": "P0/P1 audit remediations preserve attachment, GRN, production and payment invariants"
+    },
+    {
+      "ok": true,
+      "number": 3,
+      "name": "business-day dates (IST) stay consistent on UTC servers"
+    },
+    {
+      "ok": true,
+      "number": 4,
+      "name": "GST tax calculation"
+    },
+    {
+      "ok": true,
+      "number": 5,
+      "name": "Indian currency words"
+    },
+    {
+      "ok": true,
+      "number": 6,
+      "name": "GST returns & Tally helpers"
+    },
+    {
+      "ok": true,
+      "number": 7,
+      "name": "API document helpers"
+    },
+    {
+      "ok": true,
+      "number": 8,
+      "name": "jobwork quantity semantics"
+    },
+    {
+      "ok": true,
+      "number": 9,
+      "name": "linked inward/jobcard/outward/billing scenarios preserve parties, quantities and invoice history"
+    },
+    {
+      "ok": true,
+      "number": 10,
+      "name": "double-entry journal invariants"
+    },
+    {
+      "ok": true,
+      "number": 11,
+      "name": "stock ledger & sequential numbering"
+    },
+    {
+      "ok": true,
+      "number": 12,
+      "name": "recursive production, reviewed department work and vendor rejection flow preserve stock and scope"
+    },
+    {
+      "ok": true,
+      "number": 13,
+      "name": "SQLite baseline migration & PDF fixtures"
+    },
+    {
+      "ok": true,
+      "number": 14,
+      "name": "manifest declares standalone app and every icon resource exists at its advertised dimensions"
+    },
+    {
+      "ok": true,
+      "number": 15,
+      "name": "public login and landing screens do not disclose demo passwords"
+    },
+    {
+      "ok": true,
+      "number": 16,
+      "name": "worker precaches only the public shell and removes older Lastrivon cache versions"
+    },
+    {
+      "ok": true,
+      "number": 17,
+      "name": "API and private requests are not intercepted; online navigations use the network"
+    },
+    {
+      "ok": true,
+      "number": 18,
+      "name": "offline navigation returns the generic offline page and never claims a business mutation"
+    },
+    {
+      "ok": true,
+      "number": 19,
+      "name": "versioned static assets are cached without caching HTML or APIs"
+    },
+    {
+      "ok": true,
+      "number": 20,
+      "name": "quality sources are resolved and row-scoped on create, result and list"
+    },
+    {
+      "ok": true,
+      "number": 21,
+      "name": "permissions matrix"
+    },
+    {
+      "ok": true,
+      "number": 22,
+      "name": "API route RBAC (deny-by-default)"
+    },
+    {
+      "ok": true,
+      "number": 23,
+      "name": "row scoping & DB-fresh HSN gate"
+    },
+    {
+      "ok": true,
+      "number": 24,
+      "name": "static security contracts across pages"
+    },
+    {
+      "ok": true,
+      "number": 25,
+      "name": "uses one net due-date aging definition for helper, JSON and CSV"
+    },
+    {
+      "ok": true,
+      "number": 26,
+      "name": "purchase returns use GRN snapshots and distinguish billed from unbilled tax reversal"
+    },
+    {
+      "ok": true,
+      "number": 27,
+      "name": "sales returns preserve source value, tax, warehouse, aging and one linked note"
+    },
+    {
+      "ok": true,
+      "number": 28,
+      "name": "issue slips, production analytics and employee DTOs enforce their resource scope"
+    },
+    {
+      "ok": true,
+      "number": 29,
+      "name": "monthly net sales revenue"
+    },
+    {
+      "ok": true,
+      "number": 30,
+      "name": "auth session & redirect hardening"
+    },
+    {
+      "ok": true,
+      "number": 31,
+      "name": "RateLimiter"
+    },
+    {
+      "ok": true,
+      "number": 32,
+      "name": "CSV formula-injection neutralization"
+    },
+    {
+      "ok": true,
+      "number": 33,
+      "name": "attachment validation & path safety"
+    },
+    {
+      "ok": true,
+      "number": 34,
+      "name": "zod validation, checklist, errorResponse & cn"
+    },
+    {
+      "ok": true,
+      "number": 35,
+      "name": "https-aware cookies, CSP upgrade and proxy redirects"
+    }
+  ],
+  "assertions": {
+    "total": 35,
+    "passed": 35,
+    "failed": 0
+  },
+  "originalDatabase": {
+    "path": "lastrivon-erp/prisma/dev.db",
+    "sha256BeforeAfterVerified": true,
+    "expectedSha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79"
+  },
+  "interpretation": "Isolated unit/integration evidence only; it does not replace real-UI form, exact-message, route or action verification.",
+  "tapEvidence": "evidence/aether-course-isolated-tests.tap",
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

@@ -1,0 +1,205 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:57:23.193Z",
+  "finishedAt": "2026-12-18T18:57:57.473Z",
+  "dbBefore": "1cb05a2df6d4720b6cd7d608fe05772401e015a7e94952a27a445e3751c4edfc",
+  "dbAfter": "b9bc378566679855877847f0f0c9cd167e5b41e8d2a648709619712783fd6130",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "negative-journal",
+    "settings-required-cancel",
+    "vendor-bill-validation-back"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "negative-journal",
+      "module": "Validation and Common Errors",
+      "title": "Empty journal rejection and unbalanced draft post rejection",
+      "ok": true,
+      "seconds": 13.366,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/journals",
+          "status": 400
+        },
+        {
+          "method": "POST",
+          "path": "/api/journals",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/journals/52/post",
+          "status": 400
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/vendor-work-orders/new",
+        "/login",
+        "/home",
+        "/journals/new",
+        "/journals/52"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-work-orders/new",
+        "heading": "New Vendor Work Order",
+        "text": "New Vendor Work Order\n\nLink supplier, jobcard/drawing and responsible department. Issue partial quantities later; every return delivery creates a pending GRN.\n\nCancel\nCreate\nDate\nSupplier\nSelect…\nS-0007 · Bhagwati Lubricants\nP-206916 · Deccan Metals G6AM\nS-0002 · Jindal Steel Distribution\nS-0005 · Kamdhenu Ispat Ltd\nS-0001 · Mahavir Metals & Alloys\nS-0008 · Precision Tool Room Services\nS-0003 · Shah Alloys Rajkot\nS-0006 · Sunrise Hardware & Fasteners\nS-0004 · Venkateswara Steels\nJobcard\nSelect…\nJC-26-00011 · Customer-supplied valve bodies G6AM\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves G6AM\nJC-26-00009 · Flange DN80 lot 10\nJC-26-00008 · Flange DN50 lot 80\nJC-26-00007 · Gear blanks EN19 x15\nDrawing assignment\nSelect…\n#13 · DRG-VB40-G6AM-assembly.pdf · JC 10\n#12 · DRG-VB40-G6AM-assembly.pdf · JC 10\n#11 · flange-DN50-gasket-subpart.pdf · JC 8\n#10 · flange-DN50-gasket-subpart.pdf · JC 8\n#9 · flange-DN50-assembly-rev-B.pdf · JC 8\n#8 · inspection-plan-GB114.pdf · JC 7\n#7 · gear-blank-keyway-subpart.pdf · JC 7\n#6 · gear-blank-keyway-subpart.pdf · JC 7\n#5 · gear-blank-hub-subassembly.pdf · JC 7\n#4 · gear-blank-hub-subassembly.pdf · JC 7\n#3 · gear-blank-EN19-assembly-rev-C.pdf · JC 7\n#2 · flange-DN50-assembly-rev-A.pdf · JC 1\n#1 · flange-DN50-assembly-rev-A.pdf · JC 1\nResponsible department\nSelect…\nFAB · Fabrication & Welding\nMCH · Machining\nQA-G6AM · Quality Assurance G6AM\nPurchase order (optional)\nSelect…\nPO-26-00007 · Deccan Metals G6AM\nPO-26-00005 · Bhagwati Lubricants\nPO-26-00004 · Sunrise Hardware & Fasteners\nPO-26-00003 · Jindal Steel Distribution\nPO-26-00002 · Shah Alloys Rajkot\nPO-26-00001 · Mahavir Metals & Alloys\nExpected return\nDrawing reference\nWork instructions\nNotes\nITEM\tDESCRIPTION\tDRAWING NO.\tPART NO.\tUOM\tQTY ORDERED\tRATE\tGST %\tLINE NOTES\t\n\nSelect item…\nCON-COOLANT · Cutting Coolant 20L\nCON-DRAWING-INK · Drawing Ink (blueprint)\nCON-GLOVES · Safety Gloves (pair)\nFG-BRACKET-QT · Quenched & Tempered Bracket\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304\nFG-FLANGE-DN80-SS316 · Machined Flange DN80 SS316\nFG-GEAR-BLANK-EN19 · Gear Blank EN19\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nFG-SHAFT-EN8-40 · Machined Shaft EN8 40mm\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\nFG-STUD-BOLT-KIT · Stud Bolt Kit ASTM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nFL-BLK-DN50 · Flange Blank DN50\nFL-BLK-DN80 · Flange Blank DN80\nHW-BOLT-M16 · Hex Bolt M16 x 60\nHW-NUT-M16 · Hex Nut M16\nPL-12-SS304 · SS 304 Plate 12mm\nPL-20-MS · MS Plate 20mm\nPL-25-SS316 · SS 316 Plate 25mm\nPP-100-MS · MS Pipe 100 NB\nPP-50-SS304 · SS 304 Pipe 50 NB Sch 40\nPP-80-SS316 · SS 316 Pipe 80 NB Sch 40\nRB-20-SS304 · SS 304 Round Bar 20mm\nRB-25-EN8 · EN8 Round Bar 25mm\nRB-30-EN19 · EN19 Round Bar 30mm\nRB-40-SS316 · SS 316 Round Bar 40mm\nRB-50-EN8 · EN8 Round Bar 50mm\nRB-60-MS · MS Round Bar 60mm\nRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\nSF-SHAFT-ROUGH · Rough Turned Shaft\nSRV-MACHINING · CNC Machining Service\n\t\t\t\t\t\t\t\t\t\nAdd line\nSubtotal\n₹0.00\nTotal\n₹0.00"
+      },
+      "evidence": {
+        "emptyCreate": {
+          "status": 400,
+          "error": "A journal entry requires at least two lines"
+        },
+        "unbalancedPost": {
+          "status": 400,
+          "error": "Journal is not balanced: Dr 100.00 vs Cr 50.00"
+        },
+        "resultingStatus": "DRAFT",
+        "draftId": 52,
+        "postedJournalCreated": false
+      },
+      "after": {
+        "url": "[local-training-server]/journals/52",
+        "heading": "Journal JE-26-00052",
+        "text": "Journal JE-26-00052\n\nDeliberately unbalanced training journal G6AM\n\nPost journal\n← Back\nJournal is not balanced: Dr 100.00 vs Cr 50.00\nSTATUS\nDraft\nDATE\n19 Dec 2026\nBALANCE CHECK\nOFF BY ₹50.00\nACCOUNT\tDEBIT\tCREDIT\tNOTES\n5700 · Miscellaneous Expenses\t₹100.00\t-\tNegative training debit\n1200 · Bank — HDFC A/C 5021\t-\t₹50.00\tNegative training credit\nSubtotal\n₹100.00\nTotal credits\n₹50.00\nTotal\n₹100.00"
+      }
+    },
+    {
+      "id": "settings-required-cancel",
+      "module": "Validation and Common Errors",
+      "title": "Company required name and Cancel restoration",
+      "ok": true,
+      "seconds": 11.988,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/settings"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/journals/52",
+        "heading": "Journal JE-26-00052",
+        "text": "Journal JE-26-00052\n\nDeliberately unbalanced training journal G6AM\n\nPost journal\n← Back\nJournal is not balanced: Dr 100.00 vs Cr 50.00\nSTATUS\nDraft\nDATE\n19 Dec 2026\nBALANCE CHECK\nOFF BY ₹50.00\nACCOUNT\tDEBIT\tCREDIT\tNOTES\n5700 · Miscellaneous Expenses\t₹100.00\t-\tNegative training debit\n1200 · Bank — HDFC A/C 5021\t-\t₹50.00\tNegative training credit\nSubtotal\n₹100.00\nTotal credits\n₹50.00\nTotal\n₹100.00"
+      },
+      "evidence": {
+        "originalName": "ShreeForge Industries",
+        "validationMessage": "Please fill out this field.",
+        "serverRequestSent": false,
+        "cancelRestoredValue": true
+      },
+      "after": {
+        "url": "[local-training-server]/settings",
+        "heading": "Settings",
+        "text": "Settings\n\nCompany profile, users and the role permission matrix\n\nCompany\nCancel\nSave\nCompany name\nGSTIN\nGST state code\nAddress\nCity\nPincode\nEmail\nPhone\nUsers\nNAME\tEMAIL\tROLE\tSTATUS\nRajesh Forge (Admin)\t[email-redacted]\tADMIN\tActive\nMeera Joshi (Manager)\t[email-redacted]\tMANAGER\tActive\nSunil Pawar (Staff)\t[email-redacted]\tSTAFF\tActive\nAsha Kulkarni (HSN Approver)\t[email-redacted]\tSTAFF\tActive\nRahul Deshmukh\t[email-redacted]\tPROJECT_ENGINEER\tActive\nSuresh Mane\t[email-redacted]\tDEPARTMENT_HEAD\tActive\nPrakash Jadhav\t[email-redacted]\tDEPARTMENT_HEAD\tActive\nGanesh Patil\t[email-redacted]\tOPERATOR\tActive\nKiran Shinde\t[email-redacted]\tOPERATOR\tActive\nMahesh Raut\t[email-redacted]\tOPERATOR\tActive\nS-0001 Vendor Portal\t[email-redacted]\tVENDOR\tActive\nS-0004 Vendor Portal\t[email-redacted]\tVENDOR\tActive\nSwati Jagtap G6AM\t[email-redacted]\tSTAFF\tActive\nPermission matrix — kisko kitna dikhta hai\nMODULE\tADMIN\tMANAGER\tSTAFF\tPROJECT ENGINEER\tDEPARTMENT HEAD\tOPERATOR\tVENDOR\ndashboard\tR\tR\tR\tR\tR\tR\tR\nvendor-portal\t–\t–\t–\t–\t–\t–\tR\nvendor-work-orders\tW\tW\tW\tW\tW\t–\t–\nvendor-rejections\tW\tW\tW\tR\tR\t–\tR\nmy-work\tR\tR\tR\tR\tR\tR\t–\nmy-projects\tR\tR\t–\tR\t–\t–\t–\ndepartment\tR\tR\t–\tR\tR\t–\t–\napprovals\tW\tW\t–\t–\t–\t–\t–\nhsn-approvals\tW\tW\tW\tR\t–\t–\t–\nparties\tW\tW\tW\tR\tR\t–\t–\nquotations\tW\tW\tW\tW\t–\t–\t–\nsales-orders\tW\tW\tW\tR\t–\t–\t–\ninvoices\tW\tW\tW\tR\t–\t–\t–\ndispatch\tW\tW\tW\tR\t–\t–\t–\nsales-returns\tW\tW\tW\t–\t–\t–\t–\npurchase-orders\tW\tW\tW\tR\t–\t–\t–\ngrn\tW\tW\tW\tR\t–\t–\t–\npurchase-returns\tW\tW\tW\t–\t–\t–\t–\nvendor-bills\tW\tW\tW\tR\t–\t–\t–\ncredit-notes\tW\tW\t–\t–\t–\t–\t–\nitems\tW\tW\tW\tR\tR\tR\t–\nwarehouses\tW\tW\tR\t–\t–\t–\t–\nstock\tR\tR\tR\tR\t–\t–\t–\nstock-entries\tW\tW\tW\t–\t–\t–\t–\nissue-slips\tW\tW\tW\tR\tR\tR\t–\ncustomer-material\tW\tW\tR\tW\tR\t–\t–\nback-orders\tW\tW\tW\tR\t–\t–\t–\naccounts\tW\tW\tR\t–\t–\t–\t–\njournals\tW\tW\tR\t–\t–\t–\t–\npayments\tW\tW\tW\t–\t–\t–\t–\nexpenses\tW\tW\tW\t–\t–\t–\t–\nreports\tR\tR\tR\t–\t–\t–\t–\nboms\tW\tW\tW\tW\tR\t–\t–\njobcards\tW\tW\tW\tW\tW\tR\t–\nproduction\tW\tW\tW\tW\tW\tR\t–\nquality\tW\tW\tW\tW\tW\tW\t–\njobwork\tW\tW\t–\t–\t–\t–\t–\njobwork-transactions\tW\tW\tW\tR\tR\t–\t–\nscheduling\tR\tR\tR\tR\tR\tR\t–\nmachines\tW\tW\tW\tR\tR\t–\t–\nprocesses\tW\tW\tW\tR\tR\t–\t–\nprojects\tR\tR\tR\tR\tR\t–\t–\nanalytics\tR\tR\tR\tR\tR\t–\t–\nanalytics-sales\tR\tR\tR\t–\t–\t–\t–\nanalytics-inventory\tR\tR\tR\t–\t–\t–\t–\nanalytics-production\tR\tR\tR\tR\tR\t–\t–\nemployees\tW\tW\tR\t–\tR\t–\t–\ndepartments\tW\tR\t–\tR\tR\t–\t–\nleaves\tW\tW\tW\t–\t–\t–\t–\nleads\tW\tW\tW\t–\t–\t–\t–\njobcardFlow\tW\tW\tW\tW\tW\tW\t–\nusers\tW\tR\t–\tR\tR\t–\t–\nsettings\tW\tR\t–\t–\t–\t–\t–\nnumbering\tW\tR\t–\t–\t–\t–\t–\nnotifications\tR\tR\tR\tR\tR\tR\tR\ntools\tR\tR\tR\tR\tR\tR\t–\n\nW = read + write · R = read-only · – = hidden from sidebar AND blocked at the API (403). Distilled from UTech's RolePermission seed, ERPNext module profiles and Lastrivon's role set."
+      }
+    },
+    {
+      "id": "vendor-bill-validation-back",
+      "module": "Validation and Common Errors",
+      "title": "Vendor bill client validation, line removal and Back",
+      "ok": true,
+      "seconds": 8.84,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/vendor-bills/new",
+        "/vendor-bills"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/settings",
+        "heading": "Settings",
+        "text": "Settings\n\nCompany profile, users and the role permission matrix\n\nCompany\nCancel\nSave\nCompany name\nGSTIN\nGST state code\nAddress\nCity\nPincode\nEmail\nPhone\nUsers\nNAME\tEMAIL\tROLE\tSTATUS\nRajesh Forge (Admin)\t[email-redacted]\tADMIN\tActive\nMeera Joshi (Manager)\t[email-redacted]\tMANAGER\tActive\nSunil Pawar (Staff)\t[email-redacted]\tSTAFF\tActive\nAsha Kulkarni (HSN Approver)\t[email-redacted]\tSTAFF\tActive\nRahul Deshmukh\t[email-redacted]\tPROJECT_ENGINEER\tActive\nSuresh Mane\t[email-redacted]\tDEPARTMENT_HEAD\tActive\nPrakash Jadhav\t[email-redacted]\tDEPARTMENT_HEAD\tActive\nGanesh Patil\t[email-redacted]\tOPERATOR\tActive\nKiran Shinde\t[email-redacted]\tOPERATOR\tActive\nMahesh Raut\t[email-redacted]\tOPERATOR\tActive\nS-0001 Vendor Portal\t[email-redacted]\tVENDOR\tActive\nS-0004 Vendor Portal\t[email-redacted]\tVENDOR\tActive\nSwati Jagtap G6AM\t[email-redacted]\tSTAFF\tActive\nPermission matrix — kisko kitna dikhta hai\nMODULE\tADMIN\tMANAGER\tSTAFF\tPROJECT ENGINEER\tDEPARTMENT HEAD\tOPERATOR\tVENDOR\ndashboard\tR\tR\tR\tR\tR\tR\tR\nvendor-portal\t–\t–\t–\t–\t–\t–\tR\nvendor-work-orders\tW\tW\tW\tW\tW\t–\t–\nvendor-rejections\tW\tW\tW\tR\tR\t–\tR\nmy-work\tR\tR\tR\tR\tR\tR\t–\nmy-projects\tR\tR\t–\tR\t–\t–\t–\ndepartment\tR\tR\t–\tR\tR\t–\t–\napprovals\tW\tW\t–\t–\t–\t–\t–\nhsn-approvals\tW\tW\tW\tR\t–\t–\t–\nparties\tW\tW\tW\tR\tR\t–\t–\nquotations\tW\tW\tW\tW\t–\t–\t–\nsales-orders\tW\tW\tW\tR\t–\t–\t–\ninvoices\tW\tW\tW\tR\t–\t–\t–\ndispatch\tW\tW\tW\tR\t–\t–\t–\nsales-returns\tW\tW\tW\t–\t–\t–\t–\npurchase-orders\tW\tW\tW\tR\t–\t–\t–\ngrn\tW\tW\tW\tR\t–\t–\t–\npurchase-returns\tW\tW\tW\t–\t–\t–\t–\nvendor-bills\tW\tW\tW\tR\t–\t–\t–\ncredit-notes\tW\tW\t–\t–\t–\t–\t–\nitems\tW\tW\tW\tR\tR\tR\t–\nwarehouses\tW\tW\tR\t–\t–\t–\t–\nstock\tR\tR\tR\tR\t–\t–\t–\nstock-entries\tW\tW\tW\t–\t–\t–\t–\nissue-slips\tW\tW\tW\tR\tR\tR\t–\ncustomer-material\tW\tW\tR\tW\tR\t–\t–\nback-orders\tW\tW\tW\tR\t–\t–\t–\naccounts\tW\tW\tR\t–\t–\t–\t–\njournals\tW\tW\tR\t–\t–\t–\t–\npayments\tW\tW\tW\t–\t–\t–\t–\nexpenses\tW\tW\tW\t–\t–\t–\t–\nreports\tR\tR\tR\t–\t–\t–\t–\nboms\tW\tW\tW\tW\tR\t–\t–\njobcards\tW\tW\tW\tW\tW\tR\t–\nproduction\tW\tW\tW\tW\tW\tR\t–\nquality\tW\tW\tW\tW\tW\tW\t–\njobwork\tW\tW\t–\t–\t–\t–\t–\njobwork-transactions\tW\tW\tW\tR\tR\t–\t–\nscheduling\tR\tR\tR\tR\tR\tR\t–\nmachines\tW\tW\tW\tR\tR\t–\t–\nprocesses\tW\tW\tW\tR\tR\t–\t–\nprojects\tR\tR\tR\tR\tR\t–\t–\nanalytics\tR\tR\tR\tR\tR\t–\t–\nanalytics-sales\tR\tR\tR\t–\t–\t–\t–\nanalytics-inventory\tR\tR\tR\t–\t–\t–\t–\nanalytics-production\tR\tR\tR\tR\tR\t–\t–\nemployees\tW\tW\tR\t–\tR\t–\t–\ndepartments\tW\tR\t–\tR\tR\t–\t–\nleaves\tW\tW\tW\t–\t–\t–\t–\nleads\tW\tW\tW\t–\t–\t–\t–\njobcardFlow\tW\tW\tW\tW\tW\tW\t–\nusers\tW\tR\t–\tR\tR\t–\t–\nsettings\tW\tR\t–\t–\t–\t–\t–\nnumbering\tW\tR\t–\t–\t–\t–\t–\nnotifications\tR\tR\tR\tR\tR\tR\tR\ntools\tR\tR\tR\tR\tR\tR\t–\n\nW = read + write · R = read-only · – = hidden from sidebar AND blocked at the API (403). Distilled from UTech's RolePermission seed, ERPNext module profiles and Lastrivon's role set."
+      },
+      "evidence": {
+        "missingSupplier": "Select the supplier",
+        "emptyLine": "Add at least one line with description, qty and rate",
+        "addLine": true,
+        "removeLine": true,
+        "backPath": "/vendor-bills",
+        "unsavedMarkerAbsent": true,
+        "mutations": 0
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-bills/new",
+        "heading": "New Vendor Bill",
+        "text": "New Vendor Bill\n\nSuppliers invoice you for goods or services — GST 18% is applied by default\n\n← Back\nSupplier\n— Select supplier —\nBhagwati Lubricants\nDeccan Metals G6AM\nJindal Steel Distribution\nKamdhenu Ispat Ltd\nMahavir Metals & Alloys\nPrecision Tool Room Services\nShah Alloys Rajkot\nSunrise Hardware & Fasteners\nVenkateswara Steels\nBill date\nDue date\nLink GRN (optional)\n— None —\nGRN-26-00009 · Mahavir Metals & Alloys\nGRN-26-00008 · Deccan Metals G6AM\nGRN-26-00004 · Kamdhenu Ispat Ltd\nGRN-26-00003 · Jindal Steel Distribution\nGRN-26-00002 · Shah Alloys Rajkot\nGRN-26-00001 · Mahavir Metals & Alloys\nDESCRIPTION / SERVICE\tQTY\tRATE\tAMOUNT\t\n\t\t\t0.00\t✕\n+ Add line\nNotes\nSubtotal\n₹0.00\nGST 18%\n₹0.00\nTotal\n₹0.00\nSave Vendor Bill"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

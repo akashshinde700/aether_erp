@@ -1,0 +1,461 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:23:51.414Z",
+  "finishedAt": "2026-12-18T18:24:28.041Z",
+  "dbBefore": "071800082c204f46bc38861745ac70666cc08523601e63d5c881f499dcf2e3bb",
+  "dbAfter": "06fc964ba51e9c1d071332605aad37ca9b5eb9d364406692fbc6a62604a19893",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "item-raw",
+    "item-fg",
+    "machine",
+    "process",
+    "po",
+    "po-approve",
+    "grn",
+    "grn-accept",
+    "vendor-bill",
+    "vendor-bill-post",
+    "stock-entry",
+    "stock"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "item-raw",
+      "module": "Items",
+      "title": "New raw material item",
+      "ok": true,
+      "seconds": 5.534,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/items",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/warehouses",
+        "/items/new",
+        "/items"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/warehouses",
+        "heading": "Warehouses",
+        "text": "Warehouses\n\nPhysical stock locations\n\nNew Warehouse\nExport CSV\nCODE\tNAME\tTOTAL QTY ON HAND\tMOVEMENTS\nWH-BAY\tShop Floor Bays\t100\t2\nWH-DISP\tDispatch Area\t0\t0\nWH-FG\tFinished Goods Store\t330\t16\nWH-G6AM\tValve Line Store G6AM\t0\t0\nWH-MAIN\tMain Store\t160\t4\nWH-RM\tRaw Material Store\t4,983\t35"
+      },
+      "after": {
+        "url": "[local-training-server]/items",
+        "heading": "Items",
+        "text": "Items\n\nOne code per material & size — filter the catalogue by metal, size or type\n\nNew Item\nMaterial: all\nEN19\nEN8\nEN9\nMS\nSS 304\nSS 316\nSS304\nSize: all\n100NB\n12mm\n20mm\n25mm\n30mm\n32T\n40 mm\n40mm\n50NB\n50mm\n60mm\n6in\n80NB\nType: all\nraw material\nsemi finished\nfinished\nconsumable\nservice\nExport CSV\nCODE\tNAME\tMATERIAL\tSIZE\tTYPE\tCATEGORY\tHSN\tSTOCK\tSALE RATE\nCON-COOLANT\tCutting Coolant 20L\t\t\tCONSUMABLE\tConsumables\t3403\t50 PCS\t₹0.00\nCON-DRAWING-INK\tDrawing Ink (blueprint)\t\t\tCONSUMABLE\t-\t\t0\t₹0.00\nCON-GLOVES\tSafety Gloves (pair)\t\t\tCONSUMABLE\tConsumables\t6116\t120 PCS\t₹0.00\nFG-BRACKET-QT\tQuenched & Tempered Bracket\tMS\t6in\tFINISHED\t-\t\t0\t₹0.00\nFG-COUPLING-DN50\tMachined Coupling DN50 EN9\tEN9\t50mm\tFINISHED\t-\t\t0\t₹0.00\nFG-FLANGE-DN50-SS304\tMachined Flange DN50 SS304\tSS 304\t\tFINISHED\tFinished Goods\t7307\t160 PCS\t₹1,450.00\nFG-FLANGE-DN80-SS316\tMachined Flange DN80 SS316\tSS 316\t\tFINISHED\tFinished Goods\t7307\t45 PCS\t₹3,100.00\nFG-GEAR-BLANK-EN19\tGear Blank EN19\tEN19\t\tFINISHED\tFinished Goods\t8483\t30 PCS\t₹2,400.00\nFG-PIPE-SPOOL-SS304\tPipe Spool SS304 machined\tSS 304\t\tFINISHED\tFinished Goods\t7306\t0 PCS\t₹7,800.00\nFG-SHAFT-EN8-40\tMachined Shaft EN8 40mm\tEN8\t\tFINISHED\tFinished Goods\t8483\t20 PCS\t₹1,650.00\nFG-SPROCKET-EN9\tSprocket Blank EN9 32T\tEN9\t32T\tFINISHED\t-\t\t0\t₹0.00\nFG-STUD-BOLT-KIT\tStud Bolt Kit ASTM\tMS\t\tFINISHED\tFinished Goods\t7318\t75 PCS\t₹1,150.00\n31 records · page 1 of 3"
+      }
+    },
+    {
+      "id": "item-fg",
+      "module": "Items",
+      "title": "New finished good item",
+      "ok": true,
+      "seconds": 4.068,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/items",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/items/new",
+        "/items"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/items",
+        "heading": "Items",
+        "text": "Items\n\nOne code per material & size — filter the catalogue by metal, size or type\n\nNew Item\nMaterial: all\nEN19\nEN8\nEN9\nMS\nSS 304\nSS 316\nSS304\nSize: all\n100NB\n12mm\n20mm\n25mm\n30mm\n32T\n40 mm\n40mm\n50NB\n50mm\n60mm\n6in\n80NB\nType: all\nraw material\nsemi finished\nfinished\nconsumable\nservice\nExport CSV\nCODE\tNAME\tMATERIAL\tSIZE\tTYPE\tCATEGORY\tHSN\tSTOCK\tSALE RATE\nCON-COOLANT\tCutting Coolant 20L\t\t\tCONSUMABLE\tConsumables\t3403\t50 PCS\t₹0.00\nCON-DRAWING-INK\tDrawing Ink (blueprint)\t\t\tCONSUMABLE\t-\t\t0\t₹0.00\nCON-GLOVES\tSafety Gloves (pair)\t\t\tCONSUMABLE\tConsumables\t6116\t120 PCS\t₹0.00\nFG-BRACKET-QT\tQuenched & Tempered Bracket\tMS\t6in\tFINISHED\t-\t\t0\t₹0.00\nFG-COUPLING-DN50\tMachined Coupling DN50 EN9\tEN9\t50mm\tFINISHED\t-\t\t0\t₹0.00\nFG-FLANGE-DN50-SS304\tMachined Flange DN50 SS304\tSS 304\t\tFINISHED\tFinished Goods\t7307\t160 PCS\t₹1,450.00\nFG-FLANGE-DN80-SS316\tMachined Flange DN80 SS316\tSS 316\t\tFINISHED\tFinished Goods\t7307\t45 PCS\t₹3,100.00\nFG-GEAR-BLANK-EN19\tGear Blank EN19\tEN19\t\tFINISHED\tFinished Goods\t8483\t30 PCS\t₹2,400.00\nFG-PIPE-SPOOL-SS304\tPipe Spool SS304 machined\tSS 304\t\tFINISHED\tFinished Goods\t7306\t0 PCS\t₹7,800.00\nFG-SHAFT-EN8-40\tMachined Shaft EN8 40mm\tEN8\t\tFINISHED\tFinished Goods\t8483\t20 PCS\t₹1,650.00\nFG-SPROCKET-EN9\tSprocket Blank EN9 32T\tEN9\t32T\tFINISHED\t-\t\t0\t₹0.00\nFG-STUD-BOLT-KIT\tStud Bolt Kit ASTM\tMS\t\tFINISHED\tFinished Goods\t7318\t75 PCS\t₹1,150.00\n31 records · page 1 of 3"
+      },
+      "after": {
+        "url": "[local-training-server]/items",
+        "heading": "Items",
+        "text": "Items\n\nOne code per material & size — filter the catalogue by metal, size or type\n\nNew Item\nMaterial: all\nEN19\nEN8\nEN9\nMS\nSS 304\nSS 316\nSS304\nSize: all\n100NB\n12mm\n20mm\n25mm\n30mm\n32T\n40 mm\n40mm\n50NB\n50mm\n60mm\n6in\n80NB\nDN40\nType: all\nraw material\nsemi finished\nfinished\nconsumable\nservice\nExport CSV\nCODE\tNAME\tMATERIAL\tSIZE\tTYPE\tCATEGORY\tHSN\tSTOCK\tSALE RATE\nCON-COOLANT\tCutting Coolant 20L\t\t\tCONSUMABLE\tConsumables\t3403\t50 PCS\t₹0.00\nCON-DRAWING-INK\tDrawing Ink (blueprint)\t\t\tCONSUMABLE\t-\t\t0\t₹0.00\nCON-GLOVES\tSafety Gloves (pair)\t\t\tCONSUMABLE\tConsumables\t6116\t120 PCS\t₹0.00\nFG-BRACKET-QT\tQuenched & Tempered Bracket\tMS\t6in\tFINISHED\t-\t\t0\t₹0.00\nFG-COUPLING-DN50\tMachined Coupling DN50 EN9\tEN9\t50mm\tFINISHED\t-\t\t0\t₹0.00\nFG-FLANGE-DN50-SS304\tMachined Flange DN50 SS304\tSS 304\t\tFINISHED\tFinished Goods\t7307\t160 PCS\t₹1,450.00\nFG-FLANGE-DN80-SS316\tMachined Flange DN80 SS316\tSS 316\t\tFINISHED\tFinished Goods\t7307\t45 PCS\t₹3,100.00\nFG-GEAR-BLANK-EN19\tGear Blank EN19\tEN19\t\tFINISHED\tFinished Goods\t8483\t30 PCS\t₹2,400.00\nFG-PIPE-SPOOL-SS304\tPipe Spool SS304 machined\tSS 304\t\tFINISHED\tFinished Goods\t7306\t0 PCS\t₹7,800.00\nFG-SHAFT-EN8-40\tMachined Shaft EN8 40mm\tEN8\t\tFINISHED\tFinished Goods\t8483\t20 PCS\t₹1,650.00\nFG-SPROCKET-EN9\tSprocket Blank EN9 32T\tEN9\t32T\tFINISHED\t-\t\t0\t₹0.00\nFG-STUD-BOLT-KIT\tStud Bolt Kit ASTM\tMS\t\tFINISHED\tFinished Goods\t7318\t75 PCS\t₹1,150.00\n32 records · page 1 of 3"
+      }
+    },
+    {
+      "id": "machine",
+      "module": "Machines",
+      "title": "New machine",
+      "ok": true,
+      "seconds": 2.244,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/machines",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/machines/new",
+        "/machines"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/items",
+        "heading": "Items",
+        "text": "Items\n\nOne code per material & size — filter the catalogue by metal, size or type\n\nNew Item\nMaterial: all\nEN19\nEN8\nEN9\nMS\nSS 304\nSS 316\nSS304\nSize: all\n100NB\n12mm\n20mm\n25mm\n30mm\n32T\n40 mm\n40mm\n50NB\n50mm\n60mm\n6in\n80NB\nDN40\nType: all\nraw material\nsemi finished\nfinished\nconsumable\nservice\nExport CSV\nCODE\tNAME\tMATERIAL\tSIZE\tTYPE\tCATEGORY\tHSN\tSTOCK\tSALE RATE\nCON-COOLANT\tCutting Coolant 20L\t\t\tCONSUMABLE\tConsumables\t3403\t50 PCS\t₹0.00\nCON-DRAWING-INK\tDrawing Ink (blueprint)\t\t\tCONSUMABLE\t-\t\t0\t₹0.00\nCON-GLOVES\tSafety Gloves (pair)\t\t\tCONSUMABLE\tConsumables\t6116\t120 PCS\t₹0.00\nFG-BRACKET-QT\tQuenched & Tempered Bracket\tMS\t6in\tFINISHED\t-\t\t0\t₹0.00\nFG-COUPLING-DN50\tMachined Coupling DN50 EN9\tEN9\t50mm\tFINISHED\t-\t\t0\t₹0.00\nFG-FLANGE-DN50-SS304\tMachined Flange DN50 SS304\tSS 304\t\tFINISHED\tFinished Goods\t7307\t160 PCS\t₹1,450.00\nFG-FLANGE-DN80-SS316\tMachined Flange DN80 SS316\tSS 316\t\tFINISHED\tFinished Goods\t7307\t45 PCS\t₹3,100.00\nFG-GEAR-BLANK-EN19\tGear Blank EN19\tEN19\t\tFINISHED\tFinished Goods\t8483\t30 PCS\t₹2,400.00\nFG-PIPE-SPOOL-SS304\tPipe Spool SS304 machined\tSS 304\t\tFINISHED\tFinished Goods\t7306\t0 PCS\t₹7,800.00\nFG-SHAFT-EN8-40\tMachined Shaft EN8 40mm\tEN8\t\tFINISHED\tFinished Goods\t8483\t20 PCS\t₹1,650.00\nFG-SPROCKET-EN9\tSprocket Blank EN9 32T\tEN9\t32T\tFINISHED\t-\t\t0\t₹0.00\nFG-STUD-BOLT-KIT\tStud Bolt Kit ASTM\tMS\t\tFINISHED\tFinished Goods\t7318\t75 PCS\t₹1,150.00\n32 records · page 1 of 3"
+      },
+      "after": {
+        "url": "[local-training-server]/machines",
+        "heading": "Machines",
+        "text": "Machines\n\nShop-floor resources — retire instead of delete, history stays intact\n\nNew Machine\nExport CSV\nCODE\tNAME\tDEPARTMENT\tSTATUS\tNOTES\nCNC-G6AM\tCNC Turning Centre LT-20 G6AM\tMachining\tActive\tInstalled Dec 2026, 8-station turret\nFB-01\tMIG Welding Station A\tFabrication & Welding\tActive\t300A inverter\nFB-02\tHydraulic Press 100T\tFabrication & Welding\tActive\tBending + forming dies\nMC-01\tCNC Vertical Mill VMC-850\tMachining\tActive\t3-axis, 850mm travel\nMC-02\tCNC Turning Centre LC-250\tMachining\tActive\tBar capacity 52mm\nMC-03\tSurface Grinder 400x200\tMachining\tActive\tHydraulic, magnetic chuck\nMC-04\tRadial Drill RD-32\tMachining\tActive\t32mm capacity"
+      }
+    },
+    {
+      "id": "process",
+      "module": "Processes",
+      "title": "New process",
+      "ok": true,
+      "seconds": 2.289,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/processes",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/processes/new",
+        "/processes"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/machines",
+        "heading": "Machines",
+        "text": "Machines\n\nShop-floor resources — retire instead of delete, history stays intact\n\nNew Machine\nExport CSV\nCODE\tNAME\tDEPARTMENT\tSTATUS\tNOTES\nCNC-G6AM\tCNC Turning Centre LT-20 G6AM\tMachining\tActive\tInstalled Dec 2026, 8-station turret\nFB-01\tMIG Welding Station A\tFabrication & Welding\tActive\t300A inverter\nFB-02\tHydraulic Press 100T\tFabrication & Welding\tActive\tBending + forming dies\nMC-01\tCNC Vertical Mill VMC-850\tMachining\tActive\t3-axis, 850mm travel\nMC-02\tCNC Turning Centre LC-250\tMachining\tActive\tBar capacity 52mm\nMC-03\tSurface Grinder 400x200\tMachining\tActive\tHydraulic, magnetic chuck\nMC-04\tRadial Drill RD-32\tMachining\tActive\t32mm capacity"
+      },
+      "after": {
+        "url": "[local-training-server]/processes",
+        "heading": "Processes",
+        "text": "Processes\n\nRouting steps used on jobcard operations (UTech processes master)\n\nNew Process\nExport CSV\nCODE\tPROCESS\tDESCRIPTION\nASSY\tAssembly\tSub-assembly and final assembly\nDRILL\tDrilling\tHole making incl. peck cycles\nFAB\tFabrication\tBending, forming, press work\nGRIND\tGrinding\tSurface and cylindrical finishing\nHYD-G6AM\tHydro Test G6AM\tPressure test at 1.5x rated pressure for 2 minutes\nINSP\tInspection\tIn-process and final quality check\nMILL\tMilling\tFace, profile and slot milling\nPACK\tPacking\tPreservation and dispatch packing\nTURN\tTurning\tCylindrical turning on lathe/turning centre\nWELD\tWelding\tMIG/TIG joining of fabrications"
+      }
+    },
+    {
+      "id": "po",
+      "module": "Purchase Orders",
+      "title": "Purchase order for raw material",
+      "ok": true,
+      "seconds": 2.714,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/purchase-orders",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/purchase-orders/new",
+        "/purchase-orders/7"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/processes",
+        "heading": "Processes",
+        "text": "Processes\n\nRouting steps used on jobcard operations (UTech processes master)\n\nNew Process\nExport CSV\nCODE\tPROCESS\tDESCRIPTION\nASSY\tAssembly\tSub-assembly and final assembly\nDRILL\tDrilling\tHole making incl. peck cycles\nFAB\tFabrication\tBending, forming, press work\nGRIND\tGrinding\tSurface and cylindrical finishing\nHYD-G6AM\tHydro Test G6AM\tPressure test at 1.5x rated pressure for 2 minutes\nINSP\tInspection\tIn-process and final quality check\nMILL\tMilling\tFace, profile and slot milling\nPACK\tPacking\tPreservation and dispatch packing\nTURN\tTurning\tCylindrical turning on lathe/turning centre\nWELD\tWelding\tMIG/TIG joining of fabrications"
+      },
+      "after": {
+        "url": "[local-training-server]/purchase-orders/7",
+        "heading": "Purchase Order PO-26-00007",
+        "text": "Purchase Order PO-26-00007\n\nSupplier: Deccan Metals G6AM\n\nSubmit for approval\n← Back\nSTATUS\nDraft\nDATE\n18 Dec 2026\nEXPECTED\n23 Dec 2026\nGRNS\n-\nAPPROVED AT\n-\nGSTIN\n24AAHFD7712Q1ZK\nITEM\tDESCRIPTION\tQTY\tRECEIVED\tRATE\tAMOUNT\nRM-SS304-G6AM\tSS304 bright bar 40 mm, h9\t500\t0\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nTotal\n₹1,41,600.00"
+      }
+    },
+    {
+      "id": "po-approve",
+      "module": "Purchase Orders",
+      "title": "Submit and approve the PO",
+      "ok": true,
+      "seconds": 2.838,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/purchase-orders/7/submit",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/purchase-orders/7/approve",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/purchase-orders/7"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/purchase-orders/7",
+        "heading": "Purchase Order PO-26-00007",
+        "text": "Purchase Order PO-26-00007\n\nSupplier: Deccan Metals G6AM\n\nSubmit for approval\n← Back\nSTATUS\nDraft\nDATE\n18 Dec 2026\nEXPECTED\n23 Dec 2026\nGRNS\n-\nAPPROVED AT\n-\nGSTIN\n24AAHFD7712Q1ZK\nITEM\tDESCRIPTION\tQTY\tRECEIVED\tRATE\tAMOUNT\nRM-SS304-G6AM\tSS304 bright bar 40 mm, h9\t500\t0\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nTotal\n₹1,41,600.00"
+      },
+      "after": {
+        "url": "[local-training-server]/purchase-orders/7",
+        "heading": "Purchase Order PO-26-00007",
+        "text": "Purchase Order PO-26-00007\n\nSupplier: Deccan Metals G6AM\n\n← Back\nSTATUS\nApproved\nDATE\n18 Dec 2026\nEXPECTED\n23 Dec 2026\nGRNS\n-\nAPPROVED AT\n18 Dec 2026\nGSTIN\n24AAHFD7712Q1ZK\nITEM\tDESCRIPTION\tQTY\tRECEIVED\tRATE\tAMOUNT\nRM-SS304-G6AM\tSS304 bright bar 40 mm, h9\t500\t0\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nTotal\n₹1,41,600.00"
+      }
+    },
+    {
+      "id": "grn",
+      "module": "GRN",
+      "title": "Goods receipt against the PO",
+      "ok": true,
+      "seconds": 3.021,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/grn",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/grn/new",
+        "/grn/8"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/purchase-orders/7",
+        "heading": "Purchase Order PO-26-00007",
+        "text": "Purchase Order PO-26-00007\n\nSupplier: Deccan Metals G6AM\n\n← Back\nSTATUS\nApproved\nDATE\n18 Dec 2026\nEXPECTED\n23 Dec 2026\nGRNS\n-\nAPPROVED AT\n18 Dec 2026\nGSTIN\n24AAHFD7712Q1ZK\nITEM\tDESCRIPTION\tQTY\tRECEIVED\tRATE\tAMOUNT\nRM-SS304-G6AM\tSS304 bright bar 40 mm, h9\t500\t0\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nTotal\n₹1,41,600.00"
+      },
+      "after": {
+        "url": "[local-training-server]/grn/8",
+        "heading": "Goods Receipt GRN-26-00008",
+        "text": "Goods Receipt GRN-26-00008\n\nSupplier: Deccan Metals G6AM · accepted quantity only posts available stock\n\nReject\n← Back\nSTATUS\nPending\nDATE\n18 Dec 2026\nAGAINST PO\nPO-26-00007\nVENDOR WORK ORDER\n-\nVENDOR DELIVERY\n-\nVEHICLE\nGJ01AB4521\nGSTIN\n24AAHFD7712Q1ZK\nNOTES\nReceived in good condition, MTC attached\nITEM\tCODE\tQTY\tACCEPTED\tREJECTED\tRATE\nSS304 Round Bar 40mm G6AM\tRM-SS304-G6AM\t500\t0\t0\t₹240.00\nQC acceptance — GRN-26-00008\n\nHar line ka accepted quantity confirm karein. Accepted quantity hi available stock aur GRN journal mein jaayegi. Rejected quantity stock mein post nahi hogi.\n\nItem\tReceived\tAccepted *\tRejected (auto)\tReturn warehouse\tRejection reason\nRM-SS304-G6AM\nSS304 Round Bar 40mm G6AM\n\t500\t\t0\tDefault RM\t\nPost line-wise QC"
+      }
+    },
+    {
+      "id": "grn-accept",
+      "module": "GRN",
+      "title": "Post line-wise GRN QC (stock in + journal)",
+      "ok": true,
+      "seconds": 2.462,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/grn/8/accept",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/grn/8"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/grn/8",
+        "heading": "Goods Receipt GRN-26-00008",
+        "text": "Goods Receipt GRN-26-00008\n\nSupplier: Deccan Metals G6AM · accepted quantity only posts available stock\n\nReject\n← Back\nSTATUS\nPending\nDATE\n18 Dec 2026\nAGAINST PO\nPO-26-00007\nVENDOR WORK ORDER\n-\nVENDOR DELIVERY\n-\nVEHICLE\nGJ01AB4521\nGSTIN\n24AAHFD7712Q1ZK\nNOTES\nReceived in good condition, MTC attached\nITEM\tCODE\tQTY\tACCEPTED\tREJECTED\tRATE\nSS304 Round Bar 40mm G6AM\tRM-SS304-G6AM\t500\t0\t0\t₹240.00\nQC acceptance — GRN-26-00008\n\nHar line ka accepted quantity confirm karein. Accepted quantity hi available stock aur GRN journal mein jaayegi. Rejected quantity stock mein post nahi hogi.\n\nItem\tReceived\tAccepted *\tRejected (auto)\tReturn warehouse\tRejection reason\nRM-SS304-G6AM\nSS304 Round Bar 40mm G6AM\n\t500\t\t0\tDefault RM\t\nPost line-wise QC"
+      },
+      "after": {
+        "url": "[local-training-server]/grn/8",
+        "heading": "Goods Receipt GRN-26-00008",
+        "text": "Goods Receipt GRN-26-00008\n\nSupplier: Deccan Metals G6AM · accepted quantity only posts available stock\n\n← Back\nSTATUS\nAccepted\nDATE\n18 Dec 2026\nAGAINST PO\nPO-26-00007\nVENDOR WORK ORDER\n-\nVENDOR DELIVERY\n-\nVEHICLE\nGJ01AB4521\nGSTIN\n24AAHFD7712Q1ZK\nNOTES\nReceived in good condition, MTC attached\nITEM\tCODE\tQTY\tACCEPTED\tREJECTED\tRATE\nSS304 Round Bar 40mm G6AM\tRM-SS304-G6AM\t500\t500\t0\t₹240.00"
+      }
+    },
+    {
+      "id": "vendor-bill",
+      "module": "Vendor Bills",
+      "title": "Vendor bill linked to the GRN",
+      "ok": true,
+      "seconds": 2.899,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-bills",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/vendor-bills/new",
+        "/vendor-bills/3"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/grn/8",
+        "heading": "Goods Receipt GRN-26-00008",
+        "text": "Goods Receipt GRN-26-00008\n\nSupplier: Deccan Metals G6AM · accepted quantity only posts available stock\n\n← Back\nSTATUS\nAccepted\nDATE\n18 Dec 2026\nAGAINST PO\nPO-26-00007\nVENDOR WORK ORDER\n-\nVENDOR DELIVERY\n-\nVEHICLE\nGJ01AB4521\nGSTIN\n24AAHFD7712Q1ZK\nNOTES\nReceived in good condition, MTC attached\nITEM\tCODE\tQTY\tACCEPTED\tREJECTED\tRATE\nSS304 Round Bar 40mm G6AM\tRM-SS304-G6AM\t500\t500\t0\t₹240.00"
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-bills/3",
+        "heading": "Vendor Bill VB-26-00003",
+        "text": "Vendor Bill VB-26-00003\n\nDeccan Metals G6AM — payments and processed purchase returns reduce the payable\n\nPost to ledger\nCancel bill\n← Back\nBILL NO.\nVB-26-00003\nSUPPLIER\nDeccan Metals G6AM\nDATE\n18 Dec 2026\nDUE DATE\n01 Feb 2027\nSTATUS\nDraft\nLINKED GRN\nGRN-26-00008\nPAID SO FAR\n₹0.00\nPROCESSED RETURNS\n₹0.00\nNET OUTSTANDING\n₹1,41,600.00\n\nSupplier invoice DM/2026/0912\n\nBill lines\nDESCRIPTION\tQTY\tRATE\tAMOUNT\nSS304 round bar 40mm — G6AM\t500\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nPaid\n₹0.00\nProcessed returns\n₹0.00\nNet outstanding\n₹1,41,600.00\nTotal\n₹1,41,600.00\nVendor's bill copy (PDF/photo)\n0\nUpload bill\n\nNo scanned bill from the vendor yet — upload the bill copy the vendor shared."
+      }
+    },
+    {
+      "id": "vendor-bill-post",
+      "module": "Vendor Bills",
+      "title": "Post bill and record payment",
+      "ok": true,
+      "seconds": 2.393,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/vendor-bills/3/post",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-bills/3/pay",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/vendor-bills/3"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-bills/3",
+        "heading": "Vendor Bill VB-26-00003",
+        "text": "Vendor Bill VB-26-00003\n\nDeccan Metals G6AM — payments and processed purchase returns reduce the payable\n\nPost to ledger\nCancel bill\n← Back\nBILL NO.\nVB-26-00003\nSUPPLIER\nDeccan Metals G6AM\nDATE\n18 Dec 2026\nDUE DATE\n01 Feb 2027\nSTATUS\nDraft\nLINKED GRN\nGRN-26-00008\nPAID SO FAR\n₹0.00\nPROCESSED RETURNS\n₹0.00\nNET OUTSTANDING\n₹1,41,600.00\n\nSupplier invoice DM/2026/0912\n\nBill lines\nDESCRIPTION\tQTY\tRATE\tAMOUNT\nSS304 round bar 40mm — G6AM\t500\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nPaid\n₹0.00\nProcessed returns\n₹0.00\nNet outstanding\n₹1,41,600.00\nTotal\n₹1,41,600.00\nVendor's bill copy (PDF/photo)\n0\nUpload bill\n\nNo scanned bill from the vendor yet — upload the bill copy the vendor shared."
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-bills/3",
+        "heading": "Vendor Bill VB-26-00003",
+        "text": "Vendor Bill VB-26-00003\n\nDeccan Metals G6AM — payments and processed purchase returns reduce the payable\n\n← Back\nBILL NO.\nVB-26-00003\nSUPPLIER\nDeccan Metals G6AM\nDATE\n18 Dec 2026\nDUE DATE\n01 Feb 2027\nSTATUS\nPaid\nLINKED GRN\nGRN-26-00008\nPAID SO FAR\n₹1,41,600.00\nPROCESSED RETURNS\n₹0.00\nNET OUTSTANDING\n₹0.00\n\nSupplier invoice DM/2026/0912\n\nBill lines\nDESCRIPTION\tQTY\tRATE\tAMOUNT\nSS304 round bar 40mm — G6AM\t500\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nPaid\n₹1,41,600.00\nProcessed returns\n₹0.00\nNet outstanding\n₹0.00\nTotal\n₹1,41,600.00\nVendor's bill copy (PDF/photo)\n0\nUpload bill\n\nNo scanned bill from the vendor yet — upload the bill copy the vendor shared."
+      }
+    },
+    {
+      "id": "stock-entry",
+      "module": "Stock Entries",
+      "title": "Opening stock in the new warehouse",
+      "ok": true,
+      "seconds": 3.441,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/stock-entries",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/stock-entries/2/post",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/stock-entries/new",
+        "/stock-entries/2"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-bills/3",
+        "heading": "Vendor Bill VB-26-00003",
+        "text": "Vendor Bill VB-26-00003\n\nDeccan Metals G6AM — payments and processed purchase returns reduce the payable\n\n← Back\nBILL NO.\nVB-26-00003\nSUPPLIER\nDeccan Metals G6AM\nDATE\n18 Dec 2026\nDUE DATE\n01 Feb 2027\nSTATUS\nPaid\nLINKED GRN\nGRN-26-00008\nPAID SO FAR\n₹1,41,600.00\nPROCESSED RETURNS\n₹0.00\nNET OUTSTANDING\n₹0.00\n\nSupplier invoice DM/2026/0912\n\nBill lines\nDESCRIPTION\tQTY\tRATE\tAMOUNT\nSS304 round bar 40mm — G6AM\t500\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nPaid\n₹1,41,600.00\nProcessed returns\n₹0.00\nNet outstanding\n₹0.00\nTotal\n₹1,41,600.00\nVendor's bill copy (PDF/photo)\n0\nUpload bill\n\nNo scanned bill from the vendor yet — upload the bill copy the vendor shared."
+      },
+      "after": {
+        "url": "[local-training-server]/stock-entries/2",
+        "heading": "Stock Entry SE-26-00002",
+        "text": "Stock Entry SE-26-00002\n\nOPENING · Valve Line Store G6AM\n\n← Back\nSTATUS\nPosted\nTYPE\nOpening\nDATE\n18 Dec 2026\nWAREHOUSE\nValve Line Store G6AM\nITEM\tQTY\tRATE\nRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\t120\t-\n\nOpening balance from physical count"
+      }
+    },
+    {
+      "id": "stock",
+      "module": "Stock",
+      "title": "Stock ledger shows the receipts",
+      "ok": true,
+      "seconds": 2.598,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/stock"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/stock-entries/2",
+        "heading": "Stock Entry SE-26-00002",
+        "text": "Stock Entry SE-26-00002\n\nOPENING · Valve Line Store G6AM\n\n← Back\nSTATUS\nPosted\nTYPE\nOpening\nDATE\n18 Dec 2026\nWAREHOUSE\nValve Line Store G6AM\nITEM\tQTY\tRATE\nRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\t120\t-\n\nOpening balance from physical count"
+      },
+      "after": {
+        "url": "[local-training-server]/stock?itemId=31&warehouseId=",
+        "heading": "Stock Ledger",
+        "text": "Stock Ledger\n\nEvery movement posts qty-in / qty-out with a running balance per item and warehouse\n\nItem\nAll items\nCON-COOLANT · Cutting Coolant 20L\nCON-DRAWING-INK · Drawing Ink (blueprint)\nCON-GLOVES · Safety Gloves (pair)\nFG-BRACKET-QT · Quenched & Tempered Bracket\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304\nFG-FLANGE-DN80-SS316 · Machined Flange DN80 SS316\nFG-GEAR-BLANK-EN19 · Gear Blank EN19\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nFG-SHAFT-EN8-40 · Machined Shaft EN8 40mm\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\nFG-STUD-BOLT-KIT · Stud Bolt Kit ASTM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nFL-BLK-DN50 · Flange Blank DN50\nFL-BLK-DN80 · Flange Blank DN80\nHW-BOLT-M16 · Hex Bolt M16 x 60\nHW-NUT-M16 · Hex Nut M16\nPL-12-SS304 · SS 304 Plate 12mm\nPL-20-MS · MS Plate 20mm\nPL-25-SS316 · SS 316 Plate 25mm\nPP-100-MS · MS Pipe 100 NB\nPP-50-SS304 · SS 304 Pipe 50 NB Sch 40\nPP-80-SS316 · SS 316 Pipe 80 NB Sch 40\nRB-20-SS304 · SS 304 Round Bar 20mm\nRB-25-EN8 · EN8 Round Bar 25mm\nRB-30-EN19 · EN19 Round Bar 30mm\nRB-40-SS316 · SS 316 Round Bar 40mm\nRB-50-EN8 · EN8 Round Bar 50mm\nRB-60-MS · MS Round Bar 60mm\nRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\nSF-SHAFT-ROUGH · Rough Turned Shaft\nSRV-MACHINING · CNC Machining Service\nWarehouse\nAll warehouses\nMain Store\nRaw Material Store\nFinished Goods Store\nDispatch Area\nShop Floor Bays\nValve Line Store G6AM\nApply\nDATE\tITEM\tWAREHOUSE\tREF\tTYPE\tQTY IN\tQTY OUT\tBALANCE\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tValve Line Store G6AM\tSE-26-00002\tOPENING\t120\t\t120\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tGRN-26-00008\tGRN\t500\t\t500"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

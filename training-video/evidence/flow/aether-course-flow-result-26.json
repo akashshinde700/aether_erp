@@ -1,0 +1,111 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:59:32.475Z",
+  "finishedAt": "2026-12-18T18:59:48.388Z",
+  "dbBefore": "4b0ba1071d6768393f99307c60b2936cc25973c0d6196bdd93cc6691f4046758",
+  "dbAfter": "2bc6b31ab71d1b9b759e6d9edc18d370f2a3ced6466be1aedfbb14f0bc9699a7",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "negative-stock"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "negative-stock",
+      "module": "Validation and Common Errors",
+      "title": "Stock overdraft rejected without ledger movement",
+      "ok": true,
+      "seconds": 15.859,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/stock-entries",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/stock-entries/3/post",
+          "status": 409
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/purchase-returns/new",
+        "/login",
+        "/home",
+        "/stock-entries/new",
+        "/stock-entries/3",
+        "/stock"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/purchase-returns/new",
+        "heading": "New Purchase Return",
+        "text": "New Purchase Return\n\nAvailable quantities exclude earlier returns · processing posts stock OUT from the original receipt warehouse\n\nAccepted GRN\nGRN-26-00009 · Mahavir Metals & Alloys\nGRN-26-00008 · Deccan Metals G6AM\nGRN-26-00004 · Kamdhenu Ispat Ltd\nGRN-26-00003 · Jindal Steel Distribution\nGRN-26-00002 · Shah Alloys Rajkot\nGRN-26-00001 · Mahavir Metals & Alloys\nReturn date\nReason / notes\nSource line / item\tAvailable / original qty\tReturn qty\tRate (snapshot)\tGST\tOriginal warehouse\n\nRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\nLine ID 11 · Item ID 31\n\t3 / 3\t\t240.00\t18%\tRaw Material Store\n\nRate, GST and warehouse are derived from the selected source on the server. Cumulative earlier returns are revalidated on save.\n\nCreate Return\nCancel"
+      },
+      "evidence": {
+        "draftId": 3,
+        "draftNumber": "SE-26-00003",
+        "status": 409,
+        "error": "Insufficient stock for RM-SS304-G6AM: available 120, requested out 121",
+        "resultingStatus": "DRAFT",
+        "balanceBefore": 120,
+        "balanceAfter": 120,
+        "ledgerMovementCreated": false
+      },
+      "after": {
+        "url": "[local-training-server]/stock?itemId=31&warehouseId=",
+        "heading": "Stock Ledger",
+        "text": "Stock Ledger\n\nEvery movement posts qty-in / qty-out with a running balance per item and warehouse\n\nItem\nAll items\nCON-COOLANT · Cutting Coolant 20L\nCON-DRAWING-INK · Drawing Ink (blueprint)\nCON-GLOVES · Safety Gloves (pair)\nFG-BRACKET-QT · Quenched & Tempered Bracket\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304\nFG-FLANGE-DN80-SS316 · Machined Flange DN80 SS316\nFG-GEAR-BLANK-EN19 · Gear Blank EN19\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nFG-SHAFT-EN8-40 · Machined Shaft EN8 40mm\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\nFG-STUD-BOLT-KIT · Stud Bolt Kit ASTM\nFG-VALVE-G6AM · Ball Valve Body DN40 G6AM\nFL-BLK-DN50 · Flange Blank DN50\nFL-BLK-DN80 · Flange Blank DN80\nHW-BOLT-M16 · Hex Bolt M16 x 60\nHW-NUT-M16 · Hex Nut M16\nPL-12-SS304 · SS 304 Plate 12mm\nPL-20-MS · MS Plate 20mm\nPL-25-SS316 · SS 316 Plate 25mm\nPP-100-MS · MS Pipe 100 NB\nPP-50-SS304 · SS 304 Pipe 50 NB Sch 40\nPP-80-SS316 · SS 316 Pipe 80 NB Sch 40\nRB-20-SS304 · SS 304 Round Bar 20mm\nRB-25-EN8 · EN8 Round Bar 25mm\nRB-30-EN19 · EN19 Round Bar 30mm\nRB-40-SS316 · SS 316 Round Bar 40mm\nRB-50-EN8 · EN8 Round Bar 50mm\nRB-60-MS · MS Round Bar 60mm\nRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\nSF-SHAFT-ROUGH · Rough Turned Shaft\nSRV-MACHINING · CNC Machining Service\nWarehouse\nAll warehouses\nMain Store\nRaw Material Store\nFinished Goods Store\nDispatch Area\nShop Floor Bays\nValve Line Store G6AM\nApply\nDATE\tITEM\tWAREHOUSE\tREF\tTYPE\tQTY IN\tQTY OUT\tBALANCE\n19 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tPB-26-00006\tPRODUCTION_REWORK_CONSUME\t\t5.2\t211.8\n19 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tGRN-26-00009\tGRN\t3\t\t217\n19 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tJW-26-00005\tJOBWORK_OUT\t\t6\t214\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tPR-26-00002\tGRN_RETURN\t\t20\t220\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tPB-26-00005\tPRODUCTION_CONSUME\t\t130\t240\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tShop Floor Bays\tIS-26-00002\tBAY_CONSUME\t\t130\t0\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tShop Floor Bays\tIS-26-00002\tISSUE_SLIP_IN\t130\t\t130\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tIS-26-00002\tISSUE_SLIP_OUT\t\t130\t370\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tValve Line Store G6AM\tSE-26-00002\tOPENING\t120\t\t120\n18 Dec 2026\tRM-SS304-G6AM · SS304 Round Bar 40mm G6AM\tRaw Material Store\tGRN-26-00008\tGRN\t500\t\t500"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

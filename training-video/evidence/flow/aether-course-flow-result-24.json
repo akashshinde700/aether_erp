@@ -1,0 +1,83 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-18T18:58:12.738Z",
+  "finishedAt": "2026-12-18T18:58:22.228Z",
+  "dbBefore": "b9bc378566679855877847f0f0c9cd167e5b41e8d2a648709619712783fd6130",
+  "dbAfter": "1ac42704c7dc6c3d0c0ae14c5324f8cc8d11908d6df33a41a351e2f81af8101e",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "negative-payment"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "results": [
+    {
+      "id": "negative-payment",
+      "module": "Validation and Common Errors",
+      "title": "Zero and excess customer receipt prevention",
+      "ok": true,
+      "seconds": 9.214,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/vendor-bills/new",
+        "/login",
+        "/home",
+        "/payments/new"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-bills/new",
+        "heading": "New Vendor Bill",
+        "text": "New Vendor Bill\n\nSuppliers invoice you for goods or services — GST 18% is applied by default\n\n← Back\nSupplier\n— Select supplier —\nBhagwati Lubricants\nDeccan Metals G6AM\nJindal Steel Distribution\nKamdhenu Ispat Ltd\nMahavir Metals & Alloys\nPrecision Tool Room Services\nShah Alloys Rajkot\nSunrise Hardware & Fasteners\nVenkateswara Steels\nBill date\nDue date\nLink GRN (optional)\n— None —\nGRN-26-00009 · Mahavir Metals & Alloys\nGRN-26-00008 · Deccan Metals G6AM\nGRN-26-00004 · Kamdhenu Ispat Ltd\nGRN-26-00003 · Jindal Steel Distribution\nGRN-26-00002 · Shah Alloys Rajkot\nGRN-26-00001 · Mahavir Metals & Alloys\nDESCRIPTION / SERVICE\tQTY\tRATE\tAMOUNT\t\n\t\t\t0.00\t✕\n+ Add line\nNotes\nSubtotal\n₹0.00\nGST 18%\n₹0.00\nTotal\n₹0.00\nSave Vendor Bill"
+      },
+      "evidence": {
+        "invoiceNumber": "INV-26-00006",
+        "outstanding": 11997.5,
+        "excess": 12097.5,
+        "zeroUiDisabled": true,
+        "excessUiDisabled": true,
+        "excessHighlight": true,
+        "zeroServer": {
+          "status": 400,
+          "error": "Payment amount must be greater than 0"
+        },
+        "excessServer": {
+          "status": 400,
+          "error": "Allocation exceeds outstanding on INV-26-00006: outstanding 11997.50, allocated 12097.50"
+        },
+        "paymentsBefore": 12,
+        "paymentsAfter": 12,
+        "rejectedPaymentsSaved": 0
+      },
+      "after": {
+        "url": "[local-training-server]/payments/new",
+        "heading": "New Payment (Receipt)",
+        "text": "New Payment (Receipt)\n\nERPNext-style payment entry — one receipt allocated across several invoices; each invoice's status updates independently\n\nCustomer\nAnand Marine Engineering\nAurangabad Auto Ancillaries\nBharat Forge Equipment\nDeccan Thermal Systems\nGujarat Forge Works LLP\nHyderabad Pumps Co\nKarnataka Machine Tools\nKirloskar Hydraulics Ltd\nMumbai Port Fabricators\nNagpur Foundry Cluster\nPrecision Auto Components Pvt Ltd\nRajkot Engineering Works\nSahyadri Valves G6AM\nShakti Gearboxes India\nSiddhi Steel Traders\nTamil Nadu Agro Machinery\nVikrant Pumps & Valves\nDate\nMode\nBANK\nUPI\nCASH\nCHEQUE\nReference (UTR / cheque)\nNotes\nOutstanding invoices — allocate\nINVOICE\tTOTAL\tPAID\tOUTSTANDING\tALLOCATE (₹)\t\nINV-26-00006\t₹48,675\t₹36,677.5\t₹11,997.5\t\tFull\nINV-26-00015\t₹17,110\t₹6,844\t₹10,266\t\tFull\nTotal allocated\t₹12,097.5\t\nCancel\nPost receipt of ₹12,097.5"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

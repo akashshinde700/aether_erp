@@ -1,0 +1,15 @@
+{
+  "generatedBy": "training-video/scripts/generate-script-draft.mjs",
+  "sourceDraft": "scripts/course-script.hi.DRAFT.md",
+  "draftLineCount": 1177,
+  "narrationLineCount": 118,
+  "narrationWhitespaceTokens": 2410,
+  "illustrativeMinutes": {
+    "at130TokensPerMinute": 18.5,
+    "at110TokensPerMinute": 21.9
+  },
+  "measuredAudioDurationSeconds": null,
+  "scriptApproved": false,
+  "voiceApproved": false,
+  "interpretation": "Whitespace tokens on Devanagari-containing narration lines only; bracketed directions, headings and markup are excluded. Illustrative rates are not a voice measurement, approved timing or final-media duration. The final continuous real-UI demonstration must still measure at least 60:00 without static-slide padding."
+}

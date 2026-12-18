@@ -1,0 +1,805 @@
+{
+  "results": [
+    {
+      "template": "/boms/[id]",
+      "requested": "/boms/1",
+      "status": 200,
+      "finalPath": "/boms/1",
+      "heading": "BOM BOM-FL-DN50 · Flange DN50 SS304 machining",
+      "text": "BOM BOM-FL-DN50 · Flange DN50 SS304 machining\n\nProduces: Machined Flange DN50 SS304\n\nFINISHED ITEM\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304\nCOMPONENTS\n3\nBATCHES USING THIS BOM\n3\nNOTES\n-\nCOMPONENT\tCODE\tQTY PER UNIT\nSS 304 Round Bar 20mm\tRB-20-SS304\t1\nHex Bolt M16 x 60\tHW-BOLT-M16\t4\nHex Nut M16\tHW-NUT-M16\t4\nRecursive BOM explosion\n\nAssemblies stay visible in the tree; only leaf materials become production consumption lines.\n\nPlan production\nFinished quantity\nExplode quantity\n3 leaf requirement lines\nASSEMBLY TREE\nASSEMBLY\nFG-FLANGE-DN50-SS304\nMachined Flange DN50 SS304\n1 required · 1/parent\nBOM-FL-DN50\nLEAF\nRB-20-SS304\nSS 304 Round Bar 20mm\n1 required · 1/parent\nPurchased / direct material\nLEAF\nHW-BOLT-M16\nHex Bolt M16 x 60\n4 required · 4/parent\nPurchased / direct material\nLEAF\nHW-NUT-M16\nHex Nut M16\n4 required · 4/parent\nPurchased / direct material\nLEAF MATERIALS TO CONSUME\nItem\tRequired\tBOM path\n\nRB-20-SS304\nSS 304 Round Bar 20mm\n\t1\tFG-FLANGE-DN50-SS304 (BOM-FL-DN50) → RB-20-SS304\n\nHW-BOLT-M16\nHex Bolt M16 x 60\n\t4\tFG-FLANGE-DN50-SS304 (BOM-FL-DN50) → HW-BOLT-M16\n\nHW-NUT-M16\nHex Nut M16\n\t4\tFG-FLANGE-DN50-SS304 (BOM-FL-DN50) → HW-NUT-M16",
+      "buttons": [
+        {
+          "text": "Explode quantity",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [
+        {
+          "tag": "input",
+          "type": "number",
+          "required": true,
+          "label": "Finished quantity",
+          "options": []
+        }
+      ],
+      "links": [
+        {
+          "text": "Plan production",
+          "href": "/production/new?bomId=1&qty=1"
+        }
+      ]
+    },
+    {
+      "template": "/dispatch/[id]",
+      "requested": "/dispatch/1",
+      "status": 200,
+      "finalPath": "/dispatch/1",
+      "heading": "Dispatch Challan DC-26-00001",
+      "text": "Dispatch Challan DC-26-00001\n\nCustomer: Precision Auto Components Pvt Ltd\n\n← Back\nDelivered\nDATE\n09 Oct 2026\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\nPrecision Auto Components Pvt Ltd\nBILL TO PARTY\n-\nORIGINAL PARTY\n-\nJOBCARD / INWARD\n-\nSALES ORDER\nSO-26-00001\nINVOICE\n-\nVEHICLE\nMH12 TR 1001\nDRIVER\n-\nE-WAY BILL\n-\nGSTIN\n27AAFCP9876K1Z2\nSTATE\n27\nITEM\tCODE\tQTY\tVS INVOICE\nMachined Flange DN50 SS304\tFG-FLANGE-DN50-SS304\t120\t-\nStud Bolt Kit ASTM\tFG-STUD-BOLT-KIT\t20\t-\n\nOrder coverage: 120/120 · 20/20 dispatched\n\nLifecycle: DRAFT → DISPATCHED (stock OUT, order qty tracked) → DELIVERED · CANCEL restores stock and the order. Dispatch is refused when it exceeds the linked sales order or invoice (UTech guards).",
+      "buttons": [
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "SO-26-00001",
+          "href": "/sales-orders/1"
+        }
+      ]
+    },
+    {
+      "template": "/grn/[id]",
+      "requested": "/grn/1",
+      "status": 200,
+      "finalPath": "/grn/1",
+      "heading": "Goods Receipt GRN-26-00001",
+      "text": "Goods Receipt GRN-26-00001\n\nSupplier: Mahavir Metals & Alloys · accepted quantity only posts available stock\n\n← Back\nSTATUS\nAccepted\nDATE\n18 Oct 2026\nAGAINST PO\nPO-26-00001\nVENDOR WORK ORDER\n-\nVENDOR DELIVERY\n-\nVEHICLE\nMH12 QR 4521\nGSTIN\n27AAQCM3311J1ZU\nNOTES\n-\nITEM\tCODE\tQTY\tACCEPTED\tREJECTED\tRATE\nSS 304 Round Bar 20mm\tRB-20-SS304\t300\t300\t0\t₹210.00\nEN8 Round Bar 25mm\tRB-25-EN8\t200\t200\t0\t₹92.00",
+      "buttons": [
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "PO-26-00001",
+          "href": "/purchase-orders/1"
+        }
+      ]
+    },
+    {
+      "template": "/invoices/[id]",
+      "requested": "/invoices/1",
+      "status": 200,
+      "finalPath": "/invoices/1",
+      "heading": "Invoice INV-26-00001",
+      "text": "Invoice INV-26-00001\n\nCustomer: Precision Auto Components Pvt Ltd\n\n🖨 Print\ne-Invoice JSON\n← Back\nSTATUS\nPaid\nINVOICE DATE\n10 Oct 2026\nDUE DATE\n09 Nov 2026\nFROM SO\n-\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\n-\nORIGINAL BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nJOBCARD / INWARD\n-\nGSTIN\n27AAFCP9876K1Z2\nSTATE\n27\nAMOUNT PAID\n₹2,32,460.00\nPROCESSED RETURNS\n₹0.00\nBALANCE\n₹0.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-FLANGE-DN50-SS304\tFG-FLANGE-DN50-SS304\t120\t₹1,450.00\t18\t₹1,74,000.00\nFG-STUD-BOLT-KIT\tFG-STUD-BOLT-KIT\t20\t₹1,150.00\t18\t₹23,000.00\nSubtotal\n₹1,97,000.00\nCGST\n₹17,730.00\nSGST\n₹17,730.00\nTotal\n₹2,32,460.00\nPayments\n05 Nov 2026 · BANK\n₹2,32,460.00\nRef: UTR9001\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here.",
+      "buttons": [
+        {
+          "text": "e-Invoice JSON",
+          "aria": "",
+          "disabled": false
+        },
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "🖨 Print",
+          "href": "/invoices/1/print"
+        }
+      ]
+    },
+    {
+      "template": "/issue-slips/[id]",
+      "requested": "/issue-slips/1",
+      "status": 200,
+      "finalPath": "/issue-slips/1",
+      "heading": "Issue Slip IS-26-00001",
+      "text": "Issue Slip IS-26-00001\n\nStore → BAY-02 · CNC LATHE-02\n\nMark consumed at bay\n← Back\nSTATUS\nIssued\nDATE\n16 Dec 2026\nISSUED FROM\nRaw Material Store\nBAY\nBAY-02\nEQUIPMENT\nCNC LATHE-02\nJOBCARD\nJC-26-00008\nPROJECT\nPRJ-2026-015\nBOM\nBOM-FL-DN50\nISSUED TO\nOperator S. Patil\n\nFlange DN50 lot 80 — material issued per BOM for PRJ-2026-015\n\nIssued material\nITEM\tQTY\tREMARKS\nRB-20-SS304 · SS 304 Round Bar 20mm\t20\tBar stock for 80 flanges\nHW-BOLT-M16 · Hex Bolt M16 x 60\t80\tBolting per BOM (4 per flange)\n\nStock was transferred to the Bay location on issue (ISSUE_SLIP_OUT from Raw Material Store → ISSUE_SLIP_IN to Bay); consuming writes it off from the bay. Admins can also edit back orders from the Back Orders screen.",
+      "buttons": [
+        {
+          "text": "Mark consumed at bay",
+          "aria": "",
+          "disabled": false
+        },
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "JC-26-00008",
+          "href": "/jobcards/8"
+        },
+        {
+          "text": "BOM-FL-DN50",
+          "href": "/boms/1"
+        }
+      ]
+    },
+    {
+      "template": "/items/[id]",
+      "requested": "/items/1",
+      "status": 200,
+      "finalPath": "/items/1",
+      "heading": "RB-20-SS304 · SS 304 Round Bar 20mm",
+      "text": "RB-20-SS304 · SS 304 Round Bar 20mm\nEdit item\nMetal Calculator\nQuote this item\nTYPE\nRAW MATERIAL\nCATEGORY\nRound Bar\nUOM\nPCS\nHSN\n7218\nGST %\n18\nPURCHASE RATE\n₹210.00\nSALE RATE\n₹0.00\nMIN STOCK\n100\nWEIGHT/PC\n2.47 kg\nMETAL\nSS 304\nSIZE\n20mm\nCURRENT STOCK\n606\nSHAPE\nroundbar\nRate history\nCHANGED\tSOURCE\tREF\tPURCHASE RATE\tSALE RATE\n12 Dec 2026\tMANUAL\t-\t₹210.00\t₹262.00\n23 Nov 2026\tGRN\tGRN-26-00001\t₹204.00\t₹240.00\n08 Nov 2026\tCREATE\t-\t₹195.00\t₹240.00\nRecent stock movements\nDATE\tREF\tTYPE\tWAREHOUSE\tIN\tOUT\tBALANCE\n16 Dec 2026\tJW-26-00003\tJOBWORK_OUT\tRaw Material Store\t\t10\t586\n16 Dec 2026\tIS-26-00001\tISSUE_SLIP_IN\tShop Floor Bays\t20\t\t20\n16 Dec 2026\tIS-26-00001\tISSUE_SLIP_OUT\tRaw Material Store\t\t20\t596\n06 Nov 2026\tPB-26-00002\tPRODUCTION_CONSUME\tRaw Material Store\t\t62\t616\n18 Oct 2026\tGRN-26-00001\tGRN\tRaw Material Store\t300\t\t800\n07 Oct 2026\tPB-26-00001\tPRODUCTION_CONSUME\tRaw Material Store\t\t122\t678\n01 Oct 2026\tSE-26-00001\tOPENING\tRaw Material Store\t500\t\t500",
+      "buttons": [
+        {
+          "text": "Edit item",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "Metal Calculator",
+          "href": "/tools/metal-calculator"
+        },
+        {
+          "text": "Quote this item",
+          "href": "/quotations/new?itemId=1"
+        }
+      ]
+    },
+    {
+      "template": "/jobcards/[id]",
+      "requested": "/jobcards/1",
+      "status": 200,
+      "finalPath": "/jobcards/1",
+      "heading": "Jobcard JC-26-00001",
+      "text": "Jobcard JC-26-00001\n\nFlange DN50 SS304 lot 120 · Precision Auto Components Pvt Ltd\n\n🖨 Print\n← Back\nCompleted\nMedium\nCompleted\n100% complete\nPROJECT NO.\nPRJ-2026-001\nDRAWING NO.\nDRG-FL-450\nASSEMBLY NO.\n-\nDATE\n07 Oct 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nPrecision Auto Components Pvt Ltd · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304\nQTY ORDERED\n120\nGOOD QTY PRODUCED\n120\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n0\nSTART / END\n09 Oct 2026 → 21 Oct 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00001\nShop-floor checklist\n6/6 done\nwork status\nCompleted\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nflange-DN50-assembly-rev-A.pdf\n3 KB · 09 Oct 2026\nSuresh Mane\nCompleted\nGanesh Patil\np.2\nCompleted\nView\nDownload\nAssign\nSubassembly Drawings\n0\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan machining of the DN50 assembly on VTL-02.\nSubmission: Machining plan set — operations 1-4 sequenced on VTL-02.\nHigh\nCompleted\nOperations — task progress\n1\nFacing & Drilling\nCNC-VMC-02 · S. Pawar · est 2h · started 07 Oct 2026 · done 07 Oct 2026\nCompleted\n2\nBoring\nLATHE-04 · S. Pawar · est 3h · started 07 Oct 2026 · done 07 Oct 2026\nCompleted\n3\nGrooving\nLATHE-05 · D. Salunkhe · est 4h · started 07 Oct 2026 · done 07 Oct 2026\nCompleted\n4\nDeburr & Inspection\nBENCH-01 · R. Patil · est 5h · started 07 Oct 2026 · done 07 Oct 2026\nCompleted\nActivity & notes\nGanesh Patil\n· 21 Oct 2026, 07:17 pm\nwork update\n\nAll 120 pcs dispatched with challan DC-26-00001.\n\nComment\nWork update\nPost",
+      "buttons": [
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        },
+        {
+          "text": "Save assignment",
+          "aria": "",
+          "disabled": false
+        },
+        {
+          "text": "View",
+          "aria": "",
+          "disabled": false
+        },
+        {
+          "text": "Assign",
+          "aria": "",
+          "disabled": false
+        },
+        {
+          "text": "Post",
+          "aria": "",
+          "disabled": true
+        }
+      ],
+      "fields": [
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "required": false,
+          "label": "Material Ready",
+          "options": []
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "required": false,
+          "label": "Drawing Approved",
+          "options": []
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "required": false,
+          "label": "Production Started",
+          "options": []
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "required": false,
+          "label": "Quality Check Done",
+          "options": []
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "required": false,
+          "label": "Packing Done",
+          "options": []
+        },
+        {
+          "tag": "input",
+          "type": "checkbox",
+          "required": false,
+          "label": "Dispatched",
+          "options": []
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "required": false,
+          "label": "",
+          "options": [
+            "— unassigned —",
+            "Asha Kulkarni (HSN Approver)",
+            "Ganesh Patil (Machining)",
+            "Kiran Shinde (Machining)",
+            "Mahesh Raut (Fabrication & Welding)",
+            "Sunil Pawar (Staff)"
+          ]
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "required": false,
+          "label": "",
+          "options": [
+            "— unassigned —",
+            "Rahul Deshmukh"
+          ]
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "required": false,
+          "label": "",
+          "options": []
+        },
+        {
+          "tag": "select",
+          "type": "select-one",
+          "required": false,
+          "label": "",
+          "options": [
+            "Comment",
+            "Work update"
+          ]
+        }
+      ],
+      "links": [
+        {
+          "text": "🖨 Print",
+          "href": "/jobcards/1/print"
+        },
+        {
+          "text": "Download",
+          "href": "/api/attachments/file/1?dl=1"
+        }
+      ]
+    },
+    {
+      "template": "/jobwork-transactions/[id]",
+      "skipped": "No existing demo record"
+    },
+    {
+      "template": "/jobwork/[id]",
+      "requested": "/jobwork/1",
+      "status": 200,
+      "finalPath": "/jobwork/1",
+      "heading": "Jobwork Challan JW-26-00001",
+      "text": "Jobwork Challan JW-26-00001\n\nSupplier: Precision Tool Room Services · legacy challan: good quantity alone enters available stock\n\nSTATUS\nPartial Received\nISSUED\n04 Dec 2026\nSTORE\nMain Store\nEXPECTED BACK\n20 Dec 2026\nDRAWING REF\n-\nGSTIN\n27AAFCT6789D1ZR\nMSEB NO.\n-\nPENDING RETURN TOTAL\n6\n\nHT + grinding outsourced\n\nVendor balance — sent / used / back\nITEM\tSENT\tUSED AT VENDOR\tGOOD BACK\tREJECTED\tREJECTED RETURNED (SUBSET; QUARANTINE)\tREJECTED LOCATION\tPENDING RETURN\tRATE\nHW-BOLT-M16\nHex Bolt M16 x 60\n\t100\t30\t60\t4\t0\tVendor rack B2\t6\t₹22.00\n\nPending = sent − used − good − total rejected. Rejected returned is a subset of rejected and stays in quarantine; it never creates available stock. Example: 100 sent, 60 used, 30 good, 4 rejected → 6 unaccounted.\n\nRecord vendor return — good back / used at vendor / rejected / scrap returned\nITEM\tGOOD BACK\tUSED AT VENDOR\tREJECTED\tREJECTED RETURNED (SUBSET)\tREJECT LOCATION\tPENDING RETURN\nHW-BOLT-M16\nHex Bolt M16 x 60 · sent 100 · ₹22/unit\n\t\t\t\t\t\t6.00\n\nPending = sent − used − good back − total rejected. Rejected returned is a subset of rejected, stays in quarantine and never posts available stock. New rejections on a charged line raise one credit note.\n\nRecord return\nCredit / debit notes from this challan\nNOTE\tKIND\tQTY\tAMOUNT\tREASON\nCN-26-00001\tCREDIT\t4\t₹88.00\tRejected pieces on jobwork JW-26-00001\nVendor calculation sheets & drawings\n0\nUpload calculation\n\nNo vendor calculation or drawing uploaded for this challan yet.",
+      "buttons": [
+        {
+          "text": "Record return",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [
+        {
+          "tag": "input",
+          "type": "number",
+          "required": false,
+          "label": "",
+          "options": []
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "required": false,
+          "label": "",
+          "options": []
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "required": false,
+          "label": "",
+          "options": []
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "required": false,
+          "label": "",
+          "options": []
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "required": false,
+          "label": "",
+          "options": []
+        }
+      ],
+      "links": []
+    },
+    {
+      "template": "/journals/[id]",
+      "requested": "/journals/1",
+      "status": 200,
+      "finalPath": "/journals/1",
+      "heading": "Journal JE-26-00001",
+      "text": "Journal JE-26-00001\n\nGoods receipt GRN-26-00001 accepted (GRN accrual)\n\n← Back\nSTATUS\nPosted\nDATE\n18 Oct 2026\nBALANCE CHECK\nBALANCED\nACCOUNT\tDEBIT\tCREDIT\tNOTES\n1300 · Stock in Hand\t₹81,400.00\t-\t-\n2110 · GRN Clearing (Unbilled Purchases)\t-\t₹81,400.00\t-\nSubtotal\n₹81,400.00\nTotal credits\n₹81,400.00\nTotal\n₹81,400.00",
+      "buttons": [
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": []
+    },
+    {
+      "template": "/parties/[id]",
+      "requested": "/parties/1",
+      "status": 200,
+      "finalPath": "/parties/1",
+      "heading": "Precision Auto Components Pvt Ltd",
+      "text": "Precision Auto Components Pvt Ltd\n\nC-0001 · CUSTOMER\n\nNew invoice\nTYPE\nCUSTOMER\nGSTIN\n27AAFCP9876K1Z2\nMSEB CONSUMER NO.\n041234567890\nSTATE CODE\n27\nCREDIT LIMIT\n₹5,00,000.00\nCREDIT DAYS\n30\nEMAIL\n-\nPHONE\n-\nCITY\nPune\nOPENING BALANCE\n₹0.00\nOPEN RECEIVABLES\n₹0.00\nRecent invoices\nINV-26-00001 · 10 Oct 2026\n₹2,32,460.00\nPaid\nRecent payments\nPAY-26-00001 · 05 Nov 2026 · BANK\n₹2,32,460.00\nRecent quotations\nQTN-26-00001 · 06 Oct 2026\n₹2,32,460.00\nConverted\nRecent purchase orders\n\nNo purchase orders.",
+      "buttons": [],
+      "fields": [],
+      "links": [
+        {
+          "text": "New invoice",
+          "href": "/invoices/new"
+        },
+        {
+          "text": "INV-26-00001 · 10 Oct 2026\n₹2,32,460.00\nPaid",
+          "href": "/invoices/1"
+        },
+        {
+          "text": "QTN-26-00001 · 06 Oct 2026\n₹2,32,460.00\nConverted",
+          "href": "/quotations/1"
+        }
+      ]
+    },
+    {
+      "template": "/production/[id]",
+      "requested": "/production/1",
+      "status": 200,
+      "finalPath": "/production/1",
+      "heading": "Production Batch PB-26-00001",
+      "text": "Production Batch PB-26-00001\n\nMachined Flange DN50 SS304 · actual consumption and good-only output post in one transaction\n\nSTATUS\nCompleted\nDATE\n07 Oct 2026\nPRODUCING\nMachined Flange DN50 SS304\nBOM\nBOM-FL-DN50\nJOBCARD\nJC-26-00001\nREWORK OF\n-\nFINISHED WAREHOUSE\nDefault at completion\nMACHINE\nCNC-VMC-02\nQTY PLANNED\n120\nGOOD PRODUCED\n120\nREJECTED (NOT STOCKED)\n1\nREWORK REASON\n-\nLEAF MATERIAL / BOM PATH\tPLANNED\tACTUALLY CONSUMED\tWAREHOUSE\tVARIANCE REASON\nRB-20-SS304 · SS 304 Round Bar 20mm\t122\t122\t-\t-\nHW-BOLT-M16 · Hex Bolt M16 x 60\t480\t480\t-\t-\nHW-NUT-M16 · Hex Nut M16\t480\t480\t-\t-\n\nShift: Morning\n\nCreate linked rework batch (1 rejected qty not yet planned)",
+      "buttons": [],
+      "fields": [],
+      "links": [
+        {
+          "text": "BOM-FL-DN50",
+          "href": "/boms/1"
+        },
+        {
+          "text": "JC-26-00001",
+          "href": "/jobcards/1"
+        }
+      ]
+    },
+    {
+      "template": "/purchase-orders/[id]",
+      "requested": "/purchase-orders/1",
+      "status": 200,
+      "finalPath": "/purchase-orders/1",
+      "heading": "Purchase Order PO-26-00001",
+      "text": "Purchase Order PO-26-00001\n\nSupplier: Mahavir Metals & Alloys\n\n← Back\nSTATUS\nReceived\nDATE\n05 Oct 2026\nEXPECTED\n20 Oct 2026\nGRNS\nGRN-26-00001\nAPPROVED AT\n05 Oct 2026\nGSTIN\n27AAQCM3311J1ZU\nITEM\tDESCRIPTION\tQTY\tRECEIVED\tRATE\tAMOUNT\nRB-20-SS304\tRB-20-SS304\t300\t0\t₹210.00\t₹63,000.00\nRB-25-EN8\tRB-25-EN8\t200\t0\t₹92.00\t₹18,400.00\nSubtotal\n₹81,400.00\nGST\n₹14,652.00\nTotal\n₹96,052.00",
+      "buttons": [
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "GRN-26-00001",
+          "href": "/grn/1"
+        }
+      ]
+    },
+    {
+      "template": "/purchase-returns/[id]",
+      "requested": "/purchase-returns/1",
+      "status": 200,
+      "finalPath": "/purchase-returns/1",
+      "heading": "Purchase Return PR-26-00001",
+      "text": "Purchase Return PR-26-00001\n\nSupplier: Shah Alloys Rajkot\n\n← Back\nSTATUS\nProcessed\nDATE\n25 Nov 2026\nAGAINST GRN\nGRN-26-00002\nVENDOR BILL\nUnbilled / legacy unreconciled\nNOTES\nPlate thickness out of tolerance\nLINKED SUPPLIER CREDIT NOTE\nCreated on processing\nITEM\tGRN LINE\tWAREHOUSE\tQTY\tRATE\tGST\tAMOUNT\nSS 304 Plate 12mm\tLegacy\tUnresolved legacy\t10\t₹295.00\t0%\t₹2,950.00\nSubtotal\n₹2,950.00\nIGST\n₹531.00\nTotal\n₹3,481.00",
+      "buttons": [
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "GRN-26-00002",
+          "href": "/grn/2"
+        }
+      ]
+    },
+    {
+      "template": "/quality/[id]",
+      "requested": "/quality/1",
+      "status": 200,
+      "finalPath": "/quality/1",
+      "heading": "Quality Check QC-26-00001",
+      "text": "Quality Check QC-26-00001\n\nJOBCARD JC-26-00001\n\nCertificate (print)\n← Back\nRESULT\nPass\nDATE\n09 Oct 2026\nAGAINST\nJOBCARD JC-26-00001\nINSPECTOR\nR. Patil\nPARAMETER\tEXPECTED\tACTUAL\tRESULT\nOD tolerance\t50.0 ±0.1 mm\t50.03 mm\tPass\nBolt hole pitch\t±0.05 mm\tOK\tPass\nSurface finish\tRa 3.2\tRa 2.8\tPass",
+      "buttons": [
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "Certificate (print)",
+          "href": "/quality/1/print"
+        }
+      ]
+    },
+    {
+      "template": "/quotations/[id]",
+      "requested": "/quotations/1",
+      "status": 200,
+      "finalPath": "/quotations/1",
+      "heading": "Quotation QTN-26-00001",
+      "text": "Quotation QTN-26-00001\n\nCustomer: Precision Auto Components Pvt Ltd\n\n🖨 Print\n← Back\nSTATUS\nConverted\nDATE\n06 Oct 2026\nVALID TILL\n31 Dec 2026\nGSTIN\n27AAFCP9876K1Z2\nSTATE\n27\nCONVERTED TO\nSO-26-00001\nITEM\tDESCRIPTION\tQTY\tRATE\tAMOUNT\nFG-FLANGE-DN50-SS304\tFG-FLANGE-DN50-SS304\t120\t₹1,450.00\t₹1,74,000.00\nFG-STUD-BOLT-KIT\tFG-STUD-BOLT-KIT\t20\t₹1,150.00\t₹23,000.00\nSubtotal\n₹1,97,000.00\nCGST\n₹17,730.00\nSGST\n₹17,730.00\nTotal\n₹2,32,460.00",
+      "buttons": [
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "🖨 Print",
+          "href": "/quotations/1/print"
+        },
+        {
+          "text": "SO-26-00001",
+          "href": "/sales-orders/1"
+        }
+      ]
+    },
+    {
+      "template": "/sales-orders/[id]",
+      "requested": "/sales-orders/1",
+      "status": 200,
+      "finalPath": "/sales-orders/1",
+      "heading": "Sales Order SO-26-00001",
+      "text": "Sales Order SO-26-00001\n\nCustomer: Precision Auto Components Pvt Ltd\n\n← Back\nSTATUS\nCompleted\nDATE\n08 Oct 2026\nFROM QUOTATION\nQTN-26-00001\nGSTIN\n27AAFCP9876K1Z2\nSTATE\n27\nINVOICES\n-\nDISPATCHES\nDC-26-00001\nITEM\tDESCRIPTION\tQTY\tDISPATCHED\tRATE\tAMOUNT\nFG-FLANGE-DN50-SS304\tFG-FLANGE-DN50-SS304\t120\t120\t₹1,450.00\t₹1,74,000.00\nFG-STUD-BOLT-KIT\tFG-STUD-BOLT-KIT\t20\t20\t₹1,150.00\t₹23,000.00\nSubtotal\n₹1,97,000.00\nCGST\n₹17,730.00\nSGST\n₹17,730.00\nTotal\n₹2,32,460.00",
+      "buttons": [
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "QTN-26-00001",
+          "href": "/quotations/1"
+        },
+        {
+          "text": "DC-26-00001",
+          "href": "/dispatch/1"
+        }
+      ]
+    },
+    {
+      "template": "/sales-returns/[id]",
+      "requested": "/sales-returns/1",
+      "status": 200,
+      "finalPath": "/sales-returns/1",
+      "heading": "Sales Return SR-26-00001",
+      "text": "Sales Return SR-26-00001\n\nCustomer: Precision Auto Components Pvt Ltd\n\n← Back\nSTATUS\nProcessed\nDATE\n15 Nov 2026\nAGAINST INVOICE\nINV-26-00001\nREASON\n5 kits returned damaged in transit\nDISCOUNT / ROUND-OFF\n₹0.00 / ₹0.00\nLINKED CREDIT NOTE\nCreated on processing\nITEM\tSOURCE LINES\tWAREHOUSE\tQTY\tRATE\tGST\tAMOUNT\nStud Bolt Kit ASTM\tInvoice legacy / Dispatch legacy\tUnresolved legacy\t5\t₹1,150.00\t0%\t₹5,750.00\nSubtotal\n₹5,750.00\nCGST\n₹517.50\nSGST\n₹517.50\nTotal\n₹6,785.00",
+      "buttons": [
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "INV-26-00001",
+          "href": "/invoices/1"
+        }
+      ]
+    },
+    {
+      "template": "/stock-entries/[id]",
+      "requested": "/stock-entries/1",
+      "status": 200,
+      "finalPath": "/stock-entries/1",
+      "heading": "Stock Entry SE-26-00001",
+      "text": "Stock Entry SE-26-00001\n\nOPENING · Raw Material Store\n\n← Back\nSTATUS\nPosted\nTYPE\nOpening\nDATE\n01 Oct 2026\nWAREHOUSE\nRaw Material Store\nITEM\tQTY\tRATE\nRB-20-SS304 · SS 304 Round Bar 20mm\t500\t-\nRB-25-EN8 · EN8 Round Bar 25mm\t400\t-\nRB-30-EN19 · EN19 Round Bar 30mm\t300\t-\nRB-40-SS316 · SS 316 Round Bar 40mm\t200\t-\nRB-50-EN8 · EN8 Round Bar 50mm\t150\t-\nRB-60-MS · MS Round Bar 60mm\t100\t-\nPP-50-SS304 · SS 304 Pipe 50 NB Sch 40\t120\t-\nPP-80-SS316 · SS 316 Pipe 80 NB Sch 40\t80\t-\nPP-100-MS · MS Pipe 100 NB\t60\t-\nPL-12-SS304 · SS 304 Plate 12mm\t40\t-\nPL-20-MS · MS Plate 20mm\t25\t-\nPL-25-SS316 · SS 316 Plate 25mm\t18\t-\nHW-BOLT-M16 · Hex Bolt M16 x 60\t2,000\t-\nHW-NUT-M16 · Hex Nut M16\t2,400\t-\nCON-COOLANT · Cutting Coolant 20L\t40\t-\nCON-GLOVES · Safety Gloves (pair)\t120\t-\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304\t200\t-\nFG-FLANGE-DN80-SS316 · Machined Flange DN80 SS316\t60\t-\nFG-SHAFT-EN8-40 · Machined Shaft EN8 40mm\t60\t-\nFG-GEAR-BLANK-EN19 · Gear Blank EN19\t30\t-\nFG-STUD-BOLT-KIT · Stud Bolt Kit ASTM\t90\t-\nHW-BOLT-M16 · Hex Bolt M16 x 60\t500\t-\n\nOpening balances FY 2026-27",
+      "buttons": [
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": []
+    },
+    {
+      "template": "/vendor-bills/[id]",
+      "requested": "/vendor-bills/1",
+      "status": 200,
+      "finalPath": "/vendor-bills/1",
+      "heading": "Vendor Bill VB-26-00001",
+      "text": "Vendor Bill VB-26-00001\n\nMahavir Metals & Alloys — payments and processed purchase returns reduce the payable\n\nPost to ledger\nCancel bill\n← Back\nBILL NO.\nVB-26-00001\nSUPPLIER\nMahavir Metals & Alloys\nDATE\n17 Dec 2026\nDUE DATE\n17 Jan 2027\nSTATUS\nDraft\nLINKED GRN\n-\nPAID SO FAR\n₹0.00\nPROCESSED RETURNS\n₹0.00\nNET OUTSTANDING\n₹1,00,300.00\n\nTooling regrind — 40 carbide inserts\n\nBill lines\nDESCRIPTION\tQTY\tRATE\tAMOUNT\nCarbide insert regrind (40 nos)\t40\t₹2,125.00\t₹85,000.00\nSubtotal\n₹85,000.00\nGST\n₹15,300.00\nPaid\n₹0.00\nProcessed returns\n₹0.00\nNet outstanding\n₹1,00,300.00\nTotal\n₹1,00,300.00\nVendor's bill copy (PDF/photo)\n0\nUpload bill\n\nNo scanned bill from the vendor yet — upload the bill copy the vendor shared.",
+      "buttons": [
+        {
+          "text": "Post to ledger",
+          "aria": "",
+          "disabled": false
+        },
+        {
+          "text": "Cancel bill",
+          "aria": "",
+          "disabled": false
+        },
+        {
+          "text": "← Back",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": []
+    },
+    {
+      "template": "/vendor-work-orders/[id]",
+      "requested": "/vendor-work-orders/1",
+      "status": 200,
+      "finalPath": "/vendor-work-orders/1",
+      "heading": "Vendor Work Order VWO-26-00001",
+      "text": "Vendor Work Order VWO-26-00001\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00001\nIn Progress\n\nMahavir Metals & Alloys · JC-26-00007 · Machining\n\nDate 16 Dec 2026 · Expected return 23 Dec 2026 · Drawing DRG-GB-114 / Rev C\n\nMachine the gear-blank hub to the approved drawing; return material with the inspection slip.\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRB-20-SS304 · Gear-blank hub machining — SS304 bar\nSS 304 Round Bar 20mm\n\t20\t10\t10\t0\t2\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00003\nReceived\nFROM_VENDOR\n18 Dec 2026\nGRN-26-00007 · REJECTED\nVDC-26-00002\nSubmitted\nFROM_VENDOR\n18 Dec 2026\nGRN-26-00006 · PENDING\nVDC-26-00001\nSent\nTO_VENDOR\n18 Dec 2026\nJW-26-00003 · PARTIAL_RECEIVED\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRB-20-SS304 · Gear-blank hub machining — SS304 bar\nIssue balance 10; sent 10/20\nNotes\nIssue selected quantities",
+      "buttons": [
+        {
+          "text": "Issue selected quantities",
+          "aria": "",
+          "disabled": false
+        }
+      ],
+      "fields": [
+        {
+          "tag": "select",
+          "type": "select-one",
+          "required": false,
+          "label": "Source warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store",
+          "options": [
+            "Default main warehouse",
+            "WH-BAY · Shop Floor Bays",
+            "WH-DISP · Dispatch Area",
+            "WH-FG · Finished Goods Store",
+            "WH-MAIN · Main Store",
+            "WH-RM · Raw Material Store"
+          ]
+        },
+        {
+          "tag": "input",
+          "type": "date",
+          "required": false,
+          "label": "Date",
+          "options": []
+        },
+        {
+          "tag": "input",
+          "type": "text",
+          "required": false,
+          "label": "Vehicle no.",
+          "options": []
+        },
+        {
+          "tag": "input",
+          "type": "number",
+          "required": false,
+          "label": "RB-20-SS304 · Gear-blank hub machining — SS304 bar\nIssue balance 10; sent 10/20",
+          "options": []
+        },
+        {
+          "tag": "textarea",
+          "type": "textarea",
+          "required": false,
+          "label": "Notes",
+          "options": []
+        }
+      ],
+      "links": [
+        {
+          "text": "Back to VWO list",
+          "href": "/vendor-work-orders"
+        },
+        {
+          "text": "VWO-26-00001",
+          "href": "/vendor-work-orders/1"
+        },
+        {
+          "text": "GRN-26-00007 · REJECTED",
+          "href": "/grn/7"
+        },
+        {
+          "text": "GRN-26-00006 · PENDING",
+          "href": "/grn/6"
+        },
+        {
+          "text": "JW-26-00003 · PARTIAL_RECEIVED",
+          "href": "/jobwork/3"
+        }
+      ]
+    },
+    {
+      "template": "/invoices/[id]/print",
+      "requested": "/invoices/1/print",
+      "status": 200,
+      "finalPath": "/invoices/1/print",
+      "heading": "",
+      "text": "Back to document\nPrint / Save as PDF\nSHREEFORGE INDUSTRIES\nPlot 42, MIDC Bhosari, Pune 411026 · GSTIN: 27ABCDE1234F1Z5\nTAX INVOICE\nInvoice No.: INV-26-00001\nDate: 10/10/2026\nDue: 9/11/2026\nBILL TO\nPrecision Auto Components Pvt Ltd\nMIDC Area, Pune 411026 · GSTIN: 27AAFCP9876K1Z2 · State: 27\nPLACE OF SUPPLY / TAX MODE\nState code 27 · CGST + SGST\nStatus: PAID\n#\tDescription\tHSN\tQty\tRate\tAmount\n1\tFG-FLANGE-DN50-SS304\t7307\t120.00\t1,450.00\t1,74,000.00\n2\tFG-STUD-BOLT-KIT\t7318\t20.00\t1,150.00\t23,000.00\nAmount in words\nRupees Two Lakh Thirty Two Thousand Four Hundred Sixty Only\nDeclaration: We declare that this invoice shows the actual price of the goods/services described and that all particulars are true and correct.\nSubtotal\n₹1,97,000.00\nCGST\n₹17,730.00\nSGST\n₹17,730.00\nTotal\n₹2,32,460.00\nPaid\n₹2,32,460.00\nBalance due\n₹0.00\nBank transfer / cheque payable to ShreeForge Industries\nUPI accepted · subject to realization\nFor ShreeForge Industries\nAuthorised signatory\nInstall help\nHide\nOnline",
+      "buttons": [
+        {
+          "text": "Print / Save as PDF",
+          "aria": "",
+          "disabled": false
+        },
+        {
+          "text": "Install help",
+          "aria": "Install Lastrivon ERP",
+          "disabled": false
+        },
+        {
+          "text": "Hide",
+          "aria": "Hide the install button",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "Back to document",
+          "href": "/invoices/1"
+        }
+      ]
+    },
+    {
+      "template": "/jobcards/[id]/print",
+      "requested": "/jobcards/1/print",
+      "status": 200,
+      "finalPath": "/jobcards/1/print",
+      "heading": "",
+      "text": "Back to document\nPrint / Save as PDF\nJOB CARD\nWork order for the shop floor\nJC-26-00001\n7/10/2026\nPriority: MEDIUM · Status: COMPLETED\nCustomer\tPrecision Auto Components Pvt Ltd\tProject No.\tPRJ-2026-001\nItem / job\tFlange DN50 SS304 lot 120 (FG-FLANGE-DN50-SS304)\tAssembly No.\t-\nQty ordered / produced\t120 / 120\tDrawing No.\tDRG-FL-450\nOperator\tGanesh Patil\tProject Engineer\tRahul Deshmukh\nStart / End\t9/10/2026 → 21/10/2026\tWork status\tCOMPLETED\nOPERATIONS\n#\tProcess\tMachine\tAssigned to\tEst. hrs\tStatus\n1\tFacing & Drilling\tCNC-VMC-02\tS. Pawar\t2\tCOMPLETED\n2\tBoring\tLATHE-04\tS. Pawar\t3\tCOMPLETED\n3\tGrooving\tLATHE-05\tD. Salunkhe\t4\tCOMPLETED\n4\tDeburr & Inspection\tBENCH-01\tR. Patil\t5\tCOMPLETED\nMANUFACTURING CHECKLIST\n✓\nMaterial Ready\n✓\nDrawing Approved\n✓\nProduction Started\n✓\nQuality Check Done\n✓\nPacking Done\n✓\nDispatched\nDRAWINGS ON FILE\nflange-DN50-assembly-rev-A.pdf\nASSEMBLY\nWORK NOTES\n21/10/2026 · Ganesh Patil · WORK_UPDATE\nAll 120 pcs dispatched with challan DC-26-00001.\nOperator\nSign & date\nQuality\nSign & date\nProject Engineer\nSign & date\nInstall help\nHide\nOnline",
+      "buttons": [
+        {
+          "text": "Print / Save as PDF",
+          "aria": "",
+          "disabled": false
+        },
+        {
+          "text": "Install help",
+          "aria": "Install Lastrivon ERP",
+          "disabled": false
+        },
+        {
+          "text": "Hide",
+          "aria": "Hide the install button",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "Back to document",
+          "href": "/jobcards/1"
+        }
+      ]
+    },
+    {
+      "template": "/quality/[id]/print",
+      "requested": "/quality/1/print",
+      "status": 200,
+      "finalPath": "/quality/1/print",
+      "heading": "",
+      "text": "Back to document\nPrint / Save as PDF\nSHREEFORGE INDUSTRIES\nPlot 42, MIDC Bhosari, Pune 411026 · GSTIN: 27ABCDE1234F1Z5\nQUALITY CERTIFICATE\nCertificate No.: QC-26-00001\nDate: 9/10/2026\nInspection against\nJOBCARD JC-26-00001\nInspector\nR. Patil\nOverall result\nPASSED\n#\tParameter\tExpected\tActual\tResult\n1\tOD tolerance\t50.0 ±0.1 mm\t50.03 mm\tPASS\n2\tBolt hole pitch\t±0.05 mm\tOK\tPASS\n3\tSurface finish\tRa 3.2\tRa 2.8\tPASS\nInspected by:\nR. Patil\nAuthorised signatory:\n \n\nThis certificate is generated from the recorded inspection results and is valid for the referenced lot only.\n\nInstall help\nHide\nOnline",
+      "buttons": [
+        {
+          "text": "Print / Save as PDF",
+          "aria": "",
+          "disabled": false
+        },
+        {
+          "text": "Install help",
+          "aria": "Install Lastrivon ERP",
+          "disabled": false
+        },
+        {
+          "text": "Hide",
+          "aria": "Hide the install button",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "Back to document",
+          "href": "/quality/1"
+        }
+      ]
+    },
+    {
+      "template": "/quotations/[id]/print",
+      "requested": "/quotations/1/print",
+      "status": 200,
+      "finalPath": "/quotations/1/print",
+      "heading": "",
+      "text": "Back to document\nPrint / Save as PDF\nSHREEFORGE INDUSTRIES\nPlot 42, MIDC Bhosari, Pune 411026\nQUOTATION\nNo.: QTN-26-00001\nDate: 6/10/2026\nValid till: 31/12/2026\nQUOTATION FOR\nPrecision Auto Components Pvt Ltd\nMIDC Area, Pune 411026 · GSTIN: 27AAFCP9876K1Z2\n#\tDescription\tQty\tRate\tAmount\n1\tFG-FLANGE-DN50-SS304\t120.00\t1,450.00\t1,74,000.00\n2\tFG-STUD-BOLT-KIT\t20.00\t1,150.00\t23,000.00\nAmount in words\nRupees Two Lakh Thirty Two Thousand Four Hundred Sixty Only\nTerms: prices exclusive of GST where applicable · validity as stated above · taxes extra at actuals. Payment: 50% advance, balance on dispatch unless agreed otherwise.\nSubtotal\n₹1,97,000.00\nCGST\n₹17,730.00\nSGST\n₹17,730.00\nTotal\n₹2,32,460.00\nWe look forward to your confirmation.\nFor ShreeForge Industries\nAuthorised signatory\nInstall help\nHide\nOnline",
+      "buttons": [
+        {
+          "text": "Print / Save as PDF",
+          "aria": "",
+          "disabled": false
+        },
+        {
+          "text": "Install help",
+          "aria": "Install Lastrivon ERP",
+          "disabled": false
+        },
+        {
+          "text": "Hide",
+          "aria": "Hide the install button",
+          "disabled": false
+        }
+      ],
+      "fields": [],
+      "links": [
+        {
+          "text": "Back to document",
+          "href": "/quotations/1"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}
