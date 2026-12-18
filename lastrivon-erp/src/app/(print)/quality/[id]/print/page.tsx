@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { PrintBar } from "../../../PrintBar";
 import { requirePageAccess } from "@/lib/scoping";
+import { qualityAccessError } from "@/server/api/qualitySource";
 
 export const dynamic = "force-dynamic";
 
 export default async function QualityCertificatePage({ params }: { params: Promise<{ id: string }> }) {
-  await requirePageAccess("quality");
+  const user = await requirePageAccess("quality");
   const { id } = await params;
   const recordId = posInt(id);
   if (!recordId) notFound();
@@ -16,6 +17,7 @@ export default async function QualityCertificatePage({ params }: { params: Promi
     prisma.company.findFirst(),
   ]);
   if (!q) notFound();
+  if (await qualityAccessError(user, q)) notFound();
   const overall = q.result === "PASS" ? "PASSED" : q.result === "FAIL" ? "REJECTED" : "PENDING";
 
   return (

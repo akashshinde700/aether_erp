@@ -9,6 +9,7 @@ import { can } from "@/lib/permissions";
 import { requirePageAccess } from "@/lib/scoping";
 import { DocLink } from "@/components/DocLink";
 import { fmtMoney, fmtDate } from "@/lib/format";
+import { OPEN_VENDOR_BILL_STATUSES, vendorBillOutstanding } from "@/lib/vendorBill";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
   if (!recordId) notFound();
   const vb = await prisma.vendorBill.findUnique({
     where: { id: recordId },
-    include: { party: true, grn: true, lines: true },
+    include: { party: true, grn: true, lines: true, purchaseReturns: { select: { id: true, status: true } } },
   });
   if (!vb) notFound();
   const attachments = await prisma.attachment.findMany({
@@ -29,19 +30,21 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
   });
   const canWrite = can(user.role, "vendor-bills", "write");
   const canPay = can(user.role, "payments", "write");
-  const outstanding = Number(vb.total) - Number(vb.amountPaid);
+  const outstanding = vendorBillOutstanding(vb);
+  const grnReturns = vb.grnId ? await prisma.purchaseReturn.count({ where: { grnId: vb.grnId, status: { not: "CANCELLED" } } }) : 0;
+  const hasLinkedReturns = grnReturns > 0 || vb.purchaseReturns.some((ret) => ret.status !== "CANCELLED");
 
   return (
     <div>
-      <PageHeader title={`Vendor Bill ${vb.number}`} subtitle={`${vb.party.name} — posted bills raise the payable; payments settle it`}
+      <PageHeader title={`Vendor Bill ${vb.number}`} subtitle={`${vb.party.name} — payments and processed purchase returns reduce the payable`}
         actions={
           <DocActions backHref="/vendor-bills" actions={[
             { label: "Post to ledger", endpoint: `/api/vendor-bills/${vb.id}/post`, variant: "primary", hidden: !canWrite || vb.status !== "DRAFT",
               confirm: `Post ${vb.number} to the general ledger? A balanced journal clears any linked GRN accrual and posts Input GST & Creditors.` },
-            { label: "Record payment", endpoint: `/api/vendor-bills/${vb.id}/pay`, variant: "success", hidden: !canPay || !["POSTED", "PARTIALLY_PAID"].includes(vb.status),
+            { label: "Record payment", endpoint: `/api/vendor-bills/${vb.id}/pay`, variant: "success", hidden: !canPay || !OPEN_VENDOR_BILL_STATUSES.includes(vb.status) || outstanding <= 0,
               body: { amount: Math.round(outstanding * 100) / 100, mode: "BANK" },
               confirm: `Pay ₹${outstanding.toFixed(2)} to ${vb.party.name}? A payment voucher (Dr Creditors, Cr Bank) is posted.` },
-            { label: "Cancel bill", endpoint: `/api/vendor-bills/${vb.id}/cancel`, variant: "danger", hidden: !canWrite || ["PAID", "PARTIALLY_PAID", "CANCELLED"].includes(vb.status),
+            { label: "Cancel bill", endpoint: `/api/vendor-bills/${vb.id}/cancel`, variant: "danger", hidden: !canWrite || vb.status === "CANCELLED" || Number(vb.amountPaid) > 0 || hasLinkedReturns,
               confirm: `Cancel bill ${vb.number}?` },
           ]} />
         } />
@@ -55,7 +58,8 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
           { label: "Status", value: <Badge status={vb.status} /> },
           { label: "Linked GRN", value: <DocLink base="/grn" doc={vb.grn} /> },
           { label: "Paid so far", value: fmtMoney(Number(vb.amountPaid)) },
-          { label: "Outstanding", value: fmtMoney(outstanding) },
+          { label: "Processed returns", value: fmtMoney(Number(vb.amountReturned)) },
+          { label: "Net outstanding", value: fmtMoney(outstanding) },
         ]} />
         {vb.notes && <p className="mt-4 text-sm text-slate-600">{vb.notes}</p>}
       </div>
@@ -70,7 +74,8 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
         <TotalsBox subtotal={Number(vb.subtotal)} total={Number(vb.total)} extra={[
           { label: "GST", value: fmtMoney(Number(vb.gstTotal)) },
           { label: "Paid", value: fmtMoney(Number(vb.amountPaid)) },
-          { label: "Outstanding", value: fmtMoney(outstanding) },
+          { label: "Processed returns", value: fmtMoney(Number(vb.amountReturned)) },
+          { label: "Net outstanding", value: fmtMoney(outstanding) },
         ]} />
       </Card>
 

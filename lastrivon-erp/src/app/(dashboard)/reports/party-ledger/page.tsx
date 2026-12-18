@@ -3,6 +3,8 @@ import { PageHeader } from "@/components/ui";
 import { fmtMoney, fmtDate } from "@/lib/format";
 import { requirePageAccess } from "@/lib/scoping";
 import Link from "next/link";
+import { buildPartyLedgerReceiptRows } from "@/lib/partyLedger";
+import { invoiceAgeDays, invoiceOutstanding, POSTED_INVOICE_STATUSES } from "@/lib/invoice";
 
 export const dynamic = "force-dynamic";
 
@@ -24,36 +26,32 @@ export default async function PartyLedgerPage({ searchParams }: { searchParams: 
   }
   const partyId = party.id;
 
-  const [invoices, unallocatedReceipts, salesReturns, notes] = await Promise.all([
+  const [invoices, receipts, salesReturns, notes] = await Promise.all([
     prisma.salesInvoice.findMany({
-      where: { partyId, status: { in: ["ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE"] } },
+      where: { partyId, status: { in: POSTED_INVOICE_STATUSES } },
       include: { payments: true },
       orderBy: { date: "asc" },
     }),
     prisma.payment.findMany({
-      where: { partyId, invoiceId: null, direction: "RECEIPT" },
+      where: { partyId, direction: "RECEIPT" },
+      include: { invoice: { select: { id: true, number: true } }, allocations: { include: { invoice: { select: { id: true, number: true } } } } },
       orderBy: { date: "asc" },
     }),
     prisma.salesReturn.findMany({
-      where: { partyId, status: { notIn: ["DRAFT", "CANCELLED"] } },
+      where: { partyId, status: "PROCESSED" },
       orderBy: { date: "asc" },
     }),
     prisma.creditDebitNote.findMany({
-      where: { partyId, status: { not: "CANCELLED" }, refType: { not: "JOBWORK" } },
+      where: { partyId, status: { not: "CANCELLED" }, refType: { not: "JOBWORK" }, salesReturnId: null, purchaseReturnId: null },
       orderBy: { date: "asc" },
     }),
   ]);
 
   type Row = { date: Date; ref: string; kind: string; debit: number; credit: number; href?: string };
-  const rows: Row[] = [];
+  const receiptLedger = buildPartyLedgerReceiptRows(invoices, receipts);
+  const rows: Row[] = receiptLedger.rows;
   for (const inv of invoices) {
     rows.push({ date: inv.date, ref: `Invoice ${inv.number}`, kind: "invoice", debit: Number(inv.total), credit: 0, href: `/invoices/${inv.id}` });
-    for (const p of inv.payments) {
-      rows.push({ date: p.date, ref: `Receipt ${inv.number} (${p.mode})`, kind: "receipt", debit: 0, credit: Number(p.amount) });
-    }
-  }
-  for (const p of unallocatedReceipts) {
-    rows.push({ date: p.date, ref: `On-account receipt (${p.mode})${p.reference ? ` · ${p.reference}` : ""}`, kind: "receipt", debit: 0, credit: Number(p.amount) });
   }
   for (const sr of salesReturns) {
     rows.push({ date: sr.date, ref: `Sales return ${sr.number}`, kind: "return", debit: 0, credit: Number(sr.total) });
@@ -84,11 +82,9 @@ export default async function PartyLedgerPage({ searchParams }: { searchParams: 
   const now = new Date();
   const buckets = { current: 0, d30: 0, d60: 0, d90: 0, d90p: 0 };
   for (const inv of invoices) {
-    const due = inv.dueDate ? new Date(inv.dueDate) : new Date(inv.date);
-    const paid = inv.payments.reduce((s, p) => s + Number(p.amount), 0);
-    const open = Number(inv.total) - paid;
+    const open = invoiceOutstanding(inv);
     if (open <= 0.01) continue;
-    const days = Math.floor((now.getTime() - due.getTime()) / 86400000);
+    const days = invoiceAgeDays(inv, now);
     if (days <= 0) buckets.current += open;
     else if (days <= 30) buckets.d30 += open;
     else if (days <= 60) buckets.d60 += open;
@@ -96,8 +92,7 @@ export default async function PartyLedgerPage({ searchParams }: { searchParams: 
     else buckets.d90p += open;
   }
   const unappliedCredits =
-    unallocatedReceipts.reduce((s, p) => s + Number(p.amount), 0) +
-    salesReturns.reduce((s, r) => s + Number(r.total), 0) +
+    receiptLedger.unappliedCredits +
     notes.filter((n) => n.kind === "CREDIT").reduce((s, n) => s + Number(n.amount), 0);
   const outstanding = Math.max(0, Math.round(balance * 100) / 100);
   const overLimit = Boolean(party.creditLimit && outstanding > Number(party.creditLimit));
@@ -133,7 +128,7 @@ export default async function PartyLedgerPage({ searchParams }: { searchParams: 
           </div>
         </div>
         <div className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 lg:col-span-2">
-          <div className="mb-2 text-xs font-medium text-slate-500">Invoice aging (gross open)</div>
+              <div className="mb-2 text-xs font-medium text-slate-500">Invoice aging (net open · due-date basis)</div>
           <div className="grid grid-cols-5 gap-2 text-center">
             {([
               ["Not due", buckets.current],

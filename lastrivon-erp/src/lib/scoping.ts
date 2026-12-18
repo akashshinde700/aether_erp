@@ -17,7 +17,11 @@ export async function hasAssignmentAccess(
   db: DbClient = prisma,
 ): Promise<boolean> {
   const c = await db.assignment.count({
-    where: { assignedToId: userId, attachment: { refType: "JOBCARD", refId: jobcardId } },
+    where: {
+      assignedToId: userId,
+      status: { not: "CANCELLED" },
+      attachment: { refType: "JOBCARD", refId: jobcardId },
+    },
   });
   return c > 0;
 }
@@ -29,7 +33,7 @@ export async function jobcardWhereForUser(
 ): Promise<Prisma.JobcardWhereInput> {
   if (user.role === "OPERATOR") {
     const asg = await db.assignment.findMany({
-      where: { assignedToId: user.id, attachment: { refType: "JOBCARD" } },
+      where: { assignedToId: user.id, status: { not: "CANCELLED" }, attachment: { refType: "JOBCARD" } },
       select: { attachment: { select: { refId: true } } },
     });
     const ids = [...new Set(asg.map((a) => a.attachment.refId))];
@@ -39,7 +43,7 @@ export async function jobcardWhereForUser(
   }
   if (user.role === "PROJECT_ENGINEER") {
     const asg = await db.assignment.findMany({
-      where: { assignedToId: user.id, attachment: { refType: "JOBCARD" } },
+      where: { assignedToId: user.id, status: { not: "CANCELLED" }, attachment: { refType: "JOBCARD" } },
       select: { attachment: { select: { refId: true } } },
     });
     const ids = [...new Set(asg.map((a) => a.attachment.refId))];
@@ -58,7 +62,7 @@ export async function jobcardWhereForUser(
         : (await db.user.findUnique({ where: { id: user.id }, select: { departmentId: true } }))?.departmentId ?? null;
     if (!deptId) return { id: -1 };
     const asg = await db.assignment.findMany({
-      where: { departmentId: deptId, attachment: { refType: "JOBCARD" } },
+      where: { departmentId: deptId, status: { not: "CANCELLED" }, attachment: { refType: "JOBCARD" } },
       select: { attachment: { select: { refId: true } } },
     });
     const ids = [...new Set(asg.map((a) => a.attachment.refId))];
@@ -72,6 +76,11 @@ export async function jobcardAccessError(
   jc: { id: number; assignedOperatorId: number | null; projectEngineerId: number | null },
   db: DbClient = prisma,
 ): Promise<Response | null> {
+  // This helper is also called outside the central route map (notably attachments).
+  // Fail closed for VENDOR, unknown roles and any role without jobcard read access.
+  if (!can(user.role, "jobcards", "read")) {
+    return bad("Your role cannot access this jobcard", 403);
+  }
   if (user.role === "OPERATOR") {
     if (jc.assignedOperatorId === user.id) return null;
     if (await hasAssignmentAccess(user.id, jc.id, db)) return null;
@@ -89,7 +98,7 @@ export async function jobcardAccessError(
         : (await db.user.findUnique({ where: { id: user.id }, select: { departmentId: true } }))?.departmentId ?? null;
     if (!deptId) return bad("Your account is not assigned to a department", 403);
     const count = await db.assignment.count({
-      where: { departmentId: deptId, attachment: { refType: "JOBCARD", refId: jc.id } },
+      where: { departmentId: deptId, status: { not: "CANCELLED" }, attachment: { refType: "JOBCARD", refId: jc.id } },
     });
     if (!count) return bad("This project has no drawing assignment in your department", 403);
   }
@@ -107,7 +116,7 @@ export async function departmentAttachmentAccessError(
       ? user.departmentId
       : (await db.user.findUnique({ where: { id: user.id }, select: { departmentId: true } }))?.departmentId ?? null;
   if (!deptId) return bad("Your account is not assigned to a department", 403);
-  const count = await db.assignment.count({ where: { attachmentId, departmentId: deptId } });
+  const count = await db.assignment.count({ where: { attachmentId, departmentId: deptId, status: { not: "CANCELLED" } } });
   return count ? null : bad("This drawing is not assigned to your department", 403);
 }
 
@@ -122,7 +131,7 @@ export async function operatorAttachmentAccessError(
   db: DbClient = prisma,
 ): Promise<Response | null> {
   if (user.role !== "OPERATOR" || jobcard.assignedOperatorId === user.id) return null;
-  const count = await db.assignment.count({ where: { attachmentId, assignedToId: user.id } });
+  const count = await db.assignment.count({ where: { attachmentId, assignedToId: user.id, status: { not: "CANCELLED" } } });
   return count ? null : bad("This drawing is not assigned to you", 403);
 }
 
@@ -155,6 +164,33 @@ export async function productionBatchAccessError(
         });
   if (!jc) return bad("This production batch is not linked to an accessible project", 403);
   return jobcardAccessError(user, jc, db);
+}
+
+/** Restrict assignment analytics to work assigned to/by the user or their department. */
+export async function assignmentWhereForUser(
+  user: SessionUser,
+  db: DbClient = prisma,
+): Promise<Prisma.AssignmentWhereInput> {
+  if (user.role === "OPERATOR" || user.role === "PROJECT_ENGINEER") {
+    return { OR: [{ assignedToId: user.id }, { assignedById: user.id }] };
+  }
+  if (user.role === "DEPARTMENT_HEAD") {
+    const deptId = user.departmentId !== undefined
+      ? user.departmentId
+      : (await db.user.findUnique({ where: { id: user.id }, select: { departmentId: true } }))?.departmentId ?? null;
+    return deptId ? { departmentId: deptId } : { id: -1 };
+  }
+  return {};
+}
+
+/** Issue slips inherit the row scope of their linked Jobcard. */
+export async function issueSlipWhereForUser(
+  user: SessionUser,
+  db: DbClient = prisma,
+): Promise<Prisma.IssueSlipWhereInput> {
+  if (!isJobcardScopedRole(user.role)) return {};
+  const jobcardScope = await jobcardWhereForUser(user, db);
+  return { jobcard: { is: jobcardScope } };
 }
 
 /** DB-fresh HSN approver check (also rejects deactivated accounts). */

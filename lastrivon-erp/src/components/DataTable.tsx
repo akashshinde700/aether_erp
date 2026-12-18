@@ -38,15 +38,17 @@ function cell(v: unknown, t?: Col["type"]) {
 const RIGHT: Col["type"][] = ["money", "qty", "num", "pct"];
 
 export function DataTable<T extends Record<string, unknown>>({
-  rows, columns, searchKeys, pageSize = 12, rowHrefPattern, idKey = "id", emptyText, exportName, filters,
+  rows, columns, searchKeys, pageSize = 12, rowHrefPattern, idKey = "id", emptyText, exportName, filters, dateRangeKey,
 }: {
   rows: T[]; columns: Col[]; searchKeys?: string[]; pageSize?: number;
   rowHrefPattern?: string; idKey?: string; emptyText?: string; exportName?: string;
-  filters?: TableFilter[];
+  filters?: TableFilter[]; dateRangeKey?: string;
 }) {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
   const [picked, setPicked] = useState<Record<string, string>>({});
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   const filtered = useMemo(() => {
     let out = rows;
@@ -58,10 +60,17 @@ export function DataTable<T extends Record<string, unknown>>({
       const v = picked[f.key];
       if (v) out = out.filter((r) => String(r[f.key] ?? "") === v);
     }
+    if (dateRangeKey && (dateFrom || dateTo)) {
+      out = out.filter((row) => {
+        const value = row[dateRangeKey];
+        const day = value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? "").slice(0, 10);
+        return (!dateFrom || day >= dateFrom) && (!dateTo || day <= dateTo);
+      });
+    }
     return out;
-  }, [rows, q, searchKeys, filters, picked]);
+  }, [rows, q, searchKeys, filters, picked, dateRangeKey, dateFrom, dateTo]);
 
-  const activeFilters = Object.values(picked).filter(Boolean).length;
+  const activeFilters = Object.values(picked).filter(Boolean).length + Number(Boolean(dateFrom || dateTo));
 
   function exportCsv() {
     const cols = columns.map((c) => c.label);
@@ -105,8 +114,16 @@ export function DataTable<T extends Record<string, unknown>>({
             </select>
           </div>
         ))}
+        {dateRangeKey && (
+          <div className="flex items-center gap-1.5 text-xs text-slate-500">
+            <span>Date</span>
+            <Input type="date" aria-label="From date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} className="w-[135px] px-2 py-1.5 text-xs" />
+            <span>to</span>
+            <Input type="date" aria-label="To date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setPage(1); }} className="w-[135px] px-2 py-1.5 text-xs" />
+          </div>
+        )}
         {activeFilters > 0 && (
-          <button onClick={() => setPicked({})} className="rounded-md bg-white px-2 py-1 text-[11px] font-medium text-indigo-600 ring-1 ring-indigo-100 hover:bg-indigo-50">
+          <button onClick={() => { setPicked({}); setDateFrom(""); setDateTo(""); }} className="rounded-md bg-white px-2 py-1 text-[11px] font-medium text-indigo-600 ring-1 ring-indigo-100 hover:bg-indigo-50">
             Clear filters ({activeFilters})
           </button>
         )}

@@ -7,6 +7,7 @@ import { PageHeader, Badge } from "@/components/ui";
 import { DetailGrid } from "@/components/DocDetail";
 import { fmtMoney, fmtDate } from "@/lib/format";
 import Link from "next/link";
+import { invoiceOutstanding, OPEN_INVOICE_STATUSES } from "@/lib/invoice";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +31,8 @@ export default async function PartyDetail({ params }: { params: Promise<{ id: st
       : Promise.resolve([]),
     canReadInvoices
       ? prisma.salesInvoice.findMany({
-          where: { partyId: recordId, status: { in: ["ISSUED", "PARTIALLY_PAID", "OVERDUE"] } },
-          select: { total: true, amountPaid: true },
+          where: { partyId: recordId, status: { in: OPEN_INVOICE_STATUSES } },
+          select: { total: true, amountPaid: true, amountReturned: true },
         })
       : Promise.resolve([]),
     canReadQuotations
@@ -45,7 +46,7 @@ export default async function PartyDetail({ params }: { params: Promise<{ id: st
       : Promise.resolve([]),
   ]);
 
-  const open = openInvoices.reduce((s, i) => s + Number(i.total) - Number(i.amountPaid), 0);
+  const open = openInvoices.reduce((sum, invoice) => sum + invoiceOutstanding(invoice), 0);
 
   return (
     <div>

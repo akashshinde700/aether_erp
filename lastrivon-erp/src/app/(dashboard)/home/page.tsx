@@ -5,6 +5,8 @@ import { prisma } from "@/lib/db";
 import { can } from "@/lib/permissions";
 import { jobcardWhereForUser, requirePageAccess } from "@/lib/scoping";
 import { stockByItem } from "@/lib/stock";
+import { invoiceAgeDays, invoiceOutstanding, POSTED_INVOICE_STATUSES } from "@/lib/invoice";
+import { monthlyNetRevenue } from "@/lib/salesAnalytics";
 import { fmtMoney, fmtDate } from "@/lib/format";
 import { Badge } from "@/components/ui";
 import {
@@ -38,14 +40,14 @@ export default async function DashboardPage() {
   const user = await requirePageAccess("dashboard");
   if (user.role === "VENDOR") redirect("/vendor-portal");
   const role = user.role;
-  const showFinance = can(role, "invoices", "read");
+  const showFinance = can(role, "analytics-sales", "read");
   const showParties = can(role, "parties", "read");
   const showApprovals = can(role, "approvals", "read");
   const showItems = can(role, "items", "read");
   const showSalesOrders = can(role, "sales-orders", "read");
   const showAllAudit = role === "ADMIN" || role === "MANAGER";
   const today = new Date();
-  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+
   const jcScope = await jobcardWhereForUser(user);
 
   const [company, invoices, parties, items, pos, salesOrders, jobcards, auditLogs, stockMap, myOpenCards, myDrawings] =
@@ -53,8 +55,8 @@ export default async function DashboardPage() {
       prisma.company.findFirst({ select: { name: true } }),
       // finance data only for roles allowed to see it (exclude DRAFT and CANCELLED)
       showFinance ? prisma.salesInvoice.findMany({
-        where: { status: { in: ["ISSUED", "PARTIALLY_PAID", "PAID", "OVERDUE"] } },
-        include: { party: { select: { name: true } } },
+        where: { status: { in: POSTED_INVOICE_STATUSES } },
+        include: { party: { select: { name: true } }, salesReturns: { select: { date: true, total: true, status: true } } },
         orderBy: { date: "desc" },
       }) : Promise.resolve([]),
       showParties ? prisma.party.findMany({ select: { type: true } }) : Promise.resolve([]),
@@ -76,17 +78,15 @@ export default async function DashboardPage() {
       prisma.assignment.count({ where: { assignedToId: user.id, status: { notIn: ["COMPLETED", "CANCELLED"] } } }),
     ]);
 
-  const salesThisMonth = invoices
-    .filter((i) => new Date(i.date) >= monthStart)
-    .reduce((s, i) => s + Number(i.total), 0);
-  const openInvoices = invoices.filter((i) => ["ISSUED", "PARTIALLY_PAID", "OVERDUE"].includes(i.status));
-  const openValue = openInvoices.reduce((s, i) => s + Number(i.total) - Number(i.amountPaid), 0);
+  const salesThisMonth = monthlyNetRevenue(invoices, 1, today)[0].value;
+  const openInvoices = invoices.filter((invoice) => invoiceOutstanding(invoice) > 0.01);
+  const openValue = openInvoices.reduce((sum, invoice) => sum + invoiceOutstanding(invoice), 0);
   const customers = parties.filter((p) => p.type === "CUSTOMER" || p.type === "BOTH").length;
   const suppliers = parties.filter((p) => p.type === "SUPPLIER" || p.type === "BOTH").length;
 
   const overdue = openInvoices
-    .filter((i) => i.dueDate && new Date(i.dueDate) < today && Number(i.amountPaid) < Number(i.total))
-    .map((i) => ({ ...i, days: Math.floor((today.getTime() - new Date(i.dueDate!).getTime()) / 86400000) }));
+    .filter((invoice) => invoiceAgeDays(invoice, today) > 0)
+    .map((invoice) => ({ ...invoice, days: invoiceAgeDays(invoice, today) }));
 
   const lowStock = items
     .map((it) => ({ ...it, stock: stockMap[it.id] ?? 0 }))
@@ -146,7 +146,7 @@ export default async function DashboardPage() {
               <Link key={i.id} href={`/invoices/${i.id}`} className="flex items-center justify-between px-4 py-2.5 hover:bg-rose-50/40">
                 <div>
                   <div className="text-sm font-medium text-slate-800">{i.number} · {i.party.name}</div>
-                  <div className="text-xs text-slate-500">{i.days} days overdue · {fmtMoney(Number(i.total) - Number(i.amountPaid))} due</div>
+                  <div className="text-xs text-slate-500">{i.days} days overdue · {fmtMoney(invoiceOutstanding(i))} due</div>
                 </div>
                 <Badge status="OVERDUE" />
               </Link>

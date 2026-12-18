@@ -2,6 +2,7 @@ import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { PaymentAllocForm } from "@/components/PaymentAllocForm";
+import { invoiceOutstanding, OPEN_INVOICE_STATUSES } from "@/lib/invoice";
 
 export const dynamic = "force-dynamic";
 
@@ -10,17 +11,17 @@ export default async function NewPaymentPage() {
   const [parties, invoices] = await Promise.all([
     prisma.party.findMany({ where: { type: { in: ["CUSTOMER", "BOTH"] } }, orderBy: { name: "asc" } }),
     prisma.salesInvoice.findMany({
-      where: { status: { in: ["ISSUED", "PARTIALLY_PAID", "OVERDUE"] } },
+      where: { status: { in: OPEN_INVOICE_STATUSES } },
       include: { party: true },
       orderBy: { id: "asc" },
     }),
   ]);
   const open = invoices
+    .filter((i) => invoiceOutstanding(i) > 0.01)
     .map((i) => ({
       id: i.id, number: i.number, party: i.party.name, partyId: i.partyId,
-      total: Number(i.total), paid: Number(i.amountPaid),
-    }))
-    .filter((i) => i.total - i.paid > 0.01);
+      total: Number(i.total), paid: Number(i.amountPaid), returned: Number(i.amountReturned),
+    }));
 
   return (
     <div className="space-y-5">

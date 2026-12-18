@@ -18,6 +18,7 @@ import { deleteAttachment, downloadAttachment, listAttachments, uploadAttachment
 import { createAssignment, createDepartmentTasks, listAssignments } from "@/server/api/assignments";
 import { createMaster, listResource, updateMaster } from "@/server/api/masters";
 import { createDoc } from "@/server/api/documents";
+import { createJobworkTransaction, getJobworkTransaction, listJobworkTransactions, runJobworkTransactionAction } from "@/server/api/jobworkTransactions";
 import { runAction, runOperationStatus } from "@/server/api/actions";
 import { assignOperationTasks } from "@/server/api/operationTasks";
 import {
@@ -48,7 +49,7 @@ export async function GET(req: NextRequest, { params }: RouteContext): Promise<R
       if (b === "general-ledger") return generalLedger(req, user);
       if (b === "gstr-1") return gstr1(req, user);
       if (b === "gstr-3b") return gstr3b(req, user);
-      if (b === "receivables-aging") return receivablesAging(user);
+      if (b === "receivables-aging") return receivablesAging(req, user);
       if (b === "purchase-suggestions") return purchaseSuggestions(user);
       if (b === "tally-masters") return tallyMasters(req, user);
       if (b === "tally-vouchers") return tallyVouchers(req, user);
@@ -59,6 +60,11 @@ export async function GET(req: NextRequest, { params }: RouteContext): Promise<R
       return eInvoiceJson(id, user);
     }
     if (a === "search" && !b) return searchAll(req, user);
+    if (a === "jobwork-transactions" && b && !c) {
+      const id = posInt(b);
+      if (!id) return bad("Invalid jobwork transaction id");
+      return getJobworkTransaction(id, user);
+    }
     if (a === "notifications") {
       if (b === "unread-count") return unreadCount(user);
       if (!b) return listNotifications(user);
@@ -78,6 +84,7 @@ export async function GET(req: NextRequest, { params }: RouteContext): Promise<R
       const qty = Number(req.nextUrl.searchParams.get("qty") ?? "1");
       return ok(await explodeBom(bomId, qty));
     }
+    if (a === "jobwork-transactions" && !b) return listJobworkTransactions(user);
     if (a && !b) {
       const res = await listResource(a, user);
       if (res) return res;
@@ -127,6 +134,7 @@ export async function POST(req: NextRequest, { params }: RouteContext): Promise<
     if (a === "vendor-portal" && b === "deliveries" && !c) return createVendorDelivery(body, user);
 
     if (a && !b) {
+      if (a === "jobwork-transactions") return createJobworkTransaction(body, user);
       if (a === "vendor-work-orders") return createVendorWorkOrder(body, user);
       if (a === "assignments") return createAssignment(body, user);
       if (a === "expenses") return createExpense(body, user);
@@ -141,6 +149,7 @@ export async function POST(req: NextRequest, { params }: RouteContext): Promise<
     if (a && b && c) {
       const id = posInt(b);
       if (!id) return bad("Invalid record id");
+      if (a === "jobwork-transactions" && !d) return runJobworkTransactionAction(id, c, body, user);
       return runAction(a, id, c, d, body, user);
     }
     return bad(`Unknown action: /${path.join("/")}`, 404);

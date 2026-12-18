@@ -8,7 +8,10 @@ export const dynamic = "force-dynamic";
 
 export default async function EmployeesPage() {
   const user = await requirePageAccess("employees");
-  const rows = await prisma.employee.findMany({ orderBy: { name: "asc" } });
+  const rows = await prisma.employee.findMany({
+    orderBy: { name: "asc" },
+    select: { id: true, code: true, name: true, department: true, designation: true, joinDate: true, phone: true, isActive: true },
+  });
   const data = rows.map((e) => ({ id: e.id, code: e.code, name: e.name, department: e.department ?? "-", designation: e.designation ?? "-", joinDate: e.joinDate, phone: e.phone ?? "-", isActive: e.isActive, active: e.isActive ? "Active" : "Inactive" }));
   return (
     <div>

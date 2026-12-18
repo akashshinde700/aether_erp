@@ -5,7 +5,7 @@ import { PageHeader, Badge } from "@/components/ui";
 import { DetailGrid, LineTable } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
 import { can } from "@/lib/permissions";
-import { requirePageAccess } from "@/lib/scoping";
+import { issueSlipWhereForUser, requirePageAccess } from "@/lib/scoping";
 import { DocLink } from "@/components/DocLink";
 import { fmtDate, fmtQty } from "@/lib/format";
 
@@ -16,8 +16,9 @@ export default async function IssueSlipDetail({ params }: { params: Promise<{ id
   const { id } = await params;
   const recordId = posInt(id);
   if (!recordId) notFound();
-  const s = await prisma.issueSlip.findUnique({
-    where: { id: recordId },
+  const scope = await issueSlipWhereForUser(user);
+  const s = await prisma.issueSlip.findFirst({
+    where: { AND: [{ id: recordId }, scope] },
     include: { warehouse: true, jobcard: true, bom: true, lines: { include: { item: true } } },
   });
   if (!s) notFound();
