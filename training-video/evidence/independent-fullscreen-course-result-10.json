@@ -1,0 +1,5263 @@
+{
+  "scenarioId": "independent-fullscreen-10",
+  "mode": "independent-fullscreen-record",
+  "status": "recorded-candidate-not-approved",
+  "sessionDate": "2026-12-18",
+  "planSha256": "568a7a65140dfc5d801465b40d3cee7403563016a2ac484563a568204e0086e6",
+  "scopeSha256": "6aed3ee566005c92f499acf15e0e6f9887fe2c922315d573447ee250b79bba28",
+  "preparationSha256": "a1f9034af2409e376985e510005eb56d572b01d675f97d00f416430f17d775e1",
+  "sourceHashes": {
+    "recorder": "3e8e405fd05fb49846690d0c66e934dff7bdb9ada835cbbf3e8624c3e5870abe",
+    "identityOverlay": "4dae03b1a199327242964a6425a995881c4eea75fd895352d34fa1a648c645b6",
+    "courseRuntime": "9d653a36f995d8ebd9f9d13806398fdd532e696b665fe8f0279185c70204b905",
+    "chromiumRuntime": "30865f95a39da83ef58a7c902f2d44f8ae60408bdd21f6972410f7e60d0c2dd8",
+    "preparationRuntime": "4deb672b4296e54afbdea4cab7d74eb67f9ba43e9d98f7bdd79a0a3651ad1ef8",
+    "captureSmokeRuntime": "1ec0dcb4ab663eef25e4c8379a2557d1b9f21767af1997d79ca99a42dd29d27a",
+    "videoSmokeRuntime": "e319539766f1ca7da999cf02e6d6865e0658a9197b73b266fd25802d4472855f",
+    "gitignore": "ea34f8bc1853273a8166f2e9431987493aae275238e913d53f93d2aa65a71301",
+    "nextConfig": "52e5ee4131356b37926ce23625b0083c5239bfe6c0c55c098dff9c48a7b484d1",
+    "entityForm": "b769a9f235e8227d14c78ab003b4a40e591aafbb43ab14da3b0c00d571f6b16c",
+    "docForm": "e7796b7031dd3a20ee30e77a56ba4491f81a77e5f8e7986f5f0979b57a3b4efb",
+    "docActions": "8c7cf30e138d03c7cf35fac5e47ccce6033f44aaa9ec62fafb1066c57fd6f5f6",
+    "docDetail": "e8f3c16869355fea9a83402b39f95a6bb7f91f713b1f422ede4b6a6bb314a19e",
+    "dataTable": "b1c10a7c7895aee99f768ca0cc959da9e8f82669d58fc83ff42136c049a17d82",
+    "pwaRuntime": "45fd3fcd7f779adea07bea69d29971a704f130a396874711d6012310f456c7d6",
+    "sidebar": "1ef73059c13c33f1bd296babc06bc8dfdd181a423978f943333f046c36ac5e0d",
+    "topBar": "17870314343361130ab8d906d8abb61bb7209adc60d5d067604f5d5f51869ff9",
+    "ui": "ad4040138cdf6ca09a1131843790d1cf72b4b21b97d1672245f0bfbb5191143b",
+    "globalCss": "436fb8fe7712f716a0a9b7f5f0baa67bd0b17c2cb52754d5cc1b8f7ce3c8828b",
+    "format": "0dad827fddcd6f61c111243e5cf21ae5300fddececc5e99203f6a6ad2d1f65a3",
+    "stock": "40c6647e40ea305a9632b5aa77b1c7b587f77e1e8c0c4df921372b1ebe85ff3d",
+    "numbering": "c32a513df93419e5dd946915850b5f4c966431099b9a87b51aee552ebaae9b03",
+    "auth": "ed0bb2fa8a6009b64e3bc83a383bdebaee419adcc02bc19f0acc7160e1d5a1a3",
+    "scoping": "8b4624c829995ff2a5831364c0830c63b1c18fced1a3ad0f85f4b8e4b7f9c260",
+    "apiRoute": "97b220ccba452b81c02b4a1a17880a00275c85c08fa0ddf35c90e986d768a66e",
+    "mastersApi": "b1b64df55416088da19cc0fb049194f76aeb05b20d3d39f2e741a735462f8adc",
+    "documentsApi": "c2b4f326ce022df7f8bc2f11f9d7081495c5a0413e45331c99a9832b676929b4",
+    "actionsApi": "97e4dc41242f6bc4c044d8e6b5f1ac2bb8f4dee85926c65349efc01e0bf2368b",
+    "partyNew": "30e0c7bc2e97849895a9b3900494999e31c898ed7c233683ec3a8719ca5840c2",
+    "partyDetail": "f4d58cd60da97d90e7a38101d2e48c6bed4d20d74e0d6b18d96be47014ebad0b",
+    "warehouseNew": "f743390f5e2456a9903655c2fe781114370721c29e41c62ffac347d535ea1d4e",
+    "warehouseList": "bf99f3df9769225d3bc2f6911f240e5d93bf7efed066968e47f37469506b652a",
+    "itemNew": "fb048234d6fb72a14ae3693f7e1cf8afc2838d607d3e048a9993d19bc65ac022",
+    "itemDetail": "7818eee1c2bd041bf0242c1e1de3189e024798e5ab20e7d0219d48aefaff6382",
+    "itemList": "dcccef227aba6955fa8a1ddfca1a82df835830f116b9a72b569917c00697ef8d",
+    "stockEntryNew": "6b0233cdc74a75798d6d766ff112019f1eed5aef62891349b9a05cd7ce1043ea",
+    "stockEntryDetail": "d7573f8e3b31bd87763413c5c89ff06929d13ab10a9765ce9a56db56d1b6223e",
+    "stockEntryList": "da64c656c719bf6ac41586a623494bb97dd265999410588f87f663a38aa18eeb",
+    "stockList": "1586e716d45955c5d66ad8e22a769d20986bf335eb19b0eed1888e0e0ce37bd6"
+  },
+  "preflight": {
+    "evidence": "training-video/evidence/independent-fullscreen-runtime-preflight-10.json",
+    "sha256": "eb175fd387d3294326fdbac4a26d2af4a94dd6a1c00b3daa3e7113a364193519",
+    "planSha256": "568a7a65140dfc5d801465b40d3cee7403563016a2ac484563a568204e0086e6",
+    "postDatabaseSha256": "dc614f60ff951ec517e9fe072bce202cf6aced7acc84e13a42cf5b8a7ae7f6f2",
+    "passed": true
+  },
+  "runtime": {
+    "ffmpegVersion": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "videoSize": {
+      "width": 1920,
+      "height": 1080
+    },
+    "chromiumRuntime": "local-pinned-sparticuz",
+    "rawMediaStorage": "git-ignored-workspace-local-only",
+    "bundledAl2023Libraries": true,
+    "serverBind": "127.0.0.1 only; no public preview",
+    "chromiumVersion": "158.0.8127.0"
+  },
+  "videoRuntimeSmoke": {
+    "passed": true,
+    "evidence": "training-video/evidence/independent-video-runtime-smoke-02.json",
+    "evidenceSha256": "e93bae267c5b5ebb088210357239478c58fecb9b8cb286d8f580ce0f811e0569",
+    "syntheticContent": true,
+    "erpData": false,
+    "playwrightVersion": "1.66.1",
+    "chromiumVersion": "158.0.8127.0"
+  },
+  "captureRuntimeSmoke": {
+    "passed": true,
+    "evidence": "training-video/evidence/independent-capture-runtime-smoke-03.json",
+    "evidenceSha256": "29e426aa8bf73f852d0519feb546a10334eaf8261f3ba083a3ba89ae803dfa35",
+    "syntheticContent": true,
+    "erpData": false,
+    "rupeeGlyphProof": true,
+    "installDismissPreference": "1"
+  },
+  "numericComparison": {
+    "method": "finite scaled absolute/relative tolerance",
+    "relativeTolerance": 1e-9,
+    "scaleFloor": 1,
+    "formInputStringAssertions": "exact"
+  },
+  "capture": {
+    "fullViewportRealUi": true,
+    "browserChromeIncluded": false,
+    "cleanCandidate": true,
+    "minimalCursorAndHighlightOnly": true,
+    "zoomOverlay": false,
+    "draftCaptionBurnIn": false,
+    "recordedNarration": false,
+    "loginPageRecorded": false,
+    "timelineType": "monotonic-action-offsets-not-final-frame-synchronization"
+  },
+  "recordingStarted": true,
+  "rawMediaCreated": true,
+  "recordedCoverageGranted": false,
+  "continuousSixtyMinuteCourse": false,
+  "humanApproval": false,
+  "finalPrivacyReview": false,
+  "finalNarrationSynchronization": false,
+  "driveUpload": false,
+  "publicSharing": false,
+  "releaseReady": false,
+  "authentication": {
+    "method": "local-api-before-first-page",
+    "httpStatus": 200,
+    "loginPageCreated": false,
+    "responseBodyRead": false,
+    "cookieValuesAccessed": false,
+    "storageStateExported": false
+  },
+  "party": {
+    "addressLine": "42 Training Avenue, Fictional Industrial Estate",
+    "city": "Pune",
+    "code": "P-224329",
+    "createdAt": "2026-12-19T12:43:44.333+00:00",
+    "creditDays": 45,
+    "creditLimit": 250000,
+    "email": "accounts@aurora-training.example",
+    "gstin": "27AAAAA0000A1Z2",
+    "id": 25,
+    "isActive": 1,
+    "msebNo": "TRAINING-000000",
+    "name": "Aurora Training Industries (Fictional)",
+    "openingBalance": 0,
+    "phone": "+91 00000 00000",
+    "pincode": "411001",
+    "stateCode": 27,
+    "type": "BOTH"
+  },
+  "warehouseInitial": {
+    "row": {
+      "code": "WH-TRAIN",
+      "id": 6,
+      "isActive": 1,
+      "name": "Training Store (Fictional)"
+    },
+    "uiCells": [
+      "WH-TRAIN",
+      "Training Store (Fictional)",
+      "0",
+      "0"
+    ]
+  },
+  "itemInitial": {
+    "item": {
+      "categoryId": 6,
+      "categoryName": "Finished Goods",
+      "code": "TRN-FLANGE-50",
+      "description": "Fictional training item only; not for production, tax filing, or dispatch.",
+      "gstRate": 18,
+      "hsnCode": "7307",
+      "id": 31,
+      "isActive": 1,
+      "metal": "SS 304",
+      "minStock": 20,
+      "name": "Training Flange DN50 (Fictional)",
+      "purchaseRate": 900,
+      "saleRate": 1450,
+      "shape": "Flange",
+      "size": "DN50",
+      "type": "FINISHED",
+      "uomCode": "PCS",
+      "uomId": 1,
+      "uomName": "Pieces",
+      "weightKg": 3.7
+    },
+    "rates": [
+      {
+        "changedAt": "2026-12-19T12:44:31.312+00:00",
+        "changedById": 1,
+        "id": 6,
+        "itemId": 31,
+        "purchaseRate": 900,
+        "refNo": null,
+        "saleRate": 1450,
+        "source": "CREATE"
+      }
+    ],
+    "stock": {
+      "balance": 0,
+      "movements": 0
+    }
+  },
+  "opening": {
+    "draft": {
+      "number": "SE-26-00002",
+      "ledgerCount": 0,
+      "balance": 0
+    },
+    "posted": {
+      "number": "SE-26-00002",
+      "ledgerCount": 1,
+      "balance": 40
+    }
+  },
+  "openingLedgerUi": [
+    {
+      "rowIndex": 0,
+      "number": "SE-26-00002",
+      "cells": [
+        "18 Dec 2026",
+        "TRN-FLANGE-50 · Training Flange DN50 (Fictional)",
+        "Training Store (Fictional)",
+        "SE-26-00002",
+        "OPENING",
+        "40",
+        "",
+        "40"
+      ]
+    }
+  ],
+  "adjustment": {
+    "draft": {
+      "number": "SE-26-00003",
+      "ledgerCount": 1,
+      "balance": 40
+    },
+    "posted": {
+      "number": "SE-26-00003",
+      "ledgerCount": 2,
+      "balance": 35
+    }
+  },
+  "finalLedgerUi": [
+    {
+      "rowIndex": 0,
+      "number": "SE-26-00003",
+      "cells": [
+        "18 Dec 2026",
+        "TRN-FLANGE-50 · Training Flange DN50 (Fictional)",
+        "Training Store (Fictional)",
+        "SE-26-00003",
+        "ADJUSTMENT",
+        "",
+        "5",
+        "35"
+      ]
+    },
+    {
+      "rowIndex": 1,
+      "number": "SE-26-00002",
+      "cells": [
+        "18 Dec 2026",
+        "TRN-FLANGE-50 · Training Flange DN50 (Fictional)",
+        "Training Store (Fictional)",
+        "SE-26-00002",
+        "OPENING",
+        "40",
+        "",
+        "40"
+      ]
+    }
+  ],
+  "warehouseFinal": {
+    "row": {
+      "code": "WH-TRAIN",
+      "id": 6,
+      "isActive": 1,
+      "name": "Training Store (Fictional)"
+    },
+    "uiCells": [
+      "WH-TRAIN",
+      "Training Store (Fictional)",
+      "35",
+      "2"
+    ]
+  },
+  "itemFinal": {
+    "item": {
+      "categoryId": 6,
+      "categoryName": "Finished Goods",
+      "code": "TRN-FLANGE-50",
+      "description": "Fictional training item only; not for production, tax filing, or dispatch.",
+      "gstRate": 18,
+      "hsnCode": "7307",
+      "id": 31,
+      "isActive": 1,
+      "metal": "SS 304",
+      "minStock": 20,
+      "name": "Training Flange DN50 (Fictional)",
+      "purchaseRate": 900,
+      "saleRate": 1450,
+      "shape": "Flange",
+      "size": "DN50",
+      "type": "FINISHED",
+      "uomCode": "PCS",
+      "uomId": 1,
+      "uomName": "Pieces",
+      "weightKg": 3.7
+    },
+    "rates": [
+      {
+        "changedAt": "2026-12-19T12:44:31.312+00:00",
+        "changedById": 1,
+        "id": 6,
+        "itemId": 31,
+        "purchaseRate": 900,
+        "refNo": null,
+        "saleRate": 1450,
+        "source": "CREATE"
+      }
+    ],
+    "stock": {
+      "balance": 35,
+      "movements": 2
+    }
+  },
+  "pageErrors": [],
+  "consoleErrors": [],
+  "unexpectedServerErrors": [],
+  "confirmations": [
+    {
+      "type": "confirm",
+      "message": "Post SE-26-00002? Movements write to the stock ledger.",
+      "offsetMs": 108931.544
+    },
+    {
+      "type": "confirm",
+      "message": "Post SE-26-00003? Movements write to the stock ledger.",
+      "offsetMs": 139668.643
+    }
+  ],
+  "unexpectedDialogs": [],
+  "video": {
+    "durationSeconds": 156.44,
+    "width": 1920,
+    "height": 1080,
+    "fullDecodePassed": true,
+    "bytes": 16601464,
+    "sha256": "a0fe51219fb59edb49ddf74d2848952293585c2787081941de5e066dca36a281",
+    "metadataParser": "FFmpeg full-decode metadata; final human visual and frame-sync review still required",
+    "fileLabel": "candidate.webm",
+    "rawStorage": "git-ignored-workspace-local-only",
+    "continuousSixtyMinuteCourse": false,
+    "finalFrameSynchronizationApproved": false
+  },
+  "databaseDiff": {
+    "AuditLog": {
+      "added": 8,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "3",
+          "row": {
+            "action": "LOGIN",
+            "entity": "User",
+            "entityId": 1
+          }
+        },
+        {
+          "key": "4",
+          "row": {
+            "action": "CREATE",
+            "entity": "Party",
+            "entityId": 25
+          }
+        },
+        {
+          "key": "5",
+          "row": {
+            "action": "CREATE",
+            "entity": "Warehouse",
+            "entityId": 6
+          }
+        },
+        {
+          "key": "6",
+          "row": {
+            "action": "CREATE",
+            "entity": "Item",
+            "entityId": 31
+          }
+        },
+        {
+          "key": "7",
+          "row": {
+            "action": "CREATE",
+            "entity": "StockEntry",
+            "entityId": 2
+          }
+        },
+        {
+          "key": "8",
+          "row": {
+            "action": "POST",
+            "entity": "StockEntry",
+            "entityId": 2
+          }
+        },
+        {
+          "key": "9",
+          "row": {
+            "action": "CREATE",
+            "entity": "StockEntry",
+            "entityId": 3
+          }
+        },
+        {
+          "key": "10",
+          "row": {
+            "action": "POST",
+            "entity": "StockEntry",
+            "entityId": 3
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "Item": {
+      "added": 1,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "31",
+          "row": {
+            "id": 31,
+            "code": "TRN-FLANGE-50",
+            "name": "Training Flange DN50 (Fictional)",
+            "type": "FINISHED"
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "ItemRateHistory": {
+      "added": 1,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "6",
+          "row": {
+            "id": 6,
+            "itemId": 31,
+            "source": "CREATE",
+            "purchaseRate": 900,
+            "saleRate": 1450
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "NumberSequence": {
+      "added": 0,
+      "updated": 1,
+      "deleted": 0,
+      "addedRows": [],
+      "updatedRows": [
+        {
+          "key": "\"SE-26\"",
+          "before": {
+            "key": "SE-26",
+            "current": 1
+          },
+          "after": {
+            "key": "SE-26",
+            "current": 3
+          }
+        }
+      ]
+    },
+    "Party": {
+      "added": 1,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "25",
+          "row": {
+            "id": 25,
+            "code": "P-224329",
+            "name": "Aurora Training Industries (Fictional)",
+            "type": "BOTH"
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "StockEntry": {
+      "added": 2,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "2",
+          "row": {
+            "id": 2,
+            "number": "SE-26-00002",
+            "type": "OPENING",
+            "status": "POSTED",
+            "warehouseId": 6
+          }
+        },
+        {
+          "key": "3",
+          "row": {
+            "id": 3,
+            "number": "SE-26-00003",
+            "type": "ADJUSTMENT",
+            "status": "POSTED",
+            "warehouseId": 6
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "StockEntryLine": {
+      "added": 2,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "23",
+          "row": {
+            "id": 23,
+            "stockEntryId": 2,
+            "itemId": 31,
+            "qty": 40
+          }
+        },
+        {
+          "key": "24",
+          "row": {
+            "id": 24,
+            "stockEntryId": 3,
+            "itemId": 31,
+            "qty": -5
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "StockLedger": {
+      "added": 2,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "58",
+          "row": {
+            "id": 58,
+            "itemId": 31,
+            "warehouseId": 6,
+            "refNo": "SE-26-00002",
+            "refType": "OPENING",
+            "qtyIn": 40,
+            "qtyOut": 0,
+            "balance": 40
+          }
+        },
+        {
+          "key": "59",
+          "row": {
+            "id": 59,
+            "itemId": 31,
+            "warehouseId": 6,
+            "refNo": "SE-26-00003",
+            "refType": "ADJUSTMENT",
+            "qtyIn": 0,
+            "qtyOut": 5,
+            "balance": 35
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "Warehouse": {
+      "added": 1,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "6",
+          "row": {
+            "id": 6,
+            "code": "WH-TRAIN",
+            "name": "Training Store (Fictional)"
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "sqlite_sequence": {
+      "added": 0,
+      "updated": 8,
+      "deleted": 0,
+      "addedRows": [],
+      "updatedRows": []
+    }
+  },
+  "finalDatabase": {
+    "party": {
+      "addressLine": "42 Training Avenue, Fictional Industrial Estate",
+      "city": "Pune",
+      "code": "P-224329",
+      "createdAt": "2026-12-19T12:43:44.333+00:00",
+      "creditDays": 45,
+      "creditLimit": 250000,
+      "email": "accounts@aurora-training.example",
+      "gstin": "27AAAAA0000A1Z2",
+      "id": 25,
+      "isActive": 1,
+      "msebNo": "TRAINING-000000",
+      "name": "Aurora Training Industries (Fictional)",
+      "openingBalance": 0,
+      "phone": "+91 00000 00000",
+      "pincode": "411001",
+      "stateCode": 27,
+      "type": "BOTH"
+    },
+    "warehouse": {
+      "code": "WH-TRAIN",
+      "id": 6,
+      "isActive": 1,
+      "name": "Training Store (Fictional)"
+    },
+    "item": {
+      "categoryId": 6,
+      "code": "TRN-FLANGE-50",
+      "description": "Fictional training item only; not for production, tax filing, or dispatch.",
+      "gstRate": 18,
+      "hsnCode": "7307",
+      "id": 31,
+      "isActive": 1,
+      "metal": "SS 304",
+      "minStock": 20,
+      "name": "Training Flange DN50 (Fictional)",
+      "purchaseRate": 900,
+      "saleRate": 1450,
+      "shape": "Flange",
+      "size": "DN50",
+      "type": "FINISHED",
+      "uomId": 1,
+      "weightKg": 3.7
+    },
+    "entries": [
+      {
+        "date": "2026-12-18T00:00:00.000+00:00",
+        "id": 2,
+        "notes": "Fictional opening stock for full-screen ERP training; 40 PCS received into the new training store.",
+        "number": "SE-26-00002",
+        "status": "POSTED",
+        "type": "OPENING",
+        "warehouseId": 6
+      },
+      {
+        "date": "2026-12-18T00:00:00.000+00:00",
+        "id": 3,
+        "notes": "Fictional training adjustment: remove 5 PCS to demonstrate negative quantity and ledger balance.",
+        "number": "SE-26-00003",
+        "status": "POSTED",
+        "type": "ADJUSTMENT",
+        "warehouseId": 6
+      }
+    ],
+    "lines": [
+      {
+        "id": 23,
+        "itemId": 31,
+        "notes": null,
+        "qty": 40,
+        "rate": null,
+        "stockEntryId": 2
+      },
+      {
+        "id": 24,
+        "itemId": 31,
+        "notes": null,
+        "qty": -5,
+        "rate": null,
+        "stockEntryId": 3
+      }
+    ],
+    "ledger": [
+      {
+        "balance": 40,
+        "date": "2026-12-18T00:00:00.000+00:00",
+        "id": 58,
+        "itemId": 31,
+        "notes": null,
+        "qtyIn": 40,
+        "qtyOut": 0,
+        "refId": 2,
+        "refNo": "SE-26-00002",
+        "refType": "OPENING",
+        "warehouseId": 6
+      },
+      {
+        "balance": 35,
+        "date": "2026-12-18T00:00:00.000+00:00",
+        "id": 59,
+        "itemId": 31,
+        "notes": null,
+        "qtyIn": 0,
+        "qtyOut": 5,
+        "refId": 3,
+        "refNo": "SE-26-00003",
+        "refType": "ADJUSTMENT",
+        "warehouseId": 6
+      }
+    ],
+    "hsnTaskCount": 0,
+    "rateHistoryCount": 1,
+    "computedBalance": 35
+  },
+  "postDatabaseSha256": "772c809e66e1530614ea558506ea26ced9ce3b81da658155dd2b7e53137c5224",
+  "privacy": {
+    "credentialCookieAndSessionStateExcludedFromMediaAndEvidence": true,
+    "loginPageCreated": false,
+    "loginPageRecorded": false,
+    "cookieValuesAccessed": false,
+    "cookieValuesLogged": false,
+    "storageStateExported": false,
+    "sessionIdentityVisualMaskCountPerPage": 3,
+    "rawMediaLocalOnly": true,
+    "rawMediaStorage": "git-ignored-workspace-local-only",
+    "screenshotsLocalOnly": true,
+    "originalDatabaseUsedByApp": false,
+    "finalVisualPrivacyReview": false,
+    "finalHumanPrivacyApproval": false
+  },
+  "candidateRecordingCompleted": true,
+  "nextGate": "Human visual/privacy/Hindi review, then separate script/caption/chapter approval and measured voice-02 synchronization; no Drive upload or release.",
+  "originalFixture": {
+    "sha256Before": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "sha256After": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "serverStarted": true,
+  "serverStoppedLocally": true,
+  "forms": [
+    {
+      "id": "party",
+      "route": "/parties/new",
+      "expectedControlCount": 12,
+      "inventory": {
+        "actualControlCount": 12,
+        "headerLabelsMatch": true,
+        "lineLabelsMatch": true,
+        "allFieldLocatorsUnique": true,
+        "submitVisible": true
+      },
+      "fields": [
+        {
+          "sequence": 3,
+          "action": "field:party:name",
+          "startOffsetMs": 5636.518,
+          "endOffsetMs": 7407.487,
+          "durationMs": 1770.969,
+          "formId": "party",
+          "fieldKey": "name",
+          "label": "Name",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "Aurora Training Industries (Fictional)",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 4,
+          "action": "field:party:type",
+          "startOffsetMs": 7407.533,
+          "endOffsetMs": 8028.337,
+          "durationMs": 620.804,
+          "formId": "party",
+          "fieldKey": "type",
+          "label": "Type",
+          "kind": "select",
+          "before": {
+            "value": "CUSTOMER",
+            "selectedLabel": "Customer"
+          },
+          "after": {
+            "value": "BOTH",
+            "selectedLabel": "Customer & Supplier"
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 5,
+          "action": "field:party:gstin",
+          "startOffsetMs": 8028.365,
+          "endOffsetMs": 9014.732,
+          "durationMs": 986.367,
+          "formId": "party",
+          "fieldKey": "gstin",
+          "label": "GSTIN",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "27AAAAA0000A1Z2",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 6,
+          "action": "field:party:stateCode",
+          "startOffsetMs": 9014.759,
+          "endOffsetMs": 9719.228,
+          "durationMs": 704.469,
+          "formId": "party",
+          "fieldKey": "stateCode",
+          "label": "GST state code",
+          "kind": "number",
+          "before": {
+            "value": "27",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "27",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 7,
+          "action": "field:party:email",
+          "startOffsetMs": 9719.257,
+          "endOffsetMs": 11145.96,
+          "durationMs": 1426.703,
+          "formId": "party",
+          "fieldKey": "email",
+          "label": "Email",
+          "kind": "email",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "accounts@aurora-training.example",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 8,
+          "action": "field:party:phone",
+          "startOffsetMs": 11145.991,
+          "endOffsetMs": 12115.512,
+          "durationMs": 969.521,
+          "formId": "party",
+          "fieldKey": "phone",
+          "label": "Phone",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "+91 00000 00000",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 9,
+          "action": "field:party:addressLine",
+          "startOffsetMs": 12115.543,
+          "endOffsetMs": 13901.367,
+          "durationMs": 1785.824,
+          "formId": "party",
+          "fieldKey": "addressLine",
+          "label": "Address",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "42 Training Avenue, Fictional Industrial Estate",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 10,
+          "action": "field:party:city",
+          "startOffsetMs": 13901.404,
+          "endOffsetMs": 14645.045,
+          "durationMs": 743.641,
+          "formId": "party",
+          "fieldKey": "city",
+          "label": "City",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "Pune",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 11,
+          "action": "field:party:pincode",
+          "startOffsetMs": 14645.088,
+          "endOffsetMs": 15412.102,
+          "durationMs": 767.014,
+          "formId": "party",
+          "fieldKey": "pincode",
+          "label": "Pincode",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "411001",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 12,
+          "action": "field:party:msebNo",
+          "startOffsetMs": 15412.239,
+          "endOffsetMs": 16355.931,
+          "durationMs": 943.692,
+          "formId": "party",
+          "fieldKey": "msebNo",
+          "label": "MSEB consumer no.",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "TRAINING-000000",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 13,
+          "action": "field:party:creditLimit",
+          "startOffsetMs": 16355.956,
+          "endOffsetMs": 17142.792,
+          "durationMs": 786.836,
+          "formId": "party",
+          "fieldKey": "creditLimit",
+          "label": "Credit limit (₹)",
+          "kind": "number",
+          "before": {
+            "value": "0",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "250000",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 14,
+          "action": "field:party:creditDays",
+          "startOffsetMs": 17142.837,
+          "endOffsetMs": 17852.323,
+          "durationMs": 709.486,
+          "formId": "party",
+          "fieldKey": "creditDays",
+          "label": "Credit days",
+          "kind": "number",
+          "before": {
+            "value": "30",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "45",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        }
+      ],
+      "filledFieldCount": 12,
+      "review": {
+        "sequence": 15,
+        "action": "review:party",
+        "startOffsetMs": 17852.585,
+        "endOffsetMs": 24206.949,
+        "durationMs": 6354.364,
+        "formId": "party",
+        "preSubmitAllFieldsMatch": true,
+        "preSubmitControlCount": 12,
+        "emptyControls": [],
+        "scrollMetrics": {
+          "scrollHeight": 1019,
+          "clientHeight": 1019,
+          "scrollTop": 0
+        },
+        "topScreenshot": "party-filled-top.png",
+        "bottomScreenshot": null,
+        "screenshotsLocalOnly": true
+      },
+      "submission": {
+        "sequence": 16,
+        "action": "submit:party",
+        "startOffsetMs": 24207.101,
+        "endOffsetMs": 26338.94,
+        "durationMs": 2131.839,
+        "formId": "party",
+        "httpStatus": 200,
+        "createdId": 25,
+        "hsnPendingApproval": false,
+        "finalPath": "/parties"
+      },
+      "complete": true
+    },
+    {
+      "id": "warehouse",
+      "route": "/warehouses/new",
+      "expectedControlCount": 2,
+      "inventory": {
+        "actualControlCount": 2,
+        "headerLabelsMatch": true,
+        "lineLabelsMatch": true,
+        "allFieldLocatorsUnique": true,
+        "submitVisible": true
+      },
+      "fields": [
+        {
+          "sequence": 21,
+          "action": "field:warehouse:code",
+          "startOffsetMs": 37094.905,
+          "endOffsetMs": 37881.501,
+          "durationMs": 786.596,
+          "formId": "warehouse",
+          "fieldKey": "code",
+          "label": "Code",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "WH-TRAIN",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 22,
+          "action": "field:warehouse:name",
+          "startOffsetMs": 37881.549,
+          "endOffsetMs": 39097.353,
+          "durationMs": 1215.804,
+          "formId": "warehouse",
+          "fieldKey": "name",
+          "label": "Name",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "Training Store (Fictional)",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        }
+      ],
+      "filledFieldCount": 2,
+      "review": {
+        "sequence": 23,
+        "action": "review:warehouse",
+        "startOffsetMs": 39097.373,
+        "endOffsetMs": 40990.183,
+        "durationMs": 1892.81,
+        "formId": "warehouse",
+        "preSubmitAllFieldsMatch": true,
+        "preSubmitControlCount": 2,
+        "emptyControls": [],
+        "scrollMetrics": {
+          "scrollHeight": 1019,
+          "clientHeight": 1019,
+          "scrollTop": 0
+        },
+        "topScreenshot": "warehouse-filled-top.png",
+        "bottomScreenshot": null,
+        "screenshotsLocalOnly": true
+      },
+      "submission": {
+        "sequence": 24,
+        "action": "submit:warehouse",
+        "startOffsetMs": 40990.202,
+        "endOffsetMs": 42913.447,
+        "durationMs": 1923.245,
+        "formId": "warehouse",
+        "httpStatus": 200,
+        "createdId": 6,
+        "hsnPendingApproval": false,
+        "finalPath": "/warehouses"
+      },
+      "complete": true
+    },
+    {
+      "id": "item",
+      "route": "/items/new",
+      "expectedControlCount": 16,
+      "inventory": {
+        "actualControlCount": 16,
+        "headerLabelsMatch": true,
+        "lineLabelsMatch": true,
+        "allFieldLocatorsUnique": true,
+        "submitVisible": true
+      },
+      "fields": [
+        {
+          "sequence": 28,
+          "action": "field:item:code",
+          "startOffsetMs": 49033.415,
+          "endOffsetMs": 50161.463,
+          "durationMs": 1128.048,
+          "formId": "item",
+          "fieldKey": "code",
+          "label": "Code",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "TRN-FLANGE-50",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 29,
+          "action": "field:item:name",
+          "startOffsetMs": 50161.499,
+          "endOffsetMs": 52022.466,
+          "durationMs": 1860.967,
+          "formId": "item",
+          "fieldKey": "name",
+          "label": "Name",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "Training Flange DN50 (Fictional)",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 30,
+          "action": "field:item:type",
+          "startOffsetMs": 52022.496,
+          "endOffsetMs": 52708.784,
+          "durationMs": 686.288,
+          "formId": "item",
+          "fieldKey": "type",
+          "label": "Type",
+          "kind": "select",
+          "before": {
+            "value": "RAW_MATERIAL",
+            "selectedLabel": "Raw material"
+          },
+          "after": {
+            "value": "FINISHED",
+            "selectedLabel": "Finished good"
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 31,
+          "action": "field:item:categoryId",
+          "startOffsetMs": 52708.841,
+          "endOffsetMs": 53374.076,
+          "durationMs": 665.235,
+          "formId": "item",
+          "fieldKey": "categoryId",
+          "label": "Category",
+          "kind": "select",
+          "before": {
+            "value": "1",
+            "selectedLabel": "Round Bar"
+          },
+          "after": {
+            "value": "6",
+            "selectedLabel": "Finished Goods"
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 32,
+          "action": "field:item:uomId",
+          "startOffsetMs": 53374.099,
+          "endOffsetMs": 53983.392,
+          "durationMs": 609.293,
+          "formId": "item",
+          "fieldKey": "uomId",
+          "label": "UOM",
+          "kind": "select",
+          "before": {
+            "value": "1",
+            "selectedLabel": "PCS — Pieces"
+          },
+          "after": {
+            "value": "1",
+            "selectedLabel": "PCS — Pieces"
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 33,
+          "action": "field:item:hsnCode",
+          "startOffsetMs": 53983.414,
+          "endOffsetMs": 54766.291,
+          "durationMs": 782.877,
+          "formId": "item",
+          "fieldKey": "hsnCode",
+          "label": "HSN code",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "7307",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 34,
+          "action": "field:item:gstRate",
+          "startOffsetMs": 54766.312,
+          "endOffsetMs": 55469.042,
+          "durationMs": 702.73,
+          "formId": "item",
+          "fieldKey": "gstRate",
+          "label": "GST %",
+          "kind": "number",
+          "before": {
+            "value": "18",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "18",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 35,
+          "action": "field:item:purchaseRate",
+          "startOffsetMs": 55469.065,
+          "endOffsetMs": 56261.607,
+          "durationMs": 792.542,
+          "formId": "item",
+          "fieldKey": "purchaseRate",
+          "label": "Purchase rate (₹)",
+          "kind": "number",
+          "before": {
+            "value": "0",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "900",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 36,
+          "action": "field:item:saleRate",
+          "startOffsetMs": 56261.631,
+          "endOffsetMs": 57046.353,
+          "durationMs": 784.722,
+          "formId": "item",
+          "fieldKey": "saleRate",
+          "label": "Sale rate (₹)",
+          "kind": "number",
+          "before": {
+            "value": "0",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "1450",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 37,
+          "action": "field:item:minStock",
+          "startOffsetMs": 57046.376,
+          "endOffsetMs": 57789.41,
+          "durationMs": 743.034,
+          "formId": "item",
+          "fieldKey": "minStock",
+          "label": "Min stock",
+          "kind": "number",
+          "before": {
+            "value": "0",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "20",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 38,
+          "action": "field:item:weightKg",
+          "startOffsetMs": 57789.434,
+          "endOffsetMs": 58565.97,
+          "durationMs": 776.536,
+          "formId": "item",
+          "fieldKey": "weightKg",
+          "label": "Weight per piece (kg)",
+          "kind": "number",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "3.7",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 39,
+          "action": "field:item:metal",
+          "startOffsetMs": 58565.993,
+          "endOffsetMs": 59390.479,
+          "durationMs": 824.486,
+          "formId": "item",
+          "fieldKey": "metal",
+          "label": "Metal",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "SS 304",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 40,
+          "action": "field:item:shape",
+          "startOffsetMs": 59390.502,
+          "endOffsetMs": 60210.198,
+          "durationMs": 819.696,
+          "formId": "item",
+          "fieldKey": "shape",
+          "label": "Shape",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "Flange",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 41,
+          "action": "field:item:size",
+          "startOffsetMs": 60210.233,
+          "endOffsetMs": 60933.281,
+          "durationMs": 723.048,
+          "formId": "item",
+          "fieldKey": "size",
+          "label": "Size",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "DN50",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 42,
+          "action": "field:item:hsnUrgency",
+          "startOffsetMs": 60933.309,
+          "endOffsetMs": 61537.437,
+          "durationMs": 604.128,
+          "formId": "item",
+          "fieldKey": "hsnUrgency",
+          "label": "HSN urgency (if HSN unknown)",
+          "kind": "select",
+          "before": {
+            "value": "OPTIONAL",
+            "selectedLabel": "Optional"
+          },
+          "after": {
+            "value": "OPTIONAL",
+            "selectedLabel": "Optional"
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 43,
+          "action": "field:item:description",
+          "startOffsetMs": 61537.46,
+          "endOffsetMs": 64501.224,
+          "durationMs": 2963.764,
+          "formId": "item",
+          "fieldKey": "description",
+          "label": "Description",
+          "kind": "textarea",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "Fictional training item only; not for production, tax filing, or dispatch.",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        }
+      ],
+      "filledFieldCount": 16,
+      "review": {
+        "sequence": 44,
+        "action": "review:item",
+        "startOffsetMs": 64501.252,
+        "endOffsetMs": 71181.429,
+        "durationMs": 6680.177,
+        "formId": "item",
+        "preSubmitAllFieldsMatch": true,
+        "preSubmitControlCount": 16,
+        "emptyControls": [],
+        "scrollMetrics": {
+          "scrollHeight": 1019,
+          "clientHeight": 1019,
+          "scrollTop": 0
+        },
+        "topScreenshot": "item-filled-top.png",
+        "bottomScreenshot": null,
+        "screenshotsLocalOnly": true
+      },
+      "submission": {
+        "sequence": 45,
+        "action": "submit:item",
+        "startOffsetMs": 71181.444,
+        "endOffsetMs": 73369.281,
+        "durationMs": 2187.837,
+        "formId": "item",
+        "httpStatus": 200,
+        "createdId": 31,
+        "hsnPendingApproval": false,
+        "finalPath": "/items"
+      },
+      "complete": true
+    },
+    {
+      "id": "opening",
+      "route": "/stock-entries/new",
+      "expectedControlCount": 6,
+      "inventory": {
+        "actualControlCount": 6,
+        "headerLabelsMatch": true,
+        "lineLabelsMatch": true,
+        "allFieldLocatorsUnique": true,
+        "submitVisible": true
+      },
+      "fields": [
+        {
+          "sequence": 53,
+          "action": "field:opening:warehouseId",
+          "startOffsetMs": 84534.124,
+          "endOffsetMs": 85090.996,
+          "durationMs": 556.872,
+          "formId": "opening",
+          "fieldKey": "warehouseId",
+          "label": "Warehouse",
+          "kind": "select",
+          "before": {
+            "value": "",
+            "selectedLabel": "Select…"
+          },
+          "after": {
+            "value": "6",
+            "selectedLabel": "Training Store (Fictional)"
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 54,
+          "action": "field:opening:type",
+          "startOffsetMs": 85091.021,
+          "endOffsetMs": 85626.002,
+          "durationMs": 534.981,
+          "formId": "opening",
+          "fieldKey": "type",
+          "label": "Type",
+          "kind": "select",
+          "before": {
+            "value": "OPENING",
+            "selectedLabel": "Opening balance"
+          },
+          "after": {
+            "value": "OPENING",
+            "selectedLabel": "Opening balance"
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 55,
+          "action": "field:opening:date",
+          "startOffsetMs": 85626.019,
+          "endOffsetMs": 86273.345,
+          "durationMs": 647.326,
+          "formId": "opening",
+          "fieldKey": "date",
+          "label": "Date",
+          "kind": "date",
+          "before": {
+            "value": "2026-12-19",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "2026-12-18",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 56,
+          "action": "field:opening:notes",
+          "startOffsetMs": 86273.363,
+          "endOffsetMs": 90102.311,
+          "durationMs": 3828.948,
+          "formId": "opening",
+          "fieldKey": "notes",
+          "label": "Notes",
+          "kind": "textarea",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "Fictional opening stock for full-screen ERP training; 40 PCS received into the new training store.",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 57,
+          "action": "field:opening:itemId",
+          "startOffsetMs": 90102.336,
+          "endOffsetMs": 90631.425,
+          "durationMs": 529.089,
+          "formId": "opening",
+          "fieldKey": "itemId",
+          "label": "Item",
+          "kind": "line-select",
+          "before": {
+            "value": "",
+            "selectedLabel": "Select item…"
+          },
+          "after": {
+            "value": "31",
+            "selectedLabel": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)"
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 58,
+          "action": "field:opening:qty",
+          "startOffsetMs": 90631.444,
+          "endOffsetMs": 91215.536,
+          "durationMs": 584.092,
+          "formId": "opening",
+          "fieldKey": "qty",
+          "label": "Qty (+in / -out)",
+          "kind": "line-number",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "40",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        }
+      ],
+      "filledFieldCount": 6,
+      "review": {
+        "sequence": 59,
+        "action": "review:opening",
+        "startOffsetMs": 91215.557,
+        "endOffsetMs": 103648.488,
+        "durationMs": 12432.931,
+        "formId": "opening",
+        "preSubmitAllFieldsMatch": true,
+        "preSubmitControlCount": 6,
+        "emptyControls": [],
+        "scrollMetrics": {
+          "scrollHeight": 1019,
+          "clientHeight": 1019,
+          "scrollTop": 0
+        },
+        "topScreenshot": "opening-filled-top.png",
+        "bottomScreenshot": null,
+        "screenshotsLocalOnly": true
+      },
+      "submission": {
+        "sequence": 60,
+        "action": "submit:opening",
+        "startOffsetMs": 103648.646,
+        "endOffsetMs": 108464.112,
+        "durationMs": 4815.466,
+        "formId": "opening",
+        "httpStatus": 200,
+        "createdId": 2,
+        "hsnPendingApproval": false,
+        "finalPath": "/stock-entries/2"
+      },
+      "complete": true
+    },
+    {
+      "id": "adjustment",
+      "route": "/stock-entries/new",
+      "expectedControlCount": 6,
+      "inventory": {
+        "actualControlCount": 6,
+        "headerLabelsMatch": true,
+        "lineLabelsMatch": true,
+        "allFieldLocatorsUnique": true,
+        "submitVisible": true
+      },
+      "fields": [
+        {
+          "sequence": 68,
+          "action": "field:adjustment:warehouseId",
+          "startOffsetMs": 119494.788,
+          "endOffsetMs": 120015.382,
+          "durationMs": 520.594,
+          "formId": "adjustment",
+          "fieldKey": "warehouseId",
+          "label": "Warehouse",
+          "kind": "select",
+          "before": {
+            "value": "",
+            "selectedLabel": "Select…"
+          },
+          "after": {
+            "value": "6",
+            "selectedLabel": "Training Store (Fictional)"
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 69,
+          "action": "field:adjustment:type",
+          "startOffsetMs": 120015.41,
+          "endOffsetMs": 120566.465,
+          "durationMs": 551.055,
+          "formId": "adjustment",
+          "fieldKey": "type",
+          "label": "Type",
+          "kind": "select",
+          "before": {
+            "value": "OPENING",
+            "selectedLabel": "Opening balance"
+          },
+          "after": {
+            "value": "ADJUSTMENT",
+            "selectedLabel": "Adjustment"
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 70,
+          "action": "field:adjustment:date",
+          "startOffsetMs": 120566.487,
+          "endOffsetMs": 121183.482,
+          "durationMs": 616.995,
+          "formId": "adjustment",
+          "fieldKey": "date",
+          "label": "Date",
+          "kind": "date",
+          "before": {
+            "value": "2026-12-19",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "2026-12-18",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 71,
+          "action": "field:adjustment:notes",
+          "startOffsetMs": 121183.5,
+          "endOffsetMs": 124662.552,
+          "durationMs": 3479.052,
+          "formId": "adjustment",
+          "fieldKey": "notes",
+          "label": "Notes",
+          "kind": "textarea",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "Fictional training adjustment: remove 5 PCS to demonstrate negative quantity and ledger balance.",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 72,
+          "action": "field:adjustment:itemId",
+          "startOffsetMs": 124662.585,
+          "endOffsetMs": 125180.536,
+          "durationMs": 517.951,
+          "formId": "adjustment",
+          "fieldKey": "itemId",
+          "label": "Item",
+          "kind": "line-select",
+          "before": {
+            "value": "",
+            "selectedLabel": "Select item…"
+          },
+          "after": {
+            "value": "31",
+            "selectedLabel": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)"
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 73,
+          "action": "field:adjustment:qty",
+          "startOffsetMs": 125180.556,
+          "endOffsetMs": 125762.087,
+          "durationMs": 581.531,
+          "formId": "adjustment",
+          "fieldKey": "qty",
+          "label": "Qty (+in / -out)",
+          "kind": "line-number",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "-5",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        }
+      ],
+      "filledFieldCount": 6,
+      "review": {
+        "sequence": 74,
+        "action": "review:adjustment",
+        "startOffsetMs": 125762.109,
+        "endOffsetMs": 136964.714,
+        "durationMs": 11202.605,
+        "formId": "adjustment",
+        "preSubmitAllFieldsMatch": true,
+        "preSubmitControlCount": 6,
+        "emptyControls": [],
+        "scrollMetrics": {
+          "scrollHeight": 1019,
+          "clientHeight": 1019,
+          "scrollTop": 0
+        },
+        "topScreenshot": "adjustment-filled-top.png",
+        "bottomScreenshot": null,
+        "screenshotsLocalOnly": true
+      },
+      "submission": {
+        "sequence": 75,
+        "action": "submit:adjustment",
+        "startOffsetMs": 136964.735,
+        "endOffsetMs": 139155.294,
+        "durationMs": 2190.559,
+        "formId": "adjustment",
+        "httpStatus": 200,
+        "createdId": 3,
+        "hsnPendingApproval": false,
+        "finalPath": "/stock-entries/3"
+      },
+      "complete": true
+    }
+  ],
+  "timeline": [
+    {
+      "sequence": 1,
+      "action": "initial:parties",
+      "startOffsetMs": 49.944,
+      "endOffsetMs": 1237.059,
+      "durationMs": 1187.115,
+      "finalPath": "/parties"
+    },
+    {
+      "sequence": 2,
+      "action": "main-link:New Party",
+      "startOffsetMs": 1237.369,
+      "endOffsetMs": 4347.466,
+      "durationMs": 3110.097,
+      "finalPath": "/parties/new"
+    },
+    {
+      "sequence": 3,
+      "action": "field:party:name",
+      "startOffsetMs": 5636.518,
+      "endOffsetMs": 7407.487,
+      "durationMs": 1770.969,
+      "formId": "party",
+      "fieldKey": "name",
+      "label": "Name",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "Aurora Training Industries (Fictional)",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 4,
+      "action": "field:party:type",
+      "startOffsetMs": 7407.533,
+      "endOffsetMs": 8028.337,
+      "durationMs": 620.804,
+      "formId": "party",
+      "fieldKey": "type",
+      "label": "Type",
+      "kind": "select",
+      "before": {
+        "value": "CUSTOMER",
+        "selectedLabel": "Customer"
+      },
+      "after": {
+        "value": "BOTH",
+        "selectedLabel": "Customer & Supplier"
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 5,
+      "action": "field:party:gstin",
+      "startOffsetMs": 8028.365,
+      "endOffsetMs": 9014.732,
+      "durationMs": 986.367,
+      "formId": "party",
+      "fieldKey": "gstin",
+      "label": "GSTIN",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "27AAAAA0000A1Z2",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 6,
+      "action": "field:party:stateCode",
+      "startOffsetMs": 9014.759,
+      "endOffsetMs": 9719.228,
+      "durationMs": 704.469,
+      "formId": "party",
+      "fieldKey": "stateCode",
+      "label": "GST state code",
+      "kind": "number",
+      "before": {
+        "value": "27",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "27",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 7,
+      "action": "field:party:email",
+      "startOffsetMs": 9719.257,
+      "endOffsetMs": 11145.96,
+      "durationMs": 1426.703,
+      "formId": "party",
+      "fieldKey": "email",
+      "label": "Email",
+      "kind": "email",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "accounts@aurora-training.example",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 8,
+      "action": "field:party:phone",
+      "startOffsetMs": 11145.991,
+      "endOffsetMs": 12115.512,
+      "durationMs": 969.521,
+      "formId": "party",
+      "fieldKey": "phone",
+      "label": "Phone",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "+91 00000 00000",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 9,
+      "action": "field:party:addressLine",
+      "startOffsetMs": 12115.543,
+      "endOffsetMs": 13901.367,
+      "durationMs": 1785.824,
+      "formId": "party",
+      "fieldKey": "addressLine",
+      "label": "Address",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "42 Training Avenue, Fictional Industrial Estate",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 10,
+      "action": "field:party:city",
+      "startOffsetMs": 13901.404,
+      "endOffsetMs": 14645.045,
+      "durationMs": 743.641,
+      "formId": "party",
+      "fieldKey": "city",
+      "label": "City",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "Pune",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 11,
+      "action": "field:party:pincode",
+      "startOffsetMs": 14645.088,
+      "endOffsetMs": 15412.102,
+      "durationMs": 767.014,
+      "formId": "party",
+      "fieldKey": "pincode",
+      "label": "Pincode",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "411001",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 12,
+      "action": "field:party:msebNo",
+      "startOffsetMs": 15412.239,
+      "endOffsetMs": 16355.931,
+      "durationMs": 943.692,
+      "formId": "party",
+      "fieldKey": "msebNo",
+      "label": "MSEB consumer no.",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "TRAINING-000000",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 13,
+      "action": "field:party:creditLimit",
+      "startOffsetMs": 16355.956,
+      "endOffsetMs": 17142.792,
+      "durationMs": 786.836,
+      "formId": "party",
+      "fieldKey": "creditLimit",
+      "label": "Credit limit (₹)",
+      "kind": "number",
+      "before": {
+        "value": "0",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "250000",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 14,
+      "action": "field:party:creditDays",
+      "startOffsetMs": 17142.837,
+      "endOffsetMs": 17852.323,
+      "durationMs": 709.486,
+      "formId": "party",
+      "fieldKey": "creditDays",
+      "label": "Credit days",
+      "kind": "number",
+      "before": {
+        "value": "30",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "45",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 15,
+      "action": "review:party",
+      "startOffsetMs": 17852.585,
+      "endOffsetMs": 24206.949,
+      "durationMs": 6354.364,
+      "formId": "party",
+      "preSubmitAllFieldsMatch": true,
+      "preSubmitControlCount": 12,
+      "emptyControls": [],
+      "scrollMetrics": {
+        "scrollHeight": 1019,
+        "clientHeight": 1019,
+        "scrollTop": 0
+      },
+      "topScreenshot": "party-filled-top.png",
+      "bottomScreenshot": null,
+      "screenshotsLocalOnly": true
+    },
+    {
+      "sequence": 16,
+      "action": "submit:party",
+      "startOffsetMs": 24207.101,
+      "endOffsetMs": 26338.94,
+      "durationMs": 2131.839,
+      "formId": "party",
+      "httpStatus": 200,
+      "createdId": 25,
+      "hsnPendingApproval": false,
+      "finalPath": "/parties"
+    },
+    {
+      "sequence": 17,
+      "action": "list-search",
+      "startOffsetMs": 26339.097,
+      "endOffsetMs": 27833.664,
+      "durationMs": 1494.567,
+      "before": "",
+      "after": "Aurora Training Industries (Fictional)",
+      "exactValueAsserted": true
+    },
+    {
+      "sequence": 18,
+      "action": "open:party",
+      "startOffsetMs": 27838.641,
+      "endOffsetMs": 32659.262,
+      "durationMs": 4820.621,
+      "finalPath": "/parties/25"
+    },
+    {
+      "sequence": 19,
+      "action": "sidebar:Warehouses",
+      "startOffsetMs": 33099.232,
+      "endOffsetMs": 35438.468,
+      "durationMs": 2339.236,
+      "finalPath": "/warehouses"
+    },
+    {
+      "sequence": 20,
+      "action": "main-link:New Warehouse",
+      "startOffsetMs": 35438.513,
+      "endOffsetMs": 36855.842,
+      "durationMs": 1417.329,
+      "finalPath": "/warehouses/new"
+    },
+    {
+      "sequence": 21,
+      "action": "field:warehouse:code",
+      "startOffsetMs": 37094.905,
+      "endOffsetMs": 37881.501,
+      "durationMs": 786.596,
+      "formId": "warehouse",
+      "fieldKey": "code",
+      "label": "Code",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "WH-TRAIN",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 22,
+      "action": "field:warehouse:name",
+      "startOffsetMs": 37881.549,
+      "endOffsetMs": 39097.353,
+      "durationMs": 1215.804,
+      "formId": "warehouse",
+      "fieldKey": "name",
+      "label": "Name",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "Training Store (Fictional)",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 23,
+      "action": "review:warehouse",
+      "startOffsetMs": 39097.373,
+      "endOffsetMs": 40990.183,
+      "durationMs": 1892.81,
+      "formId": "warehouse",
+      "preSubmitAllFieldsMatch": true,
+      "preSubmitControlCount": 2,
+      "emptyControls": [],
+      "scrollMetrics": {
+        "scrollHeight": 1019,
+        "clientHeight": 1019,
+        "scrollTop": 0
+      },
+      "topScreenshot": "warehouse-filled-top.png",
+      "bottomScreenshot": null,
+      "screenshotsLocalOnly": true
+    },
+    {
+      "sequence": 24,
+      "action": "submit:warehouse",
+      "startOffsetMs": 40990.202,
+      "endOffsetMs": 42913.447,
+      "durationMs": 1923.245,
+      "formId": "warehouse",
+      "httpStatus": 200,
+      "createdId": 6,
+      "hsnPendingApproval": false,
+      "finalPath": "/warehouses"
+    },
+    {
+      "sequence": 25,
+      "action": "list-search",
+      "startOffsetMs": 42913.65,
+      "endOffsetMs": 43760.401,
+      "durationMs": 846.751,
+      "before": "",
+      "after": "WH-TRAIN",
+      "exactValueAsserted": true
+    },
+    {
+      "sequence": 26,
+      "action": "sidebar:Items",
+      "startOffsetMs": 43774.522,
+      "endOffsetMs": 46186.952,
+      "durationMs": 2412.43,
+      "finalPath": "/items"
+    },
+    {
+      "sequence": 27,
+      "action": "main-link:New Item",
+      "startOffsetMs": 46187,
+      "endOffsetMs": 47269.185,
+      "durationMs": 1082.185,
+      "finalPath": "/items/new"
+    },
+    {
+      "sequence": 28,
+      "action": "field:item:code",
+      "startOffsetMs": 49033.415,
+      "endOffsetMs": 50161.463,
+      "durationMs": 1128.048,
+      "formId": "item",
+      "fieldKey": "code",
+      "label": "Code",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "TRN-FLANGE-50",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 29,
+      "action": "field:item:name",
+      "startOffsetMs": 50161.499,
+      "endOffsetMs": 52022.466,
+      "durationMs": 1860.967,
+      "formId": "item",
+      "fieldKey": "name",
+      "label": "Name",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "Training Flange DN50 (Fictional)",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 30,
+      "action": "field:item:type",
+      "startOffsetMs": 52022.496,
+      "endOffsetMs": 52708.784,
+      "durationMs": 686.288,
+      "formId": "item",
+      "fieldKey": "type",
+      "label": "Type",
+      "kind": "select",
+      "before": {
+        "value": "RAW_MATERIAL",
+        "selectedLabel": "Raw material"
+      },
+      "after": {
+        "value": "FINISHED",
+        "selectedLabel": "Finished good"
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 31,
+      "action": "field:item:categoryId",
+      "startOffsetMs": 52708.841,
+      "endOffsetMs": 53374.076,
+      "durationMs": 665.235,
+      "formId": "item",
+      "fieldKey": "categoryId",
+      "label": "Category",
+      "kind": "select",
+      "before": {
+        "value": "1",
+        "selectedLabel": "Round Bar"
+      },
+      "after": {
+        "value": "6",
+        "selectedLabel": "Finished Goods"
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 32,
+      "action": "field:item:uomId",
+      "startOffsetMs": 53374.099,
+      "endOffsetMs": 53983.392,
+      "durationMs": 609.293,
+      "formId": "item",
+      "fieldKey": "uomId",
+      "label": "UOM",
+      "kind": "select",
+      "before": {
+        "value": "1",
+        "selectedLabel": "PCS — Pieces"
+      },
+      "after": {
+        "value": "1",
+        "selectedLabel": "PCS — Pieces"
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 33,
+      "action": "field:item:hsnCode",
+      "startOffsetMs": 53983.414,
+      "endOffsetMs": 54766.291,
+      "durationMs": 782.877,
+      "formId": "item",
+      "fieldKey": "hsnCode",
+      "label": "HSN code",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "7307",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 34,
+      "action": "field:item:gstRate",
+      "startOffsetMs": 54766.312,
+      "endOffsetMs": 55469.042,
+      "durationMs": 702.73,
+      "formId": "item",
+      "fieldKey": "gstRate",
+      "label": "GST %",
+      "kind": "number",
+      "before": {
+        "value": "18",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "18",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 35,
+      "action": "field:item:purchaseRate",
+      "startOffsetMs": 55469.065,
+      "endOffsetMs": 56261.607,
+      "durationMs": 792.542,
+      "formId": "item",
+      "fieldKey": "purchaseRate",
+      "label": "Purchase rate (₹)",
+      "kind": "number",
+      "before": {
+        "value": "0",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "900",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 36,
+      "action": "field:item:saleRate",
+      "startOffsetMs": 56261.631,
+      "endOffsetMs": 57046.353,
+      "durationMs": 784.722,
+      "formId": "item",
+      "fieldKey": "saleRate",
+      "label": "Sale rate (₹)",
+      "kind": "number",
+      "before": {
+        "value": "0",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "1450",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 37,
+      "action": "field:item:minStock",
+      "startOffsetMs": 57046.376,
+      "endOffsetMs": 57789.41,
+      "durationMs": 743.034,
+      "formId": "item",
+      "fieldKey": "minStock",
+      "label": "Min stock",
+      "kind": "number",
+      "before": {
+        "value": "0",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "20",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 38,
+      "action": "field:item:weightKg",
+      "startOffsetMs": 57789.434,
+      "endOffsetMs": 58565.97,
+      "durationMs": 776.536,
+      "formId": "item",
+      "fieldKey": "weightKg",
+      "label": "Weight per piece (kg)",
+      "kind": "number",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "3.7",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 39,
+      "action": "field:item:metal",
+      "startOffsetMs": 58565.993,
+      "endOffsetMs": 59390.479,
+      "durationMs": 824.486,
+      "formId": "item",
+      "fieldKey": "metal",
+      "label": "Metal",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "SS 304",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 40,
+      "action": "field:item:shape",
+      "startOffsetMs": 59390.502,
+      "endOffsetMs": 60210.198,
+      "durationMs": 819.696,
+      "formId": "item",
+      "fieldKey": "shape",
+      "label": "Shape",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "Flange",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 41,
+      "action": "field:item:size",
+      "startOffsetMs": 60210.233,
+      "endOffsetMs": 60933.281,
+      "durationMs": 723.048,
+      "formId": "item",
+      "fieldKey": "size",
+      "label": "Size",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "DN50",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 42,
+      "action": "field:item:hsnUrgency",
+      "startOffsetMs": 60933.309,
+      "endOffsetMs": 61537.437,
+      "durationMs": 604.128,
+      "formId": "item",
+      "fieldKey": "hsnUrgency",
+      "label": "HSN urgency (if HSN unknown)",
+      "kind": "select",
+      "before": {
+        "value": "OPTIONAL",
+        "selectedLabel": "Optional"
+      },
+      "after": {
+        "value": "OPTIONAL",
+        "selectedLabel": "Optional"
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 43,
+      "action": "field:item:description",
+      "startOffsetMs": 61537.46,
+      "endOffsetMs": 64501.224,
+      "durationMs": 2963.764,
+      "formId": "item",
+      "fieldKey": "description",
+      "label": "Description",
+      "kind": "textarea",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "Fictional training item only; not for production, tax filing, or dispatch.",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 44,
+      "action": "review:item",
+      "startOffsetMs": 64501.252,
+      "endOffsetMs": 71181.429,
+      "durationMs": 6680.177,
+      "formId": "item",
+      "preSubmitAllFieldsMatch": true,
+      "preSubmitControlCount": 16,
+      "emptyControls": [],
+      "scrollMetrics": {
+        "scrollHeight": 1019,
+        "clientHeight": 1019,
+        "scrollTop": 0
+      },
+      "topScreenshot": "item-filled-top.png",
+      "bottomScreenshot": null,
+      "screenshotsLocalOnly": true
+    },
+    {
+      "sequence": 45,
+      "action": "submit:item",
+      "startOffsetMs": 71181.444,
+      "endOffsetMs": 73369.281,
+      "durationMs": 2187.837,
+      "formId": "item",
+      "httpStatus": 200,
+      "createdId": 31,
+      "hsnPendingApproval": false,
+      "finalPath": "/items"
+    },
+    {
+      "sequence": 46,
+      "action": "list-search",
+      "startOffsetMs": 73369.374,
+      "endOffsetMs": 74364.143,
+      "durationMs": 994.769,
+      "before": "",
+      "after": "TRN-FLANGE-50",
+      "exactValueAsserted": true
+    },
+    {
+      "sequence": 47,
+      "action": "list-filter:Material",
+      "startOffsetMs": 74364.325,
+      "endOffsetMs": 74942.189,
+      "durationMs": 577.864,
+      "label": "Material",
+      "before": {
+        "value": "",
+        "selectedLabel": "Material: all"
+      },
+      "after": {
+        "value": "SS 304",
+        "selectedLabel": "SS 304"
+      },
+      "exactSelectionAsserted": true
+    },
+    {
+      "sequence": 48,
+      "action": "list-filter:Size",
+      "startOffsetMs": 74942.214,
+      "endOffsetMs": 75530.11,
+      "durationMs": 587.896,
+      "label": "Size",
+      "before": {
+        "value": "",
+        "selectedLabel": "Size: all"
+      },
+      "after": {
+        "value": "DN50",
+        "selectedLabel": "DN50"
+      },
+      "exactSelectionAsserted": true
+    },
+    {
+      "sequence": 49,
+      "action": "list-filter:Type",
+      "startOffsetMs": 75530.125,
+      "endOffsetMs": 76106.186,
+      "durationMs": 576.061,
+      "label": "Type",
+      "before": {
+        "value": "",
+        "selectedLabel": "Type: all"
+      },
+      "after": {
+        "value": "FINISHED",
+        "selectedLabel": "finished"
+      },
+      "exactSelectionAsserted": true
+    },
+    {
+      "sequence": 50,
+      "action": "open:item-initial",
+      "startOffsetMs": 76110.57,
+      "endOffsetMs": 79489.401,
+      "durationMs": 3378.831,
+      "finalPath": "/items/31"
+    },
+    {
+      "sequence": 51,
+      "action": "sidebar:Stock Entries",
+      "startOffsetMs": 80075.742,
+      "endOffsetMs": 82124.232,
+      "durationMs": 2048.49,
+      "finalPath": "/stock-entries"
+    },
+    {
+      "sequence": 52,
+      "action": "main-link:New Stock Entry",
+      "startOffsetMs": 82124.285,
+      "endOffsetMs": 84213.364,
+      "durationMs": 2089.079,
+      "finalPath": "/stock-entries/new"
+    },
+    {
+      "sequence": 53,
+      "action": "field:opening:warehouseId",
+      "startOffsetMs": 84534.124,
+      "endOffsetMs": 85090.996,
+      "durationMs": 556.872,
+      "formId": "opening",
+      "fieldKey": "warehouseId",
+      "label": "Warehouse",
+      "kind": "select",
+      "before": {
+        "value": "",
+        "selectedLabel": "Select…"
+      },
+      "after": {
+        "value": "6",
+        "selectedLabel": "Training Store (Fictional)"
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 54,
+      "action": "field:opening:type",
+      "startOffsetMs": 85091.021,
+      "endOffsetMs": 85626.002,
+      "durationMs": 534.981,
+      "formId": "opening",
+      "fieldKey": "type",
+      "label": "Type",
+      "kind": "select",
+      "before": {
+        "value": "OPENING",
+        "selectedLabel": "Opening balance"
+      },
+      "after": {
+        "value": "OPENING",
+        "selectedLabel": "Opening balance"
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 55,
+      "action": "field:opening:date",
+      "startOffsetMs": 85626.019,
+      "endOffsetMs": 86273.345,
+      "durationMs": 647.326,
+      "formId": "opening",
+      "fieldKey": "date",
+      "label": "Date",
+      "kind": "date",
+      "before": {
+        "value": "2026-12-19",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "2026-12-18",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 56,
+      "action": "field:opening:notes",
+      "startOffsetMs": 86273.363,
+      "endOffsetMs": 90102.311,
+      "durationMs": 3828.948,
+      "formId": "opening",
+      "fieldKey": "notes",
+      "label": "Notes",
+      "kind": "textarea",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "Fictional opening stock for full-screen ERP training; 40 PCS received into the new training store.",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 57,
+      "action": "field:opening:itemId",
+      "startOffsetMs": 90102.336,
+      "endOffsetMs": 90631.425,
+      "durationMs": 529.089,
+      "formId": "opening",
+      "fieldKey": "itemId",
+      "label": "Item",
+      "kind": "line-select",
+      "before": {
+        "value": "",
+        "selectedLabel": "Select item…"
+      },
+      "after": {
+        "value": "31",
+        "selectedLabel": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)"
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 58,
+      "action": "field:opening:qty",
+      "startOffsetMs": 90631.444,
+      "endOffsetMs": 91215.536,
+      "durationMs": 584.092,
+      "formId": "opening",
+      "fieldKey": "qty",
+      "label": "Qty (+in / -out)",
+      "kind": "line-number",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "40",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 59,
+      "action": "review:opening",
+      "startOffsetMs": 91215.557,
+      "endOffsetMs": 103648.488,
+      "durationMs": 12432.931,
+      "formId": "opening",
+      "preSubmitAllFieldsMatch": true,
+      "preSubmitControlCount": 6,
+      "emptyControls": [],
+      "scrollMetrics": {
+        "scrollHeight": 1019,
+        "clientHeight": 1019,
+        "scrollTop": 0
+      },
+      "topScreenshot": "opening-filled-top.png",
+      "bottomScreenshot": null,
+      "screenshotsLocalOnly": true
+    },
+    {
+      "sequence": 60,
+      "action": "submit:opening",
+      "startOffsetMs": 103648.646,
+      "endOffsetMs": 108464.112,
+      "durationMs": 4815.466,
+      "formId": "opening",
+      "httpStatus": 200,
+      "createdId": 2,
+      "hsnPendingApproval": false,
+      "finalPath": "/stock-entries/2"
+    },
+    {
+      "sequence": 61,
+      "action": "verify:opening:DRAFT",
+      "startOffsetMs": 108464.544,
+      "endOffsetMs": 108623.945,
+      "durationMs": 159.401,
+      "formId": "opening",
+      "documentNumber": "SE-26-00002",
+      "status": "DRAFT",
+      "ledgerCount": 0,
+      "balance": 0
+    },
+    {
+      "sequence": 62,
+      "action": "post:opening",
+      "startOffsetMs": 108624.148,
+      "endOffsetMs": 109603.485,
+      "durationMs": 979.337,
+      "formId": "opening",
+      "documentNumber": "SE-26-00002",
+      "httpStatus": 200,
+      "confirmationMessage": "Post SE-26-00002? Movements write to the stock ledger.",
+      "nativeDialogVisuallyCaptured": false
+    },
+    {
+      "sequence": 63,
+      "action": "verify:opening:POSTED",
+      "startOffsetMs": 109603.518,
+      "endOffsetMs": 109722.113,
+      "durationMs": 118.595,
+      "formId": "opening",
+      "documentNumber": "SE-26-00002",
+      "status": "POSTED",
+      "ledgerCount": 1,
+      "balance": 40
+    },
+    {
+      "sequence": 64,
+      "action": "sidebar:Stock Ledger",
+      "startOffsetMs": 109722.273,
+      "endOffsetMs": 112331.436,
+      "durationMs": 2609.163,
+      "finalPath": "/stock"
+    },
+    {
+      "sequence": 65,
+      "action": "opening-ledger",
+      "startOffsetMs": 112331.646,
+      "endOffsetMs": 116353.499,
+      "durationMs": 4021.853,
+      "viewId": "opening-ledger",
+      "itemId": 31,
+      "warehouseId": 6,
+      "applyClicked": true
+    },
+    {
+      "sequence": 66,
+      "action": "sidebar:Stock Entries",
+      "startOffsetMs": 116366.054,
+      "endOffsetMs": 118037.788,
+      "durationMs": 1671.734,
+      "finalPath": "/stock-entries"
+    },
+    {
+      "sequence": 67,
+      "action": "main-link:New Stock Entry",
+      "startOffsetMs": 118037.889,
+      "endOffsetMs": 119106.425,
+      "durationMs": 1068.536,
+      "finalPath": "/stock-entries/new"
+    },
+    {
+      "sequence": 68,
+      "action": "field:adjustment:warehouseId",
+      "startOffsetMs": 119494.788,
+      "endOffsetMs": 120015.382,
+      "durationMs": 520.594,
+      "formId": "adjustment",
+      "fieldKey": "warehouseId",
+      "label": "Warehouse",
+      "kind": "select",
+      "before": {
+        "value": "",
+        "selectedLabel": "Select…"
+      },
+      "after": {
+        "value": "6",
+        "selectedLabel": "Training Store (Fictional)"
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 69,
+      "action": "field:adjustment:type",
+      "startOffsetMs": 120015.41,
+      "endOffsetMs": 120566.465,
+      "durationMs": 551.055,
+      "formId": "adjustment",
+      "fieldKey": "type",
+      "label": "Type",
+      "kind": "select",
+      "before": {
+        "value": "OPENING",
+        "selectedLabel": "Opening balance"
+      },
+      "after": {
+        "value": "ADJUSTMENT",
+        "selectedLabel": "Adjustment"
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 70,
+      "action": "field:adjustment:date",
+      "startOffsetMs": 120566.487,
+      "endOffsetMs": 121183.482,
+      "durationMs": 616.995,
+      "formId": "adjustment",
+      "fieldKey": "date",
+      "label": "Date",
+      "kind": "date",
+      "before": {
+        "value": "2026-12-19",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "2026-12-18",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 71,
+      "action": "field:adjustment:notes",
+      "startOffsetMs": 121183.5,
+      "endOffsetMs": 124662.552,
+      "durationMs": 3479.052,
+      "formId": "adjustment",
+      "fieldKey": "notes",
+      "label": "Notes",
+      "kind": "textarea",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "Fictional training adjustment: remove 5 PCS to demonstrate negative quantity and ledger balance.",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 72,
+      "action": "field:adjustment:itemId",
+      "startOffsetMs": 124662.585,
+      "endOffsetMs": 125180.536,
+      "durationMs": 517.951,
+      "formId": "adjustment",
+      "fieldKey": "itemId",
+      "label": "Item",
+      "kind": "line-select",
+      "before": {
+        "value": "",
+        "selectedLabel": "Select item…"
+      },
+      "after": {
+        "value": "31",
+        "selectedLabel": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)"
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 73,
+      "action": "field:adjustment:qty",
+      "startOffsetMs": 125180.556,
+      "endOffsetMs": 125762.087,
+      "durationMs": 581.531,
+      "formId": "adjustment",
+      "fieldKey": "qty",
+      "label": "Qty (+in / -out)",
+      "kind": "line-number",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "-5",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 74,
+      "action": "review:adjustment",
+      "startOffsetMs": 125762.109,
+      "endOffsetMs": 136964.714,
+      "durationMs": 11202.605,
+      "formId": "adjustment",
+      "preSubmitAllFieldsMatch": true,
+      "preSubmitControlCount": 6,
+      "emptyControls": [],
+      "scrollMetrics": {
+        "scrollHeight": 1019,
+        "clientHeight": 1019,
+        "scrollTop": 0
+      },
+      "topScreenshot": "adjustment-filled-top.png",
+      "bottomScreenshot": null,
+      "screenshotsLocalOnly": true
+    },
+    {
+      "sequence": 75,
+      "action": "submit:adjustment",
+      "startOffsetMs": 136964.735,
+      "endOffsetMs": 139155.294,
+      "durationMs": 2190.559,
+      "formId": "adjustment",
+      "httpStatus": 200,
+      "createdId": 3,
+      "hsnPendingApproval": false,
+      "finalPath": "/stock-entries/3"
+    },
+    {
+      "sequence": 76,
+      "action": "verify:adjustment:DRAFT",
+      "startOffsetMs": 139155.326,
+      "endOffsetMs": 139304.455,
+      "durationMs": 149.129,
+      "formId": "adjustment",
+      "documentNumber": "SE-26-00003",
+      "status": "DRAFT",
+      "ledgerCount": 1,
+      "balance": 40
+    },
+    {
+      "sequence": 77,
+      "action": "post:adjustment",
+      "startOffsetMs": 139304.477,
+      "endOffsetMs": 140600.976,
+      "durationMs": 1296.499,
+      "formId": "adjustment",
+      "documentNumber": "SE-26-00003",
+      "httpStatus": 200,
+      "confirmationMessage": "Post SE-26-00003? Movements write to the stock ledger.",
+      "nativeDialogVisuallyCaptured": false
+    },
+    {
+      "sequence": 78,
+      "action": "verify:adjustment:POSTED",
+      "startOffsetMs": 140600.991,
+      "endOffsetMs": 140736.232,
+      "durationMs": 135.241,
+      "formId": "adjustment",
+      "documentNumber": "SE-26-00003",
+      "status": "POSTED",
+      "ledgerCount": 2,
+      "balance": 35
+    },
+    {
+      "sequence": 79,
+      "action": "sidebar:Stock Ledger",
+      "startOffsetMs": 140736.309,
+      "endOffsetMs": 142295.046,
+      "durationMs": 1558.737,
+      "finalPath": "/stock"
+    },
+    {
+      "sequence": 80,
+      "action": "final-ledger",
+      "startOffsetMs": 142295.06,
+      "endOffsetMs": 146800.3,
+      "durationMs": 4505.24,
+      "viewId": "final-ledger",
+      "itemId": 31,
+      "warehouseId": 6,
+      "applyClicked": true
+    },
+    {
+      "sequence": 81,
+      "action": "sidebar:Warehouses",
+      "startOffsetMs": 146815.026,
+      "endOffsetMs": 148298.017,
+      "durationMs": 1482.991,
+      "finalPath": "/warehouses"
+    },
+    {
+      "sequence": 82,
+      "action": "list-search",
+      "startOffsetMs": 148298.037,
+      "endOffsetMs": 149131.343,
+      "durationMs": 833.306,
+      "before": "",
+      "after": "WH-TRAIN",
+      "exactValueAsserted": true
+    },
+    {
+      "sequence": 83,
+      "action": "sidebar:Items",
+      "startOffsetMs": 149139.348,
+      "endOffsetMs": 150530.156,
+      "durationMs": 1390.808,
+      "finalPath": "/items"
+    },
+    {
+      "sequence": 84,
+      "action": "list-search",
+      "startOffsetMs": 150530.171,
+      "endOffsetMs": 151515.509,
+      "durationMs": 985.338,
+      "before": "",
+      "after": "TRN-FLANGE-50",
+      "exactValueAsserted": true
+    },
+    {
+      "sequence": 85,
+      "action": "list-filter:Material",
+      "startOffsetMs": 151515.523,
+      "endOffsetMs": 152106.969,
+      "durationMs": 591.446,
+      "label": "Material",
+      "before": {
+        "value": "",
+        "selectedLabel": "Material: all"
+      },
+      "after": {
+        "value": "SS 304",
+        "selectedLabel": "SS 304"
+      },
+      "exactSelectionAsserted": true
+    },
+    {
+      "sequence": 86,
+      "action": "list-filter:Size",
+      "startOffsetMs": 152106.986,
+      "endOffsetMs": 152666.476,
+      "durationMs": 559.49,
+      "label": "Size",
+      "before": {
+        "value": "",
+        "selectedLabel": "Size: all"
+      },
+      "after": {
+        "value": "DN50",
+        "selectedLabel": "DN50"
+      },
+      "exactSelectionAsserted": true
+    },
+    {
+      "sequence": 87,
+      "action": "list-filter:Type",
+      "startOffsetMs": 152666.491,
+      "endOffsetMs": 153237.323,
+      "durationMs": 570.832,
+      "label": "Type",
+      "before": {
+        "value": "",
+        "selectedLabel": "Type: all"
+      },
+      "after": {
+        "value": "FINISHED",
+        "selectedLabel": "finished"
+      },
+      "exactSelectionAsserted": true
+    },
+    {
+      "sequence": 88,
+      "action": "open:item-final",
+      "startOffsetMs": 153241.339,
+      "endOffsetMs": 156092.338,
+      "durationMs": 2850.999,
+      "finalPath": "/items/31"
+    },
+    {
+      "sequence": 89,
+      "action": "final-hold",
+      "startOffsetMs": 156815.643,
+      "endOffsetMs": 158016.493,
+      "durationMs": 1200.85,
+      "finalPath": "/items/31"
+    }
+  ],
+  "checks": [
+    {
+      "name": "detail:Type",
+      "passed": true,
+      "evidence": {
+        "expected": "BOTH",
+        "actual": "BOTH"
+      }
+    },
+    {
+      "name": "detail:GSTIN",
+      "passed": true,
+      "evidence": {
+        "expected": "27AAAAA0000A1Z2",
+        "actual": "27AAAAA0000A1Z2"
+      }
+    },
+    {
+      "name": "detail:MSEB consumer no.",
+      "passed": true,
+      "evidence": {
+        "expected": "TRAINING-000000",
+        "actual": "TRAINING-000000"
+      }
+    },
+    {
+      "name": "detail:State code",
+      "passed": true,
+      "evidence": {
+        "expected": "27",
+        "actual": "27"
+      }
+    },
+    {
+      "name": "detail:Credit limit",
+      "passed": true,
+      "evidence": {
+        "expected": "250000",
+        "actual": "₹2,50,000.00"
+      }
+    },
+    {
+      "name": "detail:Credit days",
+      "passed": true,
+      "evidence": {
+        "expected": "45",
+        "actual": "45"
+      }
+    },
+    {
+      "name": "detail:Email",
+      "passed": true,
+      "evidence": {
+        "expected": "accounts@aurora-training.example",
+        "actual": "accounts@aurora-training.example"
+      }
+    },
+    {
+      "name": "detail:Phone",
+      "passed": true,
+      "evidence": {
+        "expected": "+91 00000 00000",
+        "actual": "+91 00000 00000"
+      }
+    },
+    {
+      "name": "detail:City",
+      "passed": true,
+      "evidence": {
+        "expected": "Pune",
+        "actual": "Pune"
+      }
+    },
+    {
+      "name": "db:party:exists",
+      "passed": true,
+      "evidence": {
+        "id": 25
+      }
+    },
+    {
+      "name": "db:party:name",
+      "passed": true,
+      "evidence": {
+        "expected": "Aurora Training Industries (Fictional)",
+        "actual": "Aurora Training Industries (Fictional)"
+      }
+    },
+    {
+      "name": "db:party:type",
+      "passed": true,
+      "evidence": {
+        "expected": "BOTH",
+        "actual": "BOTH"
+      }
+    },
+    {
+      "name": "db:party:gstin",
+      "passed": true,
+      "evidence": {
+        "expected": "27AAAAA0000A1Z2",
+        "actual": "27AAAAA0000A1Z2"
+      }
+    },
+    {
+      "name": "db:party:stateCode",
+      "passed": true,
+      "evidence": {
+        "expected": "27",
+        "actual": 27
+      }
+    },
+    {
+      "name": "db:party:email",
+      "passed": true,
+      "evidence": {
+        "expected": "accounts@aurora-training.example",
+        "actual": "accounts@aurora-training.example"
+      }
+    },
+    {
+      "name": "db:party:phone",
+      "passed": true,
+      "evidence": {
+        "expected": "+91 00000 00000",
+        "actual": "+91 00000 00000"
+      }
+    },
+    {
+      "name": "db:party:addressLine",
+      "passed": true,
+      "evidence": {
+        "expected": "42 Training Avenue, Fictional Industrial Estate",
+        "actual": "42 Training Avenue, Fictional Industrial Estate"
+      }
+    },
+    {
+      "name": "db:party:city",
+      "passed": true,
+      "evidence": {
+        "expected": "Pune",
+        "actual": "Pune"
+      }
+    },
+    {
+      "name": "db:party:pincode",
+      "passed": true,
+      "evidence": {
+        "expected": "411001",
+        "actual": "411001"
+      }
+    },
+    {
+      "name": "db:party:msebNo",
+      "passed": true,
+      "evidence": {
+        "expected": "TRAINING-000000",
+        "actual": "TRAINING-000000"
+      }
+    },
+    {
+      "name": "db:party:creditLimit",
+      "passed": true,
+      "evidence": {
+        "expected": "250000",
+        "actual": 250000
+      }
+    },
+    {
+      "name": "db:party:creditDays",
+      "passed": true,
+      "evidence": {
+        "expected": "45",
+        "actual": 45
+      }
+    },
+    {
+      "name": "db:party:auto-code",
+      "passed": true,
+      "evidence": {
+        "code": "P-224329"
+      }
+    },
+    {
+      "name": "db:party:unique-code",
+      "passed": true,
+      "evidence": {
+        "count": 1
+      }
+    },
+    {
+      "name": "party:address-pincode-db-coverage",
+      "passed": true,
+      "evidence": {
+        "reason": "The detail grid does not display addressLine or pincode; both are verified in the read-only row",
+        "addressLine": "42 Training Avenue, Fictional Industrial Estate",
+        "pincode": "411001"
+      }
+    },
+    {
+      "name": "warehouse:list-code-name",
+      "passed": true,
+      "evidence": {
+        "cells": [
+          "WH-TRAIN",
+          "Training Store (Fictional)",
+          "0",
+          "0"
+        ]
+      }
+    },
+    {
+      "name": "warehouse:list-stock",
+      "passed": true,
+      "evidence": {
+        "expected": 0,
+        "actual": "0"
+      }
+    },
+    {
+      "name": "warehouse:list-movements",
+      "passed": true,
+      "evidence": {
+        "expected": 0,
+        "actual": "0"
+      }
+    },
+    {
+      "name": "db:warehouse:exists",
+      "passed": true,
+      "evidence": {
+        "id": 6
+      }
+    },
+    {
+      "name": "db:warehouse:code",
+      "passed": true,
+      "evidence": {
+        "actual": "WH-TRAIN"
+      }
+    },
+    {
+      "name": "db:warehouse:name",
+      "passed": true,
+      "evidence": {
+        "actual": "Training Store (Fictional)"
+      }
+    },
+    {
+      "name": "db:item:exists",
+      "passed": true,
+      "evidence": {
+        "id": 31
+      }
+    },
+    {
+      "name": "db:item:code",
+      "passed": true,
+      "evidence": {
+        "expected": "TRN-FLANGE-50",
+        "actual": "TRN-FLANGE-50"
+      }
+    },
+    {
+      "name": "db:item:name",
+      "passed": true,
+      "evidence": {
+        "expected": "Training Flange DN50 (Fictional)",
+        "actual": "Training Flange DN50 (Fictional)"
+      }
+    },
+    {
+      "name": "db:item:type",
+      "passed": true,
+      "evidence": {
+        "expected": "FINISHED",
+        "actual": "FINISHED"
+      }
+    },
+    {
+      "name": "db:item:category",
+      "passed": true,
+      "evidence": {
+        "expected": "Finished Goods",
+        "actual": "Finished Goods",
+        "categoryId": 6
+      }
+    },
+    {
+      "name": "db:item:uom",
+      "passed": true,
+      "evidence": {
+        "expected": "PCS — Pieces",
+        "actual": "PCS — Pieces",
+        "uomId": 1
+      }
+    },
+    {
+      "name": "db:item:hsnCode",
+      "passed": true,
+      "evidence": {
+        "expected": "7307",
+        "actual": "7307"
+      }
+    },
+    {
+      "name": "db:item:gstRate",
+      "passed": true,
+      "evidence": {
+        "expected": "18",
+        "actual": 18
+      }
+    },
+    {
+      "name": "db:item:purchaseRate",
+      "passed": true,
+      "evidence": {
+        "expected": "900",
+        "actual": 900
+      }
+    },
+    {
+      "name": "db:item:saleRate",
+      "passed": true,
+      "evidence": {
+        "expected": "1450",
+        "actual": 1450
+      }
+    },
+    {
+      "name": "db:item:minStock",
+      "passed": true,
+      "evidence": {
+        "expected": "20",
+        "actual": 20
+      }
+    },
+    {
+      "name": "db:item:weightKg",
+      "passed": true,
+      "evidence": {
+        "expected": "3.7",
+        "actual": 3.7
+      }
+    },
+    {
+      "name": "db:item:metal",
+      "passed": true,
+      "evidence": {
+        "expected": "SS 304",
+        "actual": "SS 304"
+      }
+    },
+    {
+      "name": "db:item:shape",
+      "passed": true,
+      "evidence": {
+        "expected": "Flange",
+        "actual": "Flange"
+      }
+    },
+    {
+      "name": "db:item:size",
+      "passed": true,
+      "evidence": {
+        "expected": "DN50",
+        "actual": "DN50"
+      }
+    },
+    {
+      "name": "item:hsn-urgency-conditional-behavior",
+      "passed": true,
+      "evidence": {
+        "reason": "HSN urgency is not an Item column; admin direct-HSN creation must not open an approval task",
+        "hsnTaskCount": 0,
+        "explicitlySelected": "Optional"
+      }
+    },
+    {
+      "name": "db:item:description",
+      "passed": true,
+      "evidence": {
+        "expected": "Fictional training item only; not for production, tax filing, or dispatch.",
+        "actual": "Fictional training item only; not for production, tax filing, or dispatch."
+      }
+    },
+    {
+      "name": "item:create-rate-history",
+      "passed": true,
+      "evidence": {
+        "rates": [
+          {
+            "changedAt": "2026-12-19T12:44:31.312+00:00",
+            "changedById": 1,
+            "id": 6,
+            "itemId": 31,
+            "purchaseRate": 900,
+            "refNo": null,
+            "saleRate": 1450,
+            "source": "CREATE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "item:db-stock",
+      "passed": true,
+      "evidence": {
+        "expectedStock": 0,
+        "expectedMovements": 0,
+        "actualStock": 0,
+        "actualMovements": 0
+      }
+    },
+    {
+      "name": "detail:Type",
+      "passed": true,
+      "evidence": {
+        "expected": "FINISHED",
+        "actual": "FINISHED"
+      }
+    },
+    {
+      "name": "detail:Category",
+      "passed": true,
+      "evidence": {
+        "expected": "Finished Goods",
+        "actual": "Finished Goods"
+      }
+    },
+    {
+      "name": "detail:UOM",
+      "passed": true,
+      "evidence": {
+        "expected": "PCS",
+        "actual": "PCS"
+      }
+    },
+    {
+      "name": "detail:HSN",
+      "passed": true,
+      "evidence": {
+        "expected": "7307",
+        "actual": "7307"
+      }
+    },
+    {
+      "name": "detail:GST %",
+      "passed": true,
+      "evidence": {
+        "expected": "18",
+        "actual": "18"
+      }
+    },
+    {
+      "name": "detail:Purchase rate",
+      "passed": true,
+      "evidence": {
+        "expected": "900",
+        "actual": "₹900.00"
+      }
+    },
+    {
+      "name": "detail:Sale rate",
+      "passed": true,
+      "evidence": {
+        "expected": "1450",
+        "actual": "₹1,450.00"
+      }
+    },
+    {
+      "name": "detail:Min stock",
+      "passed": true,
+      "evidence": {
+        "expected": "20",
+        "actual": "20"
+      }
+    },
+    {
+      "name": "detail:Weight/pc",
+      "passed": true,
+      "evidence": {
+        "expected": "3.7",
+        "actual": "3.7 kg"
+      }
+    },
+    {
+      "name": "detail:Metal",
+      "passed": true,
+      "evidence": {
+        "expected": "SS 304",
+        "actual": "SS 304"
+      }
+    },
+    {
+      "name": "detail:Size",
+      "passed": true,
+      "evidence": {
+        "expected": "DN50",
+        "actual": "DN50"
+      }
+    },
+    {
+      "name": "detail:Current stock",
+      "passed": true,
+      "evidence": {
+        "expected": 0,
+        "actual": "0"
+      }
+    },
+    {
+      "name": "detail:Shape",
+      "passed": true,
+      "evidence": {
+        "expected": "Flange",
+        "actual": "Flange"
+      }
+    },
+    {
+      "name": "item:description-visible",
+      "passed": true,
+      "evidence": {
+        "description": "Fictional training item only; not for production, tax filing, or dispatch."
+      }
+    },
+    {
+      "name": "item:create-rate-history-visible",
+      "passed": true,
+      "evidence": {
+        "source": "CREATE"
+      }
+    },
+    {
+      "name": "opening:system-number",
+      "passed": true,
+      "evidence": {
+        "heading": "Stock Entry SE-26-00002",
+        "number": "SE-26-00002"
+      }
+    },
+    {
+      "name": "opening:detail-status",
+      "passed": true,
+      "evidence": {
+        "expected": "DRAFT",
+        "actual": "Draft"
+      }
+    },
+    {
+      "name": "opening:detail-type",
+      "passed": true,
+      "evidence": {
+        "expected": "OPENING",
+        "actual": "Opening"
+      }
+    },
+    {
+      "name": "detail:Warehouse",
+      "passed": true,
+      "evidence": {
+        "expected": "Training Store (Fictional)",
+        "actual": "Training Store (Fictional)"
+      }
+    },
+    {
+      "name": "opening:detail-date-present",
+      "passed": true,
+      "evidence": {
+        "actual": "18 Dec 2026",
+        "explicitPlanDate": "2026-12-18"
+      }
+    },
+    {
+      "name": "opening:notes-visible",
+      "passed": true,
+      "evidence": {
+        "notes": "Fictional opening stock for full-screen ERP training; 40 PCS received into the new training store."
+      }
+    },
+    {
+      "name": "opening:item-visible",
+      "passed": true,
+      "evidence": {
+        "item": "TRN-FLANGE-50"
+      }
+    },
+    {
+      "name": "opening:line-item",
+      "passed": true,
+      "evidence": {
+        "actual": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)"
+      }
+    },
+    {
+      "name": "opening:line-quantity",
+      "passed": true,
+      "evidence": {
+        "expected": 40,
+        "actual": "40"
+      }
+    },
+    {
+      "name": "opening:quantity-only-rate",
+      "passed": true,
+      "evidence": {
+        "actual": "-",
+        "reason": "This stock form has no rate column; money total is not a valuation"
+      }
+    },
+    {
+      "name": "opening:db-entry",
+      "passed": true,
+      "evidence": {
+        "id": 2,
+        "warehouseId": 6,
+        "type": "OPENING",
+        "status": "DRAFT",
+        "date": "2026-12-18T00:00:00.000+00:00",
+        "notes": "Fictional opening stock for full-screen ERP training; 40 PCS received into the new training store."
+      }
+    },
+    {
+      "name": "opening:db-line",
+      "passed": true,
+      "evidence": {
+        "lines": [
+          {
+            "id": 23,
+            "itemId": 31,
+            "notes": null,
+            "qty": 40,
+            "rate": null,
+            "stockEntryId": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "opening:ledger-count-DRAFT",
+      "passed": true,
+      "evidence": {
+        "expected": 0,
+        "actual": 0,
+        "ledger": []
+      }
+    },
+    {
+      "name": "opening:ledger-balance-DRAFT",
+      "passed": true,
+      "evidence": {
+        "expected": 0,
+        "actual": 0
+      }
+    },
+    {
+      "name": "opening:exact-confirmation",
+      "passed": true,
+      "evidence": {
+        "message": "Post SE-26-00002? Movements write to the stock ledger.",
+        "nativeDialogVisuallyCaptured": false
+      }
+    },
+    {
+      "name": "opening:system-number",
+      "passed": true,
+      "evidence": {
+        "heading": "Stock Entry SE-26-00002",
+        "number": "SE-26-00002"
+      }
+    },
+    {
+      "name": "opening:detail-status",
+      "passed": true,
+      "evidence": {
+        "expected": "POSTED",
+        "actual": "Posted"
+      }
+    },
+    {
+      "name": "opening:detail-type",
+      "passed": true,
+      "evidence": {
+        "expected": "OPENING",
+        "actual": "Opening"
+      }
+    },
+    {
+      "name": "detail:Warehouse",
+      "passed": true,
+      "evidence": {
+        "expected": "Training Store (Fictional)",
+        "actual": "Training Store (Fictional)"
+      }
+    },
+    {
+      "name": "opening:detail-date-present",
+      "passed": true,
+      "evidence": {
+        "actual": "18 Dec 2026",
+        "explicitPlanDate": "2026-12-18"
+      }
+    },
+    {
+      "name": "opening:notes-visible",
+      "passed": true,
+      "evidence": {
+        "notes": "Fictional opening stock for full-screen ERP training; 40 PCS received into the new training store."
+      }
+    },
+    {
+      "name": "opening:item-visible",
+      "passed": true,
+      "evidence": {
+        "item": "TRN-FLANGE-50"
+      }
+    },
+    {
+      "name": "opening:line-item",
+      "passed": true,
+      "evidence": {
+        "actual": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)"
+      }
+    },
+    {
+      "name": "opening:line-quantity",
+      "passed": true,
+      "evidence": {
+        "expected": 40,
+        "actual": "40"
+      }
+    },
+    {
+      "name": "opening:quantity-only-rate",
+      "passed": true,
+      "evidence": {
+        "actual": "-",
+        "reason": "This stock form has no rate column; money total is not a valuation"
+      }
+    },
+    {
+      "name": "opening:db-entry",
+      "passed": true,
+      "evidence": {
+        "id": 2,
+        "warehouseId": 6,
+        "type": "OPENING",
+        "status": "POSTED",
+        "date": "2026-12-18T00:00:00.000+00:00",
+        "notes": "Fictional opening stock for full-screen ERP training; 40 PCS received into the new training store."
+      }
+    },
+    {
+      "name": "opening:db-line",
+      "passed": true,
+      "evidence": {
+        "lines": [
+          {
+            "id": 23,
+            "itemId": 31,
+            "notes": null,
+            "qty": 40,
+            "rate": null,
+            "stockEntryId": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "opening:ledger-count-POSTED",
+      "passed": true,
+      "evidence": {
+        "expected": 1,
+        "actual": 1,
+        "ledger": [
+          {
+            "balance": 40,
+            "date": "2026-12-18T00:00:00.000+00:00",
+            "id": 58,
+            "itemId": 31,
+            "notes": null,
+            "qtyIn": 40,
+            "qtyOut": 0,
+            "refId": 2,
+            "refNo": "SE-26-00002",
+            "refType": "OPENING",
+            "warehouseId": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "opening:ledger-balance-POSTED",
+      "passed": true,
+      "evidence": {
+        "expected": 40,
+        "actual": 40
+      }
+    },
+    {
+      "name": "ledger:exact-row-order",
+      "passed": true,
+      "evidence": {
+        "expected": [
+          "SE-26-00002"
+        ],
+        "actual": [
+          "SE-26-00002"
+        ],
+        "sourceOrder": "date DESC, id DESC"
+      }
+    },
+    {
+      "name": "ledger:SE-26-00002:item-warehouse",
+      "passed": true,
+      "evidence": {
+        "cells": [
+          "18 Dec 2026",
+          "TRN-FLANGE-50 · Training Flange DN50 (Fictional)",
+          "Training Store (Fictional)",
+          "SE-26-00002",
+          "OPENING",
+          "40",
+          "",
+          "40"
+        ]
+      }
+    },
+    {
+      "name": "ledger:SE-26-00002:ref-type",
+      "passed": true,
+      "evidence": {
+        "cells": [
+          "18 Dec 2026",
+          "TRN-FLANGE-50 · Training Flange DN50 (Fictional)",
+          "Training Store (Fictional)",
+          "SE-26-00002",
+          "OPENING",
+          "40",
+          "",
+          "40"
+        ]
+      }
+    },
+    {
+      "name": "ledger:SE-26-00002:qty-in",
+      "passed": true,
+      "evidence": {
+        "expected": 40,
+        "actual": "40"
+      }
+    },
+    {
+      "name": "ledger:SE-26-00002:qty-out",
+      "passed": true,
+      "evidence": {
+        "expected": 0,
+        "actual": ""
+      }
+    },
+    {
+      "name": "ledger:SE-26-00002:balance",
+      "passed": true,
+      "evidence": {
+        "expected": 40,
+        "actual": "40"
+      }
+    },
+    {
+      "name": "adjustment:system-number",
+      "passed": true,
+      "evidence": {
+        "heading": "Stock Entry SE-26-00003",
+        "number": "SE-26-00003"
+      }
+    },
+    {
+      "name": "adjustment:detail-status",
+      "passed": true,
+      "evidence": {
+        "expected": "DRAFT",
+        "actual": "Draft"
+      }
+    },
+    {
+      "name": "adjustment:detail-type",
+      "passed": true,
+      "evidence": {
+        "expected": "ADJUSTMENT",
+        "actual": "Adjustment"
+      }
+    },
+    {
+      "name": "detail:Warehouse",
+      "passed": true,
+      "evidence": {
+        "expected": "Training Store (Fictional)",
+        "actual": "Training Store (Fictional)"
+      }
+    },
+    {
+      "name": "adjustment:detail-date-present",
+      "passed": true,
+      "evidence": {
+        "actual": "18 Dec 2026",
+        "explicitPlanDate": "2026-12-18"
+      }
+    },
+    {
+      "name": "adjustment:notes-visible",
+      "passed": true,
+      "evidence": {
+        "notes": "Fictional training adjustment: remove 5 PCS to demonstrate negative quantity and ledger balance."
+      }
+    },
+    {
+      "name": "adjustment:item-visible",
+      "passed": true,
+      "evidence": {
+        "item": "TRN-FLANGE-50"
+      }
+    },
+    {
+      "name": "adjustment:line-item",
+      "passed": true,
+      "evidence": {
+        "actual": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)"
+      }
+    },
+    {
+      "name": "adjustment:line-quantity",
+      "passed": true,
+      "evidence": {
+        "expected": -5,
+        "actual": "-5"
+      }
+    },
+    {
+      "name": "adjustment:quantity-only-rate",
+      "passed": true,
+      "evidence": {
+        "actual": "-",
+        "reason": "This stock form has no rate column; money total is not a valuation"
+      }
+    },
+    {
+      "name": "adjustment:db-entry",
+      "passed": true,
+      "evidence": {
+        "id": 3,
+        "warehouseId": 6,
+        "type": "ADJUSTMENT",
+        "status": "DRAFT",
+        "date": "2026-12-18T00:00:00.000+00:00",
+        "notes": "Fictional training adjustment: remove 5 PCS to demonstrate negative quantity and ledger balance."
+      }
+    },
+    {
+      "name": "adjustment:db-line",
+      "passed": true,
+      "evidence": {
+        "lines": [
+          {
+            "id": 24,
+            "itemId": 31,
+            "notes": null,
+            "qty": -5,
+            "rate": null,
+            "stockEntryId": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "adjustment:ledger-count-DRAFT",
+      "passed": true,
+      "evidence": {
+        "expected": 1,
+        "actual": 1,
+        "ledger": [
+          {
+            "balance": 40,
+            "date": "2026-12-18T00:00:00.000+00:00",
+            "id": 58,
+            "itemId": 31,
+            "notes": null,
+            "qtyIn": 40,
+            "qtyOut": 0,
+            "refId": 2,
+            "refNo": "SE-26-00002",
+            "refType": "OPENING",
+            "warehouseId": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "adjustment:ledger-balance-DRAFT",
+      "passed": true,
+      "evidence": {
+        "expected": 40,
+        "actual": 40
+      }
+    },
+    {
+      "name": "adjustment:exact-confirmation",
+      "passed": true,
+      "evidence": {
+        "message": "Post SE-26-00003? Movements write to the stock ledger.",
+        "nativeDialogVisuallyCaptured": false
+      }
+    },
+    {
+      "name": "adjustment:system-number",
+      "passed": true,
+      "evidence": {
+        "heading": "Stock Entry SE-26-00003",
+        "number": "SE-26-00003"
+      }
+    },
+    {
+      "name": "adjustment:detail-status",
+      "passed": true,
+      "evidence": {
+        "expected": "POSTED",
+        "actual": "Posted"
+      }
+    },
+    {
+      "name": "adjustment:detail-type",
+      "passed": true,
+      "evidence": {
+        "expected": "ADJUSTMENT",
+        "actual": "Adjustment"
+      }
+    },
+    {
+      "name": "detail:Warehouse",
+      "passed": true,
+      "evidence": {
+        "expected": "Training Store (Fictional)",
+        "actual": "Training Store (Fictional)"
+      }
+    },
+    {
+      "name": "adjustment:detail-date-present",
+      "passed": true,
+      "evidence": {
+        "actual": "18 Dec 2026",
+        "explicitPlanDate": "2026-12-18"
+      }
+    },
+    {
+      "name": "adjustment:notes-visible",
+      "passed": true,
+      "evidence": {
+        "notes": "Fictional training adjustment: remove 5 PCS to demonstrate negative quantity and ledger balance."
+      }
+    },
+    {
+      "name": "adjustment:item-visible",
+      "passed": true,
+      "evidence": {
+        "item": "TRN-FLANGE-50"
+      }
+    },
+    {
+      "name": "adjustment:line-item",
+      "passed": true,
+      "evidence": {
+        "actual": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)"
+      }
+    },
+    {
+      "name": "adjustment:line-quantity",
+      "passed": true,
+      "evidence": {
+        "expected": -5,
+        "actual": "-5"
+      }
+    },
+    {
+      "name": "adjustment:quantity-only-rate",
+      "passed": true,
+      "evidence": {
+        "actual": "-",
+        "reason": "This stock form has no rate column; money total is not a valuation"
+      }
+    },
+    {
+      "name": "adjustment:db-entry",
+      "passed": true,
+      "evidence": {
+        "id": 3,
+        "warehouseId": 6,
+        "type": "ADJUSTMENT",
+        "status": "POSTED",
+        "date": "2026-12-18T00:00:00.000+00:00",
+        "notes": "Fictional training adjustment: remove 5 PCS to demonstrate negative quantity and ledger balance."
+      }
+    },
+    {
+      "name": "adjustment:db-line",
+      "passed": true,
+      "evidence": {
+        "lines": [
+          {
+            "id": 24,
+            "itemId": 31,
+            "notes": null,
+            "qty": -5,
+            "rate": null,
+            "stockEntryId": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "adjustment:ledger-count-POSTED",
+      "passed": true,
+      "evidence": {
+        "expected": 2,
+        "actual": 2,
+        "ledger": [
+          {
+            "balance": 40,
+            "date": "2026-12-18T00:00:00.000+00:00",
+            "id": 58,
+            "itemId": 31,
+            "notes": null,
+            "qtyIn": 40,
+            "qtyOut": 0,
+            "refId": 2,
+            "refNo": "SE-26-00002",
+            "refType": "OPENING",
+            "warehouseId": 6
+          },
+          {
+            "balance": 35,
+            "date": "2026-12-18T00:00:00.000+00:00",
+            "id": 59,
+            "itemId": 31,
+            "notes": null,
+            "qtyIn": 0,
+            "qtyOut": 5,
+            "refId": 3,
+            "refNo": "SE-26-00003",
+            "refType": "ADJUSTMENT",
+            "warehouseId": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "adjustment:ledger-balance-POSTED",
+      "passed": true,
+      "evidence": {
+        "expected": 35,
+        "actual": 35
+      }
+    },
+    {
+      "name": "ledger:exact-row-order",
+      "passed": true,
+      "evidence": {
+        "expected": [
+          "SE-26-00003",
+          "SE-26-00002"
+        ],
+        "actual": [
+          "SE-26-00003",
+          "SE-26-00002"
+        ],
+        "sourceOrder": "date DESC, id DESC"
+      }
+    },
+    {
+      "name": "ledger:SE-26-00003:item-warehouse",
+      "passed": true,
+      "evidence": {
+        "cells": [
+          "18 Dec 2026",
+          "TRN-FLANGE-50 · Training Flange DN50 (Fictional)",
+          "Training Store (Fictional)",
+          "SE-26-00003",
+          "ADJUSTMENT",
+          "",
+          "5",
+          "35"
+        ]
+      }
+    },
+    {
+      "name": "ledger:SE-26-00003:ref-type",
+      "passed": true,
+      "evidence": {
+        "cells": [
+          "18 Dec 2026",
+          "TRN-FLANGE-50 · Training Flange DN50 (Fictional)",
+          "Training Store (Fictional)",
+          "SE-26-00003",
+          "ADJUSTMENT",
+          "",
+          "5",
+          "35"
+        ]
+      }
+    },
+    {
+      "name": "ledger:SE-26-00003:qty-in",
+      "passed": true,
+      "evidence": {
+        "expected": 0,
+        "actual": ""
+      }
+    },
+    {
+      "name": "ledger:SE-26-00003:qty-out",
+      "passed": true,
+      "evidence": {
+        "expected": 5,
+        "actual": "5"
+      }
+    },
+    {
+      "name": "ledger:SE-26-00003:balance",
+      "passed": true,
+      "evidence": {
+        "expected": 35,
+        "actual": "35"
+      }
+    },
+    {
+      "name": "ledger:SE-26-00002:item-warehouse",
+      "passed": true,
+      "evidence": {
+        "cells": [
+          "18 Dec 2026",
+          "TRN-FLANGE-50 · Training Flange DN50 (Fictional)",
+          "Training Store (Fictional)",
+          "SE-26-00002",
+          "OPENING",
+          "40",
+          "",
+          "40"
+        ]
+      }
+    },
+    {
+      "name": "ledger:SE-26-00002:ref-type",
+      "passed": true,
+      "evidence": {
+        "cells": [
+          "18 Dec 2026",
+          "TRN-FLANGE-50 · Training Flange DN50 (Fictional)",
+          "Training Store (Fictional)",
+          "SE-26-00002",
+          "OPENING",
+          "40",
+          "",
+          "40"
+        ]
+      }
+    },
+    {
+      "name": "ledger:SE-26-00002:qty-in",
+      "passed": true,
+      "evidence": {
+        "expected": 40,
+        "actual": "40"
+      }
+    },
+    {
+      "name": "ledger:SE-26-00002:qty-out",
+      "passed": true,
+      "evidence": {
+        "expected": 0,
+        "actual": ""
+      }
+    },
+    {
+      "name": "ledger:SE-26-00002:balance",
+      "passed": true,
+      "evidence": {
+        "expected": 40,
+        "actual": "40"
+      }
+    },
+    {
+      "name": "warehouse:list-code-name",
+      "passed": true,
+      "evidence": {
+        "cells": [
+          "WH-TRAIN",
+          "Training Store (Fictional)",
+          "35",
+          "2"
+        ]
+      }
+    },
+    {
+      "name": "warehouse:list-stock",
+      "passed": true,
+      "evidence": {
+        "expected": 35,
+        "actual": "35"
+      }
+    },
+    {
+      "name": "warehouse:list-movements",
+      "passed": true,
+      "evidence": {
+        "expected": 2,
+        "actual": "2"
+      }
+    },
+    {
+      "name": "db:warehouse:exists",
+      "passed": true,
+      "evidence": {
+        "id": 6
+      }
+    },
+    {
+      "name": "db:warehouse:code",
+      "passed": true,
+      "evidence": {
+        "actual": "WH-TRAIN"
+      }
+    },
+    {
+      "name": "db:warehouse:name",
+      "passed": true,
+      "evidence": {
+        "actual": "Training Store (Fictional)"
+      }
+    },
+    {
+      "name": "db:item:exists",
+      "passed": true,
+      "evidence": {
+        "id": 31
+      }
+    },
+    {
+      "name": "db:item:code",
+      "passed": true,
+      "evidence": {
+        "expected": "TRN-FLANGE-50",
+        "actual": "TRN-FLANGE-50"
+      }
+    },
+    {
+      "name": "db:item:name",
+      "passed": true,
+      "evidence": {
+        "expected": "Training Flange DN50 (Fictional)",
+        "actual": "Training Flange DN50 (Fictional)"
+      }
+    },
+    {
+      "name": "db:item:type",
+      "passed": true,
+      "evidence": {
+        "expected": "FINISHED",
+        "actual": "FINISHED"
+      }
+    },
+    {
+      "name": "db:item:category",
+      "passed": true,
+      "evidence": {
+        "expected": "Finished Goods",
+        "actual": "Finished Goods",
+        "categoryId": 6
+      }
+    },
+    {
+      "name": "db:item:uom",
+      "passed": true,
+      "evidence": {
+        "expected": "PCS — Pieces",
+        "actual": "PCS — Pieces",
+        "uomId": 1
+      }
+    },
+    {
+      "name": "db:item:hsnCode",
+      "passed": true,
+      "evidence": {
+        "expected": "7307",
+        "actual": "7307"
+      }
+    },
+    {
+      "name": "db:item:gstRate",
+      "passed": true,
+      "evidence": {
+        "expected": "18",
+        "actual": 18
+      }
+    },
+    {
+      "name": "db:item:purchaseRate",
+      "passed": true,
+      "evidence": {
+        "expected": "900",
+        "actual": 900
+      }
+    },
+    {
+      "name": "db:item:saleRate",
+      "passed": true,
+      "evidence": {
+        "expected": "1450",
+        "actual": 1450
+      }
+    },
+    {
+      "name": "db:item:minStock",
+      "passed": true,
+      "evidence": {
+        "expected": "20",
+        "actual": 20
+      }
+    },
+    {
+      "name": "db:item:weightKg",
+      "passed": true,
+      "evidence": {
+        "expected": "3.7",
+        "actual": 3.7
+      }
+    },
+    {
+      "name": "db:item:metal",
+      "passed": true,
+      "evidence": {
+        "expected": "SS 304",
+        "actual": "SS 304"
+      }
+    },
+    {
+      "name": "db:item:shape",
+      "passed": true,
+      "evidence": {
+        "expected": "Flange",
+        "actual": "Flange"
+      }
+    },
+    {
+      "name": "db:item:size",
+      "passed": true,
+      "evidence": {
+        "expected": "DN50",
+        "actual": "DN50"
+      }
+    },
+    {
+      "name": "item:hsn-urgency-conditional-behavior",
+      "passed": true,
+      "evidence": {
+        "reason": "HSN urgency is not an Item column; admin direct-HSN creation must not open an approval task",
+        "hsnTaskCount": 0,
+        "explicitlySelected": "Optional"
+      }
+    },
+    {
+      "name": "db:item:description",
+      "passed": true,
+      "evidence": {
+        "expected": "Fictional training item only; not for production, tax filing, or dispatch.",
+        "actual": "Fictional training item only; not for production, tax filing, or dispatch."
+      }
+    },
+    {
+      "name": "item:create-rate-history",
+      "passed": true,
+      "evidence": {
+        "rates": [
+          {
+            "changedAt": "2026-12-19T12:44:31.312+00:00",
+            "changedById": 1,
+            "id": 6,
+            "itemId": 31,
+            "purchaseRate": 900,
+            "refNo": null,
+            "saleRate": 1450,
+            "source": "CREATE"
+          }
+        ]
+      }
+    },
+    {
+      "name": "item:db-stock",
+      "passed": true,
+      "evidence": {
+        "expectedStock": 35,
+        "expectedMovements": 2,
+        "actualStock": 35,
+        "actualMovements": 2
+      }
+    },
+    {
+      "name": "detail:Type",
+      "passed": true,
+      "evidence": {
+        "expected": "FINISHED",
+        "actual": "FINISHED"
+      }
+    },
+    {
+      "name": "detail:Category",
+      "passed": true,
+      "evidence": {
+        "expected": "Finished Goods",
+        "actual": "Finished Goods"
+      }
+    },
+    {
+      "name": "detail:UOM",
+      "passed": true,
+      "evidence": {
+        "expected": "PCS",
+        "actual": "PCS"
+      }
+    },
+    {
+      "name": "detail:HSN",
+      "passed": true,
+      "evidence": {
+        "expected": "7307",
+        "actual": "7307"
+      }
+    },
+    {
+      "name": "detail:GST %",
+      "passed": true,
+      "evidence": {
+        "expected": "18",
+        "actual": "18"
+      }
+    },
+    {
+      "name": "detail:Purchase rate",
+      "passed": true,
+      "evidence": {
+        "expected": "900",
+        "actual": "₹900.00"
+      }
+    },
+    {
+      "name": "detail:Sale rate",
+      "passed": true,
+      "evidence": {
+        "expected": "1450",
+        "actual": "₹1,450.00"
+      }
+    },
+    {
+      "name": "detail:Min stock",
+      "passed": true,
+      "evidence": {
+        "expected": "20",
+        "actual": "20"
+      }
+    },
+    {
+      "name": "detail:Weight/pc",
+      "passed": true,
+      "evidence": {
+        "expected": "3.7",
+        "actual": "3.7 kg"
+      }
+    },
+    {
+      "name": "detail:Metal",
+      "passed": true,
+      "evidence": {
+        "expected": "SS 304",
+        "actual": "SS 304"
+      }
+    },
+    {
+      "name": "detail:Size",
+      "passed": true,
+      "evidence": {
+        "expected": "DN50",
+        "actual": "DN50"
+      }
+    },
+    {
+      "name": "detail:Current stock",
+      "passed": true,
+      "evidence": {
+        "expected": 35,
+        "actual": "35"
+      }
+    },
+    {
+      "name": "detail:Shape",
+      "passed": true,
+      "evidence": {
+        "expected": "Flange",
+        "actual": "Flange"
+      }
+    },
+    {
+      "name": "item:description-visible",
+      "passed": true,
+      "evidence": {
+        "description": "Fictional training item only; not for production, tax filing, or dispatch."
+      }
+    },
+    {
+      "name": "item:create-rate-history-visible",
+      "passed": true,
+      "evidence": {
+        "source": "CREATE"
+      }
+    },
+    {
+      "name": "final:db-parties-warehouse-item",
+      "passed": true,
+      "evidence": {
+        "partyId": 25,
+        "warehouseId": 6,
+        "itemId": 31
+      }
+    },
+    {
+      "name": "final:db-two-posted-entries",
+      "passed": true,
+      "evidence": {
+        "entries": [
+          {
+            "number": "SE-26-00002",
+            "type": "OPENING",
+            "status": "POSTED"
+          },
+          {
+            "number": "SE-26-00003",
+            "type": "ADJUSTMENT",
+            "status": "POSTED"
+          }
+        ]
+      }
+    },
+    {
+      "name": "final:db-two-lines",
+      "passed": true,
+      "evidence": {
+        "lines": [
+          {
+            "id": 23,
+            "itemId": 31,
+            "notes": null,
+            "qty": 40,
+            "rate": null,
+            "stockEntryId": 2
+          },
+          {
+            "id": 24,
+            "itemId": 31,
+            "notes": null,
+            "qty": -5,
+            "rate": null,
+            "stockEntryId": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "final:db-ledger",
+      "passed": true,
+      "evidence": {
+        "balance": 35,
+        "ledger": [
+          {
+            "balance": 40,
+            "date": "2026-12-18T00:00:00.000+00:00",
+            "id": 58,
+            "itemId": 31,
+            "notes": null,
+            "qtyIn": 40,
+            "qtyOut": 0,
+            "refId": 2,
+            "refNo": "SE-26-00002",
+            "refType": "OPENING",
+            "warehouseId": 6
+          },
+          {
+            "balance": 35,
+            "date": "2026-12-18T00:00:00.000+00:00",
+            "id": 59,
+            "itemId": 31,
+            "notes": null,
+            "qtyIn": 0,
+            "qtyOut": 5,
+            "refId": 3,
+            "refNo": "SE-26-00003",
+            "refType": "ADJUSTMENT",
+            "warehouseId": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "final:no-hsn-task",
+      "passed": true,
+      "evidence": {
+        "count": 0
+      }
+    },
+    {
+      "name": "final:one-create-rate-history",
+      "passed": true,
+      "evidence": {
+        "count": 1
+      }
+    }
+  ],
+  "verificationControls": [
+    {
+      "viewId": "opening-ledger",
+      "controls": [
+        {
+          "label": "Item",
+          "before": {
+            "value": "",
+            "selectedLabel": "All items"
+          },
+          "after": {
+            "value": "31",
+            "selectedLabel": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)"
+          }
+        },
+        {
+          "label": "Warehouse",
+          "before": {
+            "value": "",
+            "selectedLabel": "All warehouses"
+          },
+          "after": {
+            "value": "6",
+            "selectedLabel": "Training Store (Fictional)"
+          }
+        }
+      ],
+      "applyClicked": true
+    },
+    {
+      "viewId": "final-ledger",
+      "controls": [
+        {
+          "label": "Item",
+          "before": {
+            "value": "",
+            "selectedLabel": "All items"
+          },
+          "after": {
+            "value": "31",
+            "selectedLabel": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)"
+          }
+        },
+        {
+          "label": "Warehouse",
+          "before": {
+            "value": "",
+            "selectedLabel": "All warehouses"
+          },
+          "after": {
+            "value": "6",
+            "selectedLabel": "Training Store (Fictional)"
+          }
+        }
+      ],
+      "applyClicked": true
+    }
+  ],
+  "screenshots": {
+    "localOnly": true,
+    "rawStorage": "git-ignored-workspace-local-only",
+    "files": [
+      "party-filled-top.png",
+      "warehouse-filled-top.png",
+      "item-filled-top.png",
+      "opening-filled-top.png",
+      "adjustment-filled-top.png"
+    ]
+  },
+  "ids": {
+    "partyId": 25,
+    "warehouseId": 6,
+    "itemId": 31,
+    "openingId": 2,
+    "openingNumber": "SE-26-00002",
+    "adjustmentId": 3,
+    "adjustmentNumber": "SE-26-00003"
+  }
+}

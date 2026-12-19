@@ -1,0 +1,1267 @@
+{
+  "scenarioId": "independent-fullscreen-07",
+  "mode": "runtime-preflight",
+  "status": "passed",
+  "sessionDate": "2026-12-18",
+  "planSha256": "0a94edf9528d5ff1bad672b29569fc217d3f2fe1dd4d7b9567f0ae37a4d9c1ce",
+  "scopeSha256": "5b7b73783991c5449db14a5f2df66e7260aeeef61dea95de5531b240d2ffff40",
+  "preparationSha256": "67a0cb9dadb765e921fb9d5e384447c46444f2156dfb72f9562edb75f2848258",
+  "runtime": {
+    "ffmpegVersion": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "externalChromium": true,
+    "bundledAl2023Libraries": true,
+    "serverBind": "127.0.0.1 only; no public preview",
+    "chromiumVersion": "158.0.8127.0"
+  },
+  "authorization": {
+    "independentLocalCandidate": true,
+    "historicalReruns": false,
+    "rawMediaExternalLocalOnly": true,
+    "driveUpload": false,
+    "publicSharing": false
+  },
+  "videoRuntimeSmoke": {
+    "passed": true,
+    "evidence": "training-video/evidence/independent-video-runtime-smoke.json",
+    "evidenceSha256": "7f8d3c578ce59bdf410045868a3ccf415d5243a24814502e1f6f43c545bee568",
+    "syntheticContent": true,
+    "erpData": false,
+    "playwrightVersion": "1.66.1",
+    "chromiumVersion": "158.0.8127.0"
+  },
+  "captureRuntimeSmoke": {
+    "passed": true,
+    "evidence": "training-video/evidence/independent-capture-runtime-smoke-02.json",
+    "evidenceSha256": "8276c400c144b797f670ff82ce2894281f156420bff5deec4aa75c17599991a0",
+    "syntheticContent": true,
+    "erpData": false,
+    "rupeeGlyphProof": true,
+    "installDismissPreference": "1"
+  },
+  "recordingStarted": false,
+  "rawMediaCreated": false,
+  "scenarioMutationCount": 0,
+  "humanApproval": false,
+  "releaseReady": false,
+  "authentication": {
+    "method": "local-api-before-first-page",
+    "httpStatus": 200,
+    "loginPageCreated": false,
+    "responseBodyRead": false,
+    "cookieValuesAccessed": false,
+    "storageStateExported": false
+  },
+  "forms": [
+    {
+      "route": "/parties/new",
+      "httpStatus": 200,
+      "heading": "New Party",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "key": "topbar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.95)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-email",
+            "label": "Credential hidden",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          }
+        ],
+        "reactOwnedDomUntouched": true,
+        "cleanCapture": {
+          "nextDevPortals": 1,
+          "nextDevBadges": [
+            {
+              "portalIndex": 0,
+              "visible": false,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1",
+              "text": ""
+            }
+          ],
+          "visibleNextDevBadges": [],
+          "openOverlays": [],
+          "installButtons": 0,
+          "installHelpText": false,
+          "installDismissPreference": "1",
+          "mutatedReactOwnedMasks": 0
+        },
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "id": "party",
+      "expectedControlCount": 12,
+      "actualControlCount": 12,
+      "headerLabelsMatch": true,
+      "lineLabelsMatch": true,
+      "allFieldLocatorsUnique": true,
+      "submitLabel": "Save",
+      "submitVisible": true,
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "gstin",
+          "label": "GSTIN",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "stateCode",
+          "label": "GST state code",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "kind": "email",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "addressLine",
+          "label": "Address",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "city",
+          "label": "City",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "pincode",
+          "label": "Pincode",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "msebNo",
+          "label": "MSEB consumer no.",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "creditLimit",
+          "label": "Credit limit (₹)",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "creditDays",
+          "label": "Credit days",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        }
+      ],
+      "rupeeGlyphChecks": [
+        {
+          "label": "Credit limit (₹)",
+          "textPreserved": true,
+          "rupeeGlyphs": 1,
+          "totalGlyphs": 16,
+          "fonts": [
+            {
+              "familyName": "DejaVu Sans",
+              "postScriptName": "DejaVuSans",
+              "isCustomFont": false,
+              "glyphCount": 1
+            },
+            {
+              "familyName": "Open Sans",
+              "postScriptName": "OpenSans-Regular",
+              "isCustomFont": false,
+              "glyphCount": 15
+            }
+          ]
+        }
+      ],
+      "dynamicNewRecordOptionsDeferredUntilCreation": false,
+      "filled": false,
+      "submitted": false
+    },
+    {
+      "route": "/warehouses/new",
+      "httpStatus": 200,
+      "heading": "New Warehouse",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "key": "topbar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.95)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-email",
+            "label": "Credential hidden",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          }
+        ],
+        "reactOwnedDomUntouched": true,
+        "cleanCapture": {
+          "nextDevPortals": 1,
+          "nextDevBadges": [
+            {
+              "portalIndex": 0,
+              "visible": false,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1",
+              "text": ""
+            }
+          ],
+          "visibleNextDevBadges": [],
+          "openOverlays": [],
+          "installButtons": 0,
+          "installHelpText": false,
+          "installDismissPreference": "1",
+          "mutatedReactOwnedMasks": 0
+        },
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "id": "warehouse",
+      "expectedControlCount": 2,
+      "actualControlCount": 2,
+      "headerLabelsMatch": true,
+      "lineLabelsMatch": true,
+      "allFieldLocatorsUnique": true,
+      "submitLabel": "Save",
+      "submitVisible": true,
+      "fields": [
+        {
+          "key": "code",
+          "label": "Code",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        }
+      ],
+      "rupeeGlyphChecks": [],
+      "dynamicNewRecordOptionsDeferredUntilCreation": false,
+      "filled": false,
+      "submitted": false
+    },
+    {
+      "route": "/items/new",
+      "httpStatus": 200,
+      "heading": "New Item",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "key": "topbar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.95)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-email",
+            "label": "Credential hidden",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          }
+        ],
+        "reactOwnedDomUntouched": true,
+        "cleanCapture": {
+          "nextDevPortals": 1,
+          "nextDevBadges": [
+            {
+              "portalIndex": 0,
+              "visible": false,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1",
+              "text": ""
+            }
+          ],
+          "visibleNextDevBadges": [],
+          "openOverlays": [],
+          "installButtons": 0,
+          "installHelpText": false,
+          "installDismissPreference": "1",
+          "mutatedReactOwnedMasks": 0
+        },
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "id": "item",
+      "expectedControlCount": 16,
+      "actualControlCount": 16,
+      "headerLabelsMatch": true,
+      "lineLabelsMatch": true,
+      "allFieldLocatorsUnique": true,
+      "submitLabel": "Save",
+      "submitVisible": true,
+      "fields": [
+        {
+          "key": "code",
+          "label": "Code",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "categoryId",
+          "label": "Category",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "uomId",
+          "label": "UOM",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "hsnCode",
+          "label": "HSN code",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "gstRate",
+          "label": "GST %",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "purchaseRate",
+          "label": "Purchase rate (₹)",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "saleRate",
+          "label": "Sale rate (₹)",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "minStock",
+          "label": "Min stock",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "weightKg",
+          "label": "Weight per piece (kg)",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "metal",
+          "label": "Metal",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "shape",
+          "label": "Shape",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "size",
+          "label": "Size",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "hsnUrgency",
+          "label": "HSN urgency (if HSN unknown)",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "kind": "textarea",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        }
+      ],
+      "rupeeGlyphChecks": [
+        {
+          "label": "Purchase rate (₹)",
+          "textPreserved": true,
+          "rupeeGlyphs": 1,
+          "totalGlyphs": 17,
+          "fonts": [
+            {
+              "familyName": "DejaVu Sans",
+              "postScriptName": "DejaVuSans",
+              "isCustomFont": false,
+              "glyphCount": 1
+            },
+            {
+              "familyName": "Open Sans",
+              "postScriptName": "OpenSans-Regular",
+              "isCustomFont": false,
+              "glyphCount": 16
+            }
+          ]
+        },
+        {
+          "label": "Sale rate (₹)",
+          "textPreserved": true,
+          "rupeeGlyphs": 1,
+          "totalGlyphs": 13,
+          "fonts": [
+            {
+              "familyName": "DejaVu Sans",
+              "postScriptName": "DejaVuSans",
+              "isCustomFont": false,
+              "glyphCount": 1
+            },
+            {
+              "familyName": "Open Sans",
+              "postScriptName": "OpenSans-Regular",
+              "isCustomFont": false,
+              "glyphCount": 12
+            }
+          ]
+        }
+      ],
+      "dynamicNewRecordOptionsDeferredUntilCreation": false,
+      "filled": false,
+      "submitted": false
+    },
+    {
+      "route": "/stock-entries/new",
+      "httpStatus": 200,
+      "heading": "New Stock Entry",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "key": "topbar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.95)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-email",
+            "label": "Credential hidden",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          }
+        ],
+        "reactOwnedDomUntouched": true,
+        "cleanCapture": {
+          "nextDevPortals": 1,
+          "nextDevBadges": [
+            {
+              "portalIndex": 0,
+              "visible": false,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1",
+              "text": ""
+            }
+          ],
+          "visibleNextDevBadges": [],
+          "openOverlays": [],
+          "installButtons": 0,
+          "installHelpText": false,
+          "installDismissPreference": "1",
+          "mutatedReactOwnedMasks": 0
+        },
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "id": "opening",
+      "expectedControlCount": 6,
+      "actualControlCount": 6,
+      "headerLabelsMatch": true,
+      "lineLabelsMatch": true,
+      "allFieldLocatorsUnique": true,
+      "submitLabel": "Create",
+      "submitVisible": true,
+      "fields": [
+        {
+          "key": "warehouseId",
+          "label": "Warehouse",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "kind": "date",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "kind": "textarea",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "line-select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "qty",
+          "label": "Qty (+in / -out)",
+          "kind": "line-number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        }
+      ],
+      "rupeeGlyphChecks": [],
+      "dynamicNewRecordOptionsDeferredUntilCreation": true,
+      "filled": false,
+      "submitted": false
+    },
+    {
+      "route": "/stock-entries/new",
+      "httpStatus": 200,
+      "heading": "New Stock Entry",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "key": "topbar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.95)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-email",
+            "label": "Credential hidden",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          }
+        ],
+        "reactOwnedDomUntouched": true,
+        "cleanCapture": {
+          "nextDevPortals": 1,
+          "nextDevBadges": [
+            {
+              "portalIndex": 0,
+              "visible": false,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1",
+              "text": ""
+            }
+          ],
+          "visibleNextDevBadges": [],
+          "openOverlays": [],
+          "installButtons": 0,
+          "installHelpText": false,
+          "installDismissPreference": "1",
+          "mutatedReactOwnedMasks": 0
+        },
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "id": "adjustment",
+      "expectedControlCount": 6,
+      "actualControlCount": 6,
+      "headerLabelsMatch": true,
+      "lineLabelsMatch": true,
+      "allFieldLocatorsUnique": true,
+      "submitLabel": "Create",
+      "submitVisible": true,
+      "fields": [
+        {
+          "key": "warehouseId",
+          "label": "Warehouse",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "kind": "date",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "kind": "textarea",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "line-select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "qty",
+          "label": "Qty (+in / -out)",
+          "kind": "line-number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        }
+      ],
+      "rupeeGlyphChecks": [],
+      "dynamicNewRecordOptionsDeferredUntilCreation": true,
+      "filled": false,
+      "submitted": false
+    }
+  ],
+  "verificationViews": [
+    {
+      "route": "/parties",
+      "httpStatus": 200,
+      "heading": "Customers & Suppliers",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "key": "topbar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.95)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-email",
+            "label": "Credential hidden",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          }
+        ],
+        "reactOwnedDomUntouched": true,
+        "cleanCapture": {
+          "nextDevPortals": 1,
+          "nextDevBadges": [
+            {
+              "portalIndex": 0,
+              "visible": false,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1",
+              "text": ""
+            }
+          ],
+          "visibleNextDevBadges": [],
+          "openOverlays": [],
+          "installButtons": 0,
+          "installHelpText": false,
+          "installDismissPreference": "1",
+          "mutatedReactOwnedMasks": 0
+        },
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "searchCount": 1,
+      "optionalExportReason": "CSV export is outside this scenario and is not clicked"
+    },
+    {
+      "route": "/warehouses",
+      "httpStatus": 200,
+      "heading": "Warehouses",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "key": "topbar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.95)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-email",
+            "label": "Credential hidden",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          }
+        ],
+        "reactOwnedDomUntouched": true,
+        "cleanCapture": {
+          "nextDevPortals": 1,
+          "nextDevBadges": [
+            {
+              "portalIndex": 0,
+              "visible": false,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1",
+              "text": ""
+            }
+          ],
+          "visibleNextDevBadges": [],
+          "openOverlays": [],
+          "installButtons": 0,
+          "installHelpText": false,
+          "installDismissPreference": "1",
+          "mutatedReactOwnedMasks": 0
+        },
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "searchCount": 1,
+      "optionalExportReason": "CSV export is outside this scenario and is not clicked"
+    },
+    {
+      "route": "/stock-entries",
+      "httpStatus": 200,
+      "heading": "Stock Entries",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "key": "topbar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.95)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-email",
+            "label": "Credential hidden",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          }
+        ],
+        "reactOwnedDomUntouched": true,
+        "cleanCapture": {
+          "nextDevPortals": 1,
+          "nextDevBadges": [
+            {
+              "portalIndex": 0,
+              "visible": false,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1",
+              "text": ""
+            }
+          ],
+          "visibleNextDevBadges": [],
+          "openOverlays": [],
+          "installButtons": 0,
+          "installHelpText": false,
+          "installDismissPreference": "1",
+          "mutatedReactOwnedMasks": 0
+        },
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "searchCount": 1,
+      "optionalExportReason": "CSV export is outside this scenario and is not clicked"
+    },
+    {
+      "route": "/items",
+      "httpStatus": 200,
+      "heading": "Items",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "key": "topbar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.95)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-email",
+            "label": "Credential hidden",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          }
+        ],
+        "reactOwnedDomUntouched": true,
+        "cleanCapture": {
+          "nextDevPortals": 1,
+          "nextDevBadges": [
+            {
+              "portalIndex": 0,
+              "visible": false,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1",
+              "text": ""
+            }
+          ],
+          "visibleNextDevBadges": [],
+          "openOverlays": [],
+          "installButtons": 0,
+          "installHelpText": false,
+          "installDismissPreference": "1",
+          "mutatedReactOwnedMasks": 0
+        },
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "searchCount": 1,
+      "filterLabels": [
+        "Material: all",
+        "Size: all",
+        "Type: all"
+      ],
+      "newItemOptionsDeferredUntilCreation": true
+    },
+    {
+      "route": "/stock",
+      "httpStatus": 200,
+      "heading": "Stock Ledger",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "key": "topbar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "oklab(0.999994 0.0000455678 0.0000200868 / 0.95)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-name",
+            "label": "Training Admin",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          },
+          {
+            "key": "sidebar-email",
+            "label": "Credential hidden",
+            "display": "block",
+            "pointerEvents": "none",
+            "backgroundColor": "lab(7.78673 1.82345 -15.0537)",
+            "targetUntouched": true,
+            "coversTarget": true
+          }
+        ],
+        "reactOwnedDomUntouched": true,
+        "cleanCapture": {
+          "nextDevPortals": 1,
+          "nextDevBadges": [
+            {
+              "portalIndex": 0,
+              "visible": false,
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "width": 0,
+                "height": 0
+              },
+              "display": "flex",
+              "visibility": "visible",
+              "opacity": "1",
+              "text": ""
+            }
+          ],
+          "visibleNextDevBadges": [],
+          "openOverlays": [],
+          "installButtons": 0,
+          "installHelpText": false,
+          "installDismissPreference": "1",
+          "mutatedReactOwnedMasks": 0
+        },
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "itemFilter": true,
+      "warehouseFilter": true,
+      "apply": true,
+      "newRecordOptionsDeferredUntilCreation": true
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "unexpectedServerErrors": [],
+  "databaseDiff": {
+    "AuditLog": {
+      "added": 1,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "2",
+          "row": {
+            "action": "LOGIN",
+            "entity": "User",
+            "entityId": 1
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "sqlite_sequence": {
+      "added": 0,
+      "updated": 1,
+      "deleted": 0,
+      "addedRows": [],
+      "updatedRows": []
+    }
+  },
+  "postDatabaseSha256": "492278ce04f9681c46088717f7c71a4635f6bff8c21dbec59a78fcc6eb1ca754",
+  "database": {
+    "originalUnchanged": true,
+    "backupUnchanged": true,
+    "onlyDisposableLoginAuditAndInternalSequenceChanged": true,
+    "scenarioRowsCreated": 0,
+    "formsFilledOrSubmitted": 0
+  },
+  "runtimePreflightPassed": true,
+  "dynamicOptionAssertionsRemainingForRecording": [
+    "new warehouse in stock forms",
+    "new item in stock lines and ledger filters",
+    "new item list filter values"
+  ],
+  "nextGate": "Run the new independent recorder once against this exact plan hash and post-preflight DB hash; no historical driver.",
+  "originalFixture": {
+    "sha256Before": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "sha256After": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "serverStarted": true,
+  "serverStoppedLocally": true
+}

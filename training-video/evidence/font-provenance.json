@@ -1,0 +1,95 @@
+{
+  "sessionDate": "2026-12-18",
+  "status": "packaged-and-static-validation-passed",
+  "source": {
+    "project": "google/fonts",
+    "commit": "2bc5d431b584d89e646214bf6cfa75494e76ceea",
+    "fontPath": "ofl/notosansdevanagari/NotoSansDevanagari[wdth,wght].ttf",
+    "fontUrl": "https://github.com/google/fonts/blob/2bc5d431b584d89e646214bf6cfa75494e76ceea/ofl/notosansdevanagari/NotoSansDevanagari%5Bwdth,wght%5D.ttf",
+    "licensePath": "ofl/notosansdevanagari/OFL.txt",
+    "licenseUrl": "https://github.com/google/fonts/blob/2bc5d431b584d89e646214bf6cfa75494e76ceea/ofl/notosansdevanagari/OFL.txt",
+    "fontBlobSha1": "163f04bddc5a96fc523e4080466cac5c588f6594",
+    "licenseBlobSha1": "cd2cc5c94b4151933eba6ee508e3975274d6fa07",
+    "fontSha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
+    "licenseSha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331",
+    "license": "SIL Open Font License 1.1; license text copied beside the packaged font"
+  },
+  "package": {
+    "file": "NotoSansDevanagari.woff2",
+    "sha256": "c0c216139887209ae388882ada54778c284abf2559049d2a9f0753cf4f118cdd",
+    "bytes": 263608,
+    "family": "Noto Sans Devanagari",
+    "subfamily": "Regular",
+    "format": "WOFF2 conversion of the complete variable font; no glyph subsetting",
+    "axes": [
+      [
+        "wght",
+        100.0,
+        400.0,
+        900.0
+      ],
+      [
+        "wdth",
+        62.5,
+        100.0,
+        100.0
+      ]
+    ],
+    "glyphCount": 1117,
+    "cmapCodepoints": 551,
+    "layoutFeatureCount": 21,
+    "layoutFeatures": [
+      "aalt",
+      "abvm",
+      "abvs",
+      "akhn",
+      "blwf",
+      "blwm",
+      "blws",
+      "ccmp",
+      "cjct",
+      "dist",
+      "half",
+      "kern",
+      "locl",
+      "mark",
+      "mkmk",
+      "nukt",
+      "pres",
+      "psts",
+      "rkrf",
+      "rphf",
+      "ss01"
+    ],
+    "sourceLayoutFeatureCount": 21,
+    "allSourceLayoutFeaturesPreserved": true,
+    "scriptTags": [
+      "DFLT",
+      "cyrl",
+      "dev2",
+      "deva",
+      "grek",
+      "latn"
+    ],
+    "allSourceScriptTagsPreserved": true
+  },
+  "validation": {
+    "captionFileSha256": "a9561ffa3e04971840a6a9b597032e022597447bb97dec52fb53c5241c96218c",
+    "captionCount": 152,
+    "requiredNonWhitespaceCodepoints": 112,
+    "missingCaptionCodepoints": [],
+    "harfbuzzVersion": "15.0.0",
+    "harfbuzzInput": "FontTools round-trip of the packaged WOFF2 tables to temporary TTF; used because this HarfBuzz build does not decode WOFF2",
+    "harfbuzzVariation": {
+      "wght": 600,
+      "wdth": 100
+    },
+    "harfbuzzCaptionsChecked": 152,
+    "missingGlyphCaptions": [],
+    "fonttoolsVersion": "4.69.1",
+    "scope": "Cmap, layout-table and HarfBuzz missing-glyph smoke only; not visual shaping, synchronization, narration or human approval"
+  },
+  "shapingApproved": false,
+  "humanApproval": false,
+  "releaseReady": false
+}

@@ -1,0 +1,57 @@
+{
+  "scenarioId": "independent-fullscreen-07",
+  "status": "passed-preflight-superseded-before-recording-not-reused",
+  "sessionDate": "2026-12-18",
+  "preflightEvidence": "training-video/evidence/independent-fullscreen-runtime-preflight-07.json",
+  "preflightResult": "5 forms/42 controls passed; zero console/page/server errors; zero filled fields and raw media",
+  "retirementReasons": [
+    "Topbar identity mask used a 95%-opaque ancestor background, leaving potential 5% show-through.",
+    "Document-start/first-paint and client-navigation privacy needed an explicit guarantee, not only post-DOMContentLoaded masks.",
+    "Preflight was not yet bound to recorder/overlay/app-source hashes."
+  ],
+  "boundary": {
+    "recordingStarted": false,
+    "rawMediaCreated": false,
+    "formsFilled": 0,
+    "formsSubmitted": 0,
+    "candidateCreated": false
+  },
+  "readOnlyDatabaseDiff": {
+    "AuditLog": {
+      "added": 1,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "2",
+          "row": {
+            "action": "LOGIN",
+            "entity": "User",
+            "entityId": 1
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "sqlite_sequence": {
+      "added": 0,
+      "updated": 1,
+      "deleted": 0,
+      "addedRows": [],
+      "updatedRows": []
+    }
+  },
+  "corrections": [
+    "Document-start CSS keeps the three original identity targets hidden from first paint and during navigation.",
+    "Separate masks use the nearest fully opaque ancestor background and recorder asserts alpha >= 0.999 plus target visibility hidden.",
+    "Preflight now records recorder/overlay/runtime/app-source hashes; record mode refuses any change."
+  ],
+  "protectedOriginal": {
+    "sha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "retryDecision": "Preserve this passed-but-superseded root/report. Do not record or rerun login on it; use a fresh root/plan/preflight.",
+  "humanApproval": false,
+  "finalPrivacyReview": false,
+  "releaseReady": false
+}

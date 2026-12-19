@@ -1,0 +1,102 @@
+{
+  "status": "rejected-candidate-automated-triage-complete-human-approval-required",
+  "scenarioId": "independent-fullscreen-10",
+  "sessionDate": "2026-12-18",
+  "candidateRecordingCompleted": true,
+  "candidateApproved": false,
+  "recordedCoverageGranted": false,
+  "continuousSixtyMinuteCourse": false,
+  "finalNarrationSynchronization": false,
+  "humanVisualReview": false,
+  "humanHindiApproval": false,
+  "humanPrivacyApproval": false,
+  "finalPrivacyReview": false,
+  "releaseReady": false,
+  "driveUpload": false,
+  "publicSharing": false,
+  "source": {
+    "media": "training-video/runtime/roots/course-fullscreen-20261219-10/segments/independent-fullscreen-10/candidate.webm",
+    "mediaSha256": "a0fe51219fb59edb49ddf74d2848952293585c2787081941de5e066dca36a281",
+    "result": "training-video/evidence/independent-fullscreen-course-result-10.json",
+    "resultSha256": "90f0b1ded1cd1cfb64332a56874314dbe33ce23de61d698bfe521b5b8365376e",
+    "decodedPngDirectory": "training-video/runtime/roots/course-fullscreen-20261219-10/diagnostics/allframes",
+    "decodedPngCount": 3911,
+    "fullDecodePassed": true,
+    "durationSeconds": 156.44,
+    "fps": 25,
+    "width": 1920,
+    "height": 1080
+  },
+  "fixedIdentityRegionScan": {
+    "report": "training-video/runtime/roots/course-fullscreen-20261219-10/diagnostics/identity-region-scan.json",
+    "reportSha256": "a3270be5442e8a5e4146acf14ee026b3a0a8226c60f7dacda37e5f7ade2ade8f",
+    "scanner": "training-video/scripts/review-independent-fullscreen-frames.mjs",
+    "method": "Read-only FFmpeg raw RGB crop scan of every decoded frame; mean, standard deviation, and RMSE against frame-13 fictional-label references",
+    "topCrop": { "x": 1760, "y": 2, "width": 140, "height": 22 },
+    "sideCrop": { "x": 8, "y": 972, "width": 210, "height": 42 },
+    "referenceFrame": 13,
+    "referenceMatchRmseThreshold": 0.04,
+    "framesMatchingBothFictionalReferences": 3835,
+    "framesNotMatchingEitherFictionalReference": 76,
+    "maximumRmseAmongReferenceMatchingFrames": {
+      "top": 0.0047772089386869205,
+      "side": 0.004824412912227993
+    },
+    "nonReferenceIntervals": [
+      { "startFrame": 1, "endFrame": 12, "startSeconds": 0, "endSeconds": 0.44, "frames": 12, "inspection": "Uniform near-white initial lead-in; first fictional-label reference appears at frame 13 / 0.48s" },
+      { "startFrame": 1952, "endFrame": 1953, "startSeconds": 78.04, "endSeconds": 78.08, "frames": 2, "inspection": "Item-detail route renders while top and sidebar fictional identity labels are blank; recovery at frame 1954 / 78.12s" },
+      { "startFrame": 2843, "endFrame": 2900, "startSeconds": 113.68, "endSeconds": 115.96, "frames": 58, "inspection": "Opening-ledger filtering renders while top and sidebar fictional identity labels are blank; recovery at frame 2901 / 116.00s" },
+      { "startFrame": 3853, "endFrame": 3856, "startSeconds": 154.08, "endSeconds": 154.2, "frames": 4, "inspection": "Final item-detail transition has blank fictional identity labels; frame 3853 also has a near-blank main/content transition; recovery at frame 3857 / 154.24s" }
+    ],
+    "scopeLimit": "Only the two fixed identity crops were scanned continuously. This is not OCR, whole-frame sensitive-data detection, or proof of continuous privacy."
+  },
+  "visualInspection": {
+    "type": "agent-inspection-of-local-frames-not-human-approval",
+    "inspectedBoundaryFrames": [1, 12, 13, 1951, 1952, 1953, 1954, 2842, 2843, 2900, 2901, 2909, 3851, 3852, 3853, 3854, 3856, 3857, 3900, 3911],
+    "originalNameOrEmailTextObservedInInspectedFrames": false,
+    "originalCredentialExposureProven": false,
+    "wholeVideoHumanVisualReviewCompleted": false,
+    "wholeFrameContinuousPrivacyProofCompleted": false,
+    "notes": [
+      "Blank intervals hide the fictional replacement labels; inspected blanks did not reveal the original identity text.",
+      "Sidebar navigation scroll position and route content change during transitions, so broad region mean/variation thresholds alone were insufficient and were superseded by exact fixed-crop reference comparisons.",
+      "Earlier scene-transitions JSON files containing zero rows were parser failures and are superseded by scene-transitions-reviewed-01.json and scene-transitions-reviewed-02.json."
+    ]
+  },
+  "otherFindings": {
+    "nativeConfirmations": {
+      "expectedCount": 2,
+      "eventMessagesCaptured": true,
+      "nativeDialogVisuallyCaptured": false,
+      "status": "unresolved"
+    },
+    "timeline": {
+      "type": "monotonic-action-offsets-not-final-frame-synchronization",
+      "finalHoldStartOffsetMs": 156815.643,
+      "finalHoldEndOffsetMs": 158016.493,
+      "mediaDurationSeconds": 156.44,
+      "finalHoldLogEntryOutsideContainer": true,
+      "constantOriginCorrectionSupported": false,
+      "finalItemDetailObservation": "Scene detection places the final item-detail transition at 154.08-154.12s and the detail remains through the last frame at 156.40s, but transition/identity defects remain in that interval.",
+      "narrationSynchronizationApproved": false,
+      "status": "action offsets must not be used as frame-accurate narration timestamps"
+    },
+    "partyScreenshotProvenance": {
+      "run09Sha256": "e9e87e99bacc896d790e415c0d3695a9ebc193a73b7e0b3db7717fb2eb5aa312",
+      "run10Sha256": "e9e87e99bacc896d790e415c0d3695a9ebc193a73b7e0b3db7717fb2eb5aa312",
+      "pixelAbsoluteDifferenceCount": 0,
+      "partyFormJsonSha256BothPlans": "e7a0249a79f0b48663c9a4b85ce3c29d8dcd599033673dd3ffe635e35b0f6460",
+      "run09ModifiedAt": "2026-12-19T12:37:33.465039172+00:00",
+      "run10ModifiedAt": "2026-12-19T12:43:43.855887520+00:00",
+      "explanation": "Both frozen plans have identical party fields and the screenshot is captured before submit, before any generated ID exists; deterministic identical pixels are therefore expected. Distinct file timestamps and separate recorder paths are consistent with recapture but do not cryptographically prove independent provenance.",
+      "status": "explained-but-independent-provenance-not-proven-by-hash-alone"
+    }
+  },
+  "protectedOriginalDatabase": {
+    "path": "lastrivon-erp/prisma/dev.db",
+    "sha256AtLatestCheck": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "decision": "Do not use candidate -10 for the final course or release. Preserve it as rejected local-only evidence; never rerun or reseed this root.",
+  "nextGate": "Correct transient identity-mask retention and privacy-CSS persistence, prove them with synthetic transition tests, then use a fresh successor root if authorized. Perform separate whole-frame visual/privacy review, native-confirmation resolution, measured post-production synchronization, Hindi review, and explicit human approval. No Drive upload, public sharing, or release is approved."
+}

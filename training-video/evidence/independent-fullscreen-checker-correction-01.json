@@ -1,0 +1,42 @@
+{
+  "scenarioId": "independent-fullscreen-01",
+  "status": "read-only-checker-correction-validated-previous-root-not-reused",
+  "sessionDate": "2026-12-18",
+  "previousPreflightEvidence": "training-video/evidence/independent-fullscreen-runtime-preflight-01.json",
+  "issue": "The snapshot keyed sqlite_sequence by the whole row because that internal table has no declared primary key. A sequence update was therefore misclassified as one deletion plus one addition.",
+  "correction": "Use the sqlite_sequence name column as its stable row identity; no application or scenario data was changed by this checker fix.",
+  "failedRunUiInventory": {
+    "formsInventoried": 5,
+    "dataControlsInventoried": 42,
+    "headerAndLineLabelsMatched": true,
+    "allFieldLocatorsUnique": true,
+    "verificationViewsInventoried": 5,
+    "pageErrors": 0,
+    "unexpectedServerErrors": 0,
+    "sessionIdentityMaskCountPerPage": 3,
+    "captionOrZoomElements": 0
+  },
+  "readOnlyValidationAfterCorrection": {
+    "previousRootReusedForRecording": false,
+    "addedAuditRows": 1,
+    "addedAuditAction": "LOGIN",
+    "addedAuditEntity": "User",
+    "updatedAuditRows": 0,
+    "deletedAuditRows": 0,
+    "updatedInternalSequenceRows": 1,
+    "deletedInternalSequenceRows": 0,
+    "unexpectedTableChanges": 0,
+    "scenarioRowsCreated": 0
+  },
+  "hashes": {
+    "previousDisposableAfterLoginSha256": "68b439358b451cd7827499a280f5b0515b304c4a6691f7c38e1ba1e16ebae16d",
+    "previousDisposableBackupSha256": "dd67329bbb288cfa52251d08f7a79d7d2cabbd47bfc8682c39372f16f7803ee1",
+    "protectedOriginalSha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "protectedOriginalUnchanged": true
+  },
+  "recordingStarted": false,
+  "rawMediaCreated": false,
+  "retryDecision": "Preserve the failed root/report and use a fresh external root/report for the next preflight; do not rerun login or seed on the previous root.",
+  "humanApproval": false,
+  "releaseReady": false
+}

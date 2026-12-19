@@ -1,0 +1,891 @@
+{
+  "schemaVersion": 1,
+  "scenarioId": "independent-fullscreen-10",
+  "title": "Fictional party-to-stock practical — independent full-screen candidate",
+  "status": "candidate-plan-runtime-preflight-required-not-release-approved",
+  "sessionDate": "2026-12-18",
+  "authorizationEvidence": "training-video/evidence/independent-recording-scope-runtime-09.json",
+  "preparationEvidence": "training-video/evidence/independent-fullscreen-course-preparation-10.json",
+  "scope": {
+    "scenarioClass": "new-independent-end-to-end-scenario-only",
+    "newRecordsOnly": true,
+    "historicalDriversResultsSegmentsOrCompletedMutationsMayBeRerun": false,
+    "originalFixtureMayBeMutated": false,
+    "originalFixtureSha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "preparedDisposableSha256": "310a381832730bcd91dde383f6ab5a158e87bc0150c4e9ce028425a365e14192",
+    "rawMediaStorage": "git-ignored-workspace-local-only",
+    "driveUpload": false,
+    "publicSharing": false,
+    "disposableRoot": "training-video/runtime/roots/course-fullscreen-20261219-10"
+  },
+  "capture": {
+    "viewportWidth": 1920,
+    "viewportHeight": 1080,
+    "videoWidth": 1920,
+    "videoHeight": 1080,
+    "deviceScaleFactor": 1,
+    "fullViewportRealUi": true,
+    "browserChromeIncluded": false,
+    "scrollLongForms": true,
+    "cleanCandidate": true,
+    "minimalCursorAndHighlightOnly": true,
+    "zoomOverlay": false,
+    "draftCaptionBurnIn": false,
+    "recordedNarration": false,
+    "loginPageRecorded": false,
+    "authentication": "local API request in the recorded browser context before its first page; no login page, cookie logging, cookie export, or storage-state file",
+    "sessionIdentityVisualMask": true,
+    "timeline": "monotonic action offsets captured separately; final frame synchronization remains a later gate",
+    "postProduction": "Only separately reviewed and approved Hindi explanation, captions, chapters and voice-02 narration may be added after this clean capture.",
+    "nextDevIndicators": false,
+    "pwaInstallDismissed": true,
+    "hydrationSafeIdentityMasks": true,
+    "rupeeGlyphRuntimeProof": true,
+    "privacyCssFromDocumentStart": true,
+    "opaqueIdentityMasks": true,
+    "videoRuntimeSmokeEvidence": "training-video/evidence/independent-video-runtime-smoke-02.json",
+    "captureRuntimeSmokeEvidence": "training-video/evidence/independent-capture-runtime-smoke-03.json",
+    "videoRuntimeSmokeSha256": "e93bae267c5b5ebb088210357239478c58fecb9b8cb286d8f580ce0f811e0569",
+    "captureRuntimeSmokeSha256": "29e426aa8bf73f852d0519feb546a10334eaf8261f3ba083a3ba89ae803dfa35",
+    "syntheticDetailLedgerSemantics": true,
+    "numericTolerance": 1e-9
+  },
+  "privacy": {
+    "allScenarioRecordsFictional": true,
+    "credentialCookieAndSessionStateExcludedFromMediaAndEvidence": true,
+    "credentialValuesLogged": false,
+    "cookieValuesLogged": false,
+    "storageStateExported": false,
+    "originalDatabaseExcluded": true,
+    "finalVisualPrivacyReviewRequired": true,
+    "finalHumanPrivacyApproval": false
+  },
+  "formCompletionRule": "Every visible applicable data control is explicitly filled or selected and asserted. Optional navigation/filter/action controls have a field-level reason. Required fields may not be blank. No blind bulk autofill.",
+  "explanationStatus": "draft-field-and-form-explanation-topics-only-not-a-complete-narration-script-not-human-approved",
+  "values": {
+    "party": {
+      "name": "Aurora Training Industries (Fictional)",
+      "type": "BOTH",
+      "gstin": "27AAAAA0000A1Z2",
+      "stateCode": "27",
+      "email": "accounts@aurora-training.example",
+      "phone": "+91 00000 00000",
+      "addressLine": "42 Training Avenue, Fictional Industrial Estate",
+      "city": "Pune",
+      "pincode": "411001",
+      "msebNo": "TRAINING-000000",
+      "creditLimit": "250000",
+      "creditDays": "45"
+    },
+    "warehouse": {
+      "code": "WH-TRAIN",
+      "name": "Training Store (Fictional)"
+    },
+    "item": {
+      "code": "TRN-FLANGE-50",
+      "name": "Training Flange DN50 (Fictional)",
+      "type": "FINISHED",
+      "category": "Finished Goods",
+      "uom": "PCS — Pieces",
+      "hsnCode": "7307",
+      "gstRate": "18",
+      "purchaseRate": "900",
+      "saleRate": "1450",
+      "minStock": "20",
+      "weightKg": "3.7",
+      "metal": "SS 304",
+      "shape": "Flange",
+      "size": "DN50",
+      "hsnUrgency": "OPTIONAL",
+      "description": "Fictional training item only; not for production, tax filing, or dispatch."
+    },
+    "stockDate": "2026-12-18",
+    "opening": {
+      "type": "OPENING",
+      "qty": "40",
+      "notes": "Fictional opening stock for full-screen ERP training; 40 PCS received into the new training store."
+    },
+    "adjustment": {
+      "type": "ADJUSTMENT",
+      "qty": "-5",
+      "notes": "Fictional training adjustment: remove 5 PCS to demonstrate negative quantity and ledger balance."
+    }
+  },
+  "forms": [
+    {
+      "id": "party",
+      "route": "/parties/new",
+      "title": "New Party",
+      "submitLabel": "Save",
+      "successRoute": "/parties",
+      "formExplanation": "Party master customer aur supplier ka shared record rakhta hai. Save ke baad list, detail aur database mein har field verify karenge; party code system generate karega.",
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "value": "Aurora Training Industries (Fictional)",
+          "explanation": "Yeh party ka display naam hai; aage ke documents isi master record se judenge. Naam clearly fictional hai."
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "optionLabel": "Customer & Supplier",
+          "value": "BOTH",
+          "explanation": "BOTH chunne par yahi party customer aur supplier dono workflows mein use ho sakti hai."
+        },
+        {
+          "key": "gstin",
+          "label": "GSTIN",
+          "kind": "text",
+          "value": "27AAAAA0000A1Z2",
+          "explanation": "Yeh 15-character fictional training example hai. Iska check digit format demonstrate karta hai, lekin yeh registered business identity ya filing validity ka proof nahi hai."
+        },
+        {
+          "key": "stateCode",
+          "label": "GST state code",
+          "kind": "number",
+          "value": "27",
+          "explanation": "Maharashtra ka GST state code 27 hai; yeh party ke tax aur address context ko darshata hai."
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "kind": "email",
+          "value": "accounts@aurora-training.example",
+          "explanation": "Reserved .example domain wala fictional email hai; kisi real inbox ko message nahi jayega. Yeh logged-in credential nahi hai."
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "kind": "text",
+          "value": "+91 00000 00000",
+          "explanation": "Clearly fictional placeholder number hai; kisi real vyakti ka contact detail nahi hai."
+        },
+        {
+          "key": "addressLine",
+          "label": "Address",
+          "kind": "text",
+          "value": "42 Training Avenue, Fictional Industrial Estate",
+          "explanation": "Party master ka postal address field hai; yeh poora training address fictional hai."
+        },
+        {
+          "key": "city",
+          "label": "City",
+          "kind": "text",
+          "value": "Pune",
+          "explanation": "City address ko complete karti hai aur party list mein search/display ke kaam aati hai."
+        },
+        {
+          "key": "pincode",
+          "label": "Pincode",
+          "kind": "text",
+          "value": "411001",
+          "explanation": "PIN code postal address ka hissa hai; is fictional record mein training value di gayi hai."
+        },
+        {
+          "key": "msebNo",
+          "label": "MSEB consumer no.",
+          "kind": "text",
+          "value": "TRAINING-000000",
+          "explanation": "Electricity consumer reference field hai; TRAINING prefix se value clearly fictional rehti hai."
+        },
+        {
+          "key": "creditLimit",
+          "label": "Credit limit (₹)",
+          "kind": "number",
+          "value": "250000",
+          "explanation": "Credit exposure ke liye master default hai; yeh amount koi automatic approval nahi hai."
+        },
+        {
+          "key": "creditDays",
+          "label": "Credit days",
+          "kind": "number",
+          "value": "45",
+          "explanation": "Payment terms ka default duration hai; actual document par due date ka calculation alag workflow mein hota hai."
+        }
+      ],
+      "auxiliaryActions": [
+        {
+          "control": "Cancel",
+          "action": "not-clicked",
+          "reason": "Scenario ka uddeshya record save aur verify karna hai; cancel karne se koi resulting record nahi banega."
+        }
+      ],
+      "resultChecks": [
+        "party list row visible after exact-name search",
+        "party detail opened from that row",
+        "auto-generated code nonempty and unique",
+        "all twelve submitted values match a read-only database row",
+        "address and pincode verified in database because the detail grid does not display them"
+      ]
+    },
+    {
+      "id": "warehouse",
+      "route": "/warehouses/new",
+      "title": "New Warehouse",
+      "submitLabel": "Save",
+      "successRoute": "/warehouses",
+      "formExplanation": "Warehouse physical stock location hai. Naya code aur naam dene ke baad list mein zero stock aur zero movements verify karenge, phir isi location par stock entries banegi.",
+      "fields": [
+        {
+          "key": "code",
+          "label": "Code",
+          "kind": "text",
+          "value": "WH-TRAIN",
+          "explanation": "Warehouse ka unique short code hai; stock entry aur ledger isi code wale location ko refer karenge."
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "value": "Training Store (Fictional)",
+          "explanation": "User-facing location naam hai; Fictional suffix se training record clearly alag rehta hai."
+        }
+      ],
+      "auxiliaryActions": [
+        {
+          "control": "Cancel",
+          "action": "not-clicked",
+          "reason": "Naya location save karna scenario ke liye required hai."
+        }
+      ],
+      "resultChecks": [
+        "warehouse list exact-code search shows the new code and name",
+        "initial total quantity is zero",
+        "initial movement count is zero",
+        "read-only database row matches both fields"
+      ]
+    },
+    {
+      "id": "item",
+      "route": "/items/new",
+      "title": "New Item",
+      "submitLabel": "Save",
+      "successRoute": "/items",
+      "formExplanation": "Item master stock, rate, tax aur material identity ka central record hai. Saare visible fields explicitly bharenge; HSN aur GST values sirf training examples hain, filing advice nahi.",
+      "fields": [
+        {
+          "key": "code",
+          "label": "Code",
+          "kind": "text",
+          "value": "TRN-FLANGE-50",
+          "explanation": "Item ka unique code hai; stock entry line aur ledger isi code se item identify karenge."
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "value": "Training Flange DN50 (Fictional)",
+          "explanation": "Item ka clear display naam hai; training aur fictional marking accidental production use rokne mein madad karti hai."
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "optionLabel": "Finished good",
+          "value": "FINISHED",
+          "explanation": "Finished good type batata hai ki yeh item finished inventory category ka training example hai."
+        },
+        {
+          "key": "categoryId",
+          "label": "Category",
+          "kind": "select",
+          "optionLabel": "Finished Goods",
+          "value": null,
+          "explanation": "Category reporting aur filtering ke liye item ko Finished Goods group mein rakhti hai; option ka database ID runtime se verify hoga."
+        },
+        {
+          "key": "uomId",
+          "label": "UOM",
+          "kind": "select",
+          "optionLabel": "PCS — Pieces",
+          "value": null,
+          "explanation": "Unit of measure PCS hai, isliye stock quantity pieces mein interpret hogi; runtime option ID verify hoga."
+        },
+        {
+          "key": "hsnCode",
+          "label": "HSN code",
+          "kind": "text",
+          "value": "7307",
+          "explanation": "Chaar-digit HSN training example hai. Asal classification aur tax rate ka verification qualified tax professional se hona chahiye."
+        },
+        {
+          "key": "gstRate",
+          "label": "GST %",
+          "kind": "number",
+          "value": "18",
+          "explanation": "Item master ka GST rate default hai; yeh training value hai, current legal rate ka claim nahi."
+        },
+        {
+          "key": "purchaseRate",
+          "label": "Purchase rate (₹)",
+          "kind": "number",
+          "value": "900",
+          "explanation": "Default purchase rate master mein store hota hai aur rate history mein CREATE entry banata hai."
+        },
+        {
+          "key": "saleRate",
+          "label": "Sale rate (₹)",
+          "kind": "number",
+          "value": "1450",
+          "explanation": "Default sale rate master mein store hota hai; actual transaction apne document rules follow karega."
+        },
+        {
+          "key": "minStock",
+          "label": "Min stock",
+          "kind": "number",
+          "value": "20",
+          "explanation": "Minimum stock threshold hai; final 35 PCS is threshold se upar rahega, lekin yeh koi automatic purchase order nahi banata."
+        },
+        {
+          "key": "weightKg",
+          "label": "Weight per piece (kg)",
+          "kind": "number",
+          "value": "3.7",
+          "explanation": "Per-piece weight material aur logistics calculations ke liye master data deta hai."
+        },
+        {
+          "key": "metal",
+          "label": "Metal",
+          "kind": "text",
+          "value": "SS 304",
+          "explanation": "Material filter aur item identity ke liye metal value store hoti hai."
+        },
+        {
+          "key": "shape",
+          "label": "Shape",
+          "kind": "text",
+          "value": "Flange",
+          "explanation": "Shape item ki physical identity aur catalogue filtering mein madad karti hai."
+        },
+        {
+          "key": "size",
+          "label": "Size",
+          "kind": "text",
+          "value": "DN50",
+          "explanation": "Size se alag variants identify hote hain; item list ka Size filter bhi isi value se test karenge."
+        },
+        {
+          "key": "hsnUrgency",
+          "label": "HSN urgency (if HSN unknown)",
+          "kind": "select",
+          "optionLabel": "Optional",
+          "value": "OPTIONAL",
+          "explanation": "HSN diya gaya hai, isliye Optional explicitly select karte hain. Admin approver ke saath direct save par approval task expected nahi hai; non-admin workflow alag ho sakta hai."
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "kind": "textarea",
+          "value": "Fictional training item only; not for production, tax filing, or dispatch.",
+          "explanation": "Description record ka intended use aur limitation clearly document karti hai."
+        }
+      ],
+      "auxiliaryActions": [
+        {
+          "control": "Cancel",
+          "action": "not-clicked",
+          "reason": "Item save karke uska resulting master aur rate history verify karna required hai."
+        }
+      ],
+      "resultChecks": [
+        "item list search plus Material, Size and Type filters all explicitly set",
+        "filtered row opened to item detail",
+        "all fifteen persisted item values match read-only database relations and columns",
+        "HSN urgency is a conditional workflow input rather than an Item column; its behavior is verified by the following no-task check",
+        "CREATE rate history contains purchase rate 900 and sale rate 1450",
+        "no HSN approval task is created for this admin-approved direct HSN save",
+        "initial current stock is zero before any stock entry"
+      ]
+    },
+    {
+      "id": "opening",
+      "route": "/stock-entries/new",
+      "title": "New Stock Entry — Opening",
+      "submitLabel": "Create",
+      "successRoutePattern": "/stock-entries/{id}",
+      "formExplanation": "Opening entry naye item aur naye warehouse ko initial quantity deta hai. Positive 40 PCS explicitly denge. Create sirf DRAFT banata hai; Post to ledger ke baad hi stock movement aur balance banega.",
+      "fields": [
+        {
+          "key": "warehouseId",
+          "label": "Warehouse",
+          "kind": "select",
+          "optionLabel": "Training Store (Fictional)",
+          "value": null,
+          "explanation": "Naya training warehouse select karte hain, isliye historical warehouse balances touch nahi honge."
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "optionLabel": "Opening balance",
+          "value": "OPENING",
+          "explanation": "Opening balance type initial stock ke liye hai; is type mein quantity positive honi chahiye."
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "kind": "date",
+          "value": "2026-12-18",
+          "explanation": "Training date explicitly select ki gayi hai; silent browser default par rely nahi kar rahe."
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "kind": "textarea",
+          "value": "Fictional opening stock for full-screen ERP training; 40 PCS received into the new training store.",
+          "explanation": "Notes entry ka purpose, quantity aur fictional context detail page par preserve karte hain."
+        },
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "line-select",
+          "optionLabel": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)",
+          "value": null,
+          "line": 1,
+          "explanation": "Line mein wahi naya item select karte hain jo item master mein abhi banaya hai."
+        },
+        {
+          "key": "qty",
+          "label": "Qty (+in / -out)",
+          "kind": "line-number",
+          "value": "40",
+          "line": 1,
+          "explanation": "Positive 40 PCS stock in dikhata hai. Is quantity-only form mein rate column nahi hai, isliye zero money total valuation nahi hai."
+        }
+      ],
+      "auxiliaryActions": [
+        {
+          "control": "Cancel",
+          "action": "not-clicked",
+          "reason": "DRAFT create aur post ka difference demonstrate karna required hai."
+        },
+        {
+          "control": "Add line",
+          "action": "not-clicked",
+          "reason": "Ek complete line scenario ke liye sufficient hai; extra blank line intentionally nahi chhodi jayegi."
+        },
+        {
+          "control": "Delete line",
+          "action": "not-clicked",
+          "reason": "Required stock line delete karne se valid resulting document nahi banega."
+        }
+      ],
+      "resultChecks": [
+        "created detail route contains the returned new ID",
+        "document number is system-generated and captured rather than hardcoded",
+        "status is DRAFT and type is OPENING",
+        "header, notes, item and quantity 40 are visible",
+        "read-only ledger count for the new item and warehouse remains zero before posting",
+        "exact confirmation message is captured and accepted",
+        "after Post status is POSTED",
+        "one ledger row has qtyIn 40, qtyOut 0 and balance 40"
+      ]
+    },
+    {
+      "id": "adjustment",
+      "route": "/stock-entries/new",
+      "title": "New Stock Entry — Adjustment",
+      "submitLabel": "Create",
+      "successRoutePattern": "/stock-entries/{id}",
+      "formExplanation": "Adjustment existing stock ko correct karta hai. Yahan controlled minus 5 PCS denge. Doosra DRAFT post hone se pehle balance 40 hi rahega; post ke baad expected final balance 35 PCS hoga.",
+      "fields": [
+        {
+          "key": "warehouseId",
+          "label": "Warehouse",
+          "kind": "select",
+          "optionLabel": "Training Store (Fictional)",
+          "value": null,
+          "explanation": "Wahi naya warehouse select karte hain taaki adjustment ka result isolated rahe."
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "optionLabel": "Adjustment",
+          "value": "ADJUSTMENT",
+          "explanation": "Adjustment type negative quantity allow karta hai; opening type mein negative quantity allowed nahi hai."
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "kind": "date",
+          "value": "2026-12-18",
+          "explanation": "Wahi explicit training date use karte hain; naye item/warehouse par koi older historical movement exist nahi karta."
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "kind": "textarea",
+          "value": "Fictional training adjustment: remove 5 PCS to demonstrate negative quantity and ledger balance.",
+          "explanation": "Notes clearly batata hai ki minus 5 sirf controlled training demonstration hai."
+        },
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "line-select",
+          "optionLabel": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)",
+          "value": null,
+          "line": 1,
+          "explanation": "Adjustment bhi usi naye item par apply hoga; koi historical item choose nahi karenge."
+        },
+        {
+          "key": "qty",
+          "label": "Qty (+in / -out)",
+          "kind": "line-number",
+          "value": "-5",
+          "line": 1,
+          "explanation": "Minus 5 quantity stock out dikhati hai; 40 minus 5 se expected balance 35 PCS hai."
+        }
+      ],
+      "auxiliaryActions": [
+        {
+          "control": "Cancel",
+          "action": "not-clicked",
+          "reason": "Negative adjustment aur uska ledger result demonstrate karna required hai."
+        },
+        {
+          "control": "Add line",
+          "action": "not-clicked",
+          "reason": "Ek line se hi controlled result verify ho sakta hai; extra blank line nahi chhodi jayegi."
+        },
+        {
+          "control": "Delete line",
+          "action": "not-clicked",
+          "reason": "Is line ke bina adjustment invalid hoga."
+        }
+      ],
+      "resultChecks": [
+        "created detail status is DRAFT and type is ADJUSTMENT",
+        "quantity minus 5 and notes are visible",
+        "before posting the ledger still has only the opening row and balance 40",
+        "exact confirmation message is captured and accepted",
+        "after Post status is POSTED",
+        "second ledger row has qtyIn 0, qtyOut 5 and running balance 35"
+      ]
+    }
+  ],
+  "verificationViews": [
+    {
+      "id": "opening-ledger",
+      "route": "/stock",
+      "purpose": "Opening post ke baad filtered ledger mein one row and balance 40 verify karna.",
+      "controls": [
+        {
+          "label": "Item",
+          "kind": "select",
+          "optionLabel": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)"
+        },
+        {
+          "label": "Warehouse",
+          "kind": "select",
+          "optionLabel": "Training Store (Fictional)"
+        },
+        {
+          "label": "Apply",
+          "kind": "submit",
+          "action": "click"
+        }
+      ],
+      "expectedRowOrder": [
+        "opening"
+      ]
+    },
+    {
+      "id": "final-ledger",
+      "route": "/stock",
+      "purpose": "Adjustment post ke baad filtered ledger mein two rows and final balance 35 verify karna. Exact visible row order must be adjustment (−5; balance 35), then opening (+40; balance 40), matching date DESC, id DESC.",
+      "controls": [
+        {
+          "label": "Item",
+          "kind": "select",
+          "optionLabel": "TRN-FLANGE-50 · Training Flange DN50 (Fictional)"
+        },
+        {
+          "label": "Warehouse",
+          "kind": "select",
+          "optionLabel": "Training Store (Fictional)"
+        },
+        {
+          "label": "Apply",
+          "kind": "submit",
+          "action": "click"
+        }
+      ],
+      "expectedRowOrder": [
+        "adjustment",
+        "opening"
+      ]
+    },
+    {
+      "id": "final-warehouse",
+      "route": "/warehouses",
+      "purpose": "Final warehouse list mein total quantity 35 aur movements 2 verify karna.",
+      "controls": [
+        {
+          "label": "Search…",
+          "kind": "search",
+          "value": "WH-TRAIN"
+        }
+      ],
+      "optionalActions": [
+        {
+          "control": "Export CSV",
+          "action": "not-clicked",
+          "reason": "Download artifact scenario ke liye required nahi hai aur local-only media scope mein unnecessary file banayega."
+        }
+      ]
+    },
+    {
+      "id": "final-item",
+      "route": "/items",
+      "purpose": "Final item list filters aur detail mein current stock 35 verify karna.",
+      "controls": [
+        {
+          "label": "Search…",
+          "kind": "search",
+          "value": "TRN-FLANGE-50"
+        },
+        {
+          "label": "Material",
+          "kind": "filter-select",
+          "optionLabel": "SS 304"
+        },
+        {
+          "label": "Size",
+          "kind": "filter-select",
+          "optionLabel": "DN50"
+        },
+        {
+          "label": "Type",
+          "kind": "filter-select",
+          "optionLabel": "finished"
+        }
+      ],
+      "optionalActions": [
+        {
+          "control": "Export CSV",
+          "action": "not-clicked",
+          "reason": "CSV export is practical ke resulting-data proof ke liye required nahi hai."
+        }
+      ]
+    }
+  ],
+  "globalAuxiliaryControls": [
+    {
+      "context": "list pages before a create action",
+      "control": "Search and pagination",
+      "action": "left-default-or-not-clicked",
+      "reason": "Optional existing-record navigation is not applicable before creating the new record; after save, exact search is explicitly entered and reduces the result to one row, so pagination is unnecessary."
+    },
+    {
+      "context": "initial item list",
+      "control": "Material, Size and Type filters",
+      "action": "left-at-all-before-create",
+      "reason": "The new item and its filter values do not exist yet; all three filters are explicitly set after the item is saved."
+    },
+    {
+      "context": "Stock Entries list",
+      "control": "Search and existing rows",
+      "action": "left-default-or-not-clicked",
+      "reason": "The scenario creates new entries through New Stock Entry and verifies their detail pages; historical rows are intentionally not opened or changed."
+    },
+    {
+      "context": "all DataTable lists",
+      "control": "Export CSV",
+      "action": "not-clicked",
+      "reason": "CSV is not required for this practical and would create an unnecessary local download artifact."
+    },
+    {
+      "context": "dashboard chrome",
+      "control": "Sign out",
+      "action": "not-clicked",
+      "reason": "The authenticated session is needed through the final verification; browser context disposal ends the session without recording credentials or cookies."
+    },
+    {
+      "context": "party detail",
+      "control": "New invoice",
+      "action": "not-clicked",
+      "reason": "This candidate is scoped to party master and stock, not a sales transaction."
+    },
+    {
+      "context": "item detail",
+      "control": "Edit item, Metal Calculator and Quote this item",
+      "action": "not-clicked",
+      "reason": "These optional actions would expand the scenario beyond the approved new master-to-stock practical."
+    },
+    {
+      "context": "stock detail",
+      "control": "Back",
+      "action": "not-clicked",
+      "reason": "Sidebar navigation is used for the next explicit verification view; Back is optional and not needed."
+    },
+    {
+      "context": "global header",
+      "control": "Search everything, Help, Notifications and Quick Create",
+      "action": "not-clicked",
+      "reason": "These are optional global navigation controls, not fields of the included data forms; the scenario uses only its planned sidebar and main-content actions."
+    }
+  ],
+  "finalExpected": {
+    "openingQuantity": 40,
+    "adjustmentQuantity": -5,
+    "finalBalance": 35,
+    "ledgerMovementCount": 2,
+    "minimumStock": 20,
+    "aboveMinimumStock": true,
+    "historicalItemOrWarehouseBalancesChanged": false,
+    "continuousSixtyMinuteCourse": false,
+    "finalCourseRelease": false
+  },
+  "approvals": {
+    "candidateIndependentLocalRecording": true,
+    "voice02ForCompleteSeries": true,
+    "editorial38ModuleMap": false,
+    "shortHindiCaptions": false,
+    "completeHindiNarrationScript": false,
+    "finalCaptionNarrationSynchronization": false,
+    "measuredChapterTimestamps": false,
+    "finalMediaPrivacyReview": false,
+    "continuousSixtyMinuteCourse": false,
+    "everyModuleFinalCoursePresence": false,
+    "driveUpload": false,
+    "publicSharing": false,
+    "release": false
+  },
+  "attempt": 10,
+  "dateBasis": "The explicit training/stock date is 2026-12-18 for this session. Fixture-generation metadata can carry the sandbox clock date; the recorder always enters the plan date explicitly rather than relying on a browser default.",
+  "retryLineage": {
+    "previousScenarioId": "independent-fullscreen-09",
+    "previousResultEvidence": "training-video/evidence/independent-fullscreen-course-result-09.json",
+    "correctionEvidence": "training-video/evidence/independent-fullscreen-detail-semantics-correction-06.json",
+    "reason": "The -09 recording created and submitted only the 12-field Party (ID 25), then failed because rendered uppercase detail labels were compared case-sensitively with innerText. The last frame confirmed TYPE/MSEB CONSUMER NO. uppercase. No warehouse, item, stock entry, posting, ledger, final 35 PCS, or HSN outcome executed. The root/raw media are preserved and must not be reused.",
+    "previousRootPreserved": true,
+    "previousRootReused": false,
+    "previousRecordingStarted": true,
+    "previousRawMediaCreated": true,
+    "previousRawMediaSha256": "b96d20840fcb152c6fba7cc04ee3d1567bc6573eae3fe36cd1a05eca40125cfd",
+    "previousPartyId": 25,
+    "previousFormsFilled": 12,
+    "previousFormsSubmitted": 1,
+    "previousStockOutcomesExecuted": false,
+    "freshRootAndReportRequired": true,
+    "detailLabelMatching": "DOM textContent for labels; rendered innerText for values",
+    "syntheticSemanticsGate": true,
+    "reversedLedgerOrderMustReject": true,
+    "numericTolerance": 1e-9,
+    "exactFinalLedgerRowOrder": [
+      "adjustment",
+      "opening"
+    ],
+    "earlierLineage": {
+      "previousScenarioId": "independent-fullscreen-08",
+      "previousPreparationEvidence": "training-video/evidence/independent-fullscreen-course-preparation-08.json",
+      "correctionEvidence": "training-video/evidence/independent-fullscreen-runtime-reset-storage-05.json",
+      "reason": "The -08 preparation evidence survived but its /tmp root and all external tools were removed by a sandbox reset before preflight. No -08 login, form mutation, recording, or result occurred in the continuation. A fresh Git-ignored local root, new synthetic smoke evidence, and a new source-bound preflight are required. Earlier -07 remained passed-but-superseded before recording for privacy/source-binding corrections.",
+      "previousRootAvailable": false,
+      "previousRecordingStarted": false,
+      "previousRawMediaCreated": false,
+      "previousFormsFilled": 0,
+      "previousFormsSubmitted": 0,
+      "previousRootReused": false,
+      "historicalRawMediaRecovered": false,
+      "freshRootAndReportRequired": true,
+      "storageScope": "git-ignored-workspace-local-only",
+      "disposableRoot": "training-video/runtime/roots/course-fullscreen-20261219-09",
+      "syntheticSmokeEvidence": [
+        {
+          "evidence": "training-video/evidence/independent-video-runtime-smoke-02.json",
+          "sha256": "e93bae267c5b5ebb088210357239478c58fecb9b8cb286d8f580ce0f811e0569"
+        },
+        {
+          "evidence": "training-video/evidence/independent-capture-runtime-smoke-03.json",
+          "sha256": "29e426aa8bf73f852d0519feb546a10334eaf8261f3ba083a3ba89ae803dfa35"
+        }
+      ],
+      "documentStartPrivacyCss": true,
+      "opaqueIdentityMasks": true,
+      "sourceHashBinding": true,
+      "exactFinalLedgerRowOrder": [
+        "adjustment",
+        "opening"
+      ],
+      "earlierLineage": {
+        "previousScenarioId": "independent-fullscreen-07",
+        "previousPreflightEvidence": "training-video/evidence/independent-fullscreen-runtime-preflight-07.json",
+        "correctionEvidence": "training-video/evidence/independent-fullscreen-privacy-source-binding-04.json",
+        "earlierLineage": {
+          "previousScenarioId": "independent-fullscreen-06",
+          "previousPreflightEvidence": "training-video/evidence/independent-fullscreen-runtime-preflight-06.json",
+          "correctionEvidence": "training-video/evidence/independent-fullscreen-portal-check-correction-03.json",
+          "earlierLineage": {
+            "previousScenarioId": "independent-fullscreen-05",
+            "previousPreflightEvidence": "training-video/evidence/independent-fullscreen-runtime-preflight-05.json",
+            "previousResultEvidence": "training-video/evidence/independent-fullscreen-course-result-05.json",
+            "correctionEvidence": "training-video/evidence/independent-fullscreen-endpoint-capture-correction-02.json",
+            "earlierLineage": {
+              "previousScenarioId": "independent-fullscreen-04",
+              "previousPreflightEvidence": "training-video/evidence/independent-fullscreen-runtime-preflight-04.json",
+              "previousResultEvidence": "training-video/evidence/independent-fullscreen-course-result-04.json",
+              "correctionEvidence": "training-video/evidence/independent-fullscreen-video-mux-correction-01.json",
+              "earlierCheckerCorrectionEvidence": "training-video/evidence/independent-fullscreen-checker-correction-01.json",
+              "reason": "The first candidate attempt could not create its first recorded page because the Playwright registry FFmpeg was absent. No form was filled or submitted and no raw media was created. A revision-matched external registry and synthetic WebM smoke now pass. The previous root was not reused.",
+              "previousRecordingStarted": false,
+              "previousRawMediaCreated": false,
+              "previousFormsFilled": 0,
+              "previousFormsSubmitted": 0,
+              "previousRootReused": false,
+              "freshRootAndReportRequired": true,
+              "syntheticVideoSmokePassed": true
+            },
+            "reason": "The -05 recorder waited for singular /api/party while the real form submitted to plural /api/parties. The fictional party was created, then the incorrect response wait timed out. Its partial raw media is preserved and rejected. Visual review also found a hydration-mismatch dev badge, PWA install controls and a missing rupee glyph. The next run uses source-verified endpoints, separate hydration-safe identity masks, the PWA dismiss preference, explicit clean-capture Next config and a passing external-font/full-HD synthetic smoke. No previous root is reused.",
+            "previousRecordingStarted": true,
+            "previousRawMediaCreated": true,
+            "previousFormsFilled": 12,
+            "previousFormsSubmitted": 1,
+            "previousScenarioCompleted": false,
+            "previousCandidateApproved": false,
+            "previousRootReused": false,
+            "freshRootAndReportRequired": true,
+            "syntheticVideoSmokePassed": true,
+            "syntheticCaptureSmokePassed": true,
+            "sourceVerifiedSubmitEndpoints": true,
+            "hydrationSafeIdentityMasks": true
+          },
+          "reason": "The -06 preflight rejected mere presence of the Next error-overlay portal before inventorying a form. No form or media was created. Source inspection distinguished the hidden portal from the visible data-next-badge marker. The corrected checker allows a hidden portal but fails on any visible badge/open overlay and on every console/hydration error. The failed root is not reused.",
+          "previousRecordingStarted": false,
+          "previousRawMediaCreated": false,
+          "previousFormsFilled": 0,
+          "previousFormsSubmitted": 0,
+          "previousRootReused": false,
+          "freshRootAndReportRequired": true,
+          "visibleBadgeAndOpenOverlayChecks": true,
+          "consoleAndHydrationErrorsRequiredEmpty": true
+        },
+        "reason": "The -07 preflight passed but was retired before recording because its topbar mask used a 95%-opaque background, first-paint/navigation privacy was not explicit, and source hashes were not bound. No recording or form mutation occurred on -07. The new candidate requires document-start identity hiding, fully opaque separate masks, untouched React DOM, and exact recorder/overlay/runtime/app-source hash equality between preflight and record.",
+        "previousRecordingStarted": false,
+        "previousRawMediaCreated": false,
+        "previousFormsFilled": 0,
+        "previousFormsSubmitted": 0,
+        "previousRootReused": false,
+        "freshRootAndReportRequired": true,
+        "documentStartPrivacyCss": true,
+        "opaqueIdentityMasks": true,
+        "sourceHashBinding": true
+      }
+    }
+  },
+  "videoRuntimeSmokeEvidence": "training-video/evidence/independent-video-runtime-smoke-02.json",
+  "captureRuntimeSmokeEvidence": "training-video/evidence/independent-capture-runtime-smoke-03.json",
+  "submitEndpoints": {
+    "party": "/api/parties",
+    "warehouse": "/api/warehouses",
+    "item": "/api/items",
+    "opening": "/api/stock-entries",
+    "adjustment": "/api/stock-entries"
+  },
+  "authorizationEvidenceSha256": "6aed3ee566005c92f499acf15e0e6f9887fe2c922315d573447ee250b79bba28",
+  "preparationEvidenceSha256": "a1f9034af2409e376985e510005eb56d572b01d675f97d00f416430f17d775e1"
+}

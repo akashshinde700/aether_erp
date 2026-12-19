@@ -1,0 +1,50 @@
+{
+  "sessionDate": "2026-12-19",
+  "status": "prepared",
+  "scenarioClass": "new-independent-disposable-fixture",
+  "historicalResultsModified": false,
+  "firstResultFile": "independent-001.json",
+  "originalFixture": {
+    "sha256Before": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "sha256After": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "pristineCopySha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+  "schemaCreation": "current Prisma schema pushed only to a new empty disposable DB; historical fixture was not migrated",
+  "prismaGenerateStatus": "passed-on-disposable-database-url",
+  "seededUserColumns": [
+    "id",
+    "email",
+    "name",
+    "passwordHash",
+    "role",
+    "isActive",
+    "departmentId",
+    "partyId",
+    "createdAt",
+    "canApproveHsn"
+  ],
+  "seededDisposableSha256": "6ed37ed208fb0fe731c5086f1e90ab9dceb3293d68af0cfae7521b1ded66f1c1",
+  "preRecordingBackupSha256": "6ed37ed208fb0fe731c5086f1e90ab9dceb3293d68af0cfae7521b1ded66f1c1",
+  "validatedRoles": [
+    "ADMIN",
+    "MANAGER",
+    "STAFF",
+    "PROJECT_ENGINEER",
+    "DEPARTMENT_HEAD",
+    "OPERATOR",
+    "VENDOR"
+  ],
+  "credentialVerification": "bcrypt compare passed for all seven roles; emails, passwords, hashes and session secrets are not included in this report",
+  "localConfig": {
+    "location": "external local-only root",
+    "permissions": "0600",
+    "includedInReport": false
+  },
+  "recordingStarted": false,
+  "serverStarted": false,
+  "recordedCoverageGranted": false,
+  "humanApproval": false,
+  "releaseReady": false,
+  "retryRule": "Never rerun seed on this root. Preserve failures and choose a fresh external root/report for any retry."
+}

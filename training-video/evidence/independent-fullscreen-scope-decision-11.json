@@ -1,0 +1,44 @@
+{
+  "status": "user-scope-decision-recorded-preflight-only",
+  "sessionDate": "2026-12-18",
+  "successorScenarioId": "independent-fullscreen-11",
+  "userAnswers": {
+    "confirmationScope": "jo best he wo kro",
+    "timingScopeSelectedOption": "measured-post",
+    "successorPermissionSelectedOption": "preflight-only"
+  },
+  "delegatedConfirmationDecision": {
+    "selectedByAgentUnderUserDelegation": "labeled-explanation",
+    "applicationBehaviorChanged": false,
+    "nativeConfirmationEventAndMessageEvidenceRetained": true,
+    "nativeDialogVisuallyCaptured": false,
+    "postProductionRequirement": "Add a clearly labeled Hindi explanation of each stock-post confirmation; never describe a recreation or caption as native-dialog footage.",
+    "rationale": "DocActions is shared by many critical approve, post, process, and cancel workflows. Replacing window.confirm globally would be a broader behavioral change than this training task justifies. The synthetic probe also found no available headful display capture in this environment. Keeping the application unchanged and labeling the later explanation is the least invasive honest option under the user's delegation."
+  },
+  "timingDecision": {
+    "actionOffsetsAreFrameAccurate": false,
+    "initialPrefixAndTransitions": "Review and trim only in a separate derived artifact; preserve raw candidate media.",
+    "narrationSynchronization": "Build a new measured map from actual output frames after editing; do not use wall-clock action offsets as media timestamps."
+  },
+  "successorActivity": {
+    "permission": "preflight-only",
+    "freshRootAndFrozenPlanAllowed": true,
+    "onePreflightAllowed": true,
+    "recordingAllowed": false,
+    "formSubmissionAllowed": false,
+    "driveUploadAllowed": false,
+    "publicSharingAllowed": false,
+    "narrationOrReleaseAllowed": false,
+    "laterRecordingRequirement": "Separate explicit authorization and a newly bound plan/root under the activityPermission guard."
+  },
+  "connectedApps": {
+    "googleDriveTurnedOnByUser": true,
+    "connectorUsed": false,
+    "reason": "Turning on the app does not approve upload or public sharing; prior scope remains not-approved."
+  },
+  "recordingStarted": false,
+  "serverStarted": false,
+  "humanApproval": false,
+  "releaseReady": false,
+  "protectedOriginalDatabaseSha256AtDecision": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79"
+}

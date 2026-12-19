@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "sessionDate": "2026-12-18",
+  "status": "failed-root-preserved-correction-implemented-successor-preflight-required",
+  "scenarioId": "independent-fullscreen-09",
+  "failure": {
+    "error": "Expected one detail term Type",
+    "report": "training-video/evidence/independent-fullscreen-course-result-09.json",
+    "reportSha256": "7414a234ce555f40ec3cde528bfa529732cd85fbd9efa7d40805fc05b16c79f3",
+    "preflightEvidence": "training-video/evidence/independent-fullscreen-runtime-preflight-09.json",
+    "preflightSha256": "41b2eb6b1524096b4b7b9bd6d13c5170f2baad1f85c8b4199540e7339f88ecac",
+    "candidateRecordingCompleted": false,
+    "party": {
+      "filledFields": 12,
+      "reviewPassed": true,
+      "submitted": true,
+      "id": 25,
+      "code": "P-853954"
+    },
+    "otherFormsFilled": 0,
+    "stockEntriesCreated": 0,
+    "stockPostings": 0,
+    "ledgerMovementsCreated": 0,
+    "final35PcsProven": false,
+    "hsnOutcomeProven": false
+  },
+  "readOnlyDatabaseDiff": {
+    "AuditLog": {
+      "added": 3,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "2",
+          "row": {
+            "action": "LOGIN",
+            "entity": "User",
+            "entityId": 1
+          }
+        },
+        {
+          "key": "3",
+          "row": {
+            "action": "LOGIN",
+            "entity": "User",
+            "entityId": 1
+          }
+        },
+        {
+          "key": "4",
+          "row": {
+            "action": "CREATE",
+            "entity": "Party",
+            "entityId": 25
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "Party": {
+      "added": 1,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "25",
+          "row": {
+            "id": 25,
+            "code": "P-853954",
+            "name": "Aurora Training Industries (Fictional)",
+            "type": "BOTH"
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "sqlite_sequence": {
+      "added": 0,
+      "updated": 2,
+      "deleted": 0,
+      "addedRows": [],
+      "updatedRows": []
+    }
+  },
+  "postFailureDisposableSha256": "06d5fcbc84bdbb1d442df5651e400fcb1401229750cfaf5f33b2201a8359292c",
+  "backupSha256": "480b5a42e8758f936ed9a6094b165fd4b60658c9fe22f43ab12da3b51ae95369",
+  "protectedOriginal": {
+    "sha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "serverStoppedLocally": true,
+  "preservedMedia": {
+    "raw": {
+      "path": "training-video/runtime/roots/course-fullscreen-20261219-09/segments/independent-fullscreen-09/page@f0ac1fe344dadca6264f1ca479bcd77f.webm",
+      "sha256": "b96d20840fcb152c6fba7cc04ee3d1567bc6573eae3fe36cd1a05eca40125cfd",
+      "bytes": 3334520,
+      "durationSeconds": 33.84,
+      "width": 1920,
+      "height": 1080,
+      "fullDecodePassed": true,
+      "status": "rejected-unfinalized-failed-root-media-preserved"
+    },
+    "filledFormScreenshot": {
+      "path": "training-video/runtime/roots/course-fullscreen-20261219-09/screenshots/independent-fullscreen-09/party-filled-top.png",
+      "sha256": "e9e87e99bacc896d790e415c0d3695a9ebc193a73b7e0b3db7717fb2eb5aa312",
+      "agentVisualReview": "All 12 party controls visibly filled; Training Admin and Credential hidden masks visible; ₹ visible; no visible Next badge or PWA install UI. Not human privacy approval."
+    },
+    "diagnosticLastFrame": {
+      "path": "training-video/runtime/diagnostics/course-fullscreen-09/last-frame.png",
+      "sha256": "fe24a9396dac8456742f2906f7752b820dff74e9e47e0fecd5890dfbb823ec32",
+      "agentVisualReview": "Party detail rendered TYPE and MSEB CONSUMER NO. uppercase; values and identity masks visible. This confirmed the label-matching failure mode; not human approval."
+    }
+  },
+  "rootCause": "detailValue compared case-sensitive labels against rendered innerText. DetailGrid applies CSS uppercase, so DOM text Type became rendered TYPE and no match was found. The application label and submitted Party row were not missing.",
+  "correctionsImplemented": [
+    "Detail labels now match DOM textContent while values remain rendered text.",
+    "Numeric UI/DB comparisons use finite scaled absolute/relative tolerance 1e-9; form-input string assertions remain exact.",
+    "Preflight now runs synthetic uppercase-label, detail-value, exact ledger-order, reversed-order rejection, and numeric within/outside/non-finite tests on an invalid-origin HTML page with no ERP data or video.",
+    "Record mode requires the new syntheticSemantics evidence and the plan explicitly requires the semantics/tolerance gate."
+  ],
+  "validation": {
+    "nodeSyntax": "passed",
+    "gitDiffCheck": "passed",
+    "successorPreflightPassed": false,
+    "successorRecordingStarted": false
+  },
+  "retryDecision": "Preserve -09 and never reseed/reuse it or resubmit Party 25. Prepare a fresh -10 root/plan/report, run the new preflight, and only then consider one recording.",
+  "driveUpload": false,
+  "publicSharing": false,
+  "humanApproval": false,
+  "finalPrivacyReview": false,
+  "releaseReady": false
+}

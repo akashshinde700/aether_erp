@@ -1,0 +1,196 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-19T04:01:49.762Z",
+  "finishedAt": "2026-12-19T04:08:02.262Z",
+  "dbBefore": "1db220c396305760845477a638ab68e443123e999fdbccf2eff35f90b7b72b7f",
+  "dbAfter": "35683e7fc0dafe9e7aea29f84bd985c520fccbf44634fe3e61d5936b04b858a1",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "backorder-dispatch-a2",
+    "backorder-fulfil",
+    "backorder-so-b",
+    "backorder-dispatch-b",
+    "backorder-cancel",
+    "landing-logout",
+    "offline-boundary",
+    "all-export-controls",
+    "form-sweep-1",
+    "form-sweep-2",
+    "form-sweep-3",
+    "form-sweep-4",
+    "form-sweep-5",
+    "form-sweep-6",
+    "negative-journal",
+    "settings-required-cancel",
+    "vendor-bill-validation-back",
+    "negative-payment",
+    "negative-returns",
+    "negative-stock"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "recording": {
+    "file": "segment-backorder-dispatch-a2-to-negative-stock.webm",
+    "width": 1440,
+    "height": 900,
+    "sensitivity": "LOCAL ONLY: redact and review before release",
+    "wallDurationMs": 372945,
+    "timelineFile": "timeline.json",
+    "cursorHighlight": true,
+    "controlZoom": true,
+    "privateDataRedaction": true,
+    "devanagariFontEmbedded": true,
+    "devanagariFont": "Noto Sans Devanagari subset (OFL)"
+  },
+  "results": [
+    {
+      "id": "backorder-dispatch-a2",
+      "module": "Back Orders",
+      "title": "Deliver the finished-item balance and auto-fulfil its back order",
+      "ok": true,
+      "seconds": 18.027,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch/9/dispatch",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/dispatch/new",
+        "/dispatch/9",
+        "/back-orders"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00012\tSahyadri Valves CRS1\tStud Bolt Kit ASTM\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves CRS1\tMachined Flange DN50 SS304\t6\t4\t2\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel"
+      },
+      "after": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00012\tSahyadri Valves CRS1\tStud Bolt Kit ASTM\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves CRS1\tMachined Flange DN50 SS304\t6\t6\t0\tFulfilled\t19 Dec 2026\t—"
+      }
+    },
+    {
+      "id": "backorder-fulfil",
+      "module": "Back Orders",
+      "title": "Use the explicit Fulfil action on the remaining shortfall",
+      "ok": false,
+      "seconds": 354.43,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/back-orders/2/fulfill",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/back-orders"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00012\tSahyadri Valves CRS1\tStud Bolt Kit ASTM\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves CRS1\tMachined Flange DN50 SS304\t6\t6\t0\tFulfilled\t19 Dec 2026\t—"
+      },
+      "error": "expect(locator).toContainText(expected) failed\n\nLocator: locator('main tbody tr').filter({ hasText: 'SO-26-00012' }).filter({ hasText: 'Stud Bolt Kit ASTM' })\nExpected pattern: /fulfilled/i\nReceived string:  \"\"\n",
+      "after": null
+    }
+  ],
+  "serverErrors": [],
+  "unattributedPageErrors": [],
+  "stateErrors": [
+    {
+      "step": "backorder-fulfil",
+      "error": "browserContext.storageState: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> [local-browser-binary] --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensio"
+    }
+  ],
+  "fatalRunError": null,
+  "provenance": {
+    "originalResultFileName": "segment-103-backorder-dispatch-a2-to-negative-stock.json",
+    "rawEvidenceRetainedLocalOnly": true,
+    "mediaApproval": "not-approved",
+    "intentionalNegativeTest": false
+  },
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

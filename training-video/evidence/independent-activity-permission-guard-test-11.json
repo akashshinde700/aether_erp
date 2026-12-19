@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "sessionDate": "2026-12-18",
+  "status": "passed",
+  "purpose": "integrated-recorder-activity-permission-negative-tests-only",
+  "syntheticContent": true,
+  "erpData": false,
+  "credentialsOrCookies": false,
+  "candidateMedia": false,
+  "recorderSha256": "86209b6448264cf705bb70b63533ad37cfe67a7c419edb6e884e738cf20bfeaa",
+  "activityPermissionRuntimeSha256": "45d7fb9af284b40cc3d8d99a56ddbf242ab6dce382c53bbdd65fea932e6ed20f",
+  "testScriptSha256": "14eb4a9f1c9fa67d72cbc67027b42d2d070cbfe86290ae997205157e94b64439",
+  "cases": [
+    {
+      "name": "record-rejects-preflight-only",
+      "mode": "record",
+      "permission": "preflight-only",
+      "exitStatus": 1,
+      "expectedRejectionMatched": true,
+      "rootCreated": false,
+      "reportCreated": false,
+      "passed": true,
+      "sanitizedError": "Current plan is preflight-only; separate recording authorization and a newly bound plan/root are required\n(node:2058) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)"
+    },
+    {
+      "name": "preflight-rejects-missing-permission",
+      "mode": "preflight",
+      "permission": null,
+      "exitStatus": 1,
+      "expectedRejectionMatched": true,
+      "rootCreated": false,
+      "reportCreated": false,
+      "passed": true,
+      "sanitizedError": "Plan activityPermission is missing or invalid; recording is forbidden\n(node:2066) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)"
+    },
+    {
+      "name": "record-rejects-missing-permission",
+      "mode": "record",
+      "permission": null,
+      "exitStatus": 1,
+      "expectedRejectionMatched": true,
+      "rootCreated": false,
+      "reportCreated": false,
+      "passed": true,
+      "sanitizedError": "Plan activityPermission is missing or invalid; recording is forbidden\n(node:2074) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n(Use `node --trace-warnings ...` to show where the warning was created)"
+    }
+  ],
+  "protectedOriginalDatabase": {
+    "sha256Before": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "sha256After": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "serverStarted": false,
+  "browserStarted": false,
+  "recordingStarted": false,
+  "formsFilled": 0,
+  "formsSubmitted": 0,
+  "humanApproval": false,
+  "releaseReady": false
+}

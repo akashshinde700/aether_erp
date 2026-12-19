@@ -1,0 +1,220 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-19T04:04:53.274Z",
+  "finishedAt": "2026-12-19T04:05:47.362Z",
+  "dbBefore": "b4b16968714496e49981e00312829e77f2d193255ed589f9fd5a436020a285fe",
+  "dbAfter": "e4defbf7b992e0e7a2537736cc9126b8cd22df9185904f1c59f2176aedb0e211",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "capstone-tally-export",
+    "capstone-seven-roles"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "recording": null,
+  "results": [
+    {
+      "id": "capstone-tally-export",
+      "module": "Capstone Add-ons",
+      "title": "Download the manual invoice in Tally voucher XML without pushing",
+      "ok": true,
+      "seconds": 10.04,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-3b",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-3b",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/tally-vouchers",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/gst-returns",
+        "/login",
+        "/home"
+      ],
+      "downloads": [
+        {
+          "suggestedFilename": "tally-vouchers-2026-12-19-2026-12-19.xml"
+        }
+      ],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/gst-returns",
+        "heading": "GST Returns & Exports",
+        "text": "GST Returns & Exports\n\nGSTR-1 / GSTR-3B draft files, e-invoice JSON and Tally XML masters+vouchers — for review and manual upload; nothing here files a return\n\nReturn period\nBuilding…"
+      },
+      "evidence": {
+        "invoiceNumber": "INV-26-00018",
+        "filename": "tally-vouchers-2026-12-19-2026-12-19.xml",
+        "bytes": 6048,
+        "invoicePresentInXml": true,
+        "manualDownload": true,
+        "directPushAttempted": false,
+        "automaticSyncClaimed": false,
+        "governmentReturnFiled": false
+      },
+      "after": {
+        "url": "[local-training-server]/gst-returns",
+        "heading": "GST Returns & Exports",
+        "text": "GST Returns & Exports\n\nGSTR-1 / GSTR-3B draft files, e-invoice JSON and Tally XML masters+vouchers — for review and manual upload; nothing here files a return\n\nReturn period\nRebuild\nDownload GSTR-1 JSON\nDownload GSTR-3B JSON\nINVOICES IN PERIOD\n7\nTAXABLE VALUE\n₹ 3,24,400.00\nCGST + SGST\n₹ 58,392.00\nIGST\n₹ 0.00\nCREDIT NOTES NETTED (3B)\n₹ 8,732.00\nB2B — registered buyers (6)\nBUYER GSTIN\tINVOICES\tVALUE\n27AAFCD7789E1ZW\tINV-26-00005\t68,440.00\n27AABCS1122D1ZY\tINV-26-00008\t1,67,560.00\n27AACFN8890H1ZV\tINV-26-00013\t29,264.00\n27AADCV2233L1Z9\tINV-26-00015\t17,110.00\n27AAKCS4821M1Z3\tINV-26-00016, INV-26-00018\t89,503.00\n27AAFCP9876K1Z2\tINV-26-00017\t10,915.00\nHSN summary\nHSN\tUQC\tQTY\tTAXABLE\tCGST\tSGST\tIGST\n7307\tPCS\t148\t2,24,800.00\t20,232.00\t20,232.00\t0.00\n8483\tPCS\t10\t14,500.00\t1,305.00\t1,305.00\t0.00\n84819090\tPCS\t46\t85,100.00\t7,659.00\t7,659.00\t0.00\nGSTR-3B worksheet · 122026\nOutward taxable value (net of credit notes)\n₹ 3,15,668.00\nCGST\n₹ 29,196.00\nSGST\n₹ 29,196.00\nIGST\n₹ 0.00\n\nDraft worksheet only: only customer outward credit notes are netted. Input tax credit, tax adjustments on credit notes, reverse charge, interest, and prior-period adjustments must be verified by an accountant before filing.\n\nTally XML exports\n\nDownload XML for manual import, or push directly to Tally over your private LAN. Required ledgers (Sales Account, Output CGST/SGST/IGST, Round Off) must already exist in the Tally company.\n\nDownload parties XML\nPush parties to Tally\nDownload items XML\nPush items to Tally\nFrom\nTo\nDownload vouchers XML\nPush vouchers to Tally\n\nDirect push requires Tally’s HTTP server enabled on port 9000 and TALLY_ENDPOINT set on the ERP server to a private LAN address. Only Admin/Manager can push. Always confirm imports in Tally before retrying; XML is also available for manual import."
+      }
+    },
+    {
+      "id": "capstone-seven-roles",
+      "module": "Capstone Add-ons",
+      "title": "Walk through all seven actual role workspaces",
+      "ok": false,
+      "seconds": 43.878,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/settings",
+        "/projects",
+        "/my-work",
+        "/my-projects",
+        "/department"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/gst-returns",
+        "heading": "GST Returns & Exports",
+        "text": "GST Returns & Exports\n\nGSTR-1 / GSTR-3B draft files, e-invoice JSON and Tally XML masters+vouchers — for review and manual upload; nothing here files a return\n\nReturn period\nRebuild\nDownload GSTR-1 JSON\nDownload GSTR-3B JSON\nINVOICES IN PERIOD\n7\nTAXABLE VALUE\n₹ 3,24,400.00\nCGST + SGST\n₹ 58,392.00\nIGST\n₹ 0.00\nCREDIT NOTES NETTED (3B)\n₹ 8,732.00\nB2B — registered buyers (6)\nBUYER GSTIN\tINVOICES\tVALUE\n27AAFCD7789E1ZW\tINV-26-00005\t68,440.00\n27AABCS1122D1ZY\tINV-26-00008\t1,67,560.00\n27AACFN8890H1ZV\tINV-26-00013\t29,264.00\n27AADCV2233L1Z9\tINV-26-00015\t17,110.00\n27AAKCS4821M1Z3\tINV-26-00016, INV-26-00018\t89,503.00\n27AAFCP9876K1Z2\tINV-26-00017\t10,915.00\nHSN summary\nHSN\tUQC\tQTY\tTAXABLE\tCGST\tSGST\tIGST\n7307\tPCS\t148\t2,24,800.00\t20,232.00\t20,232.00\t0.00\n8483\tPCS\t10\t14,500.00\t1,305.00\t1,305.00\t0.00\n84819090\tPCS\t46\t85,100.00\t7,659.00\t7,659.00\t0.00\nGSTR-3B worksheet · 122026\nOutward taxable value (net of credit notes)\n₹ 3,15,668.00\nCGST\n₹ 29,196.00\nSGST\n₹ 29,196.00\nIGST\n₹ 0.00\n\nDraft worksheet only: only customer outward credit notes are netted. Input tax credit, tax adjustments on credit notes, reverse charge, interest, and prior-period adjustments must be verified by an accountant before filing.\n\nTally XML exports\n\nDownload XML for manual import, or push directly to Tally over your private LAN. Required ledgers (Sales Account, Output CGST/SGST/IGST, Round Off) must already exist in the Tally company.\n\nDownload parties XML\nPush parties to Tally\nDownload items XML\nPush items to Tally\nFrom\nTo\nDownload vouchers XML\nPush vouchers to Tally\n\nDirect push requires Tally’s HTTP server enabled on port 9000 and TALLY_ENDPOINT set on the ERP server to a private LAN address. Only Admin/Manager can push. Always confirm imports in Tally before retrying; XML is also available for manual import."
+      },
+      "error": "expect(locator).toContainText(expected) failed\n\nLocator: locator('main h1').first()\nExpected substring: \"Department\"\nReceived string:    \"Machining\"\nTimeout: 15000ms\n\nCall log:\n  - Expect \"toContainText\" locator('main h1').first() with timeout 15000ms\n  - waiting for locator('main h1').first()",
+      "after": {
+        "url": "[local-training-server]/department",
+        "heading": "Machining",
+        "text": "Machining\n\nHead: Suresh Mane · 2 operators/employees on the floor\n\n2\nDepartment members\n10\nDrawings delegated\n5\nStill open\n1\nOverdue\nDelegate disjoint drawing pages to an operator\nOperation tasks — operator submission and department review\nDrilling & Tapping\nCompleted\nrevision 2\nGanesh Patil · Machining · JC-26-00010 — Valve bodies DN40 for Sahyadri Valves CRS1\n\nDrill and record bore measurement CRS1\n\nSubmitted: Corrected bore 40.02 mm; gauge recorded CRS1\n\nReview: Corrected measurement approved\n\nHistory\nHobbing\nReopened\nrevision 2\nKiran Shinde · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nDeburr the keyway and verify the 12 mm slot width.\n\nReview: Drawing tolerance not met.\n\nRework: Slot width is 12.14 mm; re-machine to the drawing tolerance and resubmit.\n\nHistory\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nApprove\nRework\nHistory\nDepartment drawings — delegate & track (5 completed)\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nRework\nHistory\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nReviewed by Rahul Deshmukh\nHigh\nCompleted\ndue 22 Dec 2026\nHistory\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nSuresh Mane → Kiran Shinde · Machining · department task\nKeyway slot 12x8 — width tolerance +0.0/-0.1.\nMedium\nAssigned\ndue 17 Dec 2026\noverdue\nCancel\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nAllocate keyway slot machining.\nMedium\nIn Progress\ndue 20 Dec 2026\nSubmit for review\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\ngear-blank-hub-subassembly.pdfSUBASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nDelegate hub subassembly to the floor — 15 pcs.\nMedium\nIn Progress\ndue 27 Dec 2026\nSubmit for review\ngear-blank-EN19-assembly-rev-C.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nOD 220mm turning + bore ops — schedule on LATHE-01 and confirm tooling.\nUrgent\nIn Progress\ndue 22 Dec 2026\nSubmit for review\ninspection-plan-GB114.pdfGENERALwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan inspection hold points with QC.\nSubmission: Hold points H1-H3 scheduled with QC.\nLow\nCompleted\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nRework\nflange-DN50-assembly-rev-A.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan machining of the DN50 assembly on VTL-02.\nSubmission: Machining plan set — operations 1-4 sequenced on VTL-02.\nHigh\nCompleted\nOperator workload\nGanesh Patil\n1 open / 2 done\nSuresh Mane\n3 open / 3 done\nKiran Shinde\n1 open / 0 done\nProjects on the floor\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "unattributedPageErrors": [],
+  "stateErrors": [],
+  "fatalRunError": null,
+  "provenance": {
+    "originalResultFileName": "capstone-test2-02.json",
+    "rawEvidenceRetainedLocalOnly": true,
+    "mediaApproval": "not-approved",
+    "intentionalNegativeTest": false
+  },
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

@@ -1,0 +1,820 @@
+{
+  "sessionDate": "2026-12-18",
+  "status": "failed",
+  "purpose": "synthetic-independent-overlay-transition-regression-only",
+  "syntheticContent": true,
+  "erpData": false,
+  "credentialsOrCookies": false,
+  "candidateMedia": false,
+  "rawStorage": "git-ignored-workspace-local-only",
+  "storageAuthorization": {
+    "evidence": "training-video/evidence/independent-recording-scope-runtime-09.json",
+    "sha256": "6aed3ee566005c92f499acf15e0e6f9887fe2c922315d573447ee250b79bba28"
+  },
+  "smokeScriptSha256": "7bfb9dd23e3308e1f1ca4fff559d2883b29bb8eb56c13ab9c29581d7b11df0d7",
+  "overlay": {
+    "fileLabel": "independent-recording-overlay.js",
+    "sha256": "4dae03b1a199327242964a6425a995881c4eea75fd895352d34fa1a648c645b6"
+  },
+  "humanVisualReview": false,
+  "humanApproval": false,
+  "releaseReady": false,
+  "failures": [
+    "transient-identity-node-absence",
+    "privacy-css-persistence"
+  ],
+  "chromiumVersion": "158.0.8127.0",
+  "initialSettledProblems": [],
+  "screenshots": {
+    "before": {
+      "fileLabel": "before.png",
+      "sha256": "173efdc66cd13a8069dfccf41c6218211fa9421ec25bcbf9595f822759650dbc",
+      "bytes": 16965,
+      "visualReviewStatus": "not-human-reviewed"
+    },
+    "during": {
+      "fileLabel": "during-absence.png",
+      "sha256": "6c2fcf266d16d8c9b403471c98dbcc06705df449989bdd68310e8ea7b4460e85",
+      "bytes": 14012,
+      "visualReviewStatus": "not-human-reviewed"
+    },
+    "after": {
+      "fileLabel": "after-reinsertion.png",
+      "sha256": "365f7b7e01a383d777d49984a0e8b2b1bea05374b55833d18940e51cd3969718",
+      "bytes": 16889,
+      "visualReviewStatus": "not-human-reviewed"
+    }
+  },
+  "transientAbsence": {
+    "requestedHoldMs": 2500,
+    "observedSampleWindowMs": 2597.399999999907,
+    "animationFrameSamples": 157,
+    "problemCount": 468,
+    "problemExamples": [
+      {
+        "sample": 0,
+        "atMs": 378.60000000009313,
+        "key": "topbar-name",
+        "state": {
+          "targetPresent": true,
+          "targetVisibility": "hidden",
+          "targetRect": {
+            "left": 1769,
+            "top": 8,
+            "right": 1904,
+            "bottom": 24,
+            "width": 135,
+            "height": 16
+          },
+          "maskPresent": true,
+          "maskDisplay": "block",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(255, 255, 255)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 1768,
+            "top": 7,
+            "right": 1905,
+            "bottom": 25,
+            "width": 137,
+            "height": 18
+          }
+        }
+      },
+      {
+        "sample": 0,
+        "atMs": 378.60000000009313,
+        "key": "sidebar-name",
+        "state": {
+          "targetPresent": true,
+          "targetVisibility": "hidden",
+          "targetRect": {
+            "left": 16,
+            "top": 984,
+            "right": 214,
+            "bottom": 1000,
+            "width": 198,
+            "height": 16
+          },
+          "maskPresent": true,
+          "maskDisplay": "block",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 15,
+            "top": 983,
+            "right": 215,
+            "bottom": 1001,
+            "width": 200,
+            "height": 18
+          }
+        }
+      },
+      {
+        "sample": 0,
+        "atMs": 378.60000000009313,
+        "key": "sidebar-email",
+        "state": {
+          "targetPresent": true,
+          "targetVisibility": "hidden",
+          "targetRect": {
+            "left": 16,
+            "top": 1000,
+            "right": 214,
+            "bottom": 1016,
+            "width": 198,
+            "height": 16
+          },
+          "maskPresent": true,
+          "maskDisplay": "block",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Credential hidden",
+          "maskRect": {
+            "left": 15,
+            "top": 999,
+            "right": 215,
+            "bottom": 1017,
+            "width": 200,
+            "height": 18
+          }
+        }
+      },
+      {
+        "sample": 2,
+        "atMs": 409.5,
+        "key": "topbar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(255, 255, 255)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 2,
+        "atMs": 409.5,
+        "key": "sidebar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 2,
+        "atMs": 409.5,
+        "key": "sidebar-email",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Credential hidden",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 3,
+        "atMs": 426,
+        "key": "topbar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(255, 255, 255)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 3,
+        "atMs": 426,
+        "key": "sidebar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 3,
+        "atMs": 426,
+        "key": "sidebar-email",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Credential hidden",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 4,
+        "atMs": 442.6999999997206,
+        "key": "topbar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(255, 255, 255)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 4,
+        "atMs": 442.6999999997206,
+        "key": "sidebar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 4,
+        "atMs": 442.6999999997206,
+        "key": "sidebar-email",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Credential hidden",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 5,
+        "atMs": 459.39999999990687,
+        "key": "topbar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(255, 255, 255)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 5,
+        "atMs": 459.39999999990687,
+        "key": "sidebar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 5,
+        "atMs": 459.39999999990687,
+        "key": "sidebar-email",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Credential hidden",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 6,
+        "atMs": 476,
+        "key": "topbar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(255, 255, 255)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 6,
+        "atMs": 476,
+        "key": "sidebar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 6,
+        "atMs": 476,
+        "key": "sidebar-email",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Credential hidden",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 7,
+        "atMs": 492.60000000009313,
+        "key": "topbar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(255, 255, 255)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 7,
+        "atMs": 492.60000000009313,
+        "key": "sidebar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 7,
+        "atMs": 492.60000000009313,
+        "key": "sidebar-email",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Credential hidden",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 8,
+        "atMs": 509.1999999997206,
+        "key": "topbar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(255, 255, 255)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 8,
+        "atMs": 509.1999999997206,
+        "key": "sidebar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 8,
+        "atMs": 509.1999999997206,
+        "key": "sidebar-email",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Credential hidden",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 9,
+        "atMs": 526.1000000000931,
+        "key": "topbar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(255, 255, 255)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 9,
+        "atMs": 526.1000000000931,
+        "key": "sidebar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 9,
+        "atMs": 526.1000000000931,
+        "key": "sidebar-email",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Credential hidden",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 10,
+        "atMs": 542.7999999998137,
+        "key": "topbar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(255, 255, 255)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 10,
+        "atMs": 542.7999999998137,
+        "key": "sidebar-name",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Training Admin",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      },
+      {
+        "sample": 10,
+        "atMs": 542.7999999998137,
+        "key": "sidebar-email",
+        "state": {
+          "targetPresent": false,
+          "targetVisibility": null,
+          "targetRect": null,
+          "maskPresent": true,
+          "maskDisplay": "none",
+          "maskVisibility": "visible",
+          "maskOpacity": 1,
+          "maskBackground": "rgb(15, 23, 42)",
+          "maskLabel": "Credential hidden",
+          "maskRect": {
+            "left": 0,
+            "top": 0,
+            "right": 0,
+            "bottom": 0,
+            "width": 0,
+            "height": 0
+          }
+        }
+      }
+    ],
+    "masksRetainedThroughoutAbsence": false
+  },
+  "reinsertedSettledProblems": [],
+  "video": {
+    "durationSeconds": 5.28,
+    "width": 1920,
+    "height": 1080,
+    "fullDecodePassed": true,
+    "bytes": 105076,
+    "sha256": "f65c88084e7bdf105ac89cd957e29ba18783f43074f91b79a55e2153112c2dcc",
+    "metadataParser": "FFmpeg full-decode metadata; final human visual and frame-sync review still required",
+    "fileLabel": "synthetic-overlay-transitions.webm"
+  },
+  "privacyCssRemoval": {
+    "styleCount": 0,
+    "targetVisibilities": {
+      "topbar-name": "visible",
+      "sidebar-name": "visible",
+      "sidebar-email": "visible"
+    }
+  },
+  "privacyCssReinstalled": false,
+  "originalTargetsHiddenAfterCssRemoval": false,
+  "automatedRuntimeSmokePassed": false
+}
