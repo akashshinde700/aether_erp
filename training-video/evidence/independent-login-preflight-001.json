@@ -1,0 +1,55 @@
+{
+  "sessionDate": "2026-12-19",
+  "status": "real-ui-login-passed-not-recorded",
+  "scope": "One new independent admin login on a fresh current-schema disposable fixture. This is a login-fixture preflight only, not recorded module coverage, a continuous course, media approval or release approval.",
+  "sourceResult": {
+    "path": "training-video/evidence/flow/independent-login-preflight-001.json",
+    "sha256": "d2a34dc28029e2d3bdbe2a81dc047ce0cc966b6e9375d40cdd47f9ea8ec7a4fd",
+    "sanitized": true,
+    "selected": ["login"],
+    "passed": 1,
+    "failed": 0,
+    "visited": ["/login", "/home"],
+    "loginHttpStatus": 200,
+    "pageErrors": 0,
+    "unexpectedServerErrors": 0,
+    "recording": null
+  },
+  "originalFixture": {
+    "sha256Before": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "sha256After": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "disposableDatabase": {
+    "schema": "current Prisma schema on a new empty external DB; the historical fixture was not migrated",
+    "seededSha256": "6ee69ca84b7740e4e2ab4ed68373a98b61ff5c6142ed727adbae07bd9a9d2a8d",
+    "afterLoginSha256": "dea5c1749608432a5e816a9b176285ca89ca14ec32228dfb0e8422fa4cee899b",
+    "preLoginBackupSha256": "6ee69ca84b7740e4e2ab4ed68373a98b61ff5c6142ed727adbae07bd9a9d2a8d",
+    "rowLevelComparisonPassed": true,
+    "changes": [
+      {
+        "table": "AuditLog",
+        "beforeRows": 1,
+        "afterRows": 2,
+        "added": 1,
+        "removed": 0,
+        "insertedAction": "LOGIN",
+        "insertedEntity": "User",
+        "reason": "Expected write in src/app/api/auth/login/route.ts"
+      },
+      {
+        "table": "sqlite_sequence",
+        "auditLogSequenceBefore": 1,
+        "auditLogSequenceAfter": 2,
+        "reason": "Expected autoincrement metadata for the single AuditLog insert"
+      }
+    ],
+    "unexpectedChanges": []
+  },
+  "serverStoppedAfterPreflight": true,
+  "credentialsAndSessionStateInGit": false,
+  "recordedCoverageGranted": false,
+  "continuousCourseSeconds": 0,
+  "humanMediaPrivacyHindiChapterApproval": false,
+  "releaseReady": false
+}

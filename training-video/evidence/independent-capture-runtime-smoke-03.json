@@ -1,0 +1,74 @@
+{
+  "sessionDate": "2026-12-18",
+  "status": "passed",
+  "purpose": "synthetic-independent-capture-runtime-smoke-only",
+  "syntheticContent": true,
+  "erpData": false,
+  "credentialsOrCookies": false,
+  "candidateMedia": false,
+  "rawStorage": "git-ignored-workspace-local-only",
+  "storageAuthorization": {
+    "evidence": "training-video/evidence/independent-recording-scope-runtime-09.json",
+    "sha256": "6aed3ee566005c92f499acf15e0e6f9887fe2c922315d573447ee250b79bba28"
+  },
+  "smokeScriptSha256": "1ec0dcb4ab663eef25e4c8379a2557d1b9f21767af1997d79ca99a42dd29d27a",
+  "courseRuntimeSha256": "9d653a36f995d8ebd9f9d13806398fdd532e696b665fe8f0279185c70204b905",
+  "chromiumRuntimeSha256": "30865f95a39da83ef58a7c902f2d44f8ae60408bdd21f6972410f7e60d0c2dd8",
+  "chromiumPackageVersion": "158.0.1",
+  "chromiumArchiveSha256": {
+    "chromium.br": "64a15a53ae7d64f6f55ac556325d14f46eca29da82756eaec13d20f2f2b6fae7",
+    "fonts.tar.br": "1110dd17583608e95d7d735712bfdeebf63dcc77b683a0288e84efaa932cf0a8",
+    "al2023.tar.br": "e0eedb1b7327d0120ebaf05d1ce8a4670afb29af873da68263b9f6471c38804b",
+    "swiftshader.tar.br": "ce913ed47e3c23267cf188dc56d0e6833190815f5e43598a02cb3d3a3150459e"
+  },
+  "playwrightVersion": "1.66.1",
+  "playwrightFfmpegRevision": "1013",
+  "ffmpegVersion": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+  "ffmpegSha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "rupeeFont": {
+    "fileLabel": "DejaVuSans.ttf",
+    "sha256": "abdc775b21b1bc470d50c97e790d276f2054b7504e56e5bd3e64f48d68582322",
+    "fontConfigPath": "/home/user/aether_erp/training-video/runtime/tmp/fonts",
+    "fontConfigSha256": "4f6d5a3be98df1717df212985b93c764ef6dc3c1c4a8eeaae675061a1e6e3d16",
+    "source": "Pinned local DejaVu font added to the authorized local Chromium fontconfig directory"
+  },
+  "humanVisualReview": false,
+  "humanApproval": false,
+  "releaseReady": false,
+  "chromiumVersion": "158.0.8127.0",
+  "textPreserved": true,
+  "installDismissPreference": "1",
+  "platformFonts": [
+    {
+      "familyName": "DejaVu Sans",
+      "postScriptName": "DejaVuSans",
+      "isCustomFont": false,
+      "glyphCount": 1
+    },
+    {
+      "familyName": "Open Sans",
+      "postScriptName": "OpenSans-Regular",
+      "isCustomFont": false,
+      "glyphCount": 15
+    }
+  ],
+  "rupeeGlyphProof": true,
+  "otherGlyphCount": 15,
+  "screenshot": {
+    "fileLabel": "synthetic-rupee.png",
+    "sha256": "8d52ad635b8321a659c3f60e6254cfd14273a6c9e3a3312adb6dab052223a13c",
+    "bytes": 10521,
+    "visualReviewStatus": "not-human-reviewed"
+  },
+  "video": {
+    "durationSeconds": 2.52,
+    "width": 1920,
+    "height": 1080,
+    "fullDecodePassed": true,
+    "bytes": 10363,
+    "sha256": "cfb335a97a996ce6071fe06a6965772a34dc959fe634ad949afbf0dbfc07ec3d",
+    "metadataParser": "FFmpeg full-decode metadata; final human visual and frame-sync review still required",
+    "fileLabel": "synthetic-capture.webm"
+  },
+  "automatedRuntimeSmokePassed": true
+}

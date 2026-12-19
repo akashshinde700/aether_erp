@@ -12,7 +12,7 @@ export function NotificationsList({ rows }: { rows: Row[] }) {
   async function markAll() {
     setBusy(true);
     try {
-      await fetch("/api/notifications/read-all", { method: "POST" });
+      await fetch("/api/notifications/read-all", { method: "POST" }).catch(() => {});
       setItems((xs) => xs.map((x) => ({ ...x, isRead: true })));
     } finally {
       setBusy(false);

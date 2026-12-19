@@ -1,0 +1,771 @@
+{
+  "scenarioId": "independent-fullscreen-04",
+  "mode": "runtime-preflight",
+  "status": "passed",
+  "sessionDate": "2026-12-18",
+  "planSha256": "8dd154c8e3286c3a7cef1a3e52a24f3e7853c5ba8951f87d552219d98ca49213",
+  "scopeSha256": "5b7b73783991c5449db14a5f2df66e7260aeeef61dea95de5531b240d2ffff40",
+  "preparationSha256": "4608c05014cbfaed2b1b01b2667ec21c3d107ff91a3400bc705173bf12ce3acc",
+  "runtime": {
+    "ffmpegVersion": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "externalChromium": true,
+    "bundledAl2023Libraries": true,
+    "serverBind": "127.0.0.1 only; no public preview",
+    "chromiumVersion": "158.0.8127.0"
+  },
+  "authorization": {
+    "independentLocalCandidate": true,
+    "historicalReruns": false,
+    "rawMediaExternalLocalOnly": true,
+    "driveUpload": false,
+    "publicSharing": false
+  },
+  "recordingStarted": false,
+  "rawMediaCreated": false,
+  "scenarioMutationCount": 0,
+  "humanApproval": false,
+  "releaseReady": false,
+  "authentication": {
+    "method": "local-api-before-first-page",
+    "httpStatus": 200,
+    "loginPageCreated": false,
+    "responseBodyRead": false,
+    "cookieValuesAccessed": false,
+    "storageStateExported": false
+  },
+  "forms": [
+    {
+      "route": "/parties/new",
+      "httpStatus": 200,
+      "heading": "New Party",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Credential hidden",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "id": "party",
+      "expectedControlCount": 12,
+      "actualControlCount": 12,
+      "headerLabelsMatch": true,
+      "lineLabelsMatch": true,
+      "allFieldLocatorsUnique": true,
+      "submitLabel": "Save",
+      "submitVisible": true,
+      "fields": [
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "gstin",
+          "label": "GSTIN",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "stateCode",
+          "label": "GST state code",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "kind": "email",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "addressLine",
+          "label": "Address",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "city",
+          "label": "City",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "pincode",
+          "label": "Pincode",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "msebNo",
+          "label": "MSEB consumer no.",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "creditLimit",
+          "label": "Credit limit (₹)",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "creditDays",
+          "label": "Credit days",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        }
+      ],
+      "dynamicNewRecordOptionsDeferredUntilCreation": false,
+      "filled": false,
+      "submitted": false
+    },
+    {
+      "route": "/warehouses/new",
+      "httpStatus": 200,
+      "heading": "New Warehouse",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Credential hidden",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "id": "warehouse",
+      "expectedControlCount": 2,
+      "actualControlCount": 2,
+      "headerLabelsMatch": true,
+      "lineLabelsMatch": true,
+      "allFieldLocatorsUnique": true,
+      "submitLabel": "Save",
+      "submitVisible": true,
+      "fields": [
+        {
+          "key": "code",
+          "label": "Code",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        }
+      ],
+      "dynamicNewRecordOptionsDeferredUntilCreation": false,
+      "filled": false,
+      "submitted": false
+    },
+    {
+      "route": "/items/new",
+      "httpStatus": 200,
+      "heading": "New Item",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Credential hidden",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "id": "item",
+      "expectedControlCount": 16,
+      "actualControlCount": 16,
+      "headerLabelsMatch": true,
+      "lineLabelsMatch": true,
+      "allFieldLocatorsUnique": true,
+      "submitLabel": "Save",
+      "submitVisible": true,
+      "fields": [
+        {
+          "key": "code",
+          "label": "Code",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "categoryId",
+          "label": "Category",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "uomId",
+          "label": "UOM",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "hsnCode",
+          "label": "HSN code",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "gstRate",
+          "label": "GST %",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "purchaseRate",
+          "label": "Purchase rate (₹)",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "saleRate",
+          "label": "Sale rate (₹)",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "minStock",
+          "label": "Min stock",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "weightKg",
+          "label": "Weight per piece (kg)",
+          "kind": "number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "metal",
+          "label": "Metal",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "shape",
+          "label": "Shape",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "size",
+          "label": "Size",
+          "kind": "text",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "hsnUrgency",
+          "label": "HSN urgency (if HSN unknown)",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "kind": "textarea",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        }
+      ],
+      "dynamicNewRecordOptionsDeferredUntilCreation": false,
+      "filled": false,
+      "submitted": false
+    },
+    {
+      "route": "/stock-entries/new",
+      "httpStatus": 200,
+      "heading": "New Stock Entry",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Credential hidden",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "id": "opening",
+      "expectedControlCount": 6,
+      "actualControlCount": 6,
+      "headerLabelsMatch": true,
+      "lineLabelsMatch": true,
+      "allFieldLocatorsUnique": true,
+      "submitLabel": "Create",
+      "submitVisible": true,
+      "fields": [
+        {
+          "key": "warehouseId",
+          "label": "Warehouse",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "kind": "date",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "kind": "textarea",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "line-select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "qty",
+          "label": "Qty (+in / -out)",
+          "kind": "line-number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        }
+      ],
+      "dynamicNewRecordOptionsDeferredUntilCreation": true,
+      "filled": false,
+      "submitted": false
+    },
+    {
+      "route": "/stock-entries/new",
+      "httpStatus": 200,
+      "heading": "New Stock Entry",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Credential hidden",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "id": "adjustment",
+      "expectedControlCount": 6,
+      "actualControlCount": 6,
+      "headerLabelsMatch": true,
+      "lineLabelsMatch": true,
+      "allFieldLocatorsUnique": true,
+      "submitLabel": "Create",
+      "submitVisible": true,
+      "fields": [
+        {
+          "key": "warehouseId",
+          "label": "Warehouse",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "type",
+          "label": "Type",
+          "kind": "select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "kind": "date",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "kind": "textarea",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "itemId",
+          "label": "Item",
+          "kind": "line-select",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        },
+        {
+          "key": "qty",
+          "label": "Qty (+in / -out)",
+          "kind": "line-number",
+          "uniqueLocator": true,
+          "visible": true,
+          "enabled": true
+        }
+      ],
+      "dynamicNewRecordOptionsDeferredUntilCreation": true,
+      "filled": false,
+      "submitted": false
+    }
+  ],
+  "verificationViews": [
+    {
+      "route": "/parties",
+      "httpStatus": 200,
+      "heading": "Customers & Suppliers",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Credential hidden",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "searchCount": 1,
+      "optionalExportReason": "CSV export is outside this scenario and is not clicked"
+    },
+    {
+      "route": "/warehouses",
+      "httpStatus": 200,
+      "heading": "Warehouses",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Credential hidden",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "searchCount": 1,
+      "optionalExportReason": "CSV export is outside this scenario and is not clicked"
+    },
+    {
+      "route": "/stock-entries",
+      "httpStatus": 200,
+      "heading": "Stock Entries",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Credential hidden",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "searchCount": 1,
+      "optionalExportReason": "CSV export is outside this scenario and is not clicked"
+    },
+    {
+      "route": "/items",
+      "httpStatus": 200,
+      "heading": "Items",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Credential hidden",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "searchCount": 1,
+      "filterLabels": [
+        "Material: all",
+        "Size: all",
+        "Type: all"
+      ],
+      "newItemOptionsDeferredUntilCreation": true
+    },
+    {
+      "route": "/stock",
+      "httpStatus": 200,
+      "heading": "Stock Ledger",
+      "privacy": {
+        "sessionMaskCount": 3,
+        "masks": [
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Credential hidden",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "label": "Training Admin",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "cursor": 1,
+        "highlight": 1,
+        "forbidden": 0,
+        "cursorDisplay": "none"
+      },
+      "itemFilter": true,
+      "warehouseFilter": true,
+      "apply": true,
+      "newRecordOptionsDeferredUntilCreation": true
+    }
+  ],
+  "pageErrors": [],
+  "unexpectedServerErrors": [],
+  "databaseDiff": {
+    "AuditLog": {
+      "added": 1,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "2",
+          "row": {
+            "action": "LOGIN",
+            "entity": "User",
+            "entityId": 1
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "sqlite_sequence": {
+      "added": 0,
+      "updated": 1,
+      "deleted": 0,
+      "addedRows": [],
+      "updatedRows": []
+    }
+  },
+  "postDatabaseSha256": "7debbe09c364ea47ce43fedcb509b3e8b4179731d2af2ce0f0ec06f8c21d54b7",
+  "database": {
+    "originalUnchanged": true,
+    "backupUnchanged": true,
+    "onlyDisposableLoginAuditAndInternalSequenceChanged": true,
+    "scenarioRowsCreated": 0,
+    "formsFilledOrSubmitted": 0
+  },
+  "runtimePreflightPassed": true,
+  "dynamicOptionAssertionsRemainingForRecording": [
+    "new warehouse in stock forms",
+    "new item in stock lines and ledger filters",
+    "new item list filter values"
+  ],
+  "nextGate": "Run the new independent recorder once against this exact plan hash and post-preflight DB hash; no historical driver.",
+  "originalFixture": {
+    "sha256Before": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "sha256After": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "serverStarted": true,
+  "serverStoppedLocally": true
+}

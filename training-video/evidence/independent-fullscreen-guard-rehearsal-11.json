@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "sessionDate": "2026-12-18",
+  "status": "passed-guard-only-not-runtime-preflight",
+  "purpose": "Non-mutating validation of the exact frozen plan, recorder gates, source bindings, disposable DB and synthetic evidence before the single authorized full preflight.",
+  "strengthenedPreflightRunCount": 0,
+  "fullPreflightStarted": false,
+  "scenarioId": "independent-fullscreen-11",
+  "mode": "preflight",
+  "activityPermission": "preflight-only",
+  "candidateRecordingAuthorized": false,
+  "plan": {
+    "evidence": "training-video/plan/independent-fullscreen-scenario-11.json",
+    "sha256": "87b4a3541a190c8aa92d83fafc3e5c114fed853e84dd1401ff98f6ddc187eb74"
+  },
+  "scopeSha256": "6aed3ee566005c92f499acf15e0e6f9887fe2c922315d573447ee250b79bba28",
+  "preparationSha256": "5fc97fd1873d1a9a624c938258ab34a9849a66f2bd7a41ff01526b597b082dff",
+  "recorder": {
+    "evidence": "training-video/scripts/record-independent-fullscreen-course.mjs",
+    "sha256": "86209b6448264cf705bb70b63533ad37cfe67a7c419edb6e884e738cf20bfeaa"
+  },
+  "guardHarness": {
+    "location": "training-video/runtime/smoke/guard-only-rehearsal-11.mjs",
+    "sha256": "8a0ec42f549d405fa8cc528c9cd3f92c2a1261e982b9c5f4d41052d407bca46a",
+    "runPreflightOrRecordingInvocationPresent": false,
+    "note": "Ignored temporary harness called validateGuard only; original unused main definition was removed. This is not a runtime-preflight pass."
+  },
+  "sourceHashes": {
+    "recorder": "86209b6448264cf705bb70b63533ad37cfe67a7c419edb6e884e738cf20bfeaa",
+    "identityOverlay": "f3ef5ef456439718e5979e8186bfd113904975f50e38254772e7c9efdc5dbec8",
+    "courseRuntime": "9d653a36f995d8ebd9f9d13806398fdd532e696b665fe8f0279185c70204b905",
+    "chromiumRuntime": "30865f95a39da83ef58a7c902f2d44f8ae60408bdd21f6972410f7e60d0c2dd8",
+    "activityPermissionRuntime": "45d7fb9af284b40cc3d8d99a56ddbf242ab6dce382c53bbdd65fea932e6ed20f",
+    "planGenerator": "60a78ec254e0361d9fd758fe65a0b14d0815cef763214c627be92cec55a9ac31",
+    "planRenderer": "6cdeb7c5b085761de36185a50471fe91694098a304664744998048fc4399a2d8",
+    "preparationRuntime": "c3b31d6bc4fda0476136a9ba29f76dac7e9b6ee075b6dbab887e177302782ded",
+    "captureSmokeRuntime": "1ec0dcb4ab663eef25e4c8379a2557d1b9f21767af1997d79ca99a42dd29d27a",
+    "overlayTransitionSmokeRuntime": "8976e67f6c6b66205d9b9dc0d1cfb10933eb58f670f4a3a8a9f399dbed92dc26",
+    "identityFrameReviewRuntime": "98bded9bfc60ad378e1c637c2b78549aa471cdb36c00eba3aefc4d78f57fa4ad",
+    "videoSmokeRuntime": "e319539766f1ca7da999cf02e6d6865e0658a9197b73b266fd25802d4472855f",
+    "gitignore": "ea34f8bc1853273a8166f2e9431987493aae275238e913d53f93d2aa65a71301",
+    "nextConfig": "52e5ee4131356b37926ce23625b0083c5239bfe6c0c55c098dff9c48a7b484d1",
+    "entityForm": "b769a9f235e8227d14c78ab003b4a40e591aafbb43ab14da3b0c00d571f6b16c",
+    "docForm": "e7796b7031dd3a20ee30e77a56ba4491f81a77e5f8e7986f5f0979b57a3b4efb",
+    "docActions": "8c7cf30e138d03c7cf35fac5e47ccce6033f44aaa9ec62fafb1066c57fd6f5f6",
+    "docDetail": "e8f3c16869355fea9a83402b39f95a6bb7f91f713b1f422ede4b6a6bb314a19e",
+    "dataTable": "b1c10a7c7895aee99f768ca0cc959da9e8f82669d58fc83ff42136c049a17d82",
+    "pwaRuntime": "45fd3fcd7f779adea07bea69d29971a704f130a396874711d6012310f456c7d6",
+    "sidebar": "1ef73059c13c33f1bd296babc06bc8dfdd181a423978f943333f046c36ac5e0d",
+    "topBar": "17870314343361130ab8d906d8abb61bb7209adc60d5d067604f5d5f51869ff9",
+    "ui": "ad4040138cdf6ca09a1131843790d1cf72b4b21b97d1672245f0bfbb5191143b",
+    "globalCss": "436fb8fe7712f716a0a9b7f5f0baa67bd0b17c2cb52754d5cc1b8f7ce3c8828b",
+    "format": "0dad827fddcd6f61c111243e5cf21ae5300fddececc5e99203f6a6ad2d1f65a3",
+    "stock": "40c6647e40ea305a9632b5aa77b1c7b587f77e1e8c0c4df921372b1ebe85ff3d",
+    "numbering": "c32a513df93419e5dd946915850b5f4c966431099b9a87b51aee552ebaae9b03",
+    "auth": "ed0bb2fa8a6009b64e3bc83a383bdebaee419adcc02bc19f0acc7160e1d5a1a3",
+    "scoping": "8b4624c829995ff2a5831364c0830c63b1c18fced1a3ad0f85f4b8e4b7f9c260",
+    "apiRoute": "97b220ccba452b81c02b4a1a17880a00275c85c08fa0ddf35c90e986d768a66e",
+    "mastersApi": "b1b64df55416088da19cc0fb049194f76aeb05b20d3d39f2e741a735462f8adc",
+    "documentsApi": "c2b4f326ce022df7f8bc2f11f9d7081495c5a0413e45331c99a9832b676929b4",
+    "actionsApi": "97e4dc41242f6bc4c044d8e6b5f1ac2bb8f4dee85926c65349efc01e0bf2368b",
+    "partyNew": "30e0c7bc2e97849895a9b3900494999e31c898ed7c233683ec3a8719ca5840c2",
+    "partyDetail": "f4d58cd60da97d90e7a38101d2e48c6bed4d20d74e0d6b18d96be47014ebad0b",
+    "warehouseNew": "f743390f5e2456a9903655c2fe781114370721c29e41c62ffac347d535ea1d4e",
+    "warehouseList": "bf99f3df9769225d3bc2f6911f240e5d93bf7efed066968e47f37469506b652a",
+    "itemNew": "fb048234d6fb72a14ae3693f7e1cf8afc2838d607d3e048a9993d19bc65ac022",
+    "itemDetail": "7818eee1c2bd041bf0242c1e1de3189e024798e5ab20e7d0219d48aefaff6382",
+    "itemList": "dcccef227aba6955fa8a1ddfca1a82df835830f116b9a72b569917c00697ef8d",
+    "stockEntryNew": "6b0233cdc74a75798d6d766ff112019f1eed5aef62891349b9a05cd7ce1043ea",
+    "stockEntryDetail": "d7573f8e3b31bd87763413c5c89ff06929d13ab10a9765ce9a56db56d1b6223e",
+    "stockEntryList": "da64c656c719bf6ac41586a623494bb97dd265999410588f87f663a38aa18eeb",
+    "stockList": "1586e716d45955c5d66ad8e22a769d20986bf335eb19b0eed1888e0e0ce37bd6"
+  },
+  "syntheticEvidence": [
+    {
+      "evidence": "training-video/evidence/independent-video-runtime-smoke-11.json",
+      "sha256": "cf600c029b79f3a0bc31845421b9db8b3d083987129064b2f32d172a14af108a",
+      "status": "passed",
+      "syntheticContent": true,
+      "erpData": false,
+      "candidateMedia": false
+    },
+    {
+      "evidence": "training-video/evidence/independent-capture-runtime-smoke-11.json",
+      "sha256": "d4aa6f6164ded622997ad9ca2c21cd9e28147b3c6424dbce009d24abc285c2a5",
+      "status": "passed",
+      "syntheticContent": true,
+      "erpData": false,
+      "candidateMedia": false
+    },
+    {
+      "evidence": "training-video/evidence/independent-overlay-transition-smoke-after-11.json",
+      "sha256": "aa2ed46bdcf86e08034fa4cedb5cf305629533d4746e9fe59855caec8206680a",
+      "status": "passed",
+      "syntheticContent": true,
+      "erpData": false,
+      "candidateMedia": false
+    }
+  ],
+  "appTypecheck": {
+    "status": "passed",
+    "log": "training-video/runtime/tools/app-typecheck-11.log"
+  },
+  "activityPermissionTests": {
+    "unit": "4/4 passed",
+    "integratedEvidence": "training-video/evidence/independent-activity-permission-guard-test-11.json",
+    "integratedSha256": "dc8eb55067f6b175d51ebc14ed79aa4c6609182dfcdf55d1f238ce7603fd6a07"
+  },
+  "protectedOriginalDatabase": {
+    "sha256Before": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "sha256After": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "disposableDatabase": {
+    "sha256Before": "b141695cb8df940096799d493941828a9eb00fe06ad1c6d7c7f3fb5f2294f3ab",
+    "sha256After": "b141695cb8df940096799d493941828a9eb00fe06ad1c6d7c7f3fb5f2294f3ab",
+    "unchanged": true
+  },
+  "disposableBackupSha256": "b141695cb8df940096799d493941828a9eb00fe06ad1c6d7c7f3fb5f2294f3ab",
+  "serverStarted": false,
+  "browserStarted": false,
+  "recordingStarted": false,
+  "rawMediaCreated": false,
+  "formsFilled": 0,
+  "formsSubmitted": 0,
+  "scenarioRowsCreated": 0,
+  "humanApproval": false,
+  "finalPrivacyReview": false,
+  "releaseReady": false,
+  "driveUpload": false,
+  "publicSharing": false,
+  "nextGate": "Run exactly one full strengthened preflight against this unchanged frozen plan/root, then stop for user review. Recording remains unauthorized."
+}

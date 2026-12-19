@@ -1,0 +1,59 @@
+{
+  "sessionDate": "2026-12-18",
+  "status": "passed",
+  "scope": "Synthetic functional tests of frame sampling and review heuristics only; not course-media, Hindi, privacy, chapter or release approval.",
+  "ffmpegVersion": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+  "cases": {
+    "uniformWhiteBlank": {
+      "containerSeconds": 3.0,
+      "framesScanned": 15,
+      "centralFramesScanned": 15,
+      "centralLowDetailFrames": 15,
+      "centralLowDetailIntervals": 1,
+      "sampleCount": 13,
+      "measuredLastVideoFrameSeconds": 2.8,
+      "latestRequestedSampleSeconds": 2.8,
+      "approval": "not-approved"
+    },
+    "detailedControl": {
+      "containerSeconds": 3.0,
+      "framesScanned": 15,
+      "centralFramesScanned": 15,
+      "centralLowDetailFrames": 0,
+      "centralLowDetailIntervals": 0,
+      "sampleCount": 13,
+      "measuredLastVideoFrameSeconds": 2.8,
+      "latestRequestedSampleSeconds": 2.8,
+      "approval": "not-approved"
+    },
+    "uniformSolidCenterConservativeFlag": {
+      "containerSeconds": 3.0,
+      "framesScanned": 15,
+      "centralFramesScanned": 15,
+      "centralLowDetailFrames": 15,
+      "centralLowDetailIntervals": 1,
+      "sampleCount": 13,
+      "measuredLastVideoFrameSeconds": 2.8,
+      "latestRequestedSampleSeconds": 2.8,
+      "approval": "not-approved"
+    },
+    "longerAudioDefaultSampling": {
+      "containerSeconds": 2.0,
+      "framesScanned": null,
+      "centralFramesScanned": null,
+      "centralLowDetailFrames": null,
+      "centralLowDetailIntervals": null,
+      "sampleCount": 13,
+      "measuredLastVideoFrameSeconds": 0.9,
+      "latestRequestedSampleSeconds": 0.9,
+      "approval": "not-approved"
+    }
+  },
+  "expectedLimitation": "Uniform solid-color content can be flagged as low detail. Flags require human review; zero flags never grant approval.",
+  "preservationCheck": {
+    "nonEmptyOutputRejected": true,
+    "priorInspectionSha256Unchanged": true
+  },
+  "rawFixturesRetained": false,
+  "releaseReady": false
+}

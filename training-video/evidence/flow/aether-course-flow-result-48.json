@@ -1,0 +1,773 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-19T03:51:06.100Z",
+  "finishedAt": "2026-12-19T03:53:17.339Z",
+  "dbBefore": "56c36b22e33e77c51c388937422f143772b7aa78b450ee4faabb7ba22485aad4",
+  "dbAfter": "b84c474cc4b8c807b862379cbfda44eb787b1f09ec520ad5eab6293225c45dfd",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "hsn",
+    "back-orders",
+    "pe-upload",
+    "pe-assign",
+    "dh-delegate",
+    "op-submit",
+    "dh-review",
+    "dh-submit",
+    "pe-review",
+    "pe-history",
+    "admin-again",
+    "department",
+    "user",
+    "numbering",
+    "approvals",
+    "analytics",
+    "scheduling",
+    "projects",
+    "print",
+    "calculator"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "recording": {
+    "file": "segment-hsn-to-calculator.webm",
+    "width": 1440,
+    "height": 900,
+    "sensitivity": "LOCAL ONLY: redact and review before release",
+    "wallDurationMs": 131623,
+    "timelineFile": "timeline.json",
+    "cursorHighlight": true,
+    "controlZoom": true,
+    "privateDataRedaction": true
+  },
+  "results": [
+    {
+      "id": "hsn",
+      "module": "HSN Approvals",
+      "title": "HSN approval queue",
+      "ok": true,
+      "seconds": 5.153,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/hsn-approvals"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/purchase-suggestions",
+        "heading": "Purchase Suggestions",
+        "text": "Purchase Suggestions\n\nItems at or below their minimum stock, with the last purchase rate and vendor — tick and raise one draft PO per vendor\n\n\tITEM\tSTOCK\tMIN\tSUGGESTED QTY\tLAST RATE\tLAST VENDOR\nNothing to reorder — every stocked item is above its minimum level."
+      },
+      "after": {
+        "url": "[local-training-server]/hsn-approvals",
+        "heading": "HSN Approvals",
+        "text": "HSN Approvals\n\nItems whose HSN code was not known at creation — authorized users may propose the code from the dropdown, and only the Admin or a user granted HSN approval access (Users screen) can approve it onto the item. The reminder notification fires one week after the item was created, then weekly until closed\n\nITEM\tURGENCY\tSTATUS\tPROPOSED BY\tOPENED\tREMINDER DUE\tSEND HSN (DROPDOWN)\t\nFG-SPROCKET-EN9\nSprocket Blank EN9 32T\n\tURGENT ⇄\tpending\t—\t8/12/2026\treminder firing now (weekly until closed)\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose\n\nFG-COUPLING-DN50\nMachined Coupling DN50 EN9\n\toptional ⇄\tpending\t—\t10/12/2026\treminder firing now (weekly until closed)\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose\n\nFG-BRACKET-QT\nQuenched & Tempered Bracket\n\toptional ⇄\tawaiting approval\t—\nproposed 732619\n\t14/12/2026\t21/12/2026 · in 2d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose\n\nCON-DRAWING-INK\nDrawing Ink (blueprint)\n\toptional ⇄\tpending\t—\t19/12/2026\t26/12/2026 · in 7d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose"
+      }
+    },
+    {
+      "id": "back-orders",
+      "module": "Back Orders",
+      "title": "Back orders list",
+      "ok": true,
+      "seconds": 4.05,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/back-orders"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/hsn-approvals",
+        "heading": "HSN Approvals",
+        "text": "HSN Approvals\n\nItems whose HSN code was not known at creation — authorized users may propose the code from the dropdown, and only the Admin or a user granted HSN approval access (Users screen) can approve it onto the item. The reminder notification fires one week after the item was created, then weekly until closed\n\nITEM\tURGENCY\tSTATUS\tPROPOSED BY\tOPENED\tREMINDER DUE\tSEND HSN (DROPDOWN)\t\nFG-SPROCKET-EN9\nSprocket Blank EN9 32T\n\tURGENT ⇄\tpending\t—\t8/12/2026\treminder firing now (weekly until closed)\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose\n\nFG-COUPLING-DN50\nMachined Coupling DN50 EN9\n\toptional ⇄\tpending\t—\t10/12/2026\treminder firing now (weekly until closed)\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose\n\nFG-BRACKET-QT\nQuenched & Tempered Bracket\n\toptional ⇄\tawaiting approval\t—\nproposed 732619\n\t14/12/2026\t21/12/2026 · in 2d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose\n\nCON-DRAWING-INK\nDrawing Ink (blueprint)\n\toptional ⇄\tpending\t—\t19/12/2026\t26/12/2026 · in 7d\t\nPick HSN…\n720610 — Iron/steel scrap\n721420 — Bars & rods of iron/steel\n721810 — Steel forgings\n721910 — Stainless steel plate\n722090 — Stainless steel sheet/strip\n722519 — Alloy steel flat-rolled\n722620 — Alloy steel bars & rods\n730410 — Welded tubes & pipes\n730490 — Seamless tubes & pipes\n730890 — Steel structures & parts\n732619 — Forged articles of iron/steel\n732690 — Other steel articles\n820770 — Forging dies & tools\n\t\nSend\nApprove\nClose"
+      },
+      "after": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nNo records yet.\nNo back orders — every sales order line has shipped complete."
+      }
+    },
+    {
+      "id": "pe-upload",
+      "module": "Assignments",
+      "title": "Project engineer uploads and assigns drawing pages 1-2",
+      "ok": true,
+      "seconds": 6.108,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/attachments/JOBCARD/10",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobcards/10"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nNo records yet.\nNo back orders — every sales order line has shipped complete."
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n48\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n2\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h\nNot Started\nStart\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "pe-assign",
+      "module": "Assignments",
+      "title": "Project engineer assigns drawing pages 1-2 to the department head",
+      "ok": true,
+      "seconds": 6.555,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/assignments",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobcards/10"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n48\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n2\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h\nNot Started\nStart\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n48\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n2\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nSuresh Mane\np.1,2\nAssigned\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nHigh\nAssigned\ndue 22 Dec 2026\nCancel\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h\nNot Started\nStart\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "dh-delegate",
+      "module": "Assignments",
+      "title": "Department head delegates the allowed pages to an operator",
+      "ok": true,
+      "seconds": 9.434,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/assignments/delegate",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/department"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n48\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n2\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nSuresh Mane\np.1,2\nAssigned\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nHigh\nAssigned\ndue 22 Dec 2026\nCancel\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h\nNot Started\nStart\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "after": {
+        "url": "[local-training-server]/department",
+        "heading": "Machining",
+        "text": "Machining\n\nHead: Suresh Mane · 2 operators/employees on the floor\n\n2\nDepartment members\n10\nDrawings delegated\n7\nStill open\n1\nOverdue\nDelegate disjoint drawing pages to an operator\nIncoming Project Engineer assignment\nSelect drawing / source assignment\n#12 · DRG-VB40-CRS1-assembly.pdf · IN_PROGRESS\n#6 · gear-blank-keyway-subpart.pdf · IN_PROGRESS\n#4 · gear-blank-hub-subassembly.pdf · IN_PROGRESS\n#3 · gear-blank-EN19-assembly-rev-C.pdf · IN_PROGRESS\n\nSource pages: 1, 2. Leave child pages blank to delegate the whole allowed source.\n\nOperator / staff\nSelect one operator\nGanesh Patil · OPERATOR\nKiran Shinde · OPERATOR\nParallel work is allowed on disjoint pages. The server blocks overlap with every other active assignment on this drawing.\nPages (optional)\nOnly: 1, 2\nPriority\nLOW\nMEDIUM\nHIGH\nURGENT\nDue date\nInstructions\nCreate operator task\nOperator task #13 created. The operator submits separately; you review it.\nOperation tasks — operator submission and department review\nHobbing\nReopened\nrevision 2\nKiran Shinde · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nDeburr the keyway and verify the 12 mm slot width.\n\nReview: Drawing tolerance not met.\n\nRework: Slot width is 12.14 mm; re-machine to the drawing tolerance and resubmit.\n\nHistory\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nApprove\nRework\nHistory\nDepartment drawings — delegate & track (3 completed)\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nHigh\nAssigned\ndue 21 Dec 2026\nCancel\nHistory\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nHigh\nIn Progress\ndue 22 Dec 2026\nSubmit for review\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nSuresh Mane → Kiran Shinde · Machining · department task\nKeyway slot 12x8 — width tolerance +0.0/-0.1.\nMedium\nAssigned\ndue 17 Dec 2026\noverdue\nCancel\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nAllocate keyway slot machining.\nMedium\nIn Progress\ndue 20 Dec 2026\nSubmit for review\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\ngear-blank-hub-subassembly.pdfSUBASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nDelegate hub subassembly to the floor — 15 pcs.\nMedium\nIn Progress\ndue 27 Dec 2026\nSubmit for review\ngear-blank-EN19-assembly-rev-C.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nOD 220mm turning + bore ops — schedule on LATHE-01 and confirm tooling.\nUrgent\nIn Progress\ndue 22 Dec 2026\nSubmit for review\ninspection-plan-GB114.pdfGENERALwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan inspection hold points with QC.\nSubmission: Hold points H1-H3 scheduled with QC.\nLow\nCompleted\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nRework\nflange-DN50-assembly-rev-A.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan machining of the DN50 assembly on VTL-02.\nSubmission: Machining plan set — operations 1-4 sequenced on VTL-02.\nHigh\nCompleted\nOperator workload\nGanesh Patil\n2 open / 1 done\nSuresh Mane\n4 open / 2 done\nKiran Shinde\n1 open / 0 done\nProjects on the floor\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted"
+      }
+    },
+    {
+      "id": "op-submit",
+      "module": "Assignments",
+      "title": "Operator starts and submits work for independent review",
+      "ok": true,
+      "seconds": 7.942,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/assignments/13/start",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/assignments/13/complete",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/my-work"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/department",
+        "heading": "Machining",
+        "text": "Machining\n\nHead: Suresh Mane · 2 operators/employees on the floor\n\n2\nDepartment members\n10\nDrawings delegated\n7\nStill open\n1\nOverdue\nDelegate disjoint drawing pages to an operator\nIncoming Project Engineer assignment\nSelect drawing / source assignment\n#12 · DRG-VB40-CRS1-assembly.pdf · IN_PROGRESS\n#6 · gear-blank-keyway-subpart.pdf · IN_PROGRESS\n#4 · gear-blank-hub-subassembly.pdf · IN_PROGRESS\n#3 · gear-blank-EN19-assembly-rev-C.pdf · IN_PROGRESS\n\nSource pages: 1, 2. Leave child pages blank to delegate the whole allowed source.\n\nOperator / staff\nSelect one operator\nGanesh Patil · OPERATOR\nKiran Shinde · OPERATOR\nParallel work is allowed on disjoint pages. The server blocks overlap with every other active assignment on this drawing.\nPages (optional)\nOnly: 1, 2\nPriority\nLOW\nMEDIUM\nHIGH\nURGENT\nDue date\nInstructions\nCreate operator task\nOperator task #13 created. The operator submits separately; you review it.\nOperation tasks — operator submission and department review\nHobbing\nReopened\nrevision 2\nKiran Shinde · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nDeburr the keyway and verify the 12 mm slot width.\n\nReview: Drawing tolerance not met.\n\nRework: Slot width is 12.14 mm; re-machine to the drawing tolerance and resubmit.\n\nHistory\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nApprove\nRework\nHistory\nDepartment drawings — delegate & track (3 completed)\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nHigh\nAssigned\ndue 21 Dec 2026\nCancel\nHistory\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nHigh\nIn Progress\ndue 22 Dec 2026\nSubmit for review\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nSuresh Mane → Kiran Shinde · Machining · department task\nKeyway slot 12x8 — width tolerance +0.0/-0.1.\nMedium\nAssigned\ndue 17 Dec 2026\noverdue\nCancel\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nAllocate keyway slot machining.\nMedium\nIn Progress\ndue 20 Dec 2026\nSubmit for review\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\ngear-blank-hub-subassembly.pdfSUBASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nDelegate hub subassembly to the floor — 15 pcs.\nMedium\nIn Progress\ndue 27 Dec 2026\nSubmit for review\ngear-blank-EN19-assembly-rev-C.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nOD 220mm turning + bore ops — schedule on LATHE-01 and confirm tooling.\nUrgent\nIn Progress\ndue 22 Dec 2026\nSubmit for review\ninspection-plan-GB114.pdfGENERALwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan inspection hold points with QC.\nSubmission: Hold points H1-H3 scheduled with QC.\nLow\nCompleted\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nRework\nflange-DN50-assembly-rev-A.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan machining of the DN50 assembly on VTL-02.\nSubmission: Machining plan set — operations 1-4 sequenced on VTL-02.\nHigh\nCompleted\nOperator workload\nGanesh Patil\n2 open / 1 done\nSuresh Mane\n4 open / 2 done\nKiran Shinde\n1 open / 0 done\nProjects on the floor\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted"
+      },
+      "after": {
+        "url": "[local-training-server]/my-work",
+        "heading": "My Work",
+        "text": "My Work\n\nAssigned projects & drawings for Ganesh Patil\n\n3\nProjects assigned to me\n2\nOpen on the floor\n2\nDrawings waiting on me\nMy drawings\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nHigh\nSubmitted\ndue 21 Dec 2026\nHistory\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\nSubmit for review\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nMy operation tasks — start, submit, then wait for review\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nHistory\nMy projects\n1 completed\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nSahyadri Valves CRS1\nProgress\n0%\nwork: not started\ngood 48 / 50\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nAnand Marine Engineering\nProgress\n25%\nwork: in progress\ngood 8 / 15\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted\nPrecision Auto Components Pvt Ltd\nProgress\n100%\nwork: completed\ngood 120 / 120"
+      }
+    },
+    {
+      "id": "dh-review",
+      "module": "Assignments",
+      "title": "Department head approves the operator child task",
+      "ok": true,
+      "seconds": 6.652,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/assignments/13/approve",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/department"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/my-work",
+        "heading": "My Work",
+        "text": "My Work\n\nAssigned projects & drawings for Ganesh Patil\n\n3\nProjects assigned to me\n2\nOpen on the floor\n2\nDrawings waiting on me\nMy drawings\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nHigh\nSubmitted\ndue 21 Dec 2026\nHistory\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\nSubmit for review\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nMy operation tasks — start, submit, then wait for review\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nHistory\nMy projects\n1 completed\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nSahyadri Valves CRS1\nProgress\n0%\nwork: not started\ngood 48 / 50\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nAnand Marine Engineering\nProgress\n25%\nwork: in progress\ngood 8 / 15\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted\nPrecision Auto Components Pvt Ltd\nProgress\n100%\nwork: completed\ngood 120 / 120"
+      },
+      "after": {
+        "url": "[local-training-server]/department",
+        "heading": "Machining",
+        "text": "Machining\n\nHead: Suresh Mane · 2 operators/employees on the floor\n\n2\nDepartment members\n10\nDrawings delegated\n6\nStill open\n1\nOverdue\nDelegate disjoint drawing pages to an operator\nOperation tasks — operator submission and department review\nHobbing\nReopened\nrevision 2\nKiran Shinde · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nDeburr the keyway and verify the 12 mm slot width.\n\nReview: Drawing tolerance not met.\n\nRework: Slot width is 12.14 mm; re-machine to the drawing tolerance and resubmit.\n\nHistory\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nApprove\nRework\nHistory\nDepartment drawings — delegate & track (4 completed)\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nRework\nHistory\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nHigh\nIn Progress\ndue 22 Dec 2026\nSubmit for review\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nSuresh Mane → Kiran Shinde · Machining · department task\nKeyway slot 12x8 — width tolerance +0.0/-0.1.\nMedium\nAssigned\ndue 17 Dec 2026\noverdue\nCancel\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nAllocate keyway slot machining.\nMedium\nIn Progress\ndue 20 Dec 2026\nSubmit for review\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\ngear-blank-hub-subassembly.pdfSUBASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nDelegate hub subassembly to the floor — 15 pcs.\nMedium\nIn Progress\ndue 27 Dec 2026\nSubmit for review\ngear-blank-EN19-assembly-rev-C.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nOD 220mm turning + bore ops — schedule on LATHE-01 and confirm tooling.\nUrgent\nIn Progress\ndue 22 Dec 2026\nSubmit for review\ninspection-plan-GB114.pdfGENERALwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan inspection hold points with QC.\nSubmission: Hold points H1-H3 scheduled with QC.\nLow\nCompleted\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nRework\nflange-DN50-assembly-rev-A.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan machining of the DN50 assembly on VTL-02.\nSubmission: Machining plan set — operations 1-4 sequenced on VTL-02.\nHigh\nCompleted\nOperator workload\nGanesh Patil\n1 open / 2 done\nSuresh Mane\n4 open / 2 done\nKiran Shinde\n1 open / 0 done\nProjects on the floor\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted"
+      }
+    },
+    {
+      "id": "dh-submit",
+      "module": "Assignments",
+      "title": "Department head submits the covered root assignment",
+      "ok": true,
+      "seconds": 5.01,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/assignments/12/complete",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/department"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/department",
+        "heading": "Machining",
+        "text": "Machining\n\nHead: Suresh Mane · 2 operators/employees on the floor\n\n2\nDepartment members\n10\nDrawings delegated\n6\nStill open\n1\nOverdue\nDelegate disjoint drawing pages to an operator\nOperation tasks — operator submission and department review\nHobbing\nReopened\nrevision 2\nKiran Shinde · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nDeburr the keyway and verify the 12 mm slot width.\n\nReview: Drawing tolerance not met.\n\nRework: Slot width is 12.14 mm; re-machine to the drawing tolerance and resubmit.\n\nHistory\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nApprove\nRework\nHistory\nDepartment drawings — delegate & track (4 completed)\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nRework\nHistory\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nHigh\nIn Progress\ndue 22 Dec 2026\nSubmit for review\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nSuresh Mane → Kiran Shinde · Machining · department task\nKeyway slot 12x8 — width tolerance +0.0/-0.1.\nMedium\nAssigned\ndue 17 Dec 2026\noverdue\nCancel\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nAllocate keyway slot machining.\nMedium\nIn Progress\ndue 20 Dec 2026\nSubmit for review\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\ngear-blank-hub-subassembly.pdfSUBASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nDelegate hub subassembly to the floor — 15 pcs.\nMedium\nIn Progress\ndue 27 Dec 2026\nSubmit for review\ngear-blank-EN19-assembly-rev-C.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nOD 220mm turning + bore ops — schedule on LATHE-01 and confirm tooling.\nUrgent\nIn Progress\ndue 22 Dec 2026\nSubmit for review\ninspection-plan-GB114.pdfGENERALwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan inspection hold points with QC.\nSubmission: Hold points H1-H3 scheduled with QC.\nLow\nCompleted\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nRework\nflange-DN50-assembly-rev-A.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan machining of the DN50 assembly on VTL-02.\nSubmission: Machining plan set — operations 1-4 sequenced on VTL-02.\nHigh\nCompleted\nOperator workload\nGanesh Patil\n1 open / 2 done\nSuresh Mane\n4 open / 2 done\nKiran Shinde\n1 open / 0 done\nProjects on the floor\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted"
+      },
+      "after": {
+        "url": "[local-training-server]/department",
+        "heading": "Machining",
+        "text": "Machining\n\nHead: Suresh Mane · 2 operators/employees on the floor\n\n2\nDepartment members\n10\nDrawings delegated\n6\nStill open\n1\nOverdue\nDelegate disjoint drawing pages to an operator\nOperation tasks — operator submission and department review\nHobbing\nReopened\nrevision 2\nKiran Shinde · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nDeburr the keyway and verify the 12 mm slot width.\n\nReview: Drawing tolerance not met.\n\nRework: Slot width is 12.14 mm; re-machine to the drawing tolerance and resubmit.\n\nHistory\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nApprove\nRework\nHistory\nDepartment drawings — delegate & track (4 completed)\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nRework\nHistory\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nHigh\nSubmitted\ndue 22 Dec 2026\nHistory\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nSuresh Mane → Kiran Shinde · Machining · department task\nKeyway slot 12x8 — width tolerance +0.0/-0.1.\nMedium\nAssigned\ndue 17 Dec 2026\noverdue\nCancel\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nAllocate keyway slot machining.\nMedium\nIn Progress\ndue 20 Dec 2026\nSubmit for review\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\ngear-blank-hub-subassembly.pdfSUBASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nDelegate hub subassembly to the floor — 15 pcs.\nMedium\nIn Progress\ndue 27 Dec 2026\nSubmit for review\ngear-blank-EN19-assembly-rev-C.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nOD 220mm turning + bore ops — schedule on LATHE-01 and confirm tooling.\nUrgent\nIn Progress\ndue 22 Dec 2026\nSubmit for review\ninspection-plan-GB114.pdfGENERALwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan inspection hold points with QC.\nSubmission: Hold points H1-H3 scheduled with QC.\nLow\nCompleted\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nRework\nflange-DN50-assembly-rev-A.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan machining of the DN50 assembly on VTL-02.\nSubmission: Machining plan set — operations 1-4 sequenced on VTL-02.\nHigh\nCompleted\nOperator workload\nGanesh Patil\n1 open / 2 done\nSuresh Mane\n4 open / 2 done\nKiran Shinde\n1 open / 0 done\nProjects on the floor\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted"
+      }
+    },
+    {
+      "id": "pe-review",
+      "module": "Assignments",
+      "title": "Project engineer independently approves the root assignment",
+      "ok": true,
+      "seconds": 7.062,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/assignments/12/approve",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/my-projects"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/department",
+        "heading": "Machining",
+        "text": "Machining\n\nHead: Suresh Mane · 2 operators/employees on the floor\n\n2\nDepartment members\n10\nDrawings delegated\n6\nStill open\n1\nOverdue\nDelegate disjoint drawing pages to an operator\nOperation tasks — operator submission and department review\nHobbing\nReopened\nrevision 2\nKiran Shinde · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nDeburr the keyway and verify the 12 mm slot width.\n\nReview: Drawing tolerance not met.\n\nRework: Slot width is 12.14 mm; re-machine to the drawing tolerance and resubmit.\n\nHistory\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nApprove\nRework\nHistory\nDepartment drawings — delegate & track (4 completed)\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nRework\nHistory\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nHigh\nSubmitted\ndue 22 Dec 2026\nHistory\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nSuresh Mane → Kiran Shinde · Machining · department task\nKeyway slot 12x8 — width tolerance +0.0/-0.1.\nMedium\nAssigned\ndue 17 Dec 2026\noverdue\nCancel\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nAllocate keyway slot machining.\nMedium\nIn Progress\ndue 20 Dec 2026\nSubmit for review\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\ngear-blank-hub-subassembly.pdfSUBASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nDelegate hub subassembly to the floor — 15 pcs.\nMedium\nIn Progress\ndue 27 Dec 2026\nSubmit for review\ngear-blank-EN19-assembly-rev-C.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nOD 220mm turning + bore ops — schedule on LATHE-01 and confirm tooling.\nUrgent\nIn Progress\ndue 22 Dec 2026\nSubmit for review\ninspection-plan-GB114.pdfGENERALwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan inspection hold points with QC.\nSubmission: Hold points H1-H3 scheduled with QC.\nLow\nCompleted\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nRework\nflange-DN50-assembly-rev-A.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan machining of the DN50 assembly on VTL-02.\nSubmission: Machining plan set — operations 1-4 sequenced on VTL-02.\nHigh\nCompleted\nOperator workload\nGanesh Patil\n1 open / 2 done\nSuresh Mane\n4 open / 2 done\nKiran Shinde\n1 open / 0 done\nProjects on the floor\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted"
+      },
+      "after": {
+        "url": "[local-training-server]/my-projects",
+        "heading": "My Projects",
+        "text": "My Projects\n\nEngineering oversight for Rahul Deshmukh — assignment chains you initiated\n\n5\nProjects I engineer\n4\nOpen on the floor\n8\nDrawing assignments handed out\n0\nOverdue chains\nAssignment chains — by status\nAssigned\n1\nIn Progress\n4\nCompleted\n3\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nHigh\nCompleted\ndue 22 Dec 2026\nRework\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nAllocate keyway slot machining.\nMedium\nIn Progress\ndue 20 Dec 2026\nflange-DN50-gasket-subpart.pdfSUBPARTwhole PDF\nRahul Deshmukh → Prakash Jadhav · Fabrication & Welding\nCut gasket subpart in fabrication bay.\nMedium\nIn Progress\ndue 23 Dec 2026\nflange-DN50-assembly-rev-B.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Prakash Jadhav · Fabrication & Welding\nSetup for 80 pcs DN50 — check plate stock first.\nHigh\nAssigned\ndue 24 Dec 2026\nCancel\ngear-blank-hub-subassembly.pdfSUBASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nDelegate hub subassembly to the floor — 15 pcs.\nMedium\nIn Progress\ndue 27 Dec 2026\ngear-blank-EN19-assembly-rev-C.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nOD 220mm turning + bore ops — schedule on LATHE-01 and confirm tooling.\nUrgent\nIn Progress\ndue 22 Dec 2026\ninspection-plan-GB114.pdfGENERALwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan inspection hold points with QC.\nSubmission: Hold points H1-H3 scheduled with QC.\nLow\nCompleted\nRework\nflange-DN50-assembly-rev-A.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan machining of the DN50 assembly on VTL-02.\nSubmission: Machining plan set — operations 1-4 sequenced on VTL-02.\nHigh\nCompleted\nRework\nProjects under my engineering\nJOBCARD\tCUSTOMER\tSTATUS\tWORK\tQTY\tOPERATOR\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\n\tSahyadri Valves CRS1\tIn Progress\tNot Started\t50\tGanesh Patil\nJC-26-00009\nFlange DN80 lot 10\n\tMumbai Port Fabricators\tDraft\tNot Started\t10\t—\nJC-26-00008\nFlange DN50 lot 80\n\tDeccan Thermal Systems\tIn Progress\tIn Progress\t80\tMahesh Raut\nJC-26-00007\nGear blanks EN19 x15\n\tAnand Marine Engineering\tIn Progress\tIn Progress\t15\tGanesh Patil\nJC-26-00001\nFlange DN50 SS304 lot 120\n\tPrecision Auto Components Pvt Ltd\tCompleted\tCompleted\t120\tGanesh Patil"
+      }
+    },
+    {
+      "id": "pe-history",
+      "module": "Assignments",
+      "title": "Review assignment history on the jobcard detail",
+      "ok": true,
+      "seconds": 4.9,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobcards/10"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/my-projects",
+        "heading": "My Projects",
+        "text": "My Projects\n\nEngineering oversight for Rahul Deshmukh — assignment chains you initiated\n\n5\nProjects I engineer\n4\nOpen on the floor\n8\nDrawing assignments handed out\n0\nOverdue chains\nAssignment chains — by status\nAssigned\n1\nIn Progress\n4\nCompleted\n3\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nHigh\nCompleted\ndue 22 Dec 2026\nRework\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nAllocate keyway slot machining.\nMedium\nIn Progress\ndue 20 Dec 2026\nflange-DN50-gasket-subpart.pdfSUBPARTwhole PDF\nRahul Deshmukh → Prakash Jadhav · Fabrication & Welding\nCut gasket subpart in fabrication bay.\nMedium\nIn Progress\ndue 23 Dec 2026\nflange-DN50-assembly-rev-B.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Prakash Jadhav · Fabrication & Welding\nSetup for 80 pcs DN50 — check plate stock first.\nHigh\nAssigned\ndue 24 Dec 2026\nCancel\ngear-blank-hub-subassembly.pdfSUBASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nDelegate hub subassembly to the floor — 15 pcs.\nMedium\nIn Progress\ndue 27 Dec 2026\ngear-blank-EN19-assembly-rev-C.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nOD 220mm turning + bore ops — schedule on LATHE-01 and confirm tooling.\nUrgent\nIn Progress\ndue 22 Dec 2026\ninspection-plan-GB114.pdfGENERALwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan inspection hold points with QC.\nSubmission: Hold points H1-H3 scheduled with QC.\nLow\nCompleted\nRework\nflange-DN50-assembly-rev-A.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan machining of the DN50 assembly on VTL-02.\nSubmission: Machining plan set — operations 1-4 sequenced on VTL-02.\nHigh\nCompleted\nRework\nProjects under my engineering\nJOBCARD\tCUSTOMER\tSTATUS\tWORK\tQTY\tOPERATOR\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\n\tSahyadri Valves CRS1\tIn Progress\tNot Started\t50\tGanesh Patil\nJC-26-00009\nFlange DN80 lot 10\n\tMumbai Port Fabricators\tDraft\tNot Started\t10\t—\nJC-26-00008\nFlange DN50 lot 80\n\tDeccan Thermal Systems\tIn Progress\tIn Progress\t80\tMahesh Raut\nJC-26-00007\nGear blanks EN19 x15\n\tAnand Marine Engineering\tIn Progress\tIn Progress\t15\tGanesh Patil\nJC-26-00001\nFlange DN50 SS304 lot 120\n\tPrecision Auto Components Pvt Ltd\tCompleted\tCompleted\t120\tGanesh Patil"
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n48\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n2\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nSuresh Mane\np.1,2\nCompleted\nGanesh Patil\np.1,2\nCompleted\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\npages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nReviewed by Rahul Deshmukh\nHigh\nCompleted\ndue 22 Dec 2026\nRework\nHistory\nAPPROVE\nRahul Deshmukh\n19 Dec 2026\nApproved\nCompleted\nSUBMIT\nSuresh Mane\n19 Dec 2026\nOperator child approved; pages 1-2 are covered\nSubmitted\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h\nNot Started\nStart\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "admin-again",
+      "module": "Login",
+      "title": "Back to admin",
+      "ok": true,
+      "seconds": 5.201,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n48\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n2\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nSuresh Mane\np.1,2\nCompleted\nGanesh Patil\np.1,2\nCompleted\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\npages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nReviewed by Rahul Deshmukh\nHigh\nCompleted\ndue 22 Dec 2026\nRework\nHistory\nAPPROVE\nRahul Deshmukh\n19 Dec 2026\nApproved\nCompleted\nSUBMIT\nSuresh Mane\n19 Dec 2026\nOperator child approved; pages 1-2 are covered\nSubmitted\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h\nNot Started\nStart\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "after": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 19 Dec 2026\n\nAll systems operational\nSales this month\n₹3,65,328.00\nOpen invoice value\n₹2,57,591.50\nCustomers\n17\nSuppliers\n9\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n5 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n9 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n7 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n29 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n19 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nStock 10 ≤ min 10\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n3\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves CRS1 · 50 pcsJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nAPPROVE · Assignment #12\n[email-redacted] · 19 Dec 2026\nLOGIN · User #5\n[email-redacted] · 19 Dec 2026\nSUBMIT · Assignment #12\n[email-redacted] · 19 Dec 2026\nAPPROVE · Assignment #13\n[email-redacted] · 19 Dec 2026\nLOGIN · User #6\n[email-redacted] · 19 Dec 2026\nSUBMIT · Assignment #13\n[email-redacted] · 19 Dec 2026\nSTART · Assignment #13\n[email-redacted] · 19 Dec 2026\nGo to invoicing"
+      }
+    },
+    {
+      "id": "department",
+      "module": "Departments",
+      "title": "New department",
+      "ok": true,
+      "seconds": 7.005,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/departments",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/departments"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 19 Dec 2026\n\nAll systems operational\nSales this month\n₹3,65,328.00\nOpen invoice value\n₹2,57,591.50\nCustomers\n17\nSuppliers\n9\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n5 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n9 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n7 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n29 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n19 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nStock 10 ≤ min 10\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n3\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves CRS1 · 50 pcsJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nAPPROVE · Assignment #12\n[email-redacted] · 19 Dec 2026\nLOGIN · User #5\n[email-redacted] · 19 Dec 2026\nSUBMIT · Assignment #12\n[email-redacted] · 19 Dec 2026\nAPPROVE · Assignment #13\n[email-redacted] · 19 Dec 2026\nLOGIN · User #6\n[email-redacted] · 19 Dec 2026\nSUBMIT · Assignment #13\n[email-redacted] · 19 Dec 2026\nSTART · Assignment #13\n[email-redacted] · 19 Dec 2026\nGo to invoicing"
+      },
+      "after": {
+        "url": "[local-training-server]/departments",
+        "heading": "Departments",
+        "text": "Departments\n\nOrg structure behind the assignment chain — each drawing is delegated into a department\n\nNew department\nCODE\tDEPARTMENT\tHEAD\tMEMBERS\tDELEGATED / OPEN\tSTATUS\nMCH\tMachining\tSuresh Mane\t3Suresh, Ganesh, Kiran\t10 / 5\tActive\nFAB\tFabrication & Welding\tPrakash Jadhav\t2Prakash, Mahesh\t3 / 3\tActive\nQA-CRS1\tQuality Assurance CRS1\tMeera Joshi (Manager)\t0\t0 / 0\tActive"
+      }
+    },
+    {
+      "id": "user",
+      "module": "Users",
+      "title": "New user with a role",
+      "ok": true,
+      "seconds": 8.089,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/users",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/users"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/departments",
+        "heading": "Departments",
+        "text": "Departments\n\nOrg structure behind the assignment chain — each drawing is delegated into a department\n\nNew department\nCODE\tDEPARTMENT\tHEAD\tMEMBERS\tDELEGATED / OPEN\tSTATUS\nMCH\tMachining\tSuresh Mane\t3Suresh, Ganesh, Kiran\t10 / 5\tActive\nFAB\tFabrication & Welding\tPrakash Jadhav\t2Prakash, Mahesh\t3 / 3\tActive\nQA-CRS1\tQuality Assurance CRS1\tMeera Joshi (Manager)\t0\t0 / 0\tActive"
+      },
+      "after": {
+        "url": "[local-training-server]/users",
+        "heading": "Users & Roles",
+        "text": "Users & Roles\n\nSeven audited roles — the visibility matrix each one gets is on the Settings → Permission Matrix screen\n\nNew user\nExport CSV\nNAME\tEMAIL\tROLE\tDEPARTMENT\tVENDOR PARTY\tHSN APPROVAL\tSTATUS\nRajesh Forge (Admin)\t[email-redacted]\tadmin\t-\t-\tbuilt-in\tTrue\nMeera Joshi (Manager)\t[email-redacted]\tmanager\t-\t-\t—\tTrue\nSunil Pawar (Staff)\t[email-redacted]\tstaff\t-\t-\t—\tTrue\nAsha Kulkarni (HSN Approver)\t[email-redacted]\tstaff\t-\t-\tgranted\tTrue\nRahul Deshmukh\t[email-redacted]\tproject engineer\t-\t-\t—\tTrue\nSuresh Mane\t[email-redacted]\tdepartment head\tMachining\t-\t—\tTrue\nPrakash Jadhav\t[email-redacted]\tdepartment head\tFabrication & Welding\t-\t—\tTrue\nGanesh Patil\t[email-redacted]\toperator\tMachining\t-\t—\tTrue\nKiran Shinde\t[email-redacted]\toperator\tMachining\t-\t—\tTrue\nMahesh Raut\t[email-redacted]\toperator\tFabrication & Welding\t-\t—\tTrue\nS-0001 Vendor Portal\t[email-redacted]\tvendor\t-\tS-0001 · Mahavir Metals & Alloys\t—\tTrue\nS-0004 Vendor Portal\t[email-redacted]\tvendor\t-\tS-0004 · Venkateswara Steels\t—\tTrue\n13 records · page 1 of 2\nHSN approval accessitems created without an HSN code can only receive one after the Admin — or a user granted access here — approves it\nUSER\tROLE\tHSN APPROVAL\tGRANT / REVOKE\nRajesh Forge (Admin)\n[email-redacted]\n\tadmin\tbuilt-in (admin)\t\nMeera Joshi (Manager)\n[email-redacted]\n\tmanager\t—\tGrant access\nSunil Pawar (Staff)\n[email-redacted]\n\tstaff\t—\tGrant access\nAsha Kulkarni (HSN Approver)\n[email-redacted]\n\tstaff\tgranted\tRevoke\nRahul Deshmukh\n[email-redacted]\n\tproject engineer\t—\tGrant access\nSuresh Mane\n[email-redacted]\n\tdepartment head\t—\tGrant access\nPrakash Jadhav\n[email-redacted]\n\tdepartment head\t—\tGrant access\nGanesh Patil\n[email-redacted]\n\toperator\t—\tGrant access\nKiran Shinde\n[email-redacted]\n\toperator\t—\tGrant access\nMahesh Raut\n[email-redacted]\n\toperator\t—\tGrant access\nS-0001 Vendor Portal\n[email-redacted]\n\tvendor\t—\tGrant access\nS-0004 Vendor Portal\n[email-redacted]\n\tvendor\t—\tGrant access\nSwati Jagtap CRS1\n[email-redacted]\n\tstaff\t—\tGrant access\n\nActive row-level rules apply on top of the matrix: an Operator only ever reaches their own jobcards and delegated drawings; a Department Head only their department's people."
+      }
+    },
+    {
+      "id": "numbering",
+      "module": "Settings",
+      "title": "Company settings and number series",
+      "ok": true,
+      "seconds": 17.631,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "PUT",
+          "path": "/api/company/1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/settings",
+        "/settings/numbering"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/users",
+        "heading": "Users & Roles",
+        "text": "Users & Roles\n\nSeven audited roles — the visibility matrix each one gets is on the Settings → Permission Matrix screen\n\nNew user\nExport CSV\nNAME\tEMAIL\tROLE\tDEPARTMENT\tVENDOR PARTY\tHSN APPROVAL\tSTATUS\nRajesh Forge (Admin)\t[email-redacted]\tadmin\t-\t-\tbuilt-in\tTrue\nMeera Joshi (Manager)\t[email-redacted]\tmanager\t-\t-\t—\tTrue\nSunil Pawar (Staff)\t[email-redacted]\tstaff\t-\t-\t—\tTrue\nAsha Kulkarni (HSN Approver)\t[email-redacted]\tstaff\t-\t-\tgranted\tTrue\nRahul Deshmukh\t[email-redacted]\tproject engineer\t-\t-\t—\tTrue\nSuresh Mane\t[email-redacted]\tdepartment head\tMachining\t-\t—\tTrue\nPrakash Jadhav\t[email-redacted]\tdepartment head\tFabrication & Welding\t-\t—\tTrue\nGanesh Patil\t[email-redacted]\toperator\tMachining\t-\t—\tTrue\nKiran Shinde\t[email-redacted]\toperator\tMachining\t-\t—\tTrue\nMahesh Raut\t[email-redacted]\toperator\tFabrication & Welding\t-\t—\tTrue\nS-0001 Vendor Portal\t[email-redacted]\tvendor\t-\tS-0001 · Mahavir Metals & Alloys\t—\tTrue\nS-0004 Vendor Portal\t[email-redacted]\tvendor\t-\tS-0004 · Venkateswara Steels\t—\tTrue\n13 records · page 1 of 2\nHSN approval accessitems created without an HSN code can only receive one after the Admin — or a user granted access here — approves it\nUSER\tROLE\tHSN APPROVAL\tGRANT / REVOKE\nRajesh Forge (Admin)\n[email-redacted]\n\tadmin\tbuilt-in (admin)\t\nMeera Joshi (Manager)\n[email-redacted]\n\tmanager\t—\tGrant access\nSunil Pawar (Staff)\n[email-redacted]\n\tstaff\t—\tGrant access\nAsha Kulkarni (HSN Approver)\n[email-redacted]\n\tstaff\tgranted\tRevoke\nRahul Deshmukh\n[email-redacted]\n\tproject engineer\t—\tGrant access\nSuresh Mane\n[email-redacted]\n\tdepartment head\t—\tGrant access\nPrakash Jadhav\n[email-redacted]\n\tdepartment head\t—\tGrant access\nGanesh Patil\n[email-redacted]\n\toperator\t—\tGrant access\nKiran Shinde\n[email-redacted]\n\toperator\t—\tGrant access\nMahesh Raut\n[email-redacted]\n\toperator\t—\tGrant access\nS-0001 Vendor Portal\n[email-redacted]\n\tvendor\t—\tGrant access\nS-0004 Vendor Portal\n[email-redacted]\n\tvendor\t—\tGrant access\nSwati Jagtap CRS1\n[email-redacted]\n\tstaff\t—\tGrant access\n\nActive row-level rules apply on top of the matrix: an Operator only ever reaches their own jobcards and delegated drawings; a Department Head only their department's people."
+      },
+      "after": {
+        "url": "[local-training-server]/settings/numbering",
+        "heading": "Number Series",
+        "text": "Number Series\n\nTransaction series for every document type — the next number a document draws (INV-26-00013 → INV-26-00014)\n\nSequences in use\nSERIES\tNEXT DRAW\tNEXT NUMBER LOOKS LIKE\tSET NEXT\nCN-26\t4\tCN-26-00004\t\nSave\n\nDC-26\t6\tDC-26-00006\t\nSave\n\nEXP-26\t6\tEXP-26-00006\t\nSave\n\nGRN-26\t8\tGRN-26-00008\t\nSave\n\nINV-26\t16\tINV-26-00016\t\nSave\n\nIS-26\t2\tIS-26-00002\t\nSave\n\nJC-26\t10\tJC-26-00010\t\nSave\n\nJE-26\t49\tJE-26-00049\t\nSave\n\nJW-26\t4\tJW-26-00004\t\nSave\n\nPAY-26\t12\tPAY-26-00012\t\nSave\n\nPB-26\t5\tPB-26-00005\t\nSave\n\nPO-26\t7\tPO-26-00007\t\nSave\n\nPR-26\t2\tPR-26-00002\t\nSave\n\nQC-26\t6\tQC-26-00006\t\nSave\n\nQTN-26\t7\tQTN-26-00007\t\nSave\n\nSE-26\t2\tSE-26-00002\t\nSave\n\nSO-26\t11\tSO-26-00011\t\nSave\n\nSR-26\t2\tSR-26-00002\t\nSave\n\nVB-26\t3\tVB-26-00003\t\nSave\n\nVDC-26\t3\tVDC-26-00003\t\nSave\n\nVREJ-26\t1\tVREJ-26-00001\t\nSave\n\nVWO-26\t1\tVWO-26-00001\t\nSave\nHow it works: each document draw is transactional (race-free). Setting the next number forward lets you align with a financial-year restart; it cannot rewind below the current position."
+      }
+    },
+    {
+      "id": "approvals",
+      "module": "Approvals",
+      "title": "Unified approvals inbox",
+      "ok": true,
+      "seconds": 4.449,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/approvals"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/settings/numbering",
+        "heading": "Number Series",
+        "text": "Number Series\n\nTransaction series for every document type — the next number a document draws (INV-26-00013 → INV-26-00014)\n\nSequences in use\nSERIES\tNEXT DRAW\tNEXT NUMBER LOOKS LIKE\tSET NEXT\nCN-26\t4\tCN-26-00004\t\nSave\n\nDC-26\t6\tDC-26-00006\t\nSave\n\nEXP-26\t6\tEXP-26-00006\t\nSave\n\nGRN-26\t8\tGRN-26-00008\t\nSave\n\nINV-26\t16\tINV-26-00016\t\nSave\n\nIS-26\t2\tIS-26-00002\t\nSave\n\nJC-26\t10\tJC-26-00010\t\nSave\n\nJE-26\t49\tJE-26-00049\t\nSave\n\nJW-26\t4\tJW-26-00004\t\nSave\n\nPAY-26\t12\tPAY-26-00012\t\nSave\n\nPB-26\t5\tPB-26-00005\t\nSave\n\nPO-26\t7\tPO-26-00007\t\nSave\n\nPR-26\t2\tPR-26-00002\t\nSave\n\nQC-26\t6\tQC-26-00006\t\nSave\n\nQTN-26\t7\tQTN-26-00007\t\nSave\n\nSE-26\t2\tSE-26-00002\t\nSave\n\nSO-26\t11\tSO-26-00011\t\nSave\n\nSR-26\t2\tSR-26-00002\t\nSave\n\nVB-26\t3\tVB-26-00003\t\nSave\n\nVDC-26\t3\tVDC-26-00003\t\nSave\n\nVREJ-26\t1\tVREJ-26-00001\t\nSave\n\nVWO-26\t1\tVWO-26-00001\t\nSave\nHow it works: each document draw is transactional (race-free). Setting the next number forward lets you align with a financial-year restart; it cannot rewind below the current position."
+      },
+      "after": {
+        "url": "[local-training-server]/approvals",
+        "heading": "Approvals",
+        "text": "Approvals\n\n6 items waiting on you (Admin / Manager)\n\nPurchase orders — pending approval\n2\nPO-26-00005\nBhagwati Lubricants\n05 Dec 2026\n₹49,560.00\nApprove\nReject\nPO-26-00004\nSunrise Hardware & Fasteners\n02 Dec 2026\n₹31,152.00\nApprove\nReject\nLeave requests — pending\n3\nRiyaz Shaikh\nProduction\n30 Dec 2026 → 31 Dec 2026\nNikah ceremony\nApprove\nReject\nKiran More\nProduction\n28 Dec 2026 → 30 Dec 2026\nYear-end leave\nApprove\nReject\nSunil Pawar\nProduction\n22 Dec 2026 → 24 Dec 2026\nFamily function\nApprove\nReject\nQuality checks — awaiting result\n1\nQC-26-00005\nPending\nGRN · GRN-26-00005\nReview lines"
+      }
+    },
+    {
+      "id": "analytics",
+      "module": "Analytics",
+      "title": "Sales, inventory and production analytics",
+      "ok": true,
+      "seconds": 6.341,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/analytics/sales",
+        "/analytics/inventory",
+        "/analytics/production"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/approvals",
+        "heading": "Approvals",
+        "text": "Approvals\n\n6 items waiting on you (Admin / Manager)\n\nPurchase orders — pending approval\n2\nPO-26-00005\nBhagwati Lubricants\n05 Dec 2026\n₹49,560.00\nApprove\nReject\nPO-26-00004\nSunrise Hardware & Fasteners\n02 Dec 2026\n₹31,152.00\nApprove\nReject\nLeave requests — pending\n3\nRiyaz Shaikh\nProduction\n30 Dec 2026 → 31 Dec 2026\nNikah ceremony\nApprove\nReject\nKiran More\nProduction\n28 Dec 2026 → 30 Dec 2026\nYear-end leave\nApprove\nReject\nSunil Pawar\nProduction\n22 Dec 2026 → 24 Dec 2026\nFamily function\nApprove\nReject\nQuality checks — awaiting result\n1\nQC-26-00005\nPending\nGRN · GRN-26-00005\nReview lines"
+      },
+      "after": {
+        "url": "[local-training-server]/analytics/production",
+        "heading": "Production Analytics",
+        "text": "Production Analytics\n\nOutput vs plan, scrap, machine and department load — straight from batches and jobcards\n\nPLANNED QTY\n335\n5 batches\nPRODUCED QTY\n253\nfinished goods booked\nSCRAP RATE\n1.9%\n5 rejected\nWORK IN PROGRESS\n3\nopen jobcards\nJOBCARD COMPLETION\n60%\n6/10 done\nPlanned vs produced — last 8 months\nMay\nJun\nJul\nAug\nSept\nOct\nNov\nDec\nthis metric\ncompare\nMachine load (open operations)\nBENCH-01\nCNC-VMC-02\nLATHE-04\nLATHE-05\nLATHE-01\nMILL-03\nGRIND-01\nSAW-01\nLATHE-07\nBENCH-02\nthis metric\nDepartment workload (open drawing assignments)\nMachining\nFabrication & Welding\nthis metric\nRecent batches — yield at a glance\nExport CSV\nBATCH\tITEM\tMACHINE\tPLANNED\tPRODUCED\tREJECTED\tYIELD %\tSTATUS\nPB-26-00005\tBall Valve Body DN40 CRS1\tCNC-CRS1\t50\t48\t2\t96\tCompleted\nPB-26-00004\tMachined Flange DN50 SS304\tCNC-VMC-02\t80\t0\t0\t100\tIn Progress\nPB-26-00003\tMachined Flange DN80 SS316\tCNC-VMC-02\t25\t25\t1\t96\tCompleted\nPB-26-00002\tMachined Flange DN50 SS304\tCNC-VMC-02\t60\t60\t1\t98\tCompleted\nPB-26-00001\tMachined Flange DN50 SS304\tCNC-VMC-02\t120\t120\t1\t99\tCompleted"
+      }
+    },
+    {
+      "id": "scheduling",
+      "module": "Scheduling",
+      "title": "Two-week scheduling board",
+      "ok": true,
+      "seconds": 4.123,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/scheduling"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/analytics/production",
+        "heading": "Production Analytics",
+        "text": "Production Analytics\n\nOutput vs plan, scrap, machine and department load — straight from batches and jobcards\n\nPLANNED QTY\n335\n5 batches\nPRODUCED QTY\n253\nfinished goods booked\nSCRAP RATE\n1.9%\n5 rejected\nWORK IN PROGRESS\n3\nopen jobcards\nJOBCARD COMPLETION\n60%\n6/10 done\nPlanned vs produced — last 8 months\nMay\nJun\nJul\nAug\nSept\nOct\nNov\nDec\nthis metric\ncompare\nMachine load (open operations)\nBENCH-01\nCNC-VMC-02\nLATHE-04\nLATHE-05\nLATHE-01\nMILL-03\nGRIND-01\nSAW-01\nLATHE-07\nBENCH-02\nthis metric\nDepartment workload (open drawing assignments)\nMachining\nFabrication & Welding\nthis metric\nRecent batches — yield at a glance\nExport CSV\nBATCH\tITEM\tMACHINE\tPLANNED\tPRODUCED\tREJECTED\tYIELD %\tSTATUS\nPB-26-00005\tBall Valve Body DN40 CRS1\tCNC-CRS1\t50\t48\t2\t96\tCompleted\nPB-26-00004\tMachined Flange DN50 SS304\tCNC-VMC-02\t80\t0\t0\t100\tIn Progress\nPB-26-00003\tMachined Flange DN80 SS316\tCNC-VMC-02\t25\t25\t1\t96\tCompleted\nPB-26-00002\tMachined Flange DN50 SS304\tCNC-VMC-02\t60\t60\t1\t98\tCompleted\nPB-26-00001\tMachined Flange DN50 SS304\tCNC-VMC-02\t120\t120\t1\t99\tCompleted"
+      },
+      "after": {
+        "url": "[local-training-server]/scheduling",
+        "heading": "Scheduling",
+        "text": "Scheduling\n\nTwo-week jobcard board · today's batches · machine load (planned batches)\n\n3\nScheduled jobcards (2 weeks)\n1\nOpen production batches\n0\nOverdue jobcards\nJobcard board — next 14 days\nSat\n19/12\nSun\n20/12\nMon\n21/12\nTue\n22/12\nWed\n23/12\nThu\n24/12\nFri\n25/12\nSat\n26/12\nSun\n27/12\nMon\n28/12\nTue\n29/12\nWed\n30/12\nThu\n31/12\nFri\n1/1\nJC-26-00007 · Gear blanks EN19 x15\nJC-26-00007 · Anand Marine Engineering · 15 pcs\nJC-26-00008 · Flange DN50 lot 80\nJC-26-00008 · Deccan Thermal Systems · 80 pcs\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves CRS1\nJC-26-00010 · Sahyadri Valves CRS1 · 50 pcs\nBatches — open queue (today highlighted)\n03 Dec 2026\nPB-26-00004\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304 · JC-26-00008\nIn Progress\n80\nCNC-VMC-02\nMachine load (planned qty)\nCNC-VMC-02\n80 pcs / 1 batch\nAwaiting schedule\nJC-26-00009\nFlange DN80 lot 10\nDraft"
+      }
+    },
+    {
+      "id": "projects",
+      "module": "Projects",
+      "title": "Projects register",
+      "ok": true,
+      "seconds": 4.628,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/projects"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/scheduling",
+        "heading": "Scheduling",
+        "text": "Scheduling\n\nTwo-week jobcard board · today's batches · machine load (planned batches)\n\n3\nScheduled jobcards (2 weeks)\n1\nOpen production batches\n0\nOverdue jobcards\nJobcard board — next 14 days\nSat\n19/12\nSun\n20/12\nMon\n21/12\nTue\n22/12\nWed\n23/12\nThu\n24/12\nFri\n25/12\nSat\n26/12\nSun\n27/12\nMon\n28/12\nTue\n29/12\nWed\n30/12\nThu\n31/12\nFri\n1/1\nJC-26-00007 · Gear blanks EN19 x15\nJC-26-00007 · Anand Marine Engineering · 15 pcs\nJC-26-00008 · Flange DN50 lot 80\nJC-26-00008 · Deccan Thermal Systems · 80 pcs\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves CRS1\nJC-26-00010 · Sahyadri Valves CRS1 · 50 pcs\nBatches — open queue (today highlighted)\n03 Dec 2026\nPB-26-00004\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304 · JC-26-00008\nIn Progress\n80\nCNC-VMC-02\nMachine load (planned qty)\nCNC-VMC-02\n80 pcs / 1 batch\nAwaiting schedule\nJC-26-00009\nFlange DN80 lot 10\nDraft"
+      },
+      "after": {
+        "url": "[local-training-server]/projects",
+        "heading": "Projects",
+        "text": "Projects\n\nLive register of every project number used on jobcards — progress, quantity and customer roll up automatically\n\nProject register — 5 projects\nExport CSV\nPROJECT NO.\tCUSTOMER\tJOBCARDS\tCOMPLETED\tPROGRESS\tQTY ORDERED\tQTY PRODUCED\tFIRST JOBCARD\nPRJ-CRS1\tSahyadri Valves CRS1\t1\t0/1\t96%\t50\t48\t19 Dec 2026"
+      }
+    },
+    {
+      "id": "print",
+      "module": "Printing",
+      "title": "Printable GST invoice",
+      "ok": true,
+      "seconds": 3.848,
+      "api": [],
+      "pageErrors": [],
+      "visited": [
+        "/invoices/16/print"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/projects",
+        "heading": "Projects",
+        "text": "Projects\n\nLive register of every project number used on jobcards — progress, quantity and customer roll up automatically\n\nProject register — 5 projects\nExport CSV\nPROJECT NO.\tCUSTOMER\tJOBCARDS\tCOMPLETED\tPROGRESS\tQTY ORDERED\tQTY PRODUCED\tFIRST JOBCARD\nPRJ-CRS1\tSahyadri Valves CRS1\t1\t0/1\t96%\t50\t48\t19 Dec 2026"
+      },
+      "after": {
+        "url": "[local-training-server]/invoices/16/print",
+        "heading": "",
+        "text": "Back to document\nPrint / Save as PDF\nSHREEFORGE INDUSTRIES\nPlot 42, MIDC Bhosari, Pune 411026 · GSTIN: 27ABCDE1234F1Z5\nTAX INVOICE\nInvoice No.: INV-26-00016\nDate: 19/12/2026\nDue: 18/1/2027\nBILL TO\nSahyadri Valves CRS1\nPlot 18, MIDC Chakan Phase 2, Pune 410501 · GSTIN: 27AAKCS4821M1Z3 · State: 27\nPLACE OF SUPPLY / TAX MODE\nState code 27 · CGST + SGST\nStatus: PAID\n#\tDescription\tHSN\tQty\tRate\tAmount\n1\tBall valve body DN40, SS304, hydro-tested\t84819090\t40.00\t1,850.00\t74,000.00\nAmount in words\nRupees Eighty Seven Thousand Three Hundred Twenty Only\nDeclaration: We declare that this invoice shows the actual price of the goods/services described and that all particulars are true and correct.\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPaid\n₹87,320.00\nProcessed returns\n-₹4,366.00\nBalance due\n₹0.00\nCustomer credit / refund pending\n₹4,366.00\nBank transfer / cheque payable to ShreeForge Industries\nUPI accepted · subject to realization\nFor ShreeForge Industries\nAuthorised signatory\nInstall help\nHide\nOnline"
+      }
+    },
+    {
+      "id": "calculator",
+      "module": "Tools",
+      "title": "Metal weight calculator",
+      "ok": true,
+      "seconds": 6.81,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/tools/metal-calculator"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/invoices/16/print",
+        "heading": "",
+        "text": "Back to document\nPrint / Save as PDF\nSHREEFORGE INDUSTRIES\nPlot 42, MIDC Bhosari, Pune 411026 · GSTIN: 27ABCDE1234F1Z5\nTAX INVOICE\nInvoice No.: INV-26-00016\nDate: 19/12/2026\nDue: 18/1/2027\nBILL TO\nSahyadri Valves CRS1\nPlot 18, MIDC Chakan Phase 2, Pune 410501 · GSTIN: 27AAKCS4821M1Z3 · State: 27\nPLACE OF SUPPLY / TAX MODE\nState code 27 · CGST + SGST\nStatus: PAID\n#\tDescription\tHSN\tQty\tRate\tAmount\n1\tBall valve body DN40, SS304, hydro-tested\t84819090\t40.00\t1,850.00\t74,000.00\nAmount in words\nRupees Eighty Seven Thousand Three Hundred Twenty Only\nDeclaration: We declare that this invoice shows the actual price of the goods/services described and that all particulars are true and correct.\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPaid\n₹87,320.00\nProcessed returns\n-₹4,366.00\nBalance due\n₹0.00\nCustomer credit / refund pending\n₹4,366.00\nBank transfer / cheque payable to ShreeForge Industries\nUPI accepted · subject to realization\nFor ShreeForge Industries\nAuthorised signatory\nInstall help\nHide\nOnline"
+      },
+      "after": {
+        "url": "[local-training-server]/tools/metal-calculator",
+        "heading": "Metal Calculator",
+        "text": "Metal Calculator\n\nWeight and price of raw-metal shapes — ported from the UTech ERP tool chain\n\nShape & metal\nShape\nRound Bar\nHex Bar\nSquare Bar\nFlat Bar\nPipe / Tube (round)\nSquare Tube\nPlate / Sheet\nRing / Flange blank\nAngle (1 m length)\nMetal\nMS (Mild Steel)\nSS 304\nSS 316\nSS 410\nEN8\nEN19\nCast Iron\nBrass\nCopper\nAluminium\nGI\nQuantity (pieces)\nDimensions\nDiameter (mm)\nLength (mm)\nResult\nTotal weight\n778.53 kg\nRate (₹ per kg)\nEstimated material cost\n₹1,86,846.22\n\nWeight = volume (mm³) × density (g/cm³) ÷ 1,000,000 → kg. The angle shape assumes a fixed 1 m length."
+      }
+    }
+  ],
+  "serverErrors": [],
+  "unattributedPageErrors": [],
+  "stateErrors": [],
+  "fatalRunError": null,
+  "provenance": {
+    "originalResultFileName": "segment-043-hsn-to-calculator.json",
+    "rawEvidenceRetainedLocalOnly": true,
+    "mediaApproval": "not-approved",
+    "intentionalNegativeTest": false
+  },
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

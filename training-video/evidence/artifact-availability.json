@@ -1,0 +1,102 @@
+{
+  "sessionDate": "2026-12-19",
+  "observedInCurrentSandbox": true,
+  "releaseReady": false,
+  "scope": "Objective current-sandbox existence checks only. No credential file is read; no media, database or resume state is modified. Existence does not establish provenance, privacy review or approval.",
+  "environmentObservation": "External/ignored directories can disappear between turns. Preserved workspace evidence and historical inspection results must not be interpreted as current raw-file availability.",
+  "checks": {
+    "rawRecordingRootPresent": false,
+    "allHistoricalCandidateVideosPresent": false,
+    "webmFilesUnderRecordingRootPresent": false,
+    "historicalInspectionSummaryPresent": false,
+    "inspectionContactSheetsPresent": false,
+    "databaseFilesUnderRecordingRootPresent": false,
+    "resumeStateFilesPresent": false,
+    "localCredentialConfigurationPresent": false,
+    "runtimeDirectoryPresent": true,
+    "runtimeFontFilesPresent": true,
+    "runtimeAudioFilesPresent": false,
+    "nodeDependenciesPresent": true,
+    "localPythonMediaEnvironmentPresent": true,
+    "localFfmpegBinaryPresent": true,
+    "ffmpegOnPath": false,
+    "oldDemoVideoPresent": true,
+    "originalFixturePresent": true
+  },
+  "counts": {
+    "historicalCandidateVideosExpected": 12,
+    "historicalCandidateVideosPresent": 0,
+    "webmFilesUnderRecordingRoot": 0,
+    "contactSheetsNamedContactPng": 0,
+    "databaseFilesUnderRecordingRoot": 0,
+    "resumeStateFiles": 0,
+    "runtimeFontFiles": 1,
+    "runtimeAudioFiles": 0,
+    "sanitizedFlowResultsInEvidenceFlowDirectory": 63,
+    "sanitizedFlowResultsGitTracked": 42,
+    "sanitizedFlowResultsUntracked": 21,
+    "allSanitizedFlowResultsInEvidenceFlowDirectory": 64,
+    "independentSanitizedFlowResults": 1,
+    "independentSanitizedFlowResultsGitTracked": 0
+  },
+  "runtimeMediaFiles": {
+    "fonts": [
+      "training-video/runtime/fonts/NotoSansDevanagari.woff2"
+    ],
+    "audio": []
+  },
+  "approvalProvenance": {
+    "approvedIntroductionAudioFileVerified": false,
+    "note": "No current approved-asset manifest/provenance is available. A runtime audio file's existence alone must not be treated as the historically approved voice-01 introduction."
+  },
+  "unavailableInCurrentSandbox": [
+    "rawRecordingRootPresent",
+    "allHistoricalCandidateVideosPresent",
+    "webmFilesUnderRecordingRootPresent",
+    "historicalInspectionSummaryPresent",
+    "inspectionContactSheetsPresent",
+    "databaseFilesUnderRecordingRootPresent",
+    "resumeStateFilesPresent",
+    "runtimeAudioFilesPresent"
+  ],
+  "workspaceFiles": {
+    "originalFixture": {
+      "present": true,
+      "gitTracked": true
+    },
+    "flowSummary": {
+      "present": true,
+      "gitTracked": true
+    },
+    "mediaStatus": {
+      "present": true,
+      "gitTracked": false
+    },
+    "recordingCoverage": {
+      "present": true,
+      "gitTracked": false
+    },
+    "courseSourceInventory": {
+      "present": true,
+      "gitTracked": true
+    },
+    "oldDemoVideo": {
+      "present": true,
+      "gitTracked": true
+    }
+  },
+  "sanitizedFlowResultsInEvidenceFlowDirectory": 63,
+  "allSanitizedFlowResultsInEvidenceFlowDirectory": 64,
+  "independentSanitizedFlowResults": 1,
+  "trackedLabelCaution": "Present files can be untracked local work. gitTracked is measured independently and does not imply committed, pushed or approved.",
+  "originalFixtureSha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+  "oldDemoVideoAcceptableSubstitute": false,
+  "historicalEvidenceInterpretation": "Media durations, hashes, inspection findings and recording-coverage counts in preserved reports describe previously inspected candidates. They do not assert current raw-file availability. Missing raw media cannot be reviewed, edited or certified now.",
+  "requiredRecovery": [
+    "Do not rerun completed mutations merely to recreate missing media.",
+    "Rebuild disposable tooling/dependencies only with fresh external paths and explicit safeguards.",
+    "The private Drive target folder has been created, but every upload still requires exact file-set and privacy-scope approval; no public sharing.",
+    "Use only new independent scenarios for newly authorized recording; preserve the historical failed/passed result ledger.",
+    "Preserve the packaged font provenance; re-establish approved-audio provenance and do not claim a draft/missing intro file is approved and available."
+  ]
+}

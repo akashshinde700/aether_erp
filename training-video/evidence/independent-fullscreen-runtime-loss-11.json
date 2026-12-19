@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "sessionDate": "2026-12-18",
+  "status": "ignored-runtime-observed-absent-recovery-required-not-a-recording-result",
+  "observationScope": "Current workspace existence, process, and protected-file hash checks only. The cause of the directory disappearance is undetermined.",
+  "observed": {
+    "trainingVideoRuntimePresent": false,
+    "plannedRoot11Present": false,
+    "preparationReport11Present": false,
+    "rejectedRoot10CandidateMediaPresent": false,
+    "appNodeModulesPresent": false,
+    "runningChromiumNextOrFfmpegProcessesFound": false,
+    "openDeletedMediaFilesFound": false,
+    "protectedOriginalDatabaseSha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "protectedOriginalDatabaseUnchanged": true
+  },
+  "preservedNonIgnoredBindings": {
+    "overlaySha256": "f3ef5ef456439718e5979e8186bfd113904975f50e38254772e7c9efdc5dbec8",
+    "overlaySmokeScriptSha256": "8976e67f6c6b66205d9b9dc0d1cfb10933eb58f670f4a3a8a9f399dbed92dc26",
+    "overlaySmokeAfter05ReportSha256": "05ccd7f4c4d7489c510b6d9ace52eee76d5a408dc4b7671c55cee35efa3b4f2b",
+    "scopeDecision11Sha256": "a11bd091b8a6a5032dc36beeb2750c7bf095be0de65443755c1604958e2e2651",
+    "reviewCorrection07Sha256": "4c6f4d37bbf27787f97865ec9a85b03c03ae0d5cd53571778c31c1942ef41b65",
+    "visualReview10Sha256": "eda5edcaf39f9f446138c8186a3efd07156a941113a7e0dfebd4e899983960dd"
+  },
+  "failedPreparationAttempt": {
+    "root": "training-video/runtime/roots/course-fullscreen-20261219-11",
+    "report": "training-video/evidence/independent-fullscreen-course-preparation-11.json",
+    "nodePreparationStarted": false,
+    "rootCreated": false,
+    "reportCreated": false,
+    "databaseMutated": false,
+    "serverStarted": false,
+    "recordingStarted": false,
+    "reason": "The shell could not open the requested log because training-video/runtime was absent; the preparation command was not executed."
+  },
+  "historicalInterpretation": "Preserved reports describe earlier inspection and rejection. Missing raw media, disposable databases, screenshots, credentials, and pinned tools are unavailable now and must not be described as preserved or recoverable. No completed mutation may be rerun merely to recreate them.",
+  "recoveryBoundary": "Only fresh ignored-runtime tooling, new synthetic evidence, a fresh disposable root, a newly bound frozen plan, and the single authorized preflight may be created. Roots -09 and -10 remain rejected and must not be reseeded, reused, or rerun.",
+  "driveConnectorUsed": false,
+  "driveUpload": false,
+  "publicSharing": false,
+  "recordingStarted": false,
+  "rawCandidateMediaCreated": false,
+  "formsFilled": 0,
+  "formsSubmitted": 0,
+  "humanApproval": false,
+  "releaseReady": false
+}

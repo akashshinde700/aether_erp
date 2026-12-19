@@ -1,0 +1,36 @@
+{
+  "sessionDate": "2026-12-19",
+  "status": "scoped-independent-local-candidate-authorized-not-release-approved",
+  "explicitUserDecisions": {
+    "independentLocalRecordingPrivacy": "approved",
+    "voice02ForCompleteSeries": "approved",
+    "fullScreen": "required-by-user",
+    "formsFilledCompletely": "required-by-user",
+    "explanationRequired": "required-by-user",
+    "driveUpload": "not-approved",
+    "publicSharing": "not-approved"
+  },
+  "recordingScope": {
+    "scenarioClass": "new-independent-end-to-end-scenarios-only",
+    "freshDisposableDbStateAndOutputRequired": true,
+    "historicalDriversResultsSegmentsOrCompletedMutationsMayBeRerun": false,
+    "originalFixtureMayBeMutated": false,
+    "credentialCookieAndSessionStateExclusionRequired": true,
+    "rawMediaStorage": "external-local-only",
+    "captureDesign": "full-viewport real-UI clean candidate with non-obscuring cursor/highlight and measured action timeline; no draft caption burn-in and no recorded narration",
+    "postProduction": "Add only reviewed/approved Hindi explanation, captions and measured chapters using the explicitly approved voice-02; perform complete visual/privacy/sync review afterward."
+  },
+  "formCompletionRule": "Every visible applicable form control must be explicitly filled/selected/checked or have a recorded field-level reason for a read-only/conditional/default value; required fields may not be blank. Every included form needs an explanation and resulting-data evidence when submitted. Blind automatic filling is forbidden.",
+  "stillNotApproved": {
+    "editorial38ModuleMap": false,
+    "shortHindiCaptions": false,
+    "completeHindiNarrationScript": false,
+    "finalCaptionNarrationSynchronization": false,
+    "finalMediaPrivacyReview": false,
+    "measuredChapterTimestamps": false,
+    "continuousSixtyMinuteCourse": false,
+    "everyModuleFinalCoursePresence": false,
+    "release": false
+  },
+  "releaseReady": false
+}

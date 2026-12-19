@@ -1,0 +1,1007 @@
+{
+  "sessionDate": "2026-12-18",
+  "releaseReady": false,
+  "voice": {
+    "voiceId": "voice-01",
+    "approvedIntroductionSeconds": 25.6,
+    "approvedForCompleteSeries": false,
+    "finalNarrationRendered": false,
+    "approvedIntroductionAudioFileAvailable": false,
+    "approvedIntroductionAudioAvailabilityNote": "No current approved-asset manifest/provenance is available. A runtime audio file's existence alone must not be treated as the historically approved voice-01 introduction."
+  },
+  "recording": {
+    "status": "candidates-only-release-blocked",
+    "sourceStepCount": 152,
+    "candidateCount": 12,
+    "readableCandidateCount": 10,
+    "unreadableCandidateCount": 2,
+    "readablePassingRecordedSteps": 143,
+    "cleanRunReadableSteps": 139,
+    "withoutReadablePassingMedia": [
+      "backorder-dispatch-a2",
+      "backorder-fulfil",
+      "backorder-so-b",
+      "backorder-dispatch-b",
+      "vwo-action-audit-create",
+      "vwo-action-audit-issue",
+      "vwo-action-audit-delivery",
+      "vwo-action-audit-grn",
+      "vwo-action-audit-role-scope"
+    ],
+    "withoutCleanRunReadableMedia": [
+      "backorder-dispatch-a2",
+      "backorder-fulfil",
+      "backorder-so-b",
+      "backorder-dispatch-b",
+      "gst-remaining-actions",
+      "numbering-actions",
+      "hsn-actions",
+      "user-grant-revoke",
+      "vwo-action-audit-create",
+      "vwo-action-audit-issue",
+      "vwo-action-audit-delivery",
+      "vwo-action-audit-grn",
+      "vwo-action-audit-role-scope"
+    ],
+    "readableRawContainerSeconds": 1852.72,
+    "cleanRunReadableRawContainerSeconds": 1777.48,
+    "uniqueReadablePassingStepTimelineSeconds": 1837.22,
+    "durationInterpretation": "Raw candidate/container and timeline totals include lead-ins, holds and rejected portions; they are not a continuous edited course duration.",
+    "fullScanFrames": 46318,
+    "heuristicFreezeIntervals": 168,
+    "originalFixtureSha256AtLastCheck": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79"
+  },
+  "candidateReviews": [
+    {
+      "candidate": "segment-01-v4",
+      "resultNumber": 45,
+      "resultFile": "evidence/flow/aether-course-flow-result-45.json",
+      "inspectionStatus": "completed",
+      "containerReadable": true,
+      "cleanRunEvidence": true,
+      "measuredContainerSeconds": 11.88,
+      "sourceSha256": "73cf76bc0c6c738cab664118b49459b9b29ed7f6a71c259e97632001c4447688",
+      "sourceBytes": 1623694,
+      "fullScan": {
+        "framesScanned": 297,
+        "nearWhiteFrames": 29,
+        "lowDetailFrames": 0,
+        "freezeIntervalsAtLeastTwoSeconds": 1
+      },
+      "nearWhitePrefixSeconds": 1.16,
+      "captionAssessment": "English module/title captions from the recorder; full visual review and Hindi alignment approval remain open",
+      "manualReview": {
+        "reviewer": "agent-targeted-review-not-human-approval",
+        "reviewedArtifacts": [
+          "contact sheet",
+          "3.96s full-size frame",
+          "6.93s full-size frame"
+        ],
+        "findings": [
+          "Burned-in English caption",
+          "Caption absent in the reviewed 3.96s frame",
+          "Gray signing-in transition and measured white prefix remain",
+          "Full-video privacy review is incomplete"
+        ]
+      },
+      "privacyReviewStatus": "not-complete",
+      "fullFrameHumanReviewCompleted": false,
+      "heuristicFlagsAreApproval": false,
+      "usableForFinalMedia": false,
+      "approval": "not-approved",
+      "findings": [
+        "Measured initial near-white prefix: 1.16s; trim and review required.",
+        "1 freeze interval(s) flagged by the >=2s heuristic; semantic review required.",
+        "Recorder burned in English module/title captions; Hindi caption language and timing are not approved.",
+        "Burned-in English caption",
+        "Caption absent in the reviewed 3.96s frame",
+        "Gray signing-in transition and measured white prefix remain",
+        "Full-video privacy review is incomplete"
+      ],
+      "passingStepIdsIfReadable": [
+        "login",
+        "home"
+      ],
+      "cleanRunPassingStepIdsIfReadable": [
+        "login",
+        "home"
+      ]
+    },
+    {
+      "candidate": "segment-003-customer-to-production",
+      "resultNumber": 46,
+      "resultFile": "evidence/flow/aether-course-flow-result-46.json",
+      "inspectionStatus": "completed",
+      "containerReadable": true,
+      "cleanRunEvidence": true,
+      "measuredContainerSeconds": 201.68,
+      "sourceSha256": "e214636191155bbb25ab2f691ea4480d90e594d8ad12d63b179b0dc7a4ad120c",
+      "sourceBytes": 24553048,
+      "fullScan": {
+        "framesScanned": 5042,
+        "nearWhiteFrames": 5,
+        "lowDetailFrames": 0,
+        "freezeIntervalsAtLeastTwoSeconds": 33
+      },
+      "nearWhitePrefixSeconds": 0.2,
+      "captionAssessment": "English module/title captions from the recorder; full visual review and Hindi alignment approval remain open",
+      "manualReview": {
+        "reviewer": "agent-targeted-review-not-human-approval",
+        "reviewedArtifacts": [
+          "contact sheet",
+          "120.0s full-size frame"
+        ],
+        "findings": [
+          "Burned-in English caption",
+          "Control zoom covers controls and part of the top-right screen",
+          "Measured 0.20s initial white prefix",
+          "Full-video caption/privacy review is incomplete"
+        ]
+      },
+      "privacyReviewStatus": "not-complete",
+      "fullFrameHumanReviewCompleted": false,
+      "heuristicFlagsAreApproval": false,
+      "usableForFinalMedia": false,
+      "approval": "not-approved",
+      "findings": [
+        "Measured initial near-white prefix: 0.20s; trim and review required.",
+        "33 freeze interval(s) flagged by the >=2s heuristic; semantic review required.",
+        "Recorder burned in English module/title captions; Hindi caption language and timing are not approved.",
+        "Control zoom covers part of the top-right screen",
+        "Burned-in English caption",
+        "Control zoom covers controls and part of the top-right screen",
+        "Measured 0.20s initial white prefix",
+        "Full-video caption/privacy review is incomplete"
+      ],
+      "passingStepIdsIfReadable": [
+        "customer",
+        "supplier",
+        "warehouse",
+        "item-raw",
+        "item-fg",
+        "machine",
+        "process",
+        "po",
+        "po-approve",
+        "grn",
+        "grn-accept",
+        "vendor-bill",
+        "vendor-bill-post",
+        "stock-entry",
+        "stock",
+        "customer-material",
+        "bom",
+        "jobcard",
+        "issue-slip",
+        "production"
+      ],
+      "cleanRunPassingStepIdsIfReadable": [
+        "customer",
+        "supplier",
+        "warehouse",
+        "item-raw",
+        "item-fg",
+        "machine",
+        "process",
+        "po",
+        "po-approve",
+        "grn",
+        "grn-accept",
+        "vendor-bill",
+        "vendor-bill-post",
+        "stock-entry",
+        "stock",
+        "customer-material",
+        "bom",
+        "jobcard",
+        "issue-slip",
+        "production"
+      ]
+    },
+    {
+      "candidate": "segment-023-production-complete-to-suggestions",
+      "resultNumber": 47,
+      "resultFile": "evidence/flow/aether-course-flow-result-47.json",
+      "inspectionStatus": "completed",
+      "containerReadable": true,
+      "cleanRunEvidence": true,
+      "measuredContainerSeconds": 179.12,
+      "sourceSha256": "7cbd3d7b7cb3f7cfd20ab867848e384c05e784017dd6e1a9d65da9a29aa26cec",
+      "sourceBytes": 21948352,
+      "fullScan": {
+        "framesScanned": 4478,
+        "nearWhiteFrames": 0,
+        "lowDetailFrames": 0,
+        "freezeIntervalsAtLeastTwoSeconds": 27
+      },
+      "nearWhitePrefixSeconds": 0.0,
+      "captionAssessment": "English module/title captions from the recorder; full visual review and Hindi alignment approval remain open",
+      "manualReview": {
+        "reviewer": "agent-targeted-review-not-human-approval",
+        "reviewedArtifacts": [
+          "contact sheet"
+        ],
+        "findings": [
+          "Burned-in English captions",
+          "Gray transition around 14.927s",
+          "Giant zoom around 149.267s covers most of the screen",
+          "Mostly blank trailing frame around 179.080s",
+          "Full-video privacy review is incomplete"
+        ]
+      },
+      "privacyReviewStatus": "not-complete",
+      "fullFrameHumanReviewCompleted": false,
+      "heuristicFlagsAreApproval": false,
+      "usableForFinalMedia": false,
+      "approval": "not-approved",
+      "findings": [
+        "27 freeze interval(s) flagged by the >=2s heuristic; semantic review required.",
+        "Recorder burned in English module/title captions; Hindi caption language and timing are not approved.",
+        "Burned-in English captions",
+        "Gray transition around 14.927s",
+        "Giant zoom around 149.267s covers most of the screen",
+        "Mostly blank trailing frame around 179.080s",
+        "Full-video privacy review is incomplete"
+      ],
+      "passingStepIdsIfReadable": [
+        "production-complete",
+        "quality",
+        "jobwork",
+        "quotation",
+        "quotation-convert",
+        "so-confirm",
+        "invoice",
+        "dispatch",
+        "payment",
+        "sales-return",
+        "credit-note",
+        "expense",
+        "journal",
+        "reports",
+        "gst",
+        "lead",
+        "employee",
+        "leave",
+        "purchase-return",
+        "suggestions"
+      ],
+      "cleanRunPassingStepIdsIfReadable": [
+        "production-complete",
+        "quality",
+        "jobwork",
+        "quotation",
+        "quotation-convert",
+        "so-confirm",
+        "invoice",
+        "dispatch",
+        "payment",
+        "sales-return",
+        "credit-note",
+        "expense",
+        "journal",
+        "reports",
+        "gst",
+        "lead",
+        "employee",
+        "leave",
+        "purchase-return",
+        "suggestions"
+      ]
+    },
+    {
+      "candidate": "segment-043-hsn-to-calculator",
+      "resultNumber": 48,
+      "resultFile": "evidence/flow/aether-course-flow-result-48.json",
+      "inspectionStatus": "completed",
+      "containerReadable": true,
+      "cleanRunEvidence": true,
+      "measuredContainerSeconds": 131.36,
+      "sourceSha256": "b58829114edee445186e038ef5773f8a19872a1dba72dd346297546bb3e169d2",
+      "sourceBytes": 18063852,
+      "fullScan": {
+        "framesScanned": 3284,
+        "nearWhiteFrames": 0,
+        "lowDetailFrames": 0,
+        "freezeIntervalsAtLeastTwoSeconds": 17
+      },
+      "nearWhitePrefixSeconds": 0.0,
+      "captionAssessment": "English module/title captions from the recorder; full visual review and Hindi alignment approval remain open",
+      "manualReview": {
+        "reviewer": "agent-targeted-review-not-human-approval",
+        "reviewedArtifacts": [
+          "contact sheet"
+        ],
+        "findings": [
+          "Burned-in English captions",
+          "Gray transition around 43.787s",
+          "Giant Save zoom around 98.520s",
+          "Mostly blank trailing frame around 131.320s",
+          "Full-video privacy review is incomplete"
+        ]
+      },
+      "privacyReviewStatus": "not-complete",
+      "fullFrameHumanReviewCompleted": false,
+      "heuristicFlagsAreApproval": false,
+      "usableForFinalMedia": false,
+      "approval": "not-approved",
+      "findings": [
+        "17 freeze interval(s) flagged by the >=2s heuristic; semantic review required.",
+        "Recorder burned in English module/title captions; Hindi caption language and timing are not approved.",
+        "Burned-in English captions",
+        "Gray transition around 43.787s",
+        "Giant Save zoom around 98.520s",
+        "Mostly blank trailing frame around 131.320s",
+        "Full-video privacy review is incomplete"
+      ],
+      "passingStepIdsIfReadable": [
+        "hsn",
+        "back-orders",
+        "pe-upload",
+        "pe-assign",
+        "dh-delegate",
+        "op-submit",
+        "dh-review",
+        "dh-submit",
+        "pe-review",
+        "pe-history",
+        "admin-again",
+        "department",
+        "user",
+        "numbering",
+        "approvals",
+        "analytics",
+        "scheduling",
+        "projects",
+        "print",
+        "calculator"
+      ],
+      "cleanRunPassingStepIdsIfReadable": [
+        "hsn",
+        "back-orders",
+        "pe-upload",
+        "pe-assign",
+        "dh-delegate",
+        "op-submit",
+        "dh-review",
+        "dh-submit",
+        "pe-review",
+        "pe-history",
+        "admin-again",
+        "department",
+        "user",
+        "numbering",
+        "approvals",
+        "analytics",
+        "scheduling",
+        "projects",
+        "print",
+        "calculator"
+      ]
+    },
+    {
+      "candidate": "segment-063-search-to-vendor-dispose-scrap",
+      "resultNumber": 49,
+      "resultFile": "evidence/flow/aether-course-flow-result-49.json",
+      "inspectionStatus": "completed",
+      "containerReadable": true,
+      "cleanRunEvidence": true,
+      "measuredContainerSeconds": 211.12,
+      "sourceSha256": "d47136270f6377e131e0894bd9d95949c53e701c0b698d32333d11a3b0c43572",
+      "sourceBytes": 16585143,
+      "fullScan": {
+        "framesScanned": 5278,
+        "nearWhiteFrames": 0,
+        "lowDetailFrames": 0,
+        "freezeIntervalsAtLeastTwoSeconds": 14
+      },
+      "nearWhitePrefixSeconds": 0.0,
+      "captionAssessment": "English module/title captions from the recorder; full visual review and Hindi alignment approval remain open",
+      "manualReview": {
+        "reviewer": "agent-targeted-review-not-human-approval",
+        "reviewedArtifacts": [
+          "contact sheet",
+          "105.560s full-size frame"
+        ],
+        "findings": [
+          "Burned-in English captions",
+          "Giant Shift Bill To Party zoom around 70.373s",
+          "Severe gray/blank content across multiple later samples",
+          "Displaced small UI fragment on a uniform gray field at 105.560s",
+          "Full-video privacy review is incomplete"
+        ]
+      },
+      "privacyReviewStatus": "not-complete",
+      "fullFrameHumanReviewCompleted": false,
+      "heuristicFlagsAreApproval": false,
+      "usableForFinalMedia": false,
+      "approval": "not-approved",
+      "findings": [
+        "14 freeze interval(s) flagged by the >=2s heuristic; semantic review required.",
+        "Recorder burned in English module/title captions; Hindi caption language and timing are not approved.",
+        "Burned-in English captions",
+        "Giant Shift Bill To Party zoom around 70.373s",
+        "Severe gray/blank content across multiple later samples",
+        "Displaced small UI fragment on a uniform gray field at 105.560s",
+        "Full-video privacy review is incomplete"
+      ],
+      "passingStepIdsIfReadable": [
+        "search",
+        "notifications",
+        "transaction-create",
+        "transaction-inward",
+        "transaction-jobcard",
+        "transaction-outward-material",
+        "billto-request",
+        "billto-confirm",
+        "billto-reverse-request",
+        "billto-reverse-cancel",
+        "transaction-invoice",
+        "transaction-dispatch",
+        "vwo-create",
+        "vwo-issue",
+        "vendor-delivery",
+        "vendor-grn-accept",
+        "vendor-scope",
+        "vendor-dispose-rework",
+        "vendor-dispose-return",
+        "vendor-dispose-scrap"
+      ],
+      "cleanRunPassingStepIdsIfReadable": [
+        "search",
+        "notifications",
+        "transaction-create",
+        "transaction-inward",
+        "transaction-jobcard",
+        "transaction-outward-material",
+        "billto-request",
+        "billto-confirm",
+        "billto-reverse-request",
+        "billto-reverse-cancel",
+        "transaction-invoice",
+        "transaction-dispatch",
+        "vwo-create",
+        "vwo-issue",
+        "vendor-delivery",
+        "vendor-grn-accept",
+        "vendor-scope",
+        "vendor-dispose-rework",
+        "vendor-dispose-return",
+        "vendor-dispose-scrap"
+      ]
+    },
+    {
+      "candidate": "segment-083-production-rework-to-backorder-edit-rejected",
+      "resultNumber": 51,
+      "resultFile": "evidence/flow/aether-course-flow-result-51.json",
+      "inspectionStatus": "completed",
+      "containerReadable": true,
+      "cleanRunEvidence": true,
+      "measuredContainerSeconds": 298.52,
+      "sourceSha256": "c7d4ac51a76bb24121a2a7c495b665e485509e7bd84200e8d45e12e96b00b27b",
+      "sourceBytes": 37865405,
+      "fullScan": {
+        "framesScanned": 7463,
+        "nearWhiteFrames": 0,
+        "lowDetailFrames": 0,
+        "freezeIntervalsAtLeastTwoSeconds": 19
+      },
+      "nearWhitePrefixSeconds": 0.0,
+      "captionAssessment": "English module/title captions from the recorder; full visual review and Hindi alignment approval remain open",
+      "manualReview": {
+        "reviewer": "agent-targeted-review-not-human-approval",
+        "reviewedArtifacts": [
+          "contact sheet"
+        ],
+        "findings": [
+          "Burned-in English captions",
+          "Giant Production zoom around 223.890s",
+          "Gray transition around 248.767s",
+          "Mostly blank trailing frame around 298.480s",
+          "Full-video privacy review is incomplete"
+        ]
+      },
+      "privacyReviewStatus": "not-complete",
+      "fullFrameHumanReviewCompleted": false,
+      "heuristicFlagsAreApproval": false,
+      "usableForFinalMedia": false,
+      "approval": "not-approved",
+      "findings": [
+        "19 freeze interval(s) flagged by the >=2s heuristic; semantic review required.",
+        "Recorder burned in English module/title captions; Hindi caption language and timing are not approved.",
+        "Burned-in English captions",
+        "Giant Production zoom around 223.890s",
+        "Gray transition around 248.767s",
+        "Mostly blank trailing frame around 298.480s",
+        "Full-video privacy review is incomplete"
+      ],
+      "passingStepIdsIfReadable": [
+        "production-rework",
+        "production-rework-complete",
+        "operation-direct",
+        "operation-assign",
+        "operation-submit",
+        "operation-rework",
+        "operation-resubmit",
+        "operation-approve",
+        "recover-master-ids",
+        "details-sales",
+        "details-operations",
+        "details-purchase-admin",
+        "list-route-sweep",
+        "print-pdf",
+        "list-controls",
+        "csv-exports",
+        "export-formats",
+        "backorder-so-a",
+        "backorder-dispatch-a1",
+        "backorder-edit-rejected"
+      ],
+      "cleanRunPassingStepIdsIfReadable": [
+        "production-rework",
+        "production-rework-complete",
+        "operation-direct",
+        "operation-assign",
+        "operation-submit",
+        "operation-rework",
+        "operation-resubmit",
+        "operation-approve",
+        "recover-master-ids",
+        "details-sales",
+        "details-operations",
+        "details-purchase-admin",
+        "list-route-sweep",
+        "print-pdf",
+        "list-controls",
+        "csv-exports",
+        "export-formats",
+        "backorder-so-a",
+        "backorder-dispatch-a1",
+        "backorder-edit-rejected"
+      ]
+    },
+    {
+      "candidate": "segment-103-interrupted-fulfil",
+      "resultNumber": 53,
+      "resultFile": "evidence/flow/aether-course-flow-result-53.json",
+      "inspectionStatus": "failed",
+      "containerReadable": false,
+      "cleanRunEvidence": false,
+      "measuredContainerSeconds": null,
+      "sourceSha256": "20afaf27ab916d2a97c5d5eac1eec2b3ff4757272f67f3e0268641dded1aa049",
+      "sourceBytes": 1572864,
+      "fullScan": {
+        "framesScanned": null,
+        "nearWhiteFrames": null,
+        "lowDetailFrames": null,
+        "freezeIntervalsAtLeastTwoSeconds": 0
+      },
+      "nearWhitePrefixSeconds": null,
+      "captionAssessment": "English module/title captions from the recorder; full visual review and Hindi alignment approval remain open",
+      "manualReview": {
+        "reviewer": "agent-targeted-review-not-human-approval",
+        "reviewedArtifacts": [
+          "FFmpeg duration/decode attempt"
+        ],
+        "findings": [
+          "Truncated WebM; no reliable frame review or final edit is possible",
+          "Preserve only as historical failed evidence"
+        ]
+      },
+      "privacyReviewStatus": "not-complete",
+      "fullFrameHumanReviewCompleted": false,
+      "heuristicFlagsAreApproval": false,
+      "usableForFinalMedia": false,
+      "approval": "not-approved",
+      "findings": [
+        "Unreadable/truncated WebM; container duration cannot be measured. Exclude from final edit and preserve as failed evidence.",
+        "Recorder burned in English module/title captions; Hindi caption language and timing are not approved.",
+        "Truncated WebM; no reliable frame review or final edit is possible",
+        "Preserve only as historical failed evidence"
+      ],
+      "passingStepIdsIfReadable": [],
+      "cleanRunPassingStepIdsIfReadable": []
+    },
+    {
+      "candidate": "segment-103-interrupted-cancel",
+      "resultNumber": 58,
+      "resultFile": "evidence/flow/aether-course-flow-result-58.json",
+      "inspectionStatus": "failed",
+      "containerReadable": false,
+      "cleanRunEvidence": false,
+      "measuredContainerSeconds": null,
+      "sourceSha256": "5f7829ae368d137c3debb80e61f649ca80eb1104ac056923999ba7ec00521a2b",
+      "sourceBytes": 3407872,
+      "fullScan": {
+        "framesScanned": null,
+        "nearWhiteFrames": null,
+        "lowDetailFrames": null,
+        "freezeIntervalsAtLeastTwoSeconds": 0
+      },
+      "nearWhitePrefixSeconds": null,
+      "captionAssessment": "English module/title captions from the recorder; full visual review and Hindi alignment approval remain open",
+      "manualReview": {
+        "reviewer": "agent-targeted-review-not-human-approval",
+        "reviewedArtifacts": [
+          "FFmpeg duration/decode attempt"
+        ],
+        "findings": [
+          "Truncated WebM; no reliable frame review or final edit is possible",
+          "Preserve only as historical failed evidence"
+        ]
+      },
+      "privacyReviewStatus": "not-complete",
+      "fullFrameHumanReviewCompleted": false,
+      "heuristicFlagsAreApproval": false,
+      "usableForFinalMedia": false,
+      "approval": "not-approved",
+      "findings": [
+        "Unreadable/truncated WebM; container duration cannot be measured. Exclude from final edit and preserve as failed evidence.",
+        "Recorder burned in English module/title captions; Hindi caption language and timing are not approved.",
+        "Truncated WebM; no reliable frame review or final edit is possible",
+        "Preserve only as historical failed evidence"
+      ],
+      "passingStepIdsIfReadable": [],
+      "cleanRunPassingStepIdsIfReadable": []
+    },
+    {
+      "candidate": "segment-103-resume-02-passed",
+      "resultNumber": 60,
+      "resultFile": "evidence/flow/aether-course-flow-result-60.json",
+      "inspectionStatus": "completed",
+      "containerReadable": true,
+      "cleanRunEvidence": true,
+      "measuredContainerSeconds": 419.36,
+      "sourceSha256": "7d7f090e9dc453f98240abe3586deb61c72a84a162a5dd3403edbc43a93825e8",
+      "sourceBytes": 22851247,
+      "fullScan": {
+        "framesScanned": 10484,
+        "nearWhiteFrames": 0,
+        "lowDetailFrames": 0,
+        "freezeIntervalsAtLeastTwoSeconds": 33
+      },
+      "nearWhitePrefixSeconds": 0.0,
+      "captionAssessment": "English module/title captions from the recorder; full visual review and Hindi alignment approval remain open",
+      "manualReview": {
+        "reviewer": "agent-targeted-review-not-human-approval",
+        "reviewedArtifacts": [
+          "contact sheet"
+        ],
+        "findings": [
+          "Burned-in English captions",
+          "Multiple mostly blank white/gray samples despite clean step results",
+          "Gray transition around 349.467s",
+          "Clean diagnostics do not establish usable visual media",
+          "Full-video privacy review is incomplete"
+        ]
+      },
+      "privacyReviewStatus": "not-complete",
+      "fullFrameHumanReviewCompleted": false,
+      "heuristicFlagsAreApproval": false,
+      "usableForFinalMedia": false,
+      "approval": "not-approved",
+      "findings": [
+        "33 freeze interval(s) flagged by the >=2s heuristic; semantic review required.",
+        "Recorder burned in English module/title captions; Hindi caption language and timing are not approved.",
+        "Burned-in English captions",
+        "Multiple mostly blank white/gray samples despite clean step results",
+        "Gray transition around 349.467s",
+        "Clean diagnostics do not establish usable visual media",
+        "Full-video privacy review is incomplete"
+      ],
+      "passingStepIdsIfReadable": [
+        "backorder-cancel",
+        "landing-logout",
+        "offline-boundary",
+        "all-export-controls",
+        "form-sweep-1",
+        "form-sweep-2",
+        "form-sweep-3",
+        "form-sweep-4",
+        "form-sweep-5",
+        "form-sweep-6",
+        "negative-journal",
+        "settings-required-cancel",
+        "vendor-bill-validation-back",
+        "negative-payment",
+        "negative-returns",
+        "negative-stock"
+      ],
+      "cleanRunPassingStepIdsIfReadable": [
+        "backorder-cancel",
+        "landing-logout",
+        "offline-boundary",
+        "all-export-controls",
+        "form-sweep-1",
+        "form-sweep-2",
+        "form-sweep-3",
+        "form-sweep-4",
+        "form-sweep-5",
+        "form-sweep-6",
+        "negative-journal",
+        "settings-required-cancel",
+        "vendor-bill-validation-back",
+        "negative-payment",
+        "negative-returns",
+        "negative-stock"
+      ]
+    },
+    {
+      "candidate": "segment-123-rejected-page-error",
+      "resultNumber": 61,
+      "resultFile": "evidence/flow/aether-course-flow-result-61.json",
+      "inspectionStatus": "completed",
+      "containerReadable": true,
+      "cleanRunEvidence": false,
+      "measuredContainerSeconds": 75.24,
+      "sourceSha256": "e5586c846d495893b58e188830dac8ba84444d1007153d155d09e341fbf0dc0a",
+      "sourceBytes": 5583578,
+      "fullScan": {
+        "framesScanned": 1881,
+        "nearWhiteFrames": 0,
+        "lowDetailFrames": 0,
+        "freezeIntervalsAtLeastTwoSeconds": 4
+      },
+      "nearWhitePrefixSeconds": 0.0,
+      "captionAssessment": "English module/title captions from the recorder; full visual review and Hindi alignment approval remain open",
+      "manualReview": {
+        "reviewer": "agent-targeted-review-not-human-approval",
+        "reviewedArtifacts": [
+          "contact sheet"
+        ],
+        "findings": [
+          "Burned-in English captions",
+          "Giant Send zoom around 37.620s",
+          "Gray transition around 43.890s",
+          "Mostly blank later samples",
+          "Failed run is rejected and retained only as evidence"
+        ]
+      },
+      "privacyReviewStatus": "not-complete",
+      "fullFrameHumanReviewCompleted": false,
+      "heuristicFlagsAreApproval": false,
+      "usableForFinalMedia": false,
+      "approval": "not-approved",
+      "findings": [
+        "4 freeze interval(s) flagged by the >=2s heuristic; semantic review required.",
+        "Recorder burned in English module/title captions; Hindi caption language and timing are not approved.",
+        "Burned-in English captions",
+        "Giant Send zoom around 37.620s",
+        "Gray transition around 43.890s",
+        "Mostly blank later samples",
+        "Failed run is rejected and retained only as evidence"
+      ],
+      "passingStepIdsIfReadable": [
+        "gst-remaining-actions",
+        "numbering-actions",
+        "hsn-actions",
+        "user-grant-revoke"
+      ],
+      "cleanRunPassingStepIdsIfReadable": []
+    },
+    {
+      "candidate": "segment-123-resume-01-passed",
+      "resultNumber": 62,
+      "resultFile": "evidence/flow/aether-course-flow-result-62.json",
+      "inspectionStatus": "completed",
+      "containerReadable": true,
+      "cleanRunEvidence": true,
+      "measuredContainerSeconds": 174.92,
+      "sourceSha256": "33d26ab022a313193321155c23d75d0e4f209d322ab2fb7c5df8f18744a5902c",
+      "sourceBytes": 16367505,
+      "fullScan": {
+        "framesScanned": 4373,
+        "nearWhiteFrames": 9,
+        "lowDetailFrames": 0,
+        "freezeIntervalsAtLeastTwoSeconds": 6
+      },
+      "nearWhitePrefixSeconds": 0.36,
+      "captionAssessment": "English module/title captions from the recorder; full visual review and Hindi alignment approval remain open",
+      "manualReview": {
+        "reviewer": "agent-targeted-review-not-human-approval",
+        "reviewedArtifacts": [
+          "contact sheet",
+          "102.037s full-size frame"
+        ],
+        "findings": [
+          "Burned-in English captions",
+          "Gray transition around 58.307s",
+          "Mostly blank later samples",
+          "Displaced UI slivers on a blank field at 102.037s",
+          "Clean diagnostics do not establish usable visual media",
+          "Full-video privacy review is incomplete"
+        ]
+      },
+      "privacyReviewStatus": "not-complete",
+      "fullFrameHumanReviewCompleted": false,
+      "heuristicFlagsAreApproval": false,
+      "usableForFinalMedia": false,
+      "approval": "not-approved",
+      "findings": [
+        "Measured initial near-white prefix: 0.36s; trim and review required.",
+        "6 freeze interval(s) flagged by the >=2s heuristic; semantic review required.",
+        "Recorder burned in English module/title captions; Hindi caption language and timing are not approved.",
+        "Burned-in English captions",
+        "Gray transition around 58.307s",
+        "Mostly blank later samples",
+        "Displaced UI slivers on a blank field at 102.037s",
+        "Clean diagnostics do not establish usable visual media",
+        "Full-video privacy review is incomplete"
+      ],
+      "passingStepIdsIfReadable": [
+        "notification-actions-offline",
+        "jobcard-collaboration-actions",
+        "attachment-actions",
+        "printbar-window-print",
+        "topbar-create-search-shortcuts",
+        "topbar-bell-online-offline",
+        "operation-skip",
+        "invoice-attachment-panel",
+        "vendor-bill-attachment-panel",
+        "jobwork-attachment-panel"
+      ],
+      "cleanRunPassingStepIdsIfReadable": [
+        "notification-actions-offline",
+        "jobcard-collaboration-actions",
+        "attachment-actions",
+        "printbar-window-print",
+        "topbar-create-search-shortcuts",
+        "topbar-bell-online-offline",
+        "operation-skip",
+        "invoice-attachment-panel",
+        "vendor-bill-attachment-panel",
+        "jobwork-attachment-panel"
+      ]
+    },
+    {
+      "candidate": "capstone-main-media-02-passed",
+      "resultNumber": 63,
+      "resultFile": "evidence/flow/aether-course-flow-result-63.json",
+      "inspectionStatus": "completed",
+      "containerReadable": true,
+      "cleanRunEvidence": true,
+      "measuredContainerSeconds": 149.52,
+      "sourceSha256": "e8d292df845116c2d7a98ddd51d3d5d068205c2aac24b5daa19b651cc4569154",
+      "sourceBytes": 13591224,
+      "fullScan": {
+        "framesScanned": 3738,
+        "nearWhiteFrames": 5,
+        "lowDetailFrames": 0,
+        "freezeIntervalsAtLeastTwoSeconds": 14
+      },
+      "nearWhitePrefixSeconds": 0.2,
+      "captionAssessment": "English module/title captions from the recorder; full visual review and Hindi alignment approval remain open",
+      "manualReview": {
+        "reviewer": "agent-targeted-review-not-human-approval",
+        "reviewedArtifacts": [
+          "contact sheet",
+          "20.0s full-size frame",
+          "74.760s full-size frame"
+        ],
+        "findings": [
+          "Burned-in English captions",
+          "Login pages are visible during role transitions",
+          "Multiple mostly blank later samples",
+          "Displaced caption/overlay on a blank field at 74.760s",
+          "Clean diagnostics do not establish usable visual media",
+          "Full-video privacy review is incomplete"
+        ]
+      },
+      "privacyReviewStatus": "not-complete",
+      "fullFrameHumanReviewCompleted": false,
+      "heuristicFlagsAreApproval": false,
+      "usableForFinalMedia": false,
+      "approval": "not-approved",
+      "findings": [
+        "Measured initial near-white prefix: 0.20s; trim and review required.",
+        "14 freeze interval(s) flagged by the >=2s heuristic; semantic review required.",
+        "Recorder burned in English module/title captions; Hindi caption language and timing are not approved.",
+        "A login page is visible during a role transition",
+        "Burned-in English captions",
+        "Login pages are visible during role transitions",
+        "Multiple mostly blank later samples",
+        "Displaced caption/overlay on a blank field at 74.760s",
+        "Clean diagnostics do not establish usable visual media",
+        "Full-video privacy review is incomplete"
+      ],
+      "passingStepIdsIfReadable": [
+        "capstone-fresh-project",
+        "capstone-production",
+        "capstone-packing",
+        "capstone-close-project",
+        "capstone-manager-staff",
+        "capstone-qc-fail-setup",
+        "capstone-qc-fail-boundary",
+        "capstone-manual-rework",
+        "capstone-manual-invoice",
+        "capstone-tally-export",
+        "capstone-seven-roles"
+      ],
+      "cleanRunPassingStepIdsIfReadable": [
+        "capstone-fresh-project",
+        "capstone-production",
+        "capstone-packing",
+        "capstone-close-project",
+        "capstone-manager-staff",
+        "capstone-qc-fail-setup",
+        "capstone-qc-fail-boundary",
+        "capstone-manual-rework",
+        "capstone-manual-invoice",
+        "capstone-tally-export",
+        "capstone-seven-roles"
+      ]
+    }
+  ],
+  "captionPipeline": {
+    "draftCaptionIds": 152,
+    "draftCaptionStatus": "DRAFT — human review required",
+    "futureRecordingRequiresHindiInput": true,
+    "preflightOnlyValidHindiExit": 0,
+    "preflightOnlyInvalidLanguageExit": 1,
+    "realLoginSmokeTest": {
+      "computedFontSizePx": 18,
+      "reloadRestorationPassed": true,
+      "pageErrors": 0,
+      "diagnosticOnly": true,
+      "approval": "not-approved"
+    },
+    "existingCandidatesHaveHindiCaptions": false
+  },
+  "finalMedia": {
+    "completeCourseVideoProduced": false,
+    "measuredContinuousSeconds": null,
+    "minimumContinuousSeconds": 3600,
+    "minimumContinuousDurationPassed": false,
+    "hindiNarrationApproved": false,
+    "hindiCaptionsAligned": false,
+    "chapterTimestampsMeasured": false,
+    "completePrivacyReviewCompleted": false,
+    "fullFrameHumanReviewCompleted": false,
+    "humanMediaApproval": false
+  },
+  "releaseBlockers": [
+    "Nine steps lack readable passing media: four from truncated BackOrder recordings and five unrecorded VWO audit steps.",
+    "Readable raw candidates total only 1852.72 seconds before editing; no continuous 60-minute course exists.",
+    "Existing candidates have burned-in English captions; the 152-caption Hindi map and complete narration script remain draft.",
+    "Complete visual/privacy review, measured chapter alignment, final narration and explicit human approval are unfinished.",
+    "Every-form/action certification and manual native print-dialog review remain open."
+  ],
+  "note": "Automated full-frame scans and heuristic flags are not approval. Raw video, credentials, cookies, disposable DBs and frames remain local-only. No candidate is approved for release.",
+  "currentArtifactAvailability": {
+    "report": "evidence/artifact-availability.json",
+    "sessionDate": "2026-12-19",
+    "observedInCurrentSandbox": true,
+    "rawRecordingRootPresent": false,
+    "allHistoricalCandidateVideosPresent": false,
+    "webmFilesUnderRecordingRootPresent": false,
+    "historicalInspectionSummaryPresent": false,
+    "inspectionContactSheetsPresent": false,
+    "databaseFilesUnderRecordingRootPresent": false,
+    "resumeStateFilesPresent": false,
+    "localCredentialConfigurationPresent": false,
+    "runtimeDirectoryPresent": true,
+    "runtimeFontFilesPresent": true,
+    "runtimeAudioFilesPresent": false,
+    "nodeDependenciesPresent": true,
+    "localPythonMediaEnvironmentPresent": true,
+    "localFfmpegBinaryPresent": true,
+    "ffmpegOnPath": false,
+    "oldDemoVideoPresent": true,
+    "originalFixturePresent": true,
+    "counts": {
+      "historicalCandidateVideosExpected": 12,
+      "historicalCandidateVideosPresent": 0,
+      "webmFilesUnderRecordingRoot": 0,
+      "contactSheetsNamedContactPng": 0,
+      "databaseFilesUnderRecordingRoot": 0,
+      "resumeStateFiles": 0,
+      "runtimeFontFiles": 1,
+      "runtimeAudioFiles": 0,
+      "sanitizedFlowResultsInEvidenceFlowDirectory": 63,
+      "sanitizedFlowResultsGitTracked": 42,
+      "sanitizedFlowResultsUntracked": 21,
+      "allSanitizedFlowResultsInEvidenceFlowDirectory": 64,
+      "independentSanitizedFlowResults": 1,
+      "independentSanitizedFlowResultsGitTracked": 0
+    }
+  }
+}

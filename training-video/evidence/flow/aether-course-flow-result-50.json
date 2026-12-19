@@ -1,0 +1,500 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-19T03:54:50.035Z",
+  "finishedAt": "2026-12-19T03:56:20.175Z",
+  "dbBefore": "ec7779a097e30d176777bad8d16daad151cc6cc582b288690f65c10e9407f8f7",
+  "dbAfter": "21e7ffbe025e531968fd1321dfcc32b124e08e4024b8541f71f2206433c073ac",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "capstone-fresh-project",
+    "capstone-production",
+    "capstone-packing",
+    "capstone-close-project",
+    "capstone-manager-staff",
+    "capstone-qc-fail-setup",
+    "capstone-qc-fail-boundary",
+    "capstone-manual-rework",
+    "capstone-manual-invoice",
+    "capstone-tally-export",
+    "capstone-seven-roles"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "recording": null,
+  "results": [
+    {
+      "id": "capstone-fresh-project",
+      "module": "Capstone Add-ons",
+      "title": "Create and start a fresh project without open operations or assignments",
+      "ok": true,
+      "seconds": 13.052,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards/12/status",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobcards/new",
+        "/jobcards/12"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "about:blank",
+        "heading": "",
+        "text": ""
+      },
+      "evidence": {
+        "jobcardId": 12,
+        "number": "JC-26-00012",
+        "project": "PRJ-CAP-CRS1",
+        "operationLinesAdded": 0,
+        "drawingAssignmentsAdded": 0,
+        "vendorOrdersAdded": 0,
+        "assignedStaffView": "Sunil Pawar"
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/12",
+        "heading": "Jobcard JC-26-00012",
+        "text": "Jobcard JC-26-00012\n\nCapstone closed project CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-CAP-CRS1\nDRAWING NO.\nDRG-CAP-CRS1\nASSEMBLY NO.\n-\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n1\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n1\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nSunil Pawar (Staff)\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nFresh closure capstone: deliberately no operation, drawing assignment or vendor order\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\nUpload PDF\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n\nNo operations on this jobcard.\n\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "capstone-production",
+      "module": "Capstone Add-ons",
+      "title": "Produce the full fresh-project quantity through actual consumption",
+      "ok": true,
+      "seconds": 14.942,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/production",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/production/6/complete",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/production/new",
+        "/production/6",
+        "/jobcards/12"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/12",
+        "heading": "Jobcard JC-26-00012",
+        "text": "Jobcard JC-26-00012\n\nCapstone closed project CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-CAP-CRS1\nDRAWING NO.\nDRG-CAP-CRS1\nASSEMBLY NO.\n-\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n1\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n1\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nSunil Pawar (Staff)\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nFresh closure capstone: deliberately no operation, drawing assignment or vendor order\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\nUpload PDF\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n\nNo operations on this jobcard.\n\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "evidence": {
+        "batchId": 6,
+        "number": "PB-26-00006",
+        "good": 1,
+        "rejected": 0,
+        "jobcardGood": 1,
+        "jobcardOrdered": 1
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/12",
+        "heading": "Jobcard JC-26-00012",
+        "text": "Jobcard JC-26-00012\n\nCapstone closed project CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-CAP-CRS1\nDRAWING NO.\nDRG-CAP-CRS1\nASSEMBLY NO.\n-\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n1\nGOOD QTY PRODUCED\n1\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n0\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nSunil Pawar (Staff)\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00006\n\nFresh closure capstone: deliberately no operation, drawing assignment or vendor order\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\nUpload PDF\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n\nNo operations on this jobcard.\n\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "capstone-packing",
+      "module": "Capstone Add-ons",
+      "title": "Packing Done is a jobcard checklist item, not an automatic dispatch",
+      "ok": true,
+      "seconds": 9.895,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards/12/progress",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobcards/12",
+        "/dispatch"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/12",
+        "heading": "Jobcard JC-26-00012",
+        "text": "Jobcard JC-26-00012\n\nCapstone closed project CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-CAP-CRS1\nDRAWING NO.\nDRG-CAP-CRS1\nASSEMBLY NO.\n-\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n1\nGOOD QTY PRODUCED\n1\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n0\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nSunil Pawar (Staff)\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00006\n\nFresh closure capstone: deliberately no operation, drawing assignment or vendor order\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\nUpload PDF\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n\nNo operations on this jobcard.\n\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "evidence": {
+        "jobcardId": 12,
+        "packingDonePersisted": true,
+        "dispatchCountBefore": 6,
+        "dispatchCountAfter": 6,
+        "automaticDispatchCreated": false,
+        "standalonePackingModuleDiscovered": false
+      },
+      "after": {
+        "url": "[local-training-server]/dispatch",
+        "heading": "Dispatch Challans",
+        "text": "Dispatch Challans\n\nPhysical dispatch reduces stock — invoices do not\n\nNew Dispatch\nExport CSV\nNUMBER\tDATE\tCUSTOMER\tVEHICLE\tLINES\tSTATUS\nDC-26-00006\t19 Dec 2026\tSahyadri Valves CRS1\tMH12QW7788\t1\tDelivered\nDC-26-00005\t07 Dec 2026\tPrecision Auto Components Pvt Ltd\tMH12 GH 4471\t2\tDelivered\nDC-26-00004\t10 Nov 2026\tGujarat Forge Works LLP\tMH12 TR 1004\t1\tDelivered\nDC-26-00003\t07 Nov 2026\tBharat Forge Equipment\tMH12 TR 1003\t1\tDelivered\nDC-26-00002\t17 Oct 2026\tKirloskar Hydraulics Ltd\tMH12 TR 1002\t1\tDelivered\nDC-26-00001\t09 Oct 2026\tPrecision Auto Components Pvt Ltd\tMH12 TR 1001\t2\tDelivered"
+      }
+    },
+    {
+      "id": "capstone-close-project",
+      "module": "Capstone Add-ons",
+      "title": "Successfully close the fresh project and verify no automatic invoice",
+      "ok": true,
+      "seconds": 9.025,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards/12/complete",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobcards/12",
+        "/projects"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/dispatch",
+        "heading": "Dispatch Challans",
+        "text": "Dispatch Challans\n\nPhysical dispatch reduces stock — invoices do not\n\nNew Dispatch\nExport CSV\nNUMBER\tDATE\tCUSTOMER\tVEHICLE\tLINES\tSTATUS\nDC-26-00006\t19 Dec 2026\tSahyadri Valves CRS1\tMH12QW7788\t1\tDelivered\nDC-26-00005\t07 Dec 2026\tPrecision Auto Components Pvt Ltd\tMH12 GH 4471\t2\tDelivered\nDC-26-00004\t10 Nov 2026\tGujarat Forge Works LLP\tMH12 TR 1004\t1\tDelivered\nDC-26-00003\t07 Nov 2026\tBharat Forge Equipment\tMH12 TR 1003\t1\tDelivered\nDC-26-00002\t17 Oct 2026\tKirloskar Hydraulics Ltd\tMH12 TR 1002\t1\tDelivered\nDC-26-00001\t09 Oct 2026\tPrecision Auto Components Pvt Ltd\tMH12 TR 1001\t2\tDelivered"
+      },
+      "evidence": {
+        "jobcardId": 12,
+        "project": "PRJ-CAP-CRS1",
+        "status": "COMPLETED",
+        "registerProgress": "100%",
+        "registerCompleted": "1/1",
+        "invoicesReferencingProjectAfterClosure": 0,
+        "automaticInvoiceCreated": false,
+        "automaticTallySyncClaimed": false
+      },
+      "after": {
+        "url": "[local-training-server]/projects",
+        "heading": "Projects",
+        "text": "Projects\n\nLive register of every project number used on jobcards — progress, quantity and customer roll up automatically\n\nProject register — 7 projects\nExport CSV\nPROJECT NO.\tCUSTOMER\tJOBCARDS\tCOMPLETED\tPROGRESS\tQTY ORDERED\tQTY PRODUCED\tFIRST JOBCARD\nPRJ-CAP-CRS1\tSahyadri Valves CRS1\t1\t1/1\t100%\t1\t1\t19 Dec 2026"
+      }
+    },
+    {
+      "id": "capstone-manager-staff",
+      "module": "Capstone Add-ons",
+      "title": "Same closed project in Manager Projects and Staff My Work",
+      "ok": true,
+      "seconds": 13.565,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/projects",
+        "/jobcards/12",
+        "/my-work"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/projects",
+        "heading": "Projects",
+        "text": "Projects\n\nLive register of every project number used on jobcards — progress, quantity and customer roll up automatically\n\nProject register — 7 projects\nExport CSV\nPROJECT NO.\tCUSTOMER\tJOBCARDS\tCOMPLETED\tPROGRESS\tQTY ORDERED\tQTY PRODUCED\tFIRST JOBCARD\nPRJ-CAP-CRS1\tSahyadri Valves CRS1\t1\t1/1\t100%\t1\t1\t19 Dec 2026"
+      },
+      "evidence": {
+        "project": "PRJ-CAP-CRS1",
+        "managerRegister": "PRJ-CAP-CRS1\tSahyadri Valves CRS1\t1\t1/1\t100%\t1\t1\t19 Dec 2026",
+        "managerCompleteButtons": 0,
+        "staffMyWorkCard": "JC-26-00012\nCapstone closed project CRS1\nCompleted\nSahyadri Valves CRS1\nProgress\n100%\nwork: completed\ngood 1 / 1",
+        "staffAssignmentEditors": 0,
+        "sameProjectId": 12
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/12",
+        "heading": "Jobcard JC-26-00012",
+        "text": "Jobcard JC-26-00012\n\nCapstone closed project CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\n← Back\nCompleted\nHigh\nCompleted\n100% complete\nPROJECT NO.\nPRJ-CAP-CRS1\nDRAWING NO.\nDRG-CAP-CRS1\nASSEMBLY NO.\n-\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n1\nGOOD QTY PRODUCED\n1\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n0\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nSunil Pawar (Staff)\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00006\n\nFresh closure capstone: deliberately no operation, drawing assignment or vendor order\n\nShop-floor checklist\n1/6 done\nwork status\nCompleted\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n\nNo operations on this jobcard.\n\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "capstone-qc-fail-setup",
+      "module": "Capstone Add-ons",
+      "title": "Create an independent completed batch with one rejected unit",
+      "ok": true,
+      "seconds": 14.529,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/production",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/production/7/complete",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/production/new",
+        "/production/7"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/12",
+        "heading": "Jobcard JC-26-00012",
+        "text": "Jobcard JC-26-00012\n\nCapstone closed project CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\n← Back\nCompleted\nHigh\nCompleted\n100% complete\nPROJECT NO.\nPRJ-CAP-CRS1\nDRAWING NO.\nDRG-CAP-CRS1\nASSEMBLY NO.\n-\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n1\nGOOD QTY PRODUCED\n1\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n0\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nSunil Pawar (Staff)\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00006\n\nFresh closure capstone: deliberately no operation, drawing assignment or vendor order\n\nShop-floor checklist\n1/6 done\nwork status\nCompleted\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n\nNo operations on this jobcard.\n\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "evidence": {
+        "batchId": 7,
+        "number": "PB-26-00007",
+        "id": 7,
+        "status": "COMPLETED",
+        "qtyPlanned": 2,
+        "qtyProduced": 1,
+        "qtyRejected": 1,
+        "reworkOfId": null,
+        "linkedJobcardId": null
+      },
+      "after": {
+        "url": "[local-training-server]/production/7",
+        "heading": "Production Batch PB-26-00007",
+        "text": "Production Batch PB-26-00007\n\nBall Valve Body DN40 CRS1 · actual consumption and good-only output post in one transaction\n\nSTATUS\nCompleted\nDATE\n19 Dec 2026\nPRODUCING\nBall Valve Body DN40 CRS1\nBOM\nBOM-FG-VALVE-CRS1\nJOBCARD\n-\nREWORK OF\n-\nFINISHED WAREHOUSE\nWH-FG · Finished Goods Store\nMACHINE\nCAP-capstoneQcBatch-CRS1\nQTY PLANNED\n2\nGOOD PRODUCED\n1\nREJECTED (NOT STOCKED)\n1\nREWORK REASON\n-\nLEAF MATERIAL / BOM PATH\tPLANNED\tACTUALLY CONSUMED\tWAREHOUSE\tVARIANCE REASON\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1\n\t5.2\t5.2\tWH-RM\t-\nCreate linked rework batch (1 rejected qty not yet planned)"
+      }
+    },
+    {
+      "id": "capstone-qc-fail-boundary",
+      "module": "Capstone Add-ons",
+      "title": "QC FAIL does not change production rejection or create automatic rework",
+      "ok": false,
+      "seconds": 15.001,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/quality",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/quality/7/result",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/quality/new",
+        "/quality/7",
+        "/production/7"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/production/7",
+        "heading": "Production Batch PB-26-00007",
+        "text": "Production Batch PB-26-00007\n\nBall Valve Body DN40 CRS1 · actual consumption and good-only output post in one transaction\n\nSTATUS\nCompleted\nDATE\n19 Dec 2026\nPRODUCING\nBall Valve Body DN40 CRS1\nBOM\nBOM-FG-VALVE-CRS1\nJOBCARD\n-\nREWORK OF\n-\nFINISHED WAREHOUSE\nWH-FG · Finished Goods Store\nMACHINE\nCAP-capstoneQcBatch-CRS1\nQTY PLANNED\n2\nGOOD PRODUCED\n1\nREJECTED (NOT STOCKED)\n1\nREWORK REASON\n-\nLEAF MATERIAL / BOM PATH\tPLANNED\tACTUALLY CONSUMED\tWAREHOUSE\tVARIANCE REASON\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1\n\t5.2\t5.2\tWH-RM\t-\nCreate linked rework batch (1 rejected qty not yet planned)"
+      },
+      "error": "expect(locator).toContainText(expected) failed\n\nLocator: locator('main')\nExpected substring: \"REJECTED (NOT STOCKED)\"\nReceived string:    \"Production Batch PB-26-00007Ball Valve Body DN40 CRS1 · actual consumption and good-only output post in one transactionStatusCompletedDate19 Dec 2026ProducingBall Valve Body DN40 CRS1BOMBOM-FG-VALVE-CRS1Jobcard-Rework of-Finished warehouseWH-FG · Finished Goods StoreMachineCAP-capstoneQcBatch-CRS1Qty planned2Good produced1Rejected (not stocked)1Rework reason-Leaf material / BOM pathPlannedActually consumedWarehouseVariance reasonRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1FG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS15.25.2WH-RM-Create linked rework batch (1 rejected qty not yet planned)Rework qtyDateRework reason *NotesCreate rework\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" locator('main') with timeout 5000ms\n  - waiting for locator('main')",
+      "after": {
+        "url": "[local-training-server]/production/7",
+        "heading": "Production Batch PB-26-00007",
+        "text": "Production Batch PB-26-00007\n\nBall Valve Body DN40 CRS1 · actual consumption and good-only output post in one transaction\n\nSTATUS\nCompleted\nDATE\n19 Dec 2026\nPRODUCING\nBall Valve Body DN40 CRS1\nBOM\nBOM-FG-VALVE-CRS1\nJOBCARD\n-\nREWORK OF\n-\nFINISHED WAREHOUSE\nWH-FG · Finished Goods Store\nMACHINE\nCAP-capstoneQcBatch-CRS1\nQTY PLANNED\n2\nGOOD PRODUCED\n1\nREJECTED (NOT STOCKED)\n1\nREWORK REASON\n-\nLEAF MATERIAL / BOM PATH\tPLANNED\tACTUALLY CONSUMED\tWAREHOUSE\tVARIANCE REASON\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1\n\t5.2\t5.2\tWH-RM\t-\nCreate linked rework batch (1 rejected qty not yet planned)"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "unattributedPageErrors": [],
+  "stateErrors": [],
+  "fatalRunError": null,
+  "provenance": {
+    "originalResultFileName": "capstone-test-01.json",
+    "rawEvidenceRetainedLocalOnly": true,
+    "mediaApproval": "not-approved",
+    "intentionalNegativeTest": false
+  },
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

@@ -1,0 +1,759 @@
+{
+  "scenarioId": "independent-fullscreen-05",
+  "mode": "independent-fullscreen-record",
+  "status": "failed",
+  "sessionDate": "2026-12-18",
+  "planSha256": "645e63b5f66ac8f0f74a8edbd0087be2b07e12f0b88e2b0bf412b0c9f5848d45",
+  "scopeSha256": "5b7b73783991c5449db14a5f2df66e7260aeeef61dea95de5531b240d2ffff40",
+  "preparationSha256": "803c84b3558e9c97d5952a7d45d6a6206a1e3e440d34d6ae71d8558bb04208e4",
+  "preflight": {
+    "evidence": "training-video/evidence/independent-fullscreen-runtime-preflight-05.json",
+    "sha256": "e5fe9fd75d806633a91f1d76f3383369b74c1c6b0c4daa0e00da64cb9b819019",
+    "planSha256": "645e63b5f66ac8f0f74a8edbd0087be2b07e12f0b88e2b0bf412b0c9f5848d45",
+    "postDatabaseSha256": "78fb7b8651436f996d1f8c85f3ffc5ffd5f5b04658ca89d08000326b39778438",
+    "passed": true
+  },
+  "runtime": {
+    "ffmpegVersion": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "videoSize": {
+      "width": 1920,
+      "height": 1080
+    },
+    "externalChromium": true,
+    "bundledAl2023Libraries": true,
+    "serverBind": "127.0.0.1 only; no public preview",
+    "chromiumVersion": "158.0.8127.0"
+  },
+  "videoRuntimeSmoke": {
+    "passed": true,
+    "evidence": "training-video/evidence/independent-video-runtime-smoke.json",
+    "evidenceSha256": "7f8d3c578ce59bdf410045868a3ccf415d5243a24814502e1f6f43c545bee568",
+    "syntheticContent": true,
+    "erpData": false,
+    "playwrightVersion": "1.66.1",
+    "chromiumVersion": "158.0.8127.0"
+  },
+  "capture": {
+    "fullViewportRealUi": true,
+    "browserChromeIncluded": false,
+    "cleanCandidate": true,
+    "minimalCursorAndHighlightOnly": true,
+    "zoomOverlay": false,
+    "draftCaptionBurnIn": false,
+    "recordedNarration": false,
+    "loginPageRecorded": false,
+    "timelineType": "monotonic-action-offsets-not-final-frame-synchronization"
+  },
+  "recordingStarted": true,
+  "rawMediaCreated": true,
+  "recordedCoverageGranted": false,
+  "continuousSixtyMinuteCourse": false,
+  "humanApproval": false,
+  "finalPrivacyReview": false,
+  "finalNarrationSynchronization": false,
+  "driveUpload": false,
+  "publicSharing": false,
+  "releaseReady": false,
+  "authentication": {
+    "method": "local-api-before-first-page",
+    "httpStatus": 200,
+    "loginPageCreated": false,
+    "responseBodyRead": false,
+    "cookieValuesAccessed": false,
+    "storageStateExported": false
+  },
+  "error": "page.waitForResponse: Timeout 20000ms exceeded while waiting for event \"response\"",
+  "unfinalizedRawMediaPreserved": true,
+  "originalFixture": {
+    "sha256Before": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "sha256After": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "serverStarted": true,
+  "serverStoppedLocally": true,
+  "forms": [
+    {
+      "id": "party",
+      "route": "/parties/new",
+      "expectedControlCount": 12,
+      "inventory": {
+        "actualControlCount": 12,
+        "headerLabelsMatch": true,
+        "lineLabelsMatch": true,
+        "allFieldLocatorsUnique": true,
+        "submitVisible": true
+      },
+      "fields": [
+        {
+          "sequence": 3,
+          "action": "field:party:name",
+          "startOffsetMs": 6649.992,
+          "endOffsetMs": 8204.515,
+          "durationMs": 1554.523,
+          "formId": "party",
+          "fieldKey": "name",
+          "label": "Name",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "Aurora Training Industries (Fictional)",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 4,
+          "action": "field:party:type",
+          "startOffsetMs": 8204.566,
+          "endOffsetMs": 8829.074,
+          "durationMs": 624.508,
+          "formId": "party",
+          "fieldKey": "type",
+          "label": "Type",
+          "kind": "select",
+          "before": {
+            "value": "CUSTOMER",
+            "selectedLabel": "Customer"
+          },
+          "after": {
+            "value": "BOTH",
+            "selectedLabel": "Customer & Supplier"
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 5,
+          "action": "field:party:gstin",
+          "startOffsetMs": 8829.102,
+          "endOffsetMs": 9836.839,
+          "durationMs": 1007.737,
+          "formId": "party",
+          "fieldKey": "gstin",
+          "label": "GSTIN",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "27AAAAA0000A1Z2",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 6,
+          "action": "field:party:stateCode",
+          "startOffsetMs": 9836.867,
+          "endOffsetMs": 10566.379,
+          "durationMs": 729.512,
+          "formId": "party",
+          "fieldKey": "stateCode",
+          "label": "GST state code",
+          "kind": "number",
+          "before": {
+            "value": "27",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "27",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 7,
+          "action": "field:party:email",
+          "startOffsetMs": 10566.406,
+          "endOffsetMs": 11960.856,
+          "durationMs": 1394.45,
+          "formId": "party",
+          "fieldKey": "email",
+          "label": "Email",
+          "kind": "email",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "accounts@aurora-training.example",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 8,
+          "action": "field:party:phone",
+          "startOffsetMs": 11960.883,
+          "endOffsetMs": 12917.038,
+          "durationMs": 956.155,
+          "formId": "party",
+          "fieldKey": "phone",
+          "label": "Phone",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "+91 00000 00000",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 9,
+          "action": "field:party:addressLine",
+          "startOffsetMs": 12917.065,
+          "endOffsetMs": 14687.539,
+          "durationMs": 1770.474,
+          "formId": "party",
+          "fieldKey": "addressLine",
+          "label": "Address",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "42 Training Avenue, Fictional Industrial Estate",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 10,
+          "action": "field:party:city",
+          "startOffsetMs": 14687.575,
+          "endOffsetMs": 15364.273,
+          "durationMs": 676.698,
+          "formId": "party",
+          "fieldKey": "city",
+          "label": "City",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "Pune",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 11,
+          "action": "field:party:pincode",
+          "startOffsetMs": 15364.314,
+          "endOffsetMs": 16176.191,
+          "durationMs": 811.877,
+          "formId": "party",
+          "fieldKey": "pincode",
+          "label": "Pincode",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "411001",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 12,
+          "action": "field:party:msebNo",
+          "startOffsetMs": 16176.325,
+          "endOffsetMs": 17140.797,
+          "durationMs": 964.472,
+          "formId": "party",
+          "fieldKey": "msebNo",
+          "label": "MSEB consumer no.",
+          "kind": "text",
+          "before": {
+            "value": "",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "TRAINING-000000",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 13,
+          "action": "field:party:creditLimit",
+          "startOffsetMs": 17140.823,
+          "endOffsetMs": 17881.132,
+          "durationMs": 740.309,
+          "formId": "party",
+          "fieldKey": "creditLimit",
+          "label": "Credit limit (₹)",
+          "kind": "number",
+          "before": {
+            "value": "0",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "250000",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        },
+        {
+          "sequence": 14,
+          "action": "field:party:creditDays",
+          "startOffsetMs": 17881.157,
+          "endOffsetMs": 18533.363,
+          "durationMs": 652.206,
+          "formId": "party",
+          "fieldKey": "creditDays",
+          "label": "Credit days",
+          "kind": "number",
+          "before": {
+            "value": "30",
+            "selectedLabel": null
+          },
+          "after": {
+            "value": "45",
+            "selectedLabel": null
+          },
+          "visibleAtAction": true,
+          "unobscuredAtAction": true,
+          "exactValueAsserted": true,
+          "passed": true
+        }
+      ],
+      "filledFieldCount": 12,
+      "review": {
+        "sequence": 15,
+        "action": "review:party",
+        "startOffsetMs": 18533.628,
+        "endOffsetMs": 22111.948,
+        "durationMs": 3578.32,
+        "formId": "party",
+        "preSubmitAllFieldsMatch": true,
+        "preSubmitControlCount": 12,
+        "emptyControls": [],
+        "scrollMetrics": {
+          "scrollHeight": 1019,
+          "clientHeight": 1019,
+          "scrollTop": 0
+        },
+        "topScreenshot": "party-filled-top.png",
+        "bottomScreenshot": null,
+        "screenshotsExternalLocalOnly": true
+      },
+      "submission": null,
+      "complete": false
+    },
+    {
+      "id": "warehouse",
+      "route": "/warehouses/new",
+      "expectedControlCount": 2,
+      "inventory": null,
+      "fields": [],
+      "filledFieldCount": 0,
+      "review": null,
+      "submission": null,
+      "complete": false
+    },
+    {
+      "id": "item",
+      "route": "/items/new",
+      "expectedControlCount": 16,
+      "inventory": null,
+      "fields": [],
+      "filledFieldCount": 0,
+      "review": null,
+      "submission": null,
+      "complete": false
+    },
+    {
+      "id": "opening",
+      "route": "/stock-entries/new",
+      "expectedControlCount": 6,
+      "inventory": null,
+      "fields": [],
+      "filledFieldCount": 0,
+      "review": null,
+      "submission": null,
+      "complete": false
+    },
+    {
+      "id": "adjustment",
+      "route": "/stock-entries/new",
+      "expectedControlCount": 6,
+      "inventory": null,
+      "fields": [],
+      "filledFieldCount": 0,
+      "review": null,
+      "submission": null,
+      "complete": false
+    }
+  ],
+  "timeline": [
+    {
+      "sequence": 1,
+      "action": "initial:parties",
+      "startOffsetMs": 43.69,
+      "endOffsetMs": 1644.632,
+      "durationMs": 1600.942,
+      "finalPath": "/parties"
+    },
+    {
+      "sequence": 2,
+      "action": "main-link:New Party",
+      "startOffsetMs": 1644.971,
+      "endOffsetMs": 5325.027,
+      "durationMs": 3680.056,
+      "finalPath": "/parties/new"
+    },
+    {
+      "sequence": 3,
+      "action": "field:party:name",
+      "startOffsetMs": 6649.992,
+      "endOffsetMs": 8204.515,
+      "durationMs": 1554.523,
+      "formId": "party",
+      "fieldKey": "name",
+      "label": "Name",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "Aurora Training Industries (Fictional)",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 4,
+      "action": "field:party:type",
+      "startOffsetMs": 8204.566,
+      "endOffsetMs": 8829.074,
+      "durationMs": 624.508,
+      "formId": "party",
+      "fieldKey": "type",
+      "label": "Type",
+      "kind": "select",
+      "before": {
+        "value": "CUSTOMER",
+        "selectedLabel": "Customer"
+      },
+      "after": {
+        "value": "BOTH",
+        "selectedLabel": "Customer & Supplier"
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 5,
+      "action": "field:party:gstin",
+      "startOffsetMs": 8829.102,
+      "endOffsetMs": 9836.839,
+      "durationMs": 1007.737,
+      "formId": "party",
+      "fieldKey": "gstin",
+      "label": "GSTIN",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "27AAAAA0000A1Z2",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 6,
+      "action": "field:party:stateCode",
+      "startOffsetMs": 9836.867,
+      "endOffsetMs": 10566.379,
+      "durationMs": 729.512,
+      "formId": "party",
+      "fieldKey": "stateCode",
+      "label": "GST state code",
+      "kind": "number",
+      "before": {
+        "value": "27",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "27",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 7,
+      "action": "field:party:email",
+      "startOffsetMs": 10566.406,
+      "endOffsetMs": 11960.856,
+      "durationMs": 1394.45,
+      "formId": "party",
+      "fieldKey": "email",
+      "label": "Email",
+      "kind": "email",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "accounts@aurora-training.example",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 8,
+      "action": "field:party:phone",
+      "startOffsetMs": 11960.883,
+      "endOffsetMs": 12917.038,
+      "durationMs": 956.155,
+      "formId": "party",
+      "fieldKey": "phone",
+      "label": "Phone",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "+91 00000 00000",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 9,
+      "action": "field:party:addressLine",
+      "startOffsetMs": 12917.065,
+      "endOffsetMs": 14687.539,
+      "durationMs": 1770.474,
+      "formId": "party",
+      "fieldKey": "addressLine",
+      "label": "Address",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "42 Training Avenue, Fictional Industrial Estate",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 10,
+      "action": "field:party:city",
+      "startOffsetMs": 14687.575,
+      "endOffsetMs": 15364.273,
+      "durationMs": 676.698,
+      "formId": "party",
+      "fieldKey": "city",
+      "label": "City",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "Pune",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 11,
+      "action": "field:party:pincode",
+      "startOffsetMs": 15364.314,
+      "endOffsetMs": 16176.191,
+      "durationMs": 811.877,
+      "formId": "party",
+      "fieldKey": "pincode",
+      "label": "Pincode",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "411001",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 12,
+      "action": "field:party:msebNo",
+      "startOffsetMs": 16176.325,
+      "endOffsetMs": 17140.797,
+      "durationMs": 964.472,
+      "formId": "party",
+      "fieldKey": "msebNo",
+      "label": "MSEB consumer no.",
+      "kind": "text",
+      "before": {
+        "value": "",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "TRAINING-000000",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 13,
+      "action": "field:party:creditLimit",
+      "startOffsetMs": 17140.823,
+      "endOffsetMs": 17881.132,
+      "durationMs": 740.309,
+      "formId": "party",
+      "fieldKey": "creditLimit",
+      "label": "Credit limit (₹)",
+      "kind": "number",
+      "before": {
+        "value": "0",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "250000",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 14,
+      "action": "field:party:creditDays",
+      "startOffsetMs": 17881.157,
+      "endOffsetMs": 18533.363,
+      "durationMs": 652.206,
+      "formId": "party",
+      "fieldKey": "creditDays",
+      "label": "Credit days",
+      "kind": "number",
+      "before": {
+        "value": "30",
+        "selectedLabel": null
+      },
+      "after": {
+        "value": "45",
+        "selectedLabel": null
+      },
+      "visibleAtAction": true,
+      "unobscuredAtAction": true,
+      "exactValueAsserted": true,
+      "passed": true
+    },
+    {
+      "sequence": 15,
+      "action": "review:party",
+      "startOffsetMs": 18533.628,
+      "endOffsetMs": 22111.948,
+      "durationMs": 3578.32,
+      "formId": "party",
+      "preSubmitAllFieldsMatch": true,
+      "preSubmitControlCount": 12,
+      "emptyControls": [],
+      "scrollMetrics": {
+        "scrollHeight": 1019,
+        "clientHeight": 1019,
+        "scrollTop": 0
+      },
+      "topScreenshot": "party-filled-top.png",
+      "bottomScreenshot": null,
+      "screenshotsExternalLocalOnly": true
+    }
+  ],
+  "checks": [],
+  "verificationControls": [],
+  "screenshots": {
+    "externalLocalOnly": true,
+    "files": [
+      "party-filled-top.png"
+    ]
+  },
+  "ids": {},
+  "candidateRecordingCompleted": false
+}
