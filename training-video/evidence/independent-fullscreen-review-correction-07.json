@@ -1,0 +1,96 @@
+{
+  "status": "corrections-tested-user-confirmation-scope-decision-pending",
+  "sessionDate": "2026-12-18",
+  "priorCandidate": "independent-fullscreen-10",
+  "priorCandidateApproved": false,
+  "freshSuccessorRootCreated": false,
+  "successorRecordingStarted": false,
+  "successorDatabaseMutated": false,
+  "continuousSixtyMinuteCourse": false,
+  "finalNarrationSynchronization": false,
+  "humanVisualReview": false,
+  "humanHindiApproval": false,
+  "humanPrivacyApproval": false,
+  "releaseReady": false,
+  "driveUpload": false,
+  "publicSharing": false,
+  "overlayCorrection": {
+    "beforeSha256": "4dae03b1a199327242964a6425a995881c4eea75fd895352d34fa1a648c645b6",
+    "afterSha256": "f3ef5ef456439718e5979e8186bfd113904975f50e38254772e7c9efdc5dbec8",
+    "changes": [
+      "Retain the last valid separate opaque identity mask and geometry when React temporarily unmounts the corresponding target; newly created masks begin hidden and invalid/offscreen existing targets hide their masks.",
+      "Keep the document-start privacy-CSS MutationObserver active for the document lifetime so head reconciliation cannot leave the original identity nodes paintable."
+    ],
+    "beforeEvidence": {
+      "path": "training-video/evidence/independent-overlay-transition-smoke-before-02.json",
+      "sha256": "0e2bac493f6edb15cbf0edb6894029b00255f9b60929616bb564fafdd38398df",
+      "status": "failed",
+      "animationFrameSamples": 157,
+      "retentionProblemCount": 468,
+      "privacyCssReinstalled": false,
+      "originalTargetsHiddenAfterCssRemoval": false
+    },
+    "finalBoundPassingEvidence": {
+      "path": "training-video/evidence/independent-overlay-transition-smoke-after-05.json",
+      "sha256": "05ccd7f4c4d7489c510b6d9ace52eee76d5a408dc4b7671c55cee35efa3b4f2b",
+      "status": "passed",
+      "smokeScriptSha256": "8976e67f6c6b66205d9b9dc0d1cfb10933eb58f670f4a3a8a9f399dbed92dc26",
+      "animationFrameSamples": 159,
+      "observedSampleWindowMs": 2619.600000000093,
+      "retentionProblemCount": 0,
+      "privacyCssReinstalled": true,
+      "originalTargetsHiddenAfterCssRemoval": true,
+      "fullHdVideoDecodePassed": true,
+      "humanApproval": false
+    },
+    "intermediateEvidencePreserved": [
+      {
+        "path": "training-video/evidence/independent-overlay-transition-smoke-after-03.json",
+        "sha256": "f354fcffa3108f266df2608d8e034f3303ff770ff24c5567b9436b1134435125",
+        "reason": "Harness failure: its first sample was captured before target removal; three flagged states still had targets present and valid masks. Not counted as an overlay pass."
+      },
+      {
+        "path": "training-video/evidence/independent-overlay-transition-smoke-after-04.json",
+        "sha256": "86ef29485d8829f85f5a7490c13b66c6aebaf59f9af478b36204d45eaf199c34",
+        "reason": "Passed after atomic removal/sampling harness correction; superseded for recorder binding by after-05, which adds pinned runtime hashes."
+      }
+    ],
+    "guardFailureLineage": "training-video/runtime/overlay-transition-before-01.log stopped at the environment guard before Chromium or a report existed; no passing evidence is inferred from it.",
+    "recorderBinding": "record-independent-fullscreen-course.mjs now requires the exact after-05 evidence hash, current overlay and smoke-script hashes, pinned runtime hashes, synthetic-only scope, zero retention problems, CSS restoration, and full-HD decode in both preflight and record modes."
+  },
+  "nativeConfirmationProbe": {
+    "report": "training-video/runtime/synthetic/native-dialog-probe-01/report.json",
+    "reportSha256": "3c7991d515ee6534474aa701158deed86323a5fa9a8b180e6a9471629e7ddc91",
+    "media": "training-video/runtime/synthetic/native-dialog-probe-01/synthetic-native-dialog.webm",
+    "mediaSha256": "ec2fc0858a6e76a395bfb2b6706cba72b2553db7ff9fe755d401a5ffc8d075ed",
+    "syntheticContent": true,
+    "erpData": false,
+    "credentialsOrCookies": false,
+    "fullDecodePassed": true,
+    "cdpCaptureScreenshot": "timed out while the synthetic native confirmation was open",
+    "playwrightScreenshot": "timed out while the synthetic native confirmation was open",
+    "cdpScreencast": "produced one pre-dialog frame only",
+    "playwrightVideoVisualInspection": "Inspected frames at 0.5, 1.5, 3.0, 6.0, 6.5, 7.0, and 8.5 seconds showed the underlying synthetic page without the native confirmation; the post-acceptance status appeared by 8.5 seconds. This is sampled visual inspection, not a whole-video proof.",
+    "headfulDisplayCaptureAvailable": false,
+    "headfulCheck": "DISPLAY was unset and Xvfb, xvfb-run, xdotool, wmctrl, scrot, and Weston/Xorg tools were not found; /usr/bin/import exists but had no display to capture.",
+    "applicationSourceChanged": false,
+    "docActionsSha256": "8c7cf30e138d03c7cf35fac5e47ccce6033f44aaa9ec62fafb1066c57fd6f5f6",
+    "decisionRequired": "Choose an accessible in-app confirmation app change, retain native confirmation with a clearly labeled post-production explanation, or retain native confirmation with event-log evidence only. Do not label a recreation as native-dialog capture."
+  },
+  "timingAndPrefix": {
+    "initialBlankPrefix": "Candidate -10 frames 1-12 / 0.00-0.44s are a measured near-white lead-in; any trim must be a separate derived, reviewed artifact with adjusted timestamps.",
+    "actionTimeline": "Wall-clock action offsets are not frame-accurate media timestamps and must not drive final narration synchronization.",
+    "requiredPostProduction": "Measure actual output frames, trim only approved prefixes/transitions, and create a new measured synchronization map before narration."
+  },
+  "screenshotProvenanceRecorderUpdate": "Future reviews record immediate SHA-256, byte size, device/inode, mtime and ctime for every screenshot while explicitly retaining the limitation that metadata alone does not prove independent origin.",
+  "protectedOriginalDatabase": {
+    "path": "lastrivon-erp/prisma/dev.db",
+    "sha256AtLatestCheck": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "runtimeState": {
+    "port3100Listener": false,
+    "nextDevLockAbsent": true
+  },
+  "nextGate": "Obtain the user's native-confirmation scope decision before creating or recording a successor root. Then prepare a fresh disposable root and frozen plan, run the strengthened preflight once, and only if it passes make one new candidate recording. Whole-frame visual/privacy/Hindi review, measured synchronization, and explicit human approval remain separate."
+}

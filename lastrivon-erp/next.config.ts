@@ -10,6 +10,9 @@ const baseSecurityHeaders = [
 
 const nextConfig: NextConfig = {
   cacheComponents: false,
+  // Only the explicit local clean-capture runtime disables Next's development
+  // tooling badge. Normal development and production behavior is unchanged.
+  ...(process.env.INDEPENDENT_CLEAN_CAPTURE === "YES" ? { devIndicators: false as const } : {}),
   allowedDevOrigins: isProduction ? [] : ["127.0.0.1", "**.e2b.app"],
   turbopack: {
     root: process.cwd(),

@@ -1,0 +1,70 @@
+{
+  "scenarioId": "independent-fullscreen-06",
+  "mode": "runtime-preflight",
+  "status": "failed",
+  "sessionDate": "2026-12-18",
+  "planSha256": "4145a741cd6d7374035b97cbdfff7e2aec695aefc81435ff128cbc93d7ddd36c",
+  "scopeSha256": "5b7b73783991c5449db14a5f2df66e7260aeeef61dea95de5531b240d2ffff40",
+  "preparationSha256": "970afd0fa50b65ab69710913e5a64895a3f48edafca8448ef526fcce9affb937",
+  "runtime": {
+    "ffmpegVersion": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "externalChromium": true,
+    "bundledAl2023Libraries": true,
+    "serverBind": "127.0.0.1 only; no public preview",
+    "chromiumVersion": "158.0.8127.0"
+  },
+  "authorization": {
+    "independentLocalCandidate": true,
+    "historicalReruns": false,
+    "rawMediaExternalLocalOnly": true,
+    "driveUpload": false,
+    "publicSharing": false
+  },
+  "videoRuntimeSmoke": {
+    "passed": true,
+    "evidence": "training-video/evidence/independent-video-runtime-smoke.json",
+    "evidenceSha256": "7f8d3c578ce59bdf410045868a3ccf415d5243a24814502e1f6f43c545bee568",
+    "syntheticContent": true,
+    "erpData": false,
+    "playwrightVersion": "1.66.1",
+    "chromiumVersion": "158.0.8127.0"
+  },
+  "captureRuntimeSmoke": {
+    "passed": true,
+    "evidence": "training-video/evidence/independent-capture-runtime-smoke-02.json",
+    "evidenceSha256": "8276c400c144b797f670ff82ce2894281f156420bff5deec4aa75c17599991a0",
+    "syntheticContent": true,
+    "erpData": false,
+    "rupeeGlyphProof": true,
+    "installDismissPreference": "1"
+  },
+  "recordingStarted": false,
+  "rawMediaCreated": false,
+  "scenarioMutationCount": 0,
+  "humanApproval": false,
+  "releaseReady": false,
+  "authentication": {
+    "method": "local-api-before-first-page",
+    "httpStatus": 200,
+    "loginPageCreated": false,
+    "responseBodyRead": false,
+    "cookieValuesAccessed": false,
+    "storageStateExported": false
+  },
+  "forms": [],
+  "error": "Next development tooling is present in clean capture",
+  "originalFixture": {
+    "sha256Before": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "sha256After": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "serverStarted": true,
+  "serverStoppedLocally": true,
+  "pageErrors": [],
+  "consoleErrors": [],
+  "unexpectedServerErrors": []
+}

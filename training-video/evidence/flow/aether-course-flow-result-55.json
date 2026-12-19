@@ -1,0 +1,251 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-19T04:09:11.482Z",
+  "finishedAt": "2026-12-19T04:09:34.967Z",
+  "dbBefore": "e4defbf7b992e0e7a2537736cc9126b8cd22df9185904f1c59f2176aedb0e211",
+  "dbAfter": "9a9ba9dfc39d7deffb293cd466b52b7d55dcc7fc91663486f3dabcf931a68121",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "capstone-seven-roles"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "recording": {
+    "file": "segment-capstone-seven-roles-to-capstone-seven-roles.webm",
+    "width": 1440,
+    "height": 900,
+    "sensitivity": "LOCAL ONLY: redact and review before release",
+    "wallDurationMs": 24600,
+    "timelineFile": "timeline.json",
+    "cursorHighlight": true,
+    "controlZoom": true,
+    "privateDataRedaction": true,
+    "devanagariFontEmbedded": true,
+    "devanagariFont": "Noto Sans Devanagari subset (OFL)"
+  },
+  "results": [
+    {
+      "id": "capstone-seven-roles",
+      "module": "Capstone Add-ons",
+      "title": "Walk through all seven actual role workspaces",
+      "ok": true,
+      "seconds": 23.327,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/settings",
+        "/projects",
+        "/my-work",
+        "/my-projects",
+        "/department",
+        "/vendor-portal"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/department",
+        "heading": "Machining",
+        "text": "Machining\n\nHead: Suresh Mane · 2 operators/employees on the floor\n\n2\nDepartment members\n10\nDrawings delegated\n5\nStill open\n1\nOverdue\nDelegate disjoint drawing pages to an operator\nOperation tasks — operator submission and department review\nDrilling & Tapping\nCompleted\nrevision 2\nGanesh Patil · Machining · JC-26-00010 — Valve bodies DN40 for Sahyadri Valves CRS1\n\nDrill and record bore measurement CRS1\n\nSubmitted: Corrected bore 40.02 mm; gauge recorded CRS1\n\nReview: Corrected measurement approved\n\nHistory\nHobbing\nReopened\nrevision 2\nKiran Shinde · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nDeburr the keyway and verify the 12 mm slot width.\n\nReview: Drawing tolerance not met.\n\nRework: Slot width is 12.14 mm; re-machine to the drawing tolerance and resubmit.\n\nHistory\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nApprove\nRework\nHistory\nDepartment drawings — delegate & track (5 completed)\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nRework\nHistory\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nReviewed by Rahul Deshmukh\nHigh\nCompleted\ndue 22 Dec 2026\nHistory\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nSuresh Mane → Kiran Shinde · Machining · department task\nKeyway slot 12x8 — width tolerance +0.0/-0.1.\nMedium\nAssigned\ndue 17 Dec 2026\noverdue\nCancel\ngear-blank-keyway-subpart.pdfSUBPARTwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nAllocate keyway slot machining.\nMedium\nIn Progress\ndue 20 Dec 2026\nSubmit for review\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\ngear-blank-hub-subassembly.pdfSUBASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nDelegate hub subassembly to the floor — 15 pcs.\nMedium\nIn Progress\ndue 27 Dec 2026\nSubmit for review\ngear-blank-EN19-assembly-rev-C.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nOD 220mm turning + bore ops — schedule on LATHE-01 and confirm tooling.\nUrgent\nIn Progress\ndue 22 Dec 2026\nSubmit for review\ninspection-plan-GB114.pdfGENERALwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan inspection hold points with QC.\nSubmission: Hold points H1-H3 scheduled with QC.\nLow\nCompleted\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nRework\nflange-DN50-assembly-rev-A.pdfASSEMBLYwhole PDF\nRahul Deshmukh → Suresh Mane · Machining\nPlan machining of the DN50 assembly on VTL-02.\nSubmission: Machining plan set — operations 1-4 sequenced on VTL-02.\nHigh\nCompleted\nOperator workload\nGanesh Patil\n1 open / 2 done\nSuresh Mane\n3 open / 3 done\nKiran Shinde\n1 open / 0 done\nProjects on the floor\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted"
+      },
+      "evidence": {
+        "roles": [
+          {
+            "role": "ADMIN",
+            "path": "/settings",
+            "heading": "Settings",
+            "visibleButtons": [
+              "Cancel",
+              "Save"
+            ]
+          },
+          {
+            "role": "MANAGER",
+            "path": "/projects",
+            "heading": "Projects",
+            "visibleButtons": [
+              "Export CSV"
+            ]
+          },
+          {
+            "role": "STAFF",
+            "path": "/my-work",
+            "heading": "My Work",
+            "visibleButtons": []
+          },
+          {
+            "role": "PROJECT_ENGINEER",
+            "path": "/my-projects",
+            "heading": "My Projects",
+            "visibleButtons": [
+              "Rework",
+              "Cancel",
+              "Rework",
+              "Rework"
+            ]
+          },
+          {
+            "role": "DEPARTMENT_HEAD",
+            "path": "/department",
+            "heading": "Machining",
+            "visibleButtons": [
+              "History",
+              "History",
+              "Approve",
+              "Rework",
+              "History",
+              "Rework",
+              "History",
+              "History",
+              "Cancel",
+              "Submit for review",
+              "Submit for review",
+              "Submit for review"
+            ]
+          },
+          {
+            "role": "OPERATOR",
+            "path": "/my-work",
+            "heading": "My Work",
+            "visibleButtons": [
+              "History",
+              "Submit for review",
+              "History",
+              "History"
+            ]
+          },
+          {
+            "role": "VENDOR",
+            "path": "/vendor-portal",
+            "heading": "Vendor Portal",
+            "visibleButtons": [
+              "Submit delivery for company GRN/QC",
+              "Submit work order after delivery"
+            ]
+          }
+        ],
+        "roleCount": 7,
+        "sameProjectManagerStaffStep": "capstone-manager-staff",
+        "exhaustiveActionCertification": false,
+        "note": "Workspace walkthrough only; every action and record-scope boundary still requires its own review."
+      },
+      "after": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 19 Dec 2026\n\nAll systems operational\nSales this month\n₹3,78,426.00\nOpen invoice value\n₹2,70,689.50\nCustomers\n17\nSuppliers\n9\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n5 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n9 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n7 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n29 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n19 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nStock 9 ≤ min 10\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n3\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves CRS1 · 50 pcsJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nLOGIN · User #11\n[email-redacted] · 19 Dec 2026\nLOGIN · User #8\n[email-redacted] · 19 Dec 2026\nLOGIN · User #6\n[email-redacted] · 19 Dec 2026\nLOGIN · User #5\n[email-redacted] · 19 Dec 2026\nLOGIN · User #3\n[email-redacted] · 19 Dec 2026\nLOGIN · User #2\n[email-redacted] · 19 Dec 2026\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nGo to invoicing"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "unattributedPageErrors": [],
+  "stateErrors": [],
+  "fatalRunError": null,
+  "provenance": {
+    "originalResultFileName": "capstone-test2-03.json",
+    "rawEvidenceRetainedLocalOnly": true,
+    "mediaApproval": "not-approved",
+    "intentionalNegativeTest": false
+  },
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

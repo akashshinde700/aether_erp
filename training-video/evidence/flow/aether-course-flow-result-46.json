@@ -1,0 +1,778 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-19T03:44:44.601Z",
+  "finishedAt": "2026-12-19T03:48:04.947Z",
+  "dbBefore": "b7a0c523db63121ce8da9dc0a84ebe73e03f3945a9be2db830061760ab5a0a36",
+  "dbAfter": "02f9716d8f1f6ce33459a3eab6e2a96d0613226daa0058e8ef45a02edd0c495b",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "customer",
+    "supplier",
+    "warehouse",
+    "item-raw",
+    "item-fg",
+    "machine",
+    "process",
+    "po",
+    "po-approve",
+    "grn",
+    "grn-accept",
+    "vendor-bill",
+    "vendor-bill-post",
+    "stock-entry",
+    "stock",
+    "customer-material",
+    "bom",
+    "jobcard",
+    "issue-slip",
+    "production"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "recording": {
+    "file": "segment-customer-to-production.webm",
+    "width": 1440,
+    "height": 900,
+    "sensitivity": "LOCAL ONLY: redact and review before release",
+    "wallDurationMs": 200852,
+    "timelineFile": "timeline.json",
+    "cursorHighlight": true,
+    "controlZoom": true,
+    "privateDataRedaction": true
+  },
+  "results": [
+    {
+      "id": "customer",
+      "module": "Parties",
+      "title": "New customer",
+      "ok": true,
+      "seconds": 14.757,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/parties",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/parties/new",
+        "/parties"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 19 Dec 2026\n\nAll systems operational\nSales this month\n₹2,82,374.00\nOpen invoice value\n₹2,57,591.50\nCustomers\n16\nSuppliers\n8\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n5 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n9 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n7 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n29 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n19 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n2\nJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nSEED · Database\n[email-redacted] · 19 Dec 2026\nGo to invoicing"
+      },
+      "after": {
+        "url": "[local-training-server]/parties",
+        "heading": "Customers & Suppliers",
+        "text": "Customers & Suppliers\n\nParty master — customers, suppliers and both\n\nNew Party\nExport CSV\nCODE\tNAME\tTYPE\tGSTIN\tSTATE\tCITY\tMSEB NO.\tCREDIT LIMIT\nC-0008\tAnand Marine Engineering\tCUSTOMER\t27AACFA3355G1ZL\t27\tChakan\t\t₹5,00,000.00\nC-0016\tAurangabad Auto Ancillaries\tCUSTOMER\t27AAJCA9988F1ZM\t27\tAurangabad\t\t₹5,00,000.00\nS-0007\tBhagwati Lubricants\tSUPPLIER\t27AAHBB6677C1ZL\t27\tPune\t\t₹0.00\nC-0003\tBharat Forge Equipment\tCUSTOMER\t27AABCB1429P1ZQ\t27\tPune\t\t₹5,00,000.00\nC-0011\tDeccan Thermal Systems\tCUSTOMER\t27AAFCD7789E1ZW\t27\tPune\t\t₹5,00,000.00\nC-0004\tGujarat Forge Works LLP\tCUSTOMER\t24AAHFG1234R1ZK\t24\tAhmedabad\t\t₹5,00,000.00\nC-0015\tHyderabad Pumps Co\tCUSTOMER\t36AAGCH6677S1ZB\t36\tHyderabad\t\t₹5,00,000.00\nS-0002\tJindal Steel Distribution\tSUPPLIER\t27AAACJ7788K1ZN\t27\tPune\t\t₹0.00\nS-0005\tKamdhenu Ispat Ltd\tSUPPLIER\t27AAKCK5678L1ZP\t27\tPune\t\t₹0.00\nC-0006\tKarnataka Machine Tools\tCUSTOMER\t29AAGCK7788N1ZT\t29\tBangalore\t\t₹5,00,000.00\nC-0002\tKirloskar Hydraulics Ltd\tCUSTOMER\t27AAACK5555M1Z7\t27\tPune\t041239876543\t₹5,00,000.00\nS-0001\tMahavir Metals & Alloys\tSUPPLIER\t27AAQCM3311J1ZU\t27\tPune\t041271234567\t₹0.00\n25 records · page 1 of 3"
+      }
+    },
+    {
+      "id": "supplier",
+      "module": "Parties",
+      "title": "New supplier (Gujarat, IGST)",
+      "ok": true,
+      "seconds": 13.332,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/parties",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/parties/new",
+        "/parties"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/parties",
+        "heading": "Customers & Suppliers",
+        "text": "Customers & Suppliers\n\nParty master — customers, suppliers and both\n\nNew Party\nExport CSV\nCODE\tNAME\tTYPE\tGSTIN\tSTATE\tCITY\tMSEB NO.\tCREDIT LIMIT\nC-0008\tAnand Marine Engineering\tCUSTOMER\t27AACFA3355G1ZL\t27\tChakan\t\t₹5,00,000.00\nC-0016\tAurangabad Auto Ancillaries\tCUSTOMER\t27AAJCA9988F1ZM\t27\tAurangabad\t\t₹5,00,000.00\nS-0007\tBhagwati Lubricants\tSUPPLIER\t27AAHBB6677C1ZL\t27\tPune\t\t₹0.00\nC-0003\tBharat Forge Equipment\tCUSTOMER\t27AABCB1429P1ZQ\t27\tPune\t\t₹5,00,000.00\nC-0011\tDeccan Thermal Systems\tCUSTOMER\t27AAFCD7789E1ZW\t27\tPune\t\t₹5,00,000.00\nC-0004\tGujarat Forge Works LLP\tCUSTOMER\t24AAHFG1234R1ZK\t24\tAhmedabad\t\t₹5,00,000.00\nC-0015\tHyderabad Pumps Co\tCUSTOMER\t36AAGCH6677S1ZB\t36\tHyderabad\t\t₹5,00,000.00\nS-0002\tJindal Steel Distribution\tSUPPLIER\t27AAACJ7788K1ZN\t27\tPune\t\t₹0.00\nS-0005\tKamdhenu Ispat Ltd\tSUPPLIER\t27AAKCK5678L1ZP\t27\tPune\t\t₹0.00\nC-0006\tKarnataka Machine Tools\tCUSTOMER\t29AAGCK7788N1ZT\t29\tBangalore\t\t₹5,00,000.00\nC-0002\tKirloskar Hydraulics Ltd\tCUSTOMER\t27AAACK5555M1Z7\t27\tPune\t041239876543\t₹5,00,000.00\nS-0001\tMahavir Metals & Alloys\tSUPPLIER\t27AAQCM3311J1ZU\t27\tPune\t041271234567\t₹0.00\n25 records · page 1 of 3"
+      },
+      "after": {
+        "url": "[local-training-server]/parties",
+        "heading": "Customers & Suppliers",
+        "text": "Customers & Suppliers\n\nParty master — customers, suppliers and both\n\nNew Party\nExport CSV\nCODE\tNAME\tTYPE\tGSTIN\tSTATE\tCITY\tMSEB NO.\tCREDIT LIMIT\nC-0008\tAnand Marine Engineering\tCUSTOMER\t27AACFA3355G1ZL\t27\tChakan\t\t₹5,00,000.00\nC-0016\tAurangabad Auto Ancillaries\tCUSTOMER\t27AAJCA9988F1ZM\t27\tAurangabad\t\t₹5,00,000.00\nS-0007\tBhagwati Lubricants\tSUPPLIER\t27AAHBB6677C1ZL\t27\tPune\t\t₹0.00\nC-0003\tBharat Forge Equipment\tCUSTOMER\t27AABCB1429P1ZQ\t27\tPune\t\t₹5,00,000.00\nP-909133\tDeccan Metals CRS1\tSUPPLIER\t24AAHFD7712Q1ZK\t24\tAhmedabad\t-\t₹0.00\nC-0011\tDeccan Thermal Systems\tCUSTOMER\t27AAFCD7789E1ZW\t27\tPune\t\t₹5,00,000.00\nC-0004\tGujarat Forge Works LLP\tCUSTOMER\t24AAHFG1234R1ZK\t24\tAhmedabad\t\t₹5,00,000.00\nC-0015\tHyderabad Pumps Co\tCUSTOMER\t36AAGCH6677S1ZB\t36\tHyderabad\t\t₹5,00,000.00\nS-0002\tJindal Steel Distribution\tSUPPLIER\t27AAACJ7788K1ZN\t27\tPune\t\t₹0.00\nS-0005\tKamdhenu Ispat Ltd\tSUPPLIER\t27AAKCK5678L1ZP\t27\tPune\t\t₹0.00\nC-0006\tKarnataka Machine Tools\tCUSTOMER\t29AAGCK7788N1ZT\t29\tBangalore\t\t₹5,00,000.00\nC-0002\tKirloskar Hydraulics Ltd\tCUSTOMER\t27AAACK5555M1Z7\t27\tPune\t041239876543\t₹5,00,000.00\n26 records · page 1 of 3"
+      }
+    },
+    {
+      "id": "warehouse",
+      "module": "Warehouses",
+      "title": "New warehouse",
+      "ok": true,
+      "seconds": 6.769,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/warehouses",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/warehouses/new",
+        "/warehouses"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/parties",
+        "heading": "Customers & Suppliers",
+        "text": "Customers & Suppliers\n\nParty master — customers, suppliers and both\n\nNew Party\nExport CSV\nCODE\tNAME\tTYPE\tGSTIN\tSTATE\tCITY\tMSEB NO.\tCREDIT LIMIT\nC-0008\tAnand Marine Engineering\tCUSTOMER\t27AACFA3355G1ZL\t27\tChakan\t\t₹5,00,000.00\nC-0016\tAurangabad Auto Ancillaries\tCUSTOMER\t27AAJCA9988F1ZM\t27\tAurangabad\t\t₹5,00,000.00\nS-0007\tBhagwati Lubricants\tSUPPLIER\t27AAHBB6677C1ZL\t27\tPune\t\t₹0.00\nC-0003\tBharat Forge Equipment\tCUSTOMER\t27AABCB1429P1ZQ\t27\tPune\t\t₹5,00,000.00\nP-909133\tDeccan Metals CRS1\tSUPPLIER\t24AAHFD7712Q1ZK\t24\tAhmedabad\t-\t₹0.00\nC-0011\tDeccan Thermal Systems\tCUSTOMER\t27AAFCD7789E1ZW\t27\tPune\t\t₹5,00,000.00\nC-0004\tGujarat Forge Works LLP\tCUSTOMER\t24AAHFG1234R1ZK\t24\tAhmedabad\t\t₹5,00,000.00\nC-0015\tHyderabad Pumps Co\tCUSTOMER\t36AAGCH6677S1ZB\t36\tHyderabad\t\t₹5,00,000.00\nS-0002\tJindal Steel Distribution\tSUPPLIER\t27AAACJ7788K1ZN\t27\tPune\t\t₹0.00\nS-0005\tKamdhenu Ispat Ltd\tSUPPLIER\t27AAKCK5678L1ZP\t27\tPune\t\t₹0.00\nC-0006\tKarnataka Machine Tools\tCUSTOMER\t29AAGCK7788N1ZT\t29\tBangalore\t\t₹5,00,000.00\nC-0002\tKirloskar Hydraulics Ltd\tCUSTOMER\t27AAACK5555M1Z7\t27\tPune\t041239876543\t₹5,00,000.00\n26 records · page 1 of 3"
+      },
+      "after": {
+        "url": "[local-training-server]/warehouses",
+        "heading": "Warehouses",
+        "text": "Warehouses\n\nPhysical stock locations\n\nNew Warehouse\nExport CSV\nCODE\tNAME\tTOTAL QTY ON HAND\tMOVEMENTS\nWH-BAY\tShop Floor Bays\t100\t2\nWH-CRS1\tValve Line Store CRS1\t0\t0\nWH-DISP\tDispatch Area\t0\t0\nWH-FG\tFinished Goods Store\t330\t16\nWH-MAIN\tMain Store\t160\t4\nWH-RM\tRaw Material Store\t4,983\t35"
+      }
+    },
+    {
+      "id": "item-raw",
+      "module": "Items",
+      "title": "New raw material item",
+      "ok": true,
+      "seconds": 15.494,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/items",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/items/new",
+        "/items"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/warehouses",
+        "heading": "Warehouses",
+        "text": "Warehouses\n\nPhysical stock locations\n\nNew Warehouse\nExport CSV\nCODE\tNAME\tTOTAL QTY ON HAND\tMOVEMENTS\nWH-BAY\tShop Floor Bays\t100\t2\nWH-CRS1\tValve Line Store CRS1\t0\t0\nWH-DISP\tDispatch Area\t0\t0\nWH-FG\tFinished Goods Store\t330\t16\nWH-MAIN\tMain Store\t160\t4\nWH-RM\tRaw Material Store\t4,983\t35"
+      },
+      "after": {
+        "url": "[local-training-server]/items",
+        "heading": "Items",
+        "text": "Items\n\nOne code per material & size — filter the catalogue by metal, size or type\n\nNew Item\nMaterial: all\nEN19\nEN8\nEN9\nMS\nSS 304\nSS 316\nSS304\nSize: all\n100NB\n12mm\n20mm\n25mm\n30mm\n32T\n40 mm\n40mm\n50NB\n50mm\n60mm\n6in\n80NB\nType: all\nraw material\nsemi finished\nfinished\nconsumable\nservice\nExport CSV\nCODE\tNAME\tMATERIAL\tSIZE\tTYPE\tCATEGORY\tHSN\tSTOCK\tSALE RATE\nCON-COOLANT\tCutting Coolant 20L\t\t\tCONSUMABLE\tConsumables\t3403\t50 PCS\t₹0.00\nCON-DRAWING-INK\tDrawing Ink (blueprint)\t\t\tCONSUMABLE\t-\t\t0\t₹0.00\nCON-GLOVES\tSafety Gloves (pair)\t\t\tCONSUMABLE\tConsumables\t6116\t120 PCS\t₹0.00\nFG-BRACKET-QT\tQuenched & Tempered Bracket\tMS\t6in\tFINISHED\t-\t\t0\t₹0.00\nFG-COUPLING-DN50\tMachined Coupling DN50 EN9\tEN9\t50mm\tFINISHED\t-\t\t0\t₹0.00\nFG-FLANGE-DN50-SS304\tMachined Flange DN50 SS304\tSS 304\t\tFINISHED\tFinished Goods\t7307\t160 PCS\t₹1,450.00\nFG-FLANGE-DN80-SS316\tMachined Flange DN80 SS316\tSS 316\t\tFINISHED\tFinished Goods\t7307\t45 PCS\t₹3,100.00\nFG-GEAR-BLANK-EN19\tGear Blank EN19\tEN19\t\tFINISHED\tFinished Goods\t8483\t30 PCS\t₹2,400.00\nFG-PIPE-SPOOL-SS304\tPipe Spool SS304 machined\tSS 304\t\tFINISHED\tFinished Goods\t7306\t0 PCS\t₹7,800.00\nFG-SHAFT-EN8-40\tMachined Shaft EN8 40mm\tEN8\t\tFINISHED\tFinished Goods\t8483\t20 PCS\t₹1,650.00\nFG-SPROCKET-EN9\tSprocket Blank EN9 32T\tEN9\t32T\tFINISHED\t-\t\t0\t₹0.00\nFG-STUD-BOLT-KIT\tStud Bolt Kit ASTM\tMS\t\tFINISHED\tFinished Goods\t7318\t75 PCS\t₹1,150.00\n31 records · page 1 of 3"
+      }
+    },
+    {
+      "id": "item-fg",
+      "module": "Items",
+      "title": "New finished good item",
+      "ok": true,
+      "seconds": 15.396,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/items",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/items/new",
+        "/items"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/items",
+        "heading": "Items",
+        "text": "Items\n\nOne code per material & size — filter the catalogue by metal, size or type\n\nNew Item\nMaterial: all\nEN19\nEN8\nEN9\nMS\nSS 304\nSS 316\nSS304\nSize: all\n100NB\n12mm\n20mm\n25mm\n30mm\n32T\n40 mm\n40mm\n50NB\n50mm\n60mm\n6in\n80NB\nType: all\nraw material\nsemi finished\nfinished\nconsumable\nservice\nExport CSV\nCODE\tNAME\tMATERIAL\tSIZE\tTYPE\tCATEGORY\tHSN\tSTOCK\tSALE RATE\nCON-COOLANT\tCutting Coolant 20L\t\t\tCONSUMABLE\tConsumables\t3403\t50 PCS\t₹0.00\nCON-DRAWING-INK\tDrawing Ink (blueprint)\t\t\tCONSUMABLE\t-\t\t0\t₹0.00\nCON-GLOVES\tSafety Gloves (pair)\t\t\tCONSUMABLE\tConsumables\t6116\t120 PCS\t₹0.00\nFG-BRACKET-QT\tQuenched & Tempered Bracket\tMS\t6in\tFINISHED\t-\t\t0\t₹0.00\nFG-COUPLING-DN50\tMachined Coupling DN50 EN9\tEN9\t50mm\tFINISHED\t-\t\t0\t₹0.00\nFG-FLANGE-DN50-SS304\tMachined Flange DN50 SS304\tSS 304\t\tFINISHED\tFinished Goods\t7307\t160 PCS\t₹1,450.00\nFG-FLANGE-DN80-SS316\tMachined Flange DN80 SS316\tSS 316\t\tFINISHED\tFinished Goods\t7307\t45 PCS\t₹3,100.00\nFG-GEAR-BLANK-EN19\tGear Blank EN19\tEN19\t\tFINISHED\tFinished Goods\t8483\t30 PCS\t₹2,400.00\nFG-PIPE-SPOOL-SS304\tPipe Spool SS304 machined\tSS 304\t\tFINISHED\tFinished Goods\t7306\t0 PCS\t₹7,800.00\nFG-SHAFT-EN8-40\tMachined Shaft EN8 40mm\tEN8\t\tFINISHED\tFinished Goods\t8483\t20 PCS\t₹1,650.00\nFG-SPROCKET-EN9\tSprocket Blank EN9 32T\tEN9\t32T\tFINISHED\t-\t\t0\t₹0.00\nFG-STUD-BOLT-KIT\tStud Bolt Kit ASTM\tMS\t\tFINISHED\tFinished Goods\t7318\t75 PCS\t₹1,150.00\n31 records · page 1 of 3"
+      },
+      "after": {
+        "url": "[local-training-server]/items",
+        "heading": "Items",
+        "text": "Items\n\nOne code per material & size — filter the catalogue by metal, size or type\n\nNew Item\nMaterial: all\nEN19\nEN8\nEN9\nMS\nSS 304\nSS 316\nSS304\nSize: all\n100NB\n12mm\n20mm\n25mm\n30mm\n32T\n40 mm\n40mm\n50NB\n50mm\n60mm\n6in\n80NB\nDN40\nType: all\nraw material\nsemi finished\nfinished\nconsumable\nservice\nExport CSV\nCODE\tNAME\tMATERIAL\tSIZE\tTYPE\tCATEGORY\tHSN\tSTOCK\tSALE RATE\nCON-COOLANT\tCutting Coolant 20L\t\t\tCONSUMABLE\tConsumables\t3403\t50 PCS\t₹0.00\nCON-DRAWING-INK\tDrawing Ink (blueprint)\t\t\tCONSUMABLE\t-\t\t0\t₹0.00\nCON-GLOVES\tSafety Gloves (pair)\t\t\tCONSUMABLE\tConsumables\t6116\t120 PCS\t₹0.00\nFG-BRACKET-QT\tQuenched & Tempered Bracket\tMS\t6in\tFINISHED\t-\t\t0\t₹0.00\nFG-COUPLING-DN50\tMachined Coupling DN50 EN9\tEN9\t50mm\tFINISHED\t-\t\t0\t₹0.00\nFG-FLANGE-DN50-SS304\tMachined Flange DN50 SS304\tSS 304\t\tFINISHED\tFinished Goods\t7307\t160 PCS\t₹1,450.00\nFG-FLANGE-DN80-SS316\tMachined Flange DN80 SS316\tSS 316\t\tFINISHED\tFinished Goods\t7307\t45 PCS\t₹3,100.00\nFG-GEAR-BLANK-EN19\tGear Blank EN19\tEN19\t\tFINISHED\tFinished Goods\t8483\t30 PCS\t₹2,400.00\nFG-PIPE-SPOOL-SS304\tPipe Spool SS304 machined\tSS 304\t\tFINISHED\tFinished Goods\t7306\t0 PCS\t₹7,800.00\nFG-SHAFT-EN8-40\tMachined Shaft EN8 40mm\tEN8\t\tFINISHED\tFinished Goods\t8483\t20 PCS\t₹1,650.00\nFG-SPROCKET-EN9\tSprocket Blank EN9 32T\tEN9\t32T\tFINISHED\t-\t\t0\t₹0.00\nFG-STUD-BOLT-KIT\tStud Bolt Kit ASTM\tMS\t\tFINISHED\tFinished Goods\t7318\t75 PCS\t₹1,150.00\n32 records · page 1 of 3"
+      }
+    },
+    {
+      "id": "machine",
+      "module": "Machines",
+      "title": "New machine",
+      "ok": true,
+      "seconds": 7.815,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/machines",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/machines/new",
+        "/machines"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/items",
+        "heading": "Items",
+        "text": "Items\n\nOne code per material & size — filter the catalogue by metal, size or type\n\nNew Item\nMaterial: all\nEN19\nEN8\nEN9\nMS\nSS 304\nSS 316\nSS304\nSize: all\n100NB\n12mm\n20mm\n25mm\n30mm\n32T\n40 mm\n40mm\n50NB\n50mm\n60mm\n6in\n80NB\nDN40\nType: all\nraw material\nsemi finished\nfinished\nconsumable\nservice\nExport CSV\nCODE\tNAME\tMATERIAL\tSIZE\tTYPE\tCATEGORY\tHSN\tSTOCK\tSALE RATE\nCON-COOLANT\tCutting Coolant 20L\t\t\tCONSUMABLE\tConsumables\t3403\t50 PCS\t₹0.00\nCON-DRAWING-INK\tDrawing Ink (blueprint)\t\t\tCONSUMABLE\t-\t\t0\t₹0.00\nCON-GLOVES\tSafety Gloves (pair)\t\t\tCONSUMABLE\tConsumables\t6116\t120 PCS\t₹0.00\nFG-BRACKET-QT\tQuenched & Tempered Bracket\tMS\t6in\tFINISHED\t-\t\t0\t₹0.00\nFG-COUPLING-DN50\tMachined Coupling DN50 EN9\tEN9\t50mm\tFINISHED\t-\t\t0\t₹0.00\nFG-FLANGE-DN50-SS304\tMachined Flange DN50 SS304\tSS 304\t\tFINISHED\tFinished Goods\t7307\t160 PCS\t₹1,450.00\nFG-FLANGE-DN80-SS316\tMachined Flange DN80 SS316\tSS 316\t\tFINISHED\tFinished Goods\t7307\t45 PCS\t₹3,100.00\nFG-GEAR-BLANK-EN19\tGear Blank EN19\tEN19\t\tFINISHED\tFinished Goods\t8483\t30 PCS\t₹2,400.00\nFG-PIPE-SPOOL-SS304\tPipe Spool SS304 machined\tSS 304\t\tFINISHED\tFinished Goods\t7306\t0 PCS\t₹7,800.00\nFG-SHAFT-EN8-40\tMachined Shaft EN8 40mm\tEN8\t\tFINISHED\tFinished Goods\t8483\t20 PCS\t₹1,650.00\nFG-SPROCKET-EN9\tSprocket Blank EN9 32T\tEN9\t32T\tFINISHED\t-\t\t0\t₹0.00\nFG-STUD-BOLT-KIT\tStud Bolt Kit ASTM\tMS\t\tFINISHED\tFinished Goods\t7318\t75 PCS\t₹1,150.00\n32 records · page 1 of 3"
+      },
+      "after": {
+        "url": "[local-training-server]/machines",
+        "heading": "Machines",
+        "text": "Machines\n\nShop-floor resources — retire instead of delete, history stays intact\n\nNew Machine\nExport CSV\nCODE\tNAME\tDEPARTMENT\tSTATUS\tNOTES\nCNC-CRS1\tCNC Turning Centre LT-20 CRS1\tMachining\tActive\tInstalled Dec 2026, 8-station turret\nFB-01\tMIG Welding Station A\tFabrication & Welding\tActive\t300A inverter\nFB-02\tHydraulic Press 100T\tFabrication & Welding\tActive\tBending + forming dies\nMC-01\tCNC Vertical Mill VMC-850\tMachining\tActive\t3-axis, 850mm travel\nMC-02\tCNC Turning Centre LC-250\tMachining\tActive\tBar capacity 52mm\nMC-03\tSurface Grinder 400x200\tMachining\tActive\tHydraulic, magnetic chuck\nMC-04\tRadial Drill RD-32\tMachining\tActive\t32mm capacity"
+      }
+    },
+    {
+      "id": "process",
+      "module": "Processes",
+      "title": "New process",
+      "ok": true,
+      "seconds": 6.622,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/processes",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/processes/new",
+        "/processes"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/machines",
+        "heading": "Machines",
+        "text": "Machines\n\nShop-floor resources — retire instead of delete, history stays intact\n\nNew Machine\nExport CSV\nCODE\tNAME\tDEPARTMENT\tSTATUS\tNOTES\nCNC-CRS1\tCNC Turning Centre LT-20 CRS1\tMachining\tActive\tInstalled Dec 2026, 8-station turret\nFB-01\tMIG Welding Station A\tFabrication & Welding\tActive\t300A inverter\nFB-02\tHydraulic Press 100T\tFabrication & Welding\tActive\tBending + forming dies\nMC-01\tCNC Vertical Mill VMC-850\tMachining\tActive\t3-axis, 850mm travel\nMC-02\tCNC Turning Centre LC-250\tMachining\tActive\tBar capacity 52mm\nMC-03\tSurface Grinder 400x200\tMachining\tActive\tHydraulic, magnetic chuck\nMC-04\tRadial Drill RD-32\tMachining\tActive\t32mm capacity"
+      },
+      "after": {
+        "url": "[local-training-server]/processes",
+        "heading": "Processes",
+        "text": "Processes\n\nRouting steps used on jobcard operations (UTech processes master)\n\nNew Process\nExport CSV\nCODE\tPROCESS\tDESCRIPTION\nASSY\tAssembly\tSub-assembly and final assembly\nDRILL\tDrilling\tHole making incl. peck cycles\nFAB\tFabrication\tBending, forming, press work\nGRIND\tGrinding\tSurface and cylindrical finishing\nHYD-CRS1\tHydro Test CRS1\tPressure test at 1.5x rated pressure for 2 minutes\nINSP\tInspection\tIn-process and final quality check\nMILL\tMilling\tFace, profile and slot milling\nPACK\tPacking\tPreservation and dispatch packing\nTURN\tTurning\tCylindrical turning on lathe/turning centre\nWELD\tWelding\tMIG/TIG joining of fabrications"
+      }
+    },
+    {
+      "id": "po",
+      "module": "Purchase Orders",
+      "title": "Purchase order for raw material",
+      "ok": true,
+      "seconds": 8.999,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/purchase-orders",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/purchase-orders/new",
+        "/purchase-orders/7"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/processes",
+        "heading": "Processes",
+        "text": "Processes\n\nRouting steps used on jobcard operations (UTech processes master)\n\nNew Process\nExport CSV\nCODE\tPROCESS\tDESCRIPTION\nASSY\tAssembly\tSub-assembly and final assembly\nDRILL\tDrilling\tHole making incl. peck cycles\nFAB\tFabrication\tBending, forming, press work\nGRIND\tGrinding\tSurface and cylindrical finishing\nHYD-CRS1\tHydro Test CRS1\tPressure test at 1.5x rated pressure for 2 minutes\nINSP\tInspection\tIn-process and final quality check\nMILL\tMilling\tFace, profile and slot milling\nPACK\tPacking\tPreservation and dispatch packing\nTURN\tTurning\tCylindrical turning on lathe/turning centre\nWELD\tWelding\tMIG/TIG joining of fabrications"
+      },
+      "after": {
+        "url": "[local-training-server]/purchase-orders/7",
+        "heading": "Purchase Order PO-26-00007",
+        "text": "Purchase Order PO-26-00007\n\nSupplier: Deccan Metals CRS1\n\nSubmit for approval\n← Back\nSTATUS\nDraft\nDATE\n19 Dec 2026\nEXPECTED\n24 Dec 2026\nGRNS\n-\nAPPROVED AT\n-\nGSTIN\n24AAHFD7712Q1ZK\nITEM\tDESCRIPTION\tQTY\tRECEIVED\tRATE\tAMOUNT\nRM-SS304-CRS1\tSS304 bright bar 40 mm, h9\t500\t0\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nTotal\n₹1,41,600.00"
+      }
+    },
+    {
+      "id": "po-approve",
+      "module": "Purchase Orders",
+      "title": "Submit and approve the PO",
+      "ok": true,
+      "seconds": 6.42,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/purchase-orders/7/submit",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/purchase-orders/7/approve",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/purchase-orders/7"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/purchase-orders/7",
+        "heading": "Purchase Order PO-26-00007",
+        "text": "Purchase Order PO-26-00007\n\nSupplier: Deccan Metals CRS1\n\nSubmit for approval\n← Back\nSTATUS\nDraft\nDATE\n19 Dec 2026\nEXPECTED\n24 Dec 2026\nGRNS\n-\nAPPROVED AT\n-\nGSTIN\n24AAHFD7712Q1ZK\nITEM\tDESCRIPTION\tQTY\tRECEIVED\tRATE\tAMOUNT\nRM-SS304-CRS1\tSS304 bright bar 40 mm, h9\t500\t0\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nTotal\n₹1,41,600.00"
+      },
+      "after": {
+        "url": "[local-training-server]/purchase-orders/7",
+        "heading": "Purchase Order PO-26-00007",
+        "text": "Purchase Order PO-26-00007\n\nSupplier: Deccan Metals CRS1\n\n← Back\nSTATUS\nApproved\nDATE\n19 Dec 2026\nEXPECTED\n24 Dec 2026\nGRNS\n-\nAPPROVED AT\n19 Dec 2026\nGSTIN\n24AAHFD7712Q1ZK\nITEM\tDESCRIPTION\tQTY\tRECEIVED\tRATE\tAMOUNT\nRM-SS304-CRS1\tSS304 bright bar 40 mm, h9\t500\t0\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nTotal\n₹1,41,600.00"
+      }
+    },
+    {
+      "id": "grn",
+      "module": "GRN",
+      "title": "Goods receipt against the PO",
+      "ok": true,
+      "seconds": 9.2,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/grn",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/grn/new",
+        "/grn/8"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/purchase-orders/7",
+        "heading": "Purchase Order PO-26-00007",
+        "text": "Purchase Order PO-26-00007\n\nSupplier: Deccan Metals CRS1\n\n← Back\nSTATUS\nApproved\nDATE\n19 Dec 2026\nEXPECTED\n24 Dec 2026\nGRNS\n-\nAPPROVED AT\n19 Dec 2026\nGSTIN\n24AAHFD7712Q1ZK\nITEM\tDESCRIPTION\tQTY\tRECEIVED\tRATE\tAMOUNT\nRM-SS304-CRS1\tSS304 bright bar 40 mm, h9\t500\t0\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nTotal\n₹1,41,600.00"
+      },
+      "after": {
+        "url": "[local-training-server]/grn/8",
+        "heading": "Goods Receipt GRN-26-00008",
+        "text": "Goods Receipt GRN-26-00008\n\nSupplier: Deccan Metals CRS1 · accepted quantity only posts available stock\n\nReject\n← Back\nSTATUS\nPending\nDATE\n19 Dec 2026\nAGAINST PO\nPO-26-00007\nVENDOR WORK ORDER\n-\nVENDOR DELIVERY\n-\nVEHICLE\nGJ01AB4521\nGSTIN\n24AAHFD7712Q1ZK\nNOTES\nReceived in good condition, MTC attached\nITEM\tCODE\tQTY\tACCEPTED\tREJECTED\tRATE\nSS304 Round Bar 40mm CRS1\tRM-SS304-CRS1\t500\t0\t0\t₹240.00\nQC acceptance — GRN-26-00008\n\nHar line ka accepted quantity confirm karein. Accepted quantity hi available stock aur GRN journal mein jaayegi. Rejected quantity stock mein post nahi hogi.\n\nItem\tReceived\tAccepted *\tRejected (auto)\tReturn warehouse\tRejection reason\nRM-SS304-CRS1\nSS304 Round Bar 40mm CRS1\n\t500\t\t0\tDefault RM\t\nPost line-wise QC"
+      }
+    },
+    {
+      "id": "grn-accept",
+      "module": "GRN",
+      "title": "Post line-wise GRN QC (stock in + journal)",
+      "ok": true,
+      "seconds": 5.105,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/grn/8/accept",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/grn/8"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/grn/8",
+        "heading": "Goods Receipt GRN-26-00008",
+        "text": "Goods Receipt GRN-26-00008\n\nSupplier: Deccan Metals CRS1 · accepted quantity only posts available stock\n\nReject\n← Back\nSTATUS\nPending\nDATE\n19 Dec 2026\nAGAINST PO\nPO-26-00007\nVENDOR WORK ORDER\n-\nVENDOR DELIVERY\n-\nVEHICLE\nGJ01AB4521\nGSTIN\n24AAHFD7712Q1ZK\nNOTES\nReceived in good condition, MTC attached\nITEM\tCODE\tQTY\tACCEPTED\tREJECTED\tRATE\nSS304 Round Bar 40mm CRS1\tRM-SS304-CRS1\t500\t0\t0\t₹240.00\nQC acceptance — GRN-26-00008\n\nHar line ka accepted quantity confirm karein. Accepted quantity hi available stock aur GRN journal mein jaayegi. Rejected quantity stock mein post nahi hogi.\n\nItem\tReceived\tAccepted *\tRejected (auto)\tReturn warehouse\tRejection reason\nRM-SS304-CRS1\nSS304 Round Bar 40mm CRS1\n\t500\t\t0\tDefault RM\t\nPost line-wise QC"
+      },
+      "after": {
+        "url": "[local-training-server]/grn/8",
+        "heading": "Goods Receipt GRN-26-00008",
+        "text": "Goods Receipt GRN-26-00008\n\nSupplier: Deccan Metals CRS1 · accepted quantity only posts available stock\n\n← Back\nSTATUS\nAccepted\nDATE\n19 Dec 2026\nAGAINST PO\nPO-26-00007\nVENDOR WORK ORDER\n-\nVENDOR DELIVERY\n-\nVEHICLE\nGJ01AB4521\nGSTIN\n24AAHFD7712Q1ZK\nNOTES\nReceived in good condition, MTC attached\nITEM\tCODE\tQTY\tACCEPTED\tREJECTED\tRATE\nSS304 Round Bar 40mm CRS1\tRM-SS304-CRS1\t500\t500\t0\t₹240.00"
+      }
+    },
+    {
+      "id": "vendor-bill",
+      "module": "Vendor Bills",
+      "title": "Vendor bill linked to the GRN",
+      "ok": true,
+      "seconds": 8.246,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-bills",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/vendor-bills/new",
+        "/vendor-bills/3"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/grn/8",
+        "heading": "Goods Receipt GRN-26-00008",
+        "text": "Goods Receipt GRN-26-00008\n\nSupplier: Deccan Metals CRS1 · accepted quantity only posts available stock\n\n← Back\nSTATUS\nAccepted\nDATE\n19 Dec 2026\nAGAINST PO\nPO-26-00007\nVENDOR WORK ORDER\n-\nVENDOR DELIVERY\n-\nVEHICLE\nGJ01AB4521\nGSTIN\n24AAHFD7712Q1ZK\nNOTES\nReceived in good condition, MTC attached\nITEM\tCODE\tQTY\tACCEPTED\tREJECTED\tRATE\nSS304 Round Bar 40mm CRS1\tRM-SS304-CRS1\t500\t500\t0\t₹240.00"
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-bills/3",
+        "heading": "Vendor Bill VB-26-00003",
+        "text": "Vendor Bill VB-26-00003\n\nDeccan Metals CRS1 — payments and processed purchase returns reduce the payable\n\nPost to ledger\nCancel bill\n← Back\nBILL NO.\nVB-26-00003\nSUPPLIER\nDeccan Metals CRS1\nDATE\n19 Dec 2026\nDUE DATE\n02 Feb 2027\nSTATUS\nDraft\nLINKED GRN\nGRN-26-00008\nPAID SO FAR\n₹0.00\nPROCESSED RETURNS\n₹0.00\nNET OUTSTANDING\n₹1,41,600.00\n\nSupplier invoice DM/2026/0912\n\nBill lines\nDESCRIPTION\tQTY\tRATE\tAMOUNT\nSS304 round bar 40mm — CRS1\t500\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nPaid\n₹0.00\nProcessed returns\n₹0.00\nNet outstanding\n₹1,41,600.00\nTotal\n₹1,41,600.00\nVendor's bill copy (PDF/photo)\n0\nUpload bill\n\nNo scanned bill from the vendor yet — upload the bill copy the vendor shared."
+      }
+    },
+    {
+      "id": "vendor-bill-post",
+      "module": "Vendor Bills",
+      "title": "Post bill and record payment",
+      "ok": true,
+      "seconds": 6.529,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/vendor-bills/3/post",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-bills/3/pay",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/vendor-bills/3"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-bills/3",
+        "heading": "Vendor Bill VB-26-00003",
+        "text": "Vendor Bill VB-26-00003\n\nDeccan Metals CRS1 — payments and processed purchase returns reduce the payable\n\nPost to ledger\nCancel bill\n← Back\nBILL NO.\nVB-26-00003\nSUPPLIER\nDeccan Metals CRS1\nDATE\n19 Dec 2026\nDUE DATE\n02 Feb 2027\nSTATUS\nDraft\nLINKED GRN\nGRN-26-00008\nPAID SO FAR\n₹0.00\nPROCESSED RETURNS\n₹0.00\nNET OUTSTANDING\n₹1,41,600.00\n\nSupplier invoice DM/2026/0912\n\nBill lines\nDESCRIPTION\tQTY\tRATE\tAMOUNT\nSS304 round bar 40mm — CRS1\t500\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nPaid\n₹0.00\nProcessed returns\n₹0.00\nNet outstanding\n₹1,41,600.00\nTotal\n₹1,41,600.00\nVendor's bill copy (PDF/photo)\n0\nUpload bill\n\nNo scanned bill from the vendor yet — upload the bill copy the vendor shared."
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-bills/3",
+        "heading": "Vendor Bill VB-26-00003",
+        "text": "Vendor Bill VB-26-00003\n\nDeccan Metals CRS1 — payments and processed purchase returns reduce the payable\n\n← Back\nBILL NO.\nVB-26-00003\nSUPPLIER\nDeccan Metals CRS1\nDATE\n19 Dec 2026\nDUE DATE\n02 Feb 2027\nSTATUS\nPaid\nLINKED GRN\nGRN-26-00008\nPAID SO FAR\n₹1,41,600.00\nPROCESSED RETURNS\n₹0.00\nNET OUTSTANDING\n₹0.00\n\nSupplier invoice DM/2026/0912\n\nBill lines\nDESCRIPTION\tQTY\tRATE\tAMOUNT\nSS304 round bar 40mm — CRS1\t500\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nPaid\n₹1,41,600.00\nProcessed returns\n₹0.00\nNet outstanding\n₹0.00\nTotal\n₹1,41,600.00\nVendor's bill copy (PDF/photo)\n0\nUpload bill\n\nNo scanned bill from the vendor yet — upload the bill copy the vendor shared."
+      }
+    },
+    {
+      "id": "stock-entry",
+      "module": "Stock Entries",
+      "title": "Opening stock in the new warehouse",
+      "ok": true,
+      "seconds": 9.198,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/stock-entries",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/stock-entries/2/post",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/stock-entries/new",
+        "/stock-entries/2"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-bills/3",
+        "heading": "Vendor Bill VB-26-00003",
+        "text": "Vendor Bill VB-26-00003\n\nDeccan Metals CRS1 — payments and processed purchase returns reduce the payable\n\n← Back\nBILL NO.\nVB-26-00003\nSUPPLIER\nDeccan Metals CRS1\nDATE\n19 Dec 2026\nDUE DATE\n02 Feb 2027\nSTATUS\nPaid\nLINKED GRN\nGRN-26-00008\nPAID SO FAR\n₹1,41,600.00\nPROCESSED RETURNS\n₹0.00\nNET OUTSTANDING\n₹0.00\n\nSupplier invoice DM/2026/0912\n\nBill lines\nDESCRIPTION\tQTY\tRATE\tAMOUNT\nSS304 round bar 40mm — CRS1\t500\t₹240.00\t₹1,20,000.00\nSubtotal\n₹1,20,000.00\nGST\n₹21,600.00\nPaid\n₹1,41,600.00\nProcessed returns\n₹0.00\nNet outstanding\n₹0.00\nTotal\n₹1,41,600.00\nVendor's bill copy (PDF/photo)\n0\nUpload bill\n\nNo scanned bill from the vendor yet — upload the bill copy the vendor shared."
+      },
+      "after": {
+        "url": "[local-training-server]/stock-entries/2",
+        "heading": "Stock Entry SE-26-00002",
+        "text": "Stock Entry SE-26-00002\n\nOPENING · Valve Line Store CRS1\n\n← Back\nSTATUS\nPosted\nTYPE\nOpening\nDATE\n19 Dec 2026\nWAREHOUSE\nValve Line Store CRS1\nITEM\tQTY\tRATE\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\t120\t-\n\nOpening balance from physical count"
+      }
+    },
+    {
+      "id": "stock",
+      "module": "Stock",
+      "title": "Stock ledger shows the receipts",
+      "ok": true,
+      "seconds": 5.826,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/stock"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/stock-entries/2",
+        "heading": "Stock Entry SE-26-00002",
+        "text": "Stock Entry SE-26-00002\n\nOPENING · Valve Line Store CRS1\n\n← Back\nSTATUS\nPosted\nTYPE\nOpening\nDATE\n19 Dec 2026\nWAREHOUSE\nValve Line Store CRS1\nITEM\tQTY\tRATE\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\t120\t-\n\nOpening balance from physical count"
+      },
+      "after": {
+        "url": "[local-training-server]/stock?itemId=31&warehouseId=",
+        "heading": "Stock Ledger",
+        "text": "Stock Ledger\n\nEvery movement posts qty-in / qty-out with a running balance per item and warehouse\n\nItem\nAll items\nCON-COOLANT · Cutting Coolant 20L\nCON-DRAWING-INK · Drawing Ink (blueprint)\nCON-GLOVES · Safety Gloves (pair)\nFG-BRACKET-QT · Quenched & Tempered Bracket\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304\nFG-FLANGE-DN80-SS316 · Machined Flange DN80 SS316\nFG-GEAR-BLANK-EN19 · Gear Blank EN19\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nFG-SHAFT-EN8-40 · Machined Shaft EN8 40mm\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\nFG-STUD-BOLT-KIT · Stud Bolt Kit ASTM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nFL-BLK-DN50 · Flange Blank DN50\nFL-BLK-DN80 · Flange Blank DN80\nHW-BOLT-M16 · Hex Bolt M16 x 60\nHW-NUT-M16 · Hex Nut M16\nPL-12-SS304 · SS 304 Plate 12mm\nPL-20-MS · MS Plate 20mm\nPL-25-SS316 · SS 316 Plate 25mm\nPP-100-MS · MS Pipe 100 NB\nPP-50-SS304 · SS 304 Pipe 50 NB Sch 40\nPP-80-SS316 · SS 316 Pipe 80 NB Sch 40\nRB-20-SS304 · SS 304 Round Bar 20mm\nRB-25-EN8 · EN8 Round Bar 25mm\nRB-30-EN19 · EN19 Round Bar 30mm\nRB-40-SS316 · SS 316 Round Bar 40mm\nRB-50-EN8 · EN8 Round Bar 50mm\nRB-60-MS · MS Round Bar 60mm\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nSF-SHAFT-ROUGH · Rough Turned Shaft\nSRV-MACHINING · CNC Machining Service\nWarehouse\nAll warehouses\nMain Store\nRaw Material Store\nFinished Goods Store\nDispatch Area\nShop Floor Bays\nValve Line Store CRS1\nApply\nDATE\tITEM\tWAREHOUSE\tREF\tTYPE\tQTY IN\tQTY OUT\tBALANCE\n19 Dec 2026\tRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\tValve Line Store CRS1\tSE-26-00002\tOPENING\t120\t\t120\n19 Dec 2026\tRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\tRaw Material Store\tGRN-26-00008\tGRN\t500\t\t500"
+      }
+    },
+    {
+      "id": "customer-material",
+      "module": "Customer Material",
+      "title": "Customer material received",
+      "ok": true,
+      "seconds": 9.886,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/customer-material",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/customer-material/new",
+        "/customer-material"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/stock?itemId=31&warehouseId=",
+        "heading": "Stock Ledger",
+        "text": "Stock Ledger\n\nEvery movement posts qty-in / qty-out with a running balance per item and warehouse\n\nItem\nAll items\nCON-COOLANT · Cutting Coolant 20L\nCON-DRAWING-INK · Drawing Ink (blueprint)\nCON-GLOVES · Safety Gloves (pair)\nFG-BRACKET-QT · Quenched & Tempered Bracket\nFG-COUPLING-DN50 · Machined Coupling DN50 EN9\nFG-FLANGE-DN50-SS304 · Machined Flange DN50 SS304\nFG-FLANGE-DN80-SS316 · Machined Flange DN80 SS316\nFG-GEAR-BLANK-EN19 · Gear Blank EN19\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nFG-SHAFT-EN8-40 · Machined Shaft EN8 40mm\nFG-SPROCKET-EN9 · Sprocket Blank EN9 32T\nFG-STUD-BOLT-KIT · Stud Bolt Kit ASTM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nFL-BLK-DN50 · Flange Blank DN50\nFL-BLK-DN80 · Flange Blank DN80\nHW-BOLT-M16 · Hex Bolt M16 x 60\nHW-NUT-M16 · Hex Nut M16\nPL-12-SS304 · SS 304 Plate 12mm\nPL-20-MS · MS Plate 20mm\nPL-25-SS316 · SS 316 Plate 25mm\nPP-100-MS · MS Pipe 100 NB\nPP-50-SS304 · SS 304 Pipe 50 NB Sch 40\nPP-80-SS316 · SS 316 Pipe 80 NB Sch 40\nRB-20-SS304 · SS 304 Round Bar 20mm\nRB-25-EN8 · EN8 Round Bar 25mm\nRB-30-EN19 · EN19 Round Bar 30mm\nRB-40-SS316 · SS 316 Round Bar 40mm\nRB-50-EN8 · EN8 Round Bar 50mm\nRB-60-MS · MS Round Bar 60mm\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nSF-SHAFT-ROUGH · Rough Turned Shaft\nSRV-MACHINING · CNC Machining Service\nWarehouse\nAll warehouses\nMain Store\nRaw Material Store\nFinished Goods Store\nDispatch Area\nShop Floor Bays\nValve Line Store CRS1\nApply\nDATE\tITEM\tWAREHOUSE\tREF\tTYPE\tQTY IN\tQTY OUT\tBALANCE\n19 Dec 2026\tRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\tValve Line Store CRS1\tSE-26-00002\tOPENING\t120\t\t120\n19 Dec 2026\tRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\tRaw Material Store\tGRN-26-00008\tGRN\t500\t\t500"
+      },
+      "after": {
+        "url": "[local-training-server]/customer-material",
+        "heading": "Customer Material",
+        "text": "Customer Material\n\nLegacy balances remain available; transaction-linked material is tracked by exact Inward ID, Jobcard, Material ID and Lot/Batch — never party-name equality\n\nRecord Movement\nLinked Pending Inward / Outward / Billing\nInward Party: all\nAnand Marine Engineering\nAurangabad Auto Ancillaries\nBharat Forge Equipment\nDeccan Thermal Systems\nGujarat Forge Works LLP\nHyderabad Pumps Co\nKarnataka Machine Tools\nKirloskar Hydraulics Ltd\nMumbai Port Fabricators\nNagpur Foundry Cluster\nPrecision Auto Components Pvt Ltd\nRajkot Engineering Works\nSahyadri Valves CRS1\nShakti Gearboxes India\nSiddhi Steel Traders\nTamil Nadu Agro Machinery\nVikrant Pumps & Valves\nInward Pending Status: all\nPending\nCompleted\nBilling / Invoice Status: all\nNOT STARTED\nDRAFT\nUNBILLED\nPARTIALLY BILLED\nBILLED\nDate\nto\nDATE\tTRANSACTION\tINWARD PARTY\tOUTWARD PARTY\tBILL TO PARTY\tORIGINAL PARTY\tINWARD ID\tMATERIAL\tMATERIAL ID\tLOT/BATCH\tUOM\tRECEIVED\tPROCESSED\tOUTWARD\tINVOICED\tINWARD PENDING\tOUTWARD PENDING\tINWARD STATUS\tBILLING STATUS\tTRANSACTION STATUS\nNo records yet.\nLegacy balances by customer & material (unlinked rows)\nExport CSV\nCUSTOMER\tMATERIAL\tRECEIVED\tISSUED TO WORK\tON HAND\tUOM\nSahyadri Valves CRS1\tCustomer-supplied PTFE seats\t60\t0\t60\tNOS\nPrecision Auto Components Pvt Ltd\tMS Sheet 12mm — lot A7\t250\t120\t130\tKG\nMovement register\nExport CSV\nDATE\tINWARD / OWNER PARTY\tMOVEMENT\tTRANSACTION\tINWARD ID\tMATERIAL\tLOT/BATCH\tQTY\tUOM\tJOBCARD\tOUTWARD PARTY\tBILL TO PARTY\tCHALLAN/REF\n19 Dec 2026\tSahyadri Valves CRS1\tIn\t-\t#3\tCustomer-supplied PTFE seats\t-\t60\tNOS\t-\t-\t-\tSV-DC-CRS1\n13 Dec 2026\tPrecision Auto Components Pvt Ltd\tOut\t-\t-\tMS Sheet 12mm — lot A7\t-\t120\tKG\tJC-26-00001\t-\t-\tMR-044\n29 Nov 2026\tPrecision Auto Components Pvt Ltd\tIn\t-\t#1\tMS Sheet 12mm — lot A7\t-\t250\tKG\t-\t-\t-\tDC-1021"
+      }
+    },
+    {
+      "id": "bom",
+      "module": "BOMs",
+      "title": "Bill of materials for the valve body",
+      "ok": true,
+      "seconds": 9.194,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/boms",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/boms/new",
+        "/boms/8"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/customer-material",
+        "heading": "Customer Material",
+        "text": "Customer Material\n\nLegacy balances remain available; transaction-linked material is tracked by exact Inward ID, Jobcard, Material ID and Lot/Batch — never party-name equality\n\nRecord Movement\nLinked Pending Inward / Outward / Billing\nInward Party: all\nAnand Marine Engineering\nAurangabad Auto Ancillaries\nBharat Forge Equipment\nDeccan Thermal Systems\nGujarat Forge Works LLP\nHyderabad Pumps Co\nKarnataka Machine Tools\nKirloskar Hydraulics Ltd\nMumbai Port Fabricators\nNagpur Foundry Cluster\nPrecision Auto Components Pvt Ltd\nRajkot Engineering Works\nSahyadri Valves CRS1\nShakti Gearboxes India\nSiddhi Steel Traders\nTamil Nadu Agro Machinery\nVikrant Pumps & Valves\nInward Pending Status: all\nPending\nCompleted\nBilling / Invoice Status: all\nNOT STARTED\nDRAFT\nUNBILLED\nPARTIALLY BILLED\nBILLED\nDate\nto\nDATE\tTRANSACTION\tINWARD PARTY\tOUTWARD PARTY\tBILL TO PARTY\tORIGINAL PARTY\tINWARD ID\tMATERIAL\tMATERIAL ID\tLOT/BATCH\tUOM\tRECEIVED\tPROCESSED\tOUTWARD\tINVOICED\tINWARD PENDING\tOUTWARD PENDING\tINWARD STATUS\tBILLING STATUS\tTRANSACTION STATUS\nNo records yet.\nLegacy balances by customer & material (unlinked rows)\nExport CSV\nCUSTOMER\tMATERIAL\tRECEIVED\tISSUED TO WORK\tON HAND\tUOM\nSahyadri Valves CRS1\tCustomer-supplied PTFE seats\t60\t0\t60\tNOS\nPrecision Auto Components Pvt Ltd\tMS Sheet 12mm — lot A7\t250\t120\t130\tKG\nMovement register\nExport CSV\nDATE\tINWARD / OWNER PARTY\tMOVEMENT\tTRANSACTION\tINWARD ID\tMATERIAL\tLOT/BATCH\tQTY\tUOM\tJOBCARD\tOUTWARD PARTY\tBILL TO PARTY\tCHALLAN/REF\n19 Dec 2026\tSahyadri Valves CRS1\tIn\t-\t#3\tCustomer-supplied PTFE seats\t-\t60\tNOS\t-\t-\t-\tSV-DC-CRS1\n13 Dec 2026\tPrecision Auto Components Pvt Ltd\tOut\t-\t-\tMS Sheet 12mm — lot A7\t-\t120\tKG\tJC-26-00001\t-\t-\tMR-044\n29 Nov 2026\tPrecision Auto Components Pvt Ltd\tIn\t-\t#1\tMS Sheet 12mm — lot A7\t-\t250\tKG\t-\t-\t-\tDC-1021"
+      },
+      "after": {
+        "url": "[local-training-server]/boms/8",
+        "heading": "BOM BOM-FG-VALVE-CRS1 · Valve body DN40 CRS1",
+        "text": "BOM BOM-FG-VALVE-CRS1 · Valve body DN40 CRS1\n\nProduces: Ball Valve Body DN40 CRS1\n\nFINISHED ITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nCOMPONENTS\n1\nBATCHES USING THIS BOM\n0\nNOTES\n2.6 kg bar per body incl. machining allowance\nCOMPONENT\tCODE\tQTY PER UNIT\nSS304 Round Bar 40mm CRS1\tRM-SS304-CRS1\t2.6\nRecursive BOM explosion\n\nAssemblies stay visible in the tree; only leaf materials become production consumption lines.\n\nPlan production\nFinished quantity\nExplode quantity\n1 leaf requirement lines\nASSEMBLY TREE\nASSEMBLY\nFG-VALVE-CRS1\nBall Valve Body DN40 CRS1\n1 required · 1/parent\nBOM-FG-VALVE-CRS1\nLEAF\nRM-SS304-CRS1\nSS304 Round Bar 40mm CRS1\n2.6 required · 2.6/parent\nPurchased / direct material\nLEAF MATERIALS TO CONSUME\nItem\tRequired\tBOM path\n\nRM-SS304-CRS1\nSS304 Round Bar 40mm CRS1\n\t2.6\tFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1"
+      }
+    },
+    {
+      "id": "jobcard",
+      "module": "Jobcards",
+      "title": "Jobcard with operations",
+      "ok": true,
+      "seconds": 20.051,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards/10/status",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobcards/new",
+        "/jobcards/10"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/boms/8",
+        "heading": "BOM BOM-FG-VALVE-CRS1 · Valve body DN40 CRS1",
+        "text": "BOM BOM-FG-VALVE-CRS1 · Valve body DN40 CRS1\n\nProduces: Ball Valve Body DN40 CRS1\n\nFINISHED ITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nCOMPONENTS\n1\nBATCHES USING THIS BOM\n0\nNOTES\n2.6 kg bar per body incl. machining allowance\nCOMPONENT\tCODE\tQTY PER UNIT\nSS304 Round Bar 40mm CRS1\tRM-SS304-CRS1\t2.6\nRecursive BOM explosion\n\nAssemblies stay visible in the tree; only leaf materials become production consumption lines.\n\nPlan production\nFinished quantity\nExplode quantity\n1 leaf requirement lines\nASSEMBLY TREE\nASSEMBLY\nFG-VALVE-CRS1\nBall Valve Body DN40 CRS1\n1 required · 1/parent\nBOM-FG-VALVE-CRS1\nLEAF\nRM-SS304-CRS1\nSS304 Round Bar 40mm CRS1\n2.6 required · 2.6/parent\nPurchased / direct material\nLEAF MATERIALS TO CONSUME\nItem\tRequired\tBOM path\n\nRM-SS304-CRS1\nSS304 Round Bar 40mm CRS1\n\t2.6\tFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1"
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n50\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\nUpload PDF\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h\nNot Started\nStart\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "issue-slip",
+      "module": "Issue Slips",
+      "title": "Issue raw material to the bay",
+      "ok": true,
+      "seconds": 12.304,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/issue-slips",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/issue-slips/2/consume",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/issue-slips/new",
+        "/issue-slips/2"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n50\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\nUpload PDF\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h\nNot Started\nStart\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "after": {
+        "url": "[local-training-server]/issue-slips/2",
+        "heading": "Issue Slip IS-26-00002",
+        "text": "Issue Slip IS-26-00002\n\nStore → BAY-01 · CNC LT-20\n\n← Back\nSTATUS\nConsumed\nDATE\n19 Dec 2026\nISSUED FROM\nRaw Material Store\nBAY\nBAY-01\nEQUIPMENT\nCNC LT-20\nJOBCARD\nJC-26-00010\nPROJECT\nPRJ-CRS1\nBOM\nBOM-FG-VALVE-CRS1\nISSUED TO\nGanesh Patil\n\nFirst lot for jobcard\n\nIssued material\nITEM\tQTY\tREMARKS\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\t130\tCut to 95 mm blanks\n\nStock was transferred to the Bay location on issue (ISSUE_SLIP_OUT from Raw Material Store → ISSUE_SLIP_IN to Bay); consuming writes it off from the bay. Admins can also edit back orders from the Back Orders screen."
+      }
+    },
+    {
+      "id": "production",
+      "module": "Production",
+      "title": "Production batch completed",
+      "ok": true,
+      "seconds": 8.997,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/production",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/production/new",
+        "/production/5"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/issue-slips/2",
+        "heading": "Issue Slip IS-26-00002",
+        "text": "Issue Slip IS-26-00002\n\nStore → BAY-01 · CNC LT-20\n\n← Back\nSTATUS\nConsumed\nDATE\n19 Dec 2026\nISSUED FROM\nRaw Material Store\nBAY\nBAY-01\nEQUIPMENT\nCNC LT-20\nJOBCARD\nJC-26-00010\nPROJECT\nPRJ-CRS1\nBOM\nBOM-FG-VALVE-CRS1\nISSUED TO\nGanesh Patil\n\nFirst lot for jobcard\n\nIssued material\nITEM\tQTY\tREMARKS\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\t130\tCut to 95 mm blanks\n\nStock was transferred to the Bay location on issue (ISSUE_SLIP_OUT from Raw Material Store → ISSUE_SLIP_IN to Bay); consuming writes it off from the bay. Admins can also edit back orders from the Back Orders screen."
+      },
+      "after": {
+        "url": "[local-training-server]/production/5",
+        "heading": "Production Batch PB-26-00005",
+        "text": "Production Batch PB-26-00005\n\nBall Valve Body DN40 CRS1 · actual consumption and good-only output post in one transaction\n\nSTATUS\nPlanned\nDATE\n19 Dec 2026\nPRODUCING\nBall Valve Body DN40 CRS1\nBOM\nBOM-FG-VALVE-CRS1\nJOBCARD\nJC-26-00010\nREWORK OF\n-\nFINISHED WAREHOUSE\nDefault at completion\nMACHINE\nCNC-CRS1\nQTY PLANNED\n50\nGOOD PRODUCED\n0\nREJECTED (NOT STOCKED)\n0\nREWORK REASON\n-\nLEAF MATERIAL / BOM PATH\tPLANNED\tACTUALLY CONSUMED\tWAREHOUSE\tVARIANCE REASON\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1\n\t130\t0\t-\t-\nComplete PB-26-00005 — enter actual quantities\n\nPlanned quantity stock se automatically nahi kategi. Har leaf material ka actual consumed quantity aur variance reason check karein. Sirf Good quantity available finished stock mein jaayegi; Rejected quantity stock mein post nahi hogi.\n\nGood produced qty\nPlanned 50\nRejected qty (no stock-in)\nFinished goods warehouse\nDefault FG warehouse\nWH-BAY · Shop Floor Bays\nWH-CRS1 · Valve Line Store CRS1\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nOutput variance reason\nRequired when good + rejected exceeds planned\nLeaf material / BOM path\tPlanned\tActual consumed *\tSource warehouse\tVariance reason *\n\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1\n\t130\t\t\nDefault RM warehouse\nWH-BAY\nWH-CRS1\nWH-DISP\nWH-FG\nWH-MAIN\nWH-RM\n\t\nComplete and post stock"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "provenance": {
+    "originalResultFileName": "segment-003-customer-to-production.json",
+    "rawEvidenceRetainedLocalOnly": true,
+    "mediaApproval": "not-approved",
+    "intentionalNegativeTest": false
+  },
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

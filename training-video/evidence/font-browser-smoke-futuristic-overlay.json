@@ -1,0 +1,45 @@
+{
+  "sessionDate": "2026-12-19",
+  "status": "passed",
+  "scope": "Blank-page Chromium smoke of the actual recording overlay; no ERP server, DB, mutation, narration, synchronization or human approval",
+  "fontSha256": "c0c216139887209ae388882ada54778c284abf2559049d2a9f0753cf4f118cdd",
+  "captionFileSha256": "a9561ffa3e04971840a6a9b597032e022597447bb97dec52fb53c5241c96218c",
+  "captionCount": 152,
+  "failures": [],
+  "pageErrors": [],
+  "screenshots": [
+    {
+      "id": "login",
+      "sha256": "814ce6fad99db565654b36ca6c43fc7e066ccb41894ae7f04d04ceec543abcc2",
+      "bytes": 48325
+    },
+    {
+      "id": "user-grant-revoke",
+      "sha256": "8a43eb5456810c9ca9e9ae1b6d9f086540084350c51a44f4deb0a98c3edef63f",
+      "bytes": 56096
+    },
+    {
+      "id": "capstone-seven-roles",
+      "sha256": "7335f23e450033a128bccf351996b86946d202821bb096f4f6801805774145e2",
+      "bytes": 48707
+    }
+  ],
+  "visualReviewStatus": "agent-reviewed-cursor-artifact-not-human-approval",
+  "agentVisualReview": {
+    "screenshotsReviewed": ["login", "user-grant-revoke", "capstone-seven-roles"],
+    "findings": ["Hindi captions and the new lower-third are visible and legible in all three samples", "No obvious tofu or blank caption in these samples", "A small cursor-like cyan arc is visible at the top-left initial frame and requires correction"],
+    "scope": "Three synthetic blank-page samples only; not full visual shaping, ERP UI, synchronization, privacy or human approval"
+  },
+  "shapingApproved": false,
+  "humanApproval": false,
+  "releaseReady": false,
+  "bundledLibrariesUsed": true,
+  "chromiumVersion": "158.0.8127.0",
+  "fontFaces": [
+    {
+      "family": "Training Devanagari",
+      "status": "loaded",
+      "weight": "100 900"
+    }
+  ]
+}

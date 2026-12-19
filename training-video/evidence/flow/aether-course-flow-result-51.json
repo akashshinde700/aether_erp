@@ -1,0 +1,2359 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-19T03:56:50.436Z",
+  "finishedAt": "2026-12-19T04:01:48.708Z",
+  "dbBefore": "fc62f578a7733f0765f347bd5efcd39968e4eb89e6c604e2453c9d1ad3a6f77f",
+  "dbAfter": "1db220c396305760845477a638ab68e443123e999fdbccf2eff35f90b7b72b7f",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "production-rework",
+    "production-rework-complete",
+    "operation-direct",
+    "operation-assign",
+    "operation-submit",
+    "operation-rework",
+    "operation-resubmit",
+    "operation-approve",
+    "recover-master-ids",
+    "details-sales",
+    "details-operations",
+    "details-purchase-admin",
+    "list-route-sweep",
+    "print-pdf",
+    "list-controls",
+    "csv-exports",
+    "export-formats",
+    "backorder-so-a",
+    "backorder-dispatch-a1",
+    "backorder-edit-rejected"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "recording": {
+    "file": "segment-production-rework-to-backorder-edit-rejected.webm",
+    "width": 1440,
+    "height": 900,
+    "sensitivity": "LOCAL ONLY: redact and review before release",
+    "wallDurationMs": 298758,
+    "timelineFile": "timeline.json",
+    "cursorHighlight": true,
+    "controlZoom": true,
+    "privateDataRedaction": true
+  },
+  "results": [
+    {
+      "id": "production-rework",
+      "module": "Production",
+      "title": "Create a linked batch for rejected output",
+      "ok": true,
+      "seconds": 9.776,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/production/5/rework",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/production/5",
+        "/production/6"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-work-orders/2",
+        "heading": "Vendor Work Order VWO-26-00002",
+        "text": "Vendor Work Order VWO-26-00002\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00002\nCompleted\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nMachine six kilograms; return with measurement report\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t6\t6\t6\t3\t3\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00006\nSent\nTO_VENDOR\n19 Dec 2026\nVDC-26-00005\nReceived\nFROM_VENDOR\n19 Dec 2026\nGRN-26-00009 · ACCEPTED\nVDC-26-00004\nSent\nTO_VENDOR\n19 Dec 2026\nJW-26-00005 · RECEIVED"
+      },
+      "after": {
+        "url": "[local-training-server]/production/6",
+        "heading": "Production Batch PB-26-00006",
+        "text": "Production Batch PB-26-00006\n\nBall Valve Body DN40 CRS1 · actual consumption and good-only output post in one transaction\n\nSTATUS\nPlanned\nDATE\n19 Dec 2026\nPRODUCING\nBall Valve Body DN40 CRS1\nBOM\nBOM-FG-VALVE-CRS1\nJOBCARD\nJC-26-00010\nREWORK OF\nPB-26-00005\nFINISHED WAREHOUSE\nWH-FG · Finished Goods Store\nMACHINE\nCNC-CRS1\nQTY PLANNED\n2\nGOOD PRODUCED\n0\nREJECTED (NOT STOCKED)\n0\nREWORK REASON\nRe-machine the two rejected valve bodies CRS1\nLEAF MATERIAL / BOM PATH\tPLANNED\tACTUALLY CONSUMED\tWAREHOUSE\tVARIANCE REASON\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1\n\t5.2\t0\t-\t-\n\nLinked rework must consume actual leaf material\n\nComplete PB-26-00006 — enter actual quantities\n\nPlanned quantity stock se automatically nahi kategi. Har leaf material ka actual consumed quantity aur variance reason check karein. Sirf Good quantity available finished stock mein jaayegi; Rejected quantity stock mein post nahi hogi.\n\nGood produced qty\nPlanned 2\nRejected qty (no stock-in)\nFinished goods warehouse\nDefault FG warehouse\nWH-BAY · Shop Floor Bays\nWH-CRS1 · Valve Line Store CRS1\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nOutput variance reason\nRequired when good + rejected exceeds planned\nLeaf material / BOM path\tPlanned\tActual consumed *\tSource warehouse\tVariance reason *\n\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1\n\t5.2\t\t\nDefault RM warehouse\nWH-BAY\nWH-CRS1\nWH-DISP\nWH-FG\nWH-MAIN\nWH-RM\n\t\nComplete and post stock"
+      }
+    },
+    {
+      "id": "production-rework-complete",
+      "module": "Production",
+      "title": "Complete rework with actual material and good-only stock",
+      "ok": true,
+      "seconds": 6.551,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/production/6/complete",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/production/6"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/production/6",
+        "heading": "Production Batch PB-26-00006",
+        "text": "Production Batch PB-26-00006\n\nBall Valve Body DN40 CRS1 · actual consumption and good-only output post in one transaction\n\nSTATUS\nPlanned\nDATE\n19 Dec 2026\nPRODUCING\nBall Valve Body DN40 CRS1\nBOM\nBOM-FG-VALVE-CRS1\nJOBCARD\nJC-26-00010\nREWORK OF\nPB-26-00005\nFINISHED WAREHOUSE\nWH-FG · Finished Goods Store\nMACHINE\nCNC-CRS1\nQTY PLANNED\n2\nGOOD PRODUCED\n0\nREJECTED (NOT STOCKED)\n0\nREWORK REASON\nRe-machine the two rejected valve bodies CRS1\nLEAF MATERIAL / BOM PATH\tPLANNED\tACTUALLY CONSUMED\tWAREHOUSE\tVARIANCE REASON\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1\n\t5.2\t0\t-\t-\n\nLinked rework must consume actual leaf material\n\nComplete PB-26-00006 — enter actual quantities\n\nPlanned quantity stock se automatically nahi kategi. Har leaf material ka actual consumed quantity aur variance reason check karein. Sirf Good quantity available finished stock mein jaayegi; Rejected quantity stock mein post nahi hogi.\n\nGood produced qty\nPlanned 2\nRejected qty (no stock-in)\nFinished goods warehouse\nDefault FG warehouse\nWH-BAY · Shop Floor Bays\nWH-CRS1 · Valve Line Store CRS1\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nOutput variance reason\nRequired when good + rejected exceeds planned\nLeaf material / BOM path\tPlanned\tActual consumed *\tSource warehouse\tVariance reason *\n\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1\n\t5.2\t\t\nDefault RM warehouse\nWH-BAY\nWH-CRS1\nWH-DISP\nWH-FG\nWH-MAIN\nWH-RM\n\t\nComplete and post stock"
+      },
+      "after": {
+        "url": "[local-training-server]/production/6",
+        "heading": "Production Batch PB-26-00006",
+        "text": "Production Batch PB-26-00006\n\nBall Valve Body DN40 CRS1 · actual consumption and good-only output post in one transaction\n\nSTATUS\nCompleted\nDATE\n19 Dec 2026\nPRODUCING\nBall Valve Body DN40 CRS1\nBOM\nBOM-FG-VALVE-CRS1\nJOBCARD\nJC-26-00010\nREWORK OF\nPB-26-00005\nFINISHED WAREHOUSE\nWH-FG · Finished Goods Store\nMACHINE\nCNC-CRS1\nQTY PLANNED\n2\nGOOD PRODUCED\n2\nREJECTED (NOT STOCKED)\n0\nREWORK REASON\nRe-machine the two rejected valve bodies CRS1\nLEAF MATERIAL / BOM PATH\tPLANNED\tACTUALLY CONSUMED\tWAREHOUSE\tVARIANCE REASON\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1\n\t5.2\t5.2\tWH-RM\t-\n\nLinked rework must consume actual leaf material"
+      }
+    },
+    {
+      "id": "operation-direct",
+      "module": "Operation Tasks",
+      "title": "Start and complete an operation without individual assignees",
+      "ok": true,
+      "seconds": 5.748,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards/10/operations/39/status",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards/10/operations/39/status",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobcards/10"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/production/6",
+        "heading": "Production Batch PB-26-00006",
+        "text": "Production Batch PB-26-00006\n\nBall Valve Body DN40 CRS1 · actual consumption and good-only output post in one transaction\n\nSTATUS\nCompleted\nDATE\n19 Dec 2026\nPRODUCING\nBall Valve Body DN40 CRS1\nBOM\nBOM-FG-VALVE-CRS1\nJOBCARD\nJC-26-00010\nREWORK OF\nPB-26-00005\nFINISHED WAREHOUSE\nWH-FG · Finished Goods Store\nMACHINE\nCNC-CRS1\nQTY PLANNED\n2\nGOOD PRODUCED\n2\nREJECTED (NOT STOCKED)\n0\nREWORK REASON\nRe-machine the two rejected valve bodies CRS1\nLEAF MATERIAL / BOM PATH\tPLANNED\tACTUALLY CONSUMED\tWAREHOUSE\tVARIANCE REASON\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nFG-VALVE-CRS1 (BOM-FG-VALVE-CRS1) → RM-SS304-CRS1\n\t5.2\t5.2\tWH-RM\t-\n\nLinked rework must consume actual leaf material"
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n33% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n50\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n0\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005, PB-26-00006\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nSuresh Mane\np.1,2\nCompleted\nGanesh Patil\np.1,2\nCompleted\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\npages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nReviewed by Rahul Deshmukh\nHigh\nCompleted\ndue 22 Dec 2026\nHistory\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h\nNot Started\nStart\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h · started 19 Dec 2026 · done 19 Dec 2026\nCompleted\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "operation-assign",
+      "module": "Operation Tasks",
+      "title": "Assign an operation to a department operator",
+      "ok": true,
+      "seconds": 8.337,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards/10/operations/38/assignees",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobcards/10"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n33% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n50\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n0\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005, PB-26-00006\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nSuresh Mane\np.1,2\nCompleted\nGanesh Patil\np.1,2\nCompleted\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\npages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nReviewed by Rahul Deshmukh\nHigh\nCompleted\ndue 22 Dec 2026\nHistory\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h\nNot Started\nStart\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h · started 19 Dec 2026 · done 19 Dec 2026\nCompleted\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n33% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n50\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n0\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005, PB-26-00006\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nSuresh Mane\np.1,2\nCompleted\nGanesh Patil\np.1,2\nCompleted\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\npages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nReviewed by Rahul Deshmukh\nHigh\nCompleted\ndue 22 Dec 2026\nHistory\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h\nNot Started\n\nDrill and record bore measurement CRS1\n\nDrilling & Tapping\nNot Started\nGanesh Patil · Machining\n\nDrill and record bore measurement CRS1\n\nHistory\nAssign / add operators\nDepartment\nSelect department\nFabrication & Welding\nMachining\nQuality Assurance CRS1\nOperators (multiple selection)\nGanesh Patil · OPERATOR\nKiran Shinde · OPERATOR\nInstructions\nAssign selected operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h · started 19 Dec 2026 · done 19 Dec 2026\nCompleted\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "operation-submit",
+      "module": "Operation Tasks",
+      "title": "Operator starts and submits measurements",
+      "ok": true,
+      "seconds": 7.607,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/operation-tasks/3/start",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/operation-tasks/3/submit",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/my-work"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n33% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n50\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n0\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005, PB-26-00006\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nSuresh Mane\np.1,2\nCompleted\nGanesh Patil\np.1,2\nCompleted\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\npages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nReviewed by Rahul Deshmukh\nHigh\nCompleted\ndue 22 Dec 2026\nHistory\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h\nNot Started\n\nDrill and record bore measurement CRS1\n\nDrilling & Tapping\nNot Started\nGanesh Patil · Machining\n\nDrill and record bore measurement CRS1\n\nHistory\nAssign / add operators\nDepartment\nSelect department\nFabrication & Welding\nMachining\nQuality Assurance CRS1\nOperators (multiple selection)\nGanesh Patil · OPERATOR\nKiran Shinde · OPERATOR\nInstructions\nAssign selected operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h · started 19 Dec 2026 · done 19 Dec 2026\nCompleted\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "after": {
+        "url": "[local-training-server]/my-work",
+        "heading": "My Work",
+        "text": "My Work\n\nAssigned projects & drawings for Ganesh Patil\n\n4\nProjects assigned to me\n3\nOpen on the floor\n1\nDrawings waiting on me\nMy drawings\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\nSubmit for review\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nMy operation tasks — start, submit, then wait for review\nDrilling & Tapping\nSubmitted\nGanesh Patil · Machining · JC-26-00010 — Valve bodies DN40 for Sahyadri Valves CRS1\n\nDrill and record bore measurement CRS1\n\nSubmitted: First bore 40.08 mm; outside tolerance CRS1\n\nHistory\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nHistory\nMy projects\n1 completed\nJC-26-00011\nCustomer-supplied valve bodies CRS1\nDraft\nSahyadri Valves CRS1\nProgress\n0%\nwork: not started\ngood 0 / 5\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nSahyadri Valves CRS1\nProgress\n33%\nwork: not started\ngood 50 / 50\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nAnand Marine Engineering\nProgress\n25%\nwork: in progress\ngood 8 / 15\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted\nPrecision Auto Components Pvt Ltd\nProgress\n100%\nwork: completed\ngood 120 / 120"
+      }
+    },
+    {
+      "id": "operation-rework",
+      "module": "Operation Tasks",
+      "title": "Reviewer returns the submitted operation for correction",
+      "ok": true,
+      "seconds": 7.183,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/operation-tasks/3/rework",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobcards/10"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/my-work",
+        "heading": "My Work",
+        "text": "My Work\n\nAssigned projects & drawings for Ganesh Patil\n\n4\nProjects assigned to me\n3\nOpen on the floor\n1\nDrawings waiting on me\nMy drawings\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\nSubmit for review\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nMy operation tasks — start, submit, then wait for review\nDrilling & Tapping\nSubmitted\nGanesh Patil · Machining · JC-26-00010 — Valve bodies DN40 for Sahyadri Valves CRS1\n\nDrill and record bore measurement CRS1\n\nSubmitted: First bore 40.08 mm; outside tolerance CRS1\n\nHistory\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nHistory\nMy projects\n1 completed\nJC-26-00011\nCustomer-supplied valve bodies CRS1\nDraft\nSahyadri Valves CRS1\nProgress\n0%\nwork: not started\ngood 0 / 5\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nSahyadri Valves CRS1\nProgress\n33%\nwork: not started\ngood 50 / 50\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nAnand Marine Engineering\nProgress\n25%\nwork: in progress\ngood 8 / 15\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted\nPrecision Auto Components Pvt Ltd\nProgress\n100%\nwork: completed\ngood 120 / 120"
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n33% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n50\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n0\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005, PB-26-00006\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nSuresh Mane\np.1,2\nCompleted\nGanesh Patil\np.1,2\nCompleted\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\npages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nReviewed by Rahul Deshmukh\nHigh\nCompleted\ndue 22 Dec 2026\nHistory\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h · started 19 Dec 2026\nIn Progress\n\nDrill and record bore measurement CRS1\n\nDrilling & Tapping\nReopened\nrevision 2\nGanesh Patil · Machining\n\nDrill and record bore measurement CRS1\n\nSubmitted: First bore 40.08 mm; outside tolerance CRS1\n\nRework: Rebore to 40.00 plus or minus 0.05 mm CRS1\n\nHistory\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h · started 19 Dec 2026 · done 19 Dec 2026\nCompleted\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "operation-resubmit",
+      "module": "Operation Tasks",
+      "title": "Operator corrects and resubmits revision two",
+      "ok": true,
+      "seconds": 8.698,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/operation-tasks/3/start",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/operation-tasks/3/submit",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/my-work"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n33% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n50\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n0\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005, PB-26-00006\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nSuresh Mane\np.1,2\nCompleted\nGanesh Patil\np.1,2\nCompleted\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\npages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nReviewed by Rahul Deshmukh\nHigh\nCompleted\ndue 22 Dec 2026\nHistory\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h · started 19 Dec 2026\nIn Progress\n\nDrill and record bore measurement CRS1\n\nDrilling & Tapping\nReopened\nrevision 2\nGanesh Patil · Machining\n\nDrill and record bore measurement CRS1\n\nSubmitted: First bore 40.08 mm; outside tolerance CRS1\n\nRework: Rebore to 40.00 plus or minus 0.05 mm CRS1\n\nHistory\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h · started 19 Dec 2026 · done 19 Dec 2026\nCompleted\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "after": {
+        "url": "[local-training-server]/my-work",
+        "heading": "My Work",
+        "text": "My Work\n\nAssigned projects & drawings for Ganesh Patil\n\n4\nProjects assigned to me\n3\nOpen on the floor\n1\nDrawings waiting on me\nMy drawings\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\nSubmit for review\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nMy operation tasks — start, submit, then wait for review\nDrilling & Tapping\nSubmitted\nrevision 2\nGanesh Patil · Machining · JC-26-00010 — Valve bodies DN40 for Sahyadri Valves CRS1\n\nDrill and record bore measurement CRS1\n\nSubmitted: Corrected bore 40.02 mm; gauge recorded CRS1\n\nHistory\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nHistory\nMy projects\n1 completed\nJC-26-00011\nCustomer-supplied valve bodies CRS1\nDraft\nSahyadri Valves CRS1\nProgress\n0%\nwork: not started\ngood 0 / 5\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nSahyadri Valves CRS1\nProgress\n33%\nwork: not started\ngood 50 / 50\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nAnand Marine Engineering\nProgress\n25%\nwork: in progress\ngood 8 / 15\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted\nPrecision Auto Components Pvt Ltd\nProgress\n100%\nwork: completed\ngood 120 / 120"
+      }
+    },
+    {
+      "id": "operation-approve",
+      "module": "Operation Tasks",
+      "title": "Reviewer approves the corrected operation and opens history",
+      "ok": true,
+      "seconds": 7.574,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/operation-tasks/3/approve",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobcards/10"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/my-work",
+        "heading": "My Work",
+        "text": "My Work\n\nAssigned projects & drawings for Ganesh Patil\n\n4\nProjects assigned to me\n3\nOpen on the floor\n1\nDrawings waiting on me\nMy drawings\nDRG-VB40-CRS1-assembly.pdfASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\ngear-blank-hub-subassembly.pdfSUBASSEMBLYpages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nHub press-fit per sheet 2 — check H7/k6 gauges.\nMedium\nIn Progress\ndue 25 Dec 2026\nSubmit for review\nflange-DN50-assembly-rev-A.pdfASSEMBLYpages 2\nSuresh Mane → Ganesh Patil · Machining · department task\nSheet 2: raised-face turning per QAP.\nSubmission: 120 pcs turned, QAP hold points cleared.\nHigh\nCompleted\nMy operation tasks — start, submit, then wait for review\nDrilling & Tapping\nSubmitted\nrevision 2\nGanesh Patil · Machining · JC-26-00010 — Valve bodies DN40 for Sahyadri Valves CRS1\n\nDrill and record bore measurement CRS1\n\nSubmitted: Corrected bore 40.02 mm; gauge recorded CRS1\n\nHistory\nHobbing\nSubmitted\nGanesh Patil · Machining · JC-26-00007 — Gear blanks EN19 x15\n\nComplete the hub bore and attach the gauge reading in your remarks.\n\nSubmitted: Bore completed at 60.012 mm; gauge reading recorded on the shop traveler.\n\nHistory\nMy projects\n1 completed\nJC-26-00011\nCustomer-supplied valve bodies CRS1\nDraft\nSahyadri Valves CRS1\nProgress\n0%\nwork: not started\ngood 0 / 5\nJC-26-00010\nValve bodies DN40 for Sahyadri Valves CRS1\nIn Progress\nSahyadri Valves CRS1\nProgress\n33%\nwork: not started\ngood 50 / 50\nJC-26-00007\nGear blanks EN19 x15\nIn Progress\nAnand Marine Engineering\nProgress\n25%\nwork: in progress\ngood 8 / 15\nJC-26-00001\nFlange DN50 SS304 lot 120\nCompleted\nPrecision Auto Components Pvt Ltd\nProgress\n100%\nwork: completed\ngood 120 / 120"
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n67% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n50\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n0\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005, PB-26-00006\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nSuresh Mane\np.1,2\nCompleted\nGanesh Patil\np.1,2\nCompleted\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\npages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nReviewed by Rahul Deshmukh\nHigh\nCompleted\ndue 22 Dec 2026\nHistory\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h · started 19 Dec 2026 · done 19 Dec 2026\nCompleted\n\nDrill and record bore measurement CRS1\n\nDrilling & Tapping\nCompleted\nrevision 2\nGanesh Patil · Machining\n\nDrill and record bore measurement CRS1\n\nSubmitted: Corrected bore 40.02 mm; gauge recorded CRS1\n\nReview: Corrected measurement approved\n\nHistory\nAPPROVE\nRajesh Forge (Admin)\n19 Dec 2026\nCorrected measurement approved\nCompleted\nSUBMIT\nGanesh Patil\n19 Dec 2026\nCorrected bore 40.02 mm; gauge recorded CRS1\nSubmitted\nSTART\nGanesh Patil\n19 Dec 2026\nIn Progress\nREWORK\nRajesh Forge (Admin)\n19 Dec 2026\nRebore to 40.00 plus or minus 0.05 mm CRS1\nReopened\nSUBMIT\nGanesh Patil\n19 Dec 2026\nFirst bore 40.08 mm; outside tolerance CRS1\nSubmitted\nSTART\nGanesh Patil\n19 Dec 2026\nIn Progress\nASSIGN\nRajesh Forge (Admin)\n19 Dec 2026\nDrill and record bore measurement CRS1\nNot Started\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h · started 19 Dec 2026 · done 19 Dec 2026\nCompleted\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "recover-master-ids",
+      "module": "Route Coverage",
+      "title": "Resolve created master IDs from scoped list APIs",
+      "ok": true,
+      "seconds": 5.355,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/10",
+        "heading": "Jobcard JC-26-00010",
+        "text": "Jobcard JC-26-00010\n\nValve bodies DN40 for Sahyadri Valves CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nComplete project\n← Back\nIn Progress\nHigh\nNot Started\n67% complete\nPROJECT NO.\nPRJ-CRS1\nDRAWING NO.\nDRG-VB40-CRS1\nASSEMBLY NO.\nASM-VB40-CRS1\nDATE\n19 Dec 2026\nTRANSACTION\n-\nINWARD PARTY / ID\nSahyadri Valves CRS1 · -\nOUTWARD PARTY\n-\nBILL TO / ORIGINAL PARTY\n- / -\nLOT / BATCH\n-\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n50\nGOOD QTY PRODUCED\n50\nCUMULATIVE REJECTED OUTPUT\n2\nGOOD QTY PENDING\n0\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\nPB-26-00005, PB-26-00006\n\nHydro test every piece\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n1\nUpload PDF\nDRG-VB40-CRS1-assembly.pdf\n2 KB · 19 Dec 2026\nSuresh Mane\np.1,2\nCompleted\nGanesh Patil\np.1,2\nCompleted\nView\nDownload\nAssign\nDelete\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\npages 1, 2\nSuresh Mane → Ganesh Patil · Machining · department task\nTurning and drilling only, pages 1-2\nSubmission: Pages 1-2 machined; measurements recorded for reviewer\nReviewed by Suresh Mane\nHigh\nCompleted\ndue 21 Dec 2026\nHistory\npages 1, 2\nRahul Deshmukh → Suresh Mane · Machining\nMachine and inspect only pages 1-2\nSubmission: Operator child approved; pages 1-2 are covered\nReviewed by Rahul Deshmukh\nHigh\nCompleted\ndue 22 Dec 2026\nHistory\nOperations — task progress\n1\nCNC Turning\nCNC Turning Centre LT-20 CRS1 · Ganesh Patil · est 6h\nNot Started\nStart\nAssign / add operators\n2\nDrilling & Tapping\nRadial Drill RD-40 · Kiran Shinde · est 3h · started 19 Dec 2026 · done 19 Dec 2026\nCompleted\n\nDrill and record bore measurement CRS1\n\nDrilling & Tapping\nCompleted\nrevision 2\nGanesh Patil · Machining\n\nDrill and record bore measurement CRS1\n\nSubmitted: Corrected bore 40.02 mm; gauge recorded CRS1\n\nReview: Corrected measurement approved\n\nHistory\nAPPROVE\nRajesh Forge (Admin)\n19 Dec 2026\nCorrected measurement approved\nCompleted\nSUBMIT\nGanesh Patil\n19 Dec 2026\nCorrected bore 40.02 mm; gauge recorded CRS1\nSubmitted\nSTART\nGanesh Patil\n19 Dec 2026\nIn Progress\nREWORK\nRajesh Forge (Admin)\n19 Dec 2026\nRebore to 40.00 plus or minus 0.05 mm CRS1\nReopened\nSUBMIT\nGanesh Patil\n19 Dec 2026\nFirst bore 40.08 mm; outside tolerance CRS1\nSubmitted\nSTART\nGanesh Patil\n19 Dec 2026\nIn Progress\nASSIGN\nRajesh Forge (Admin)\n19 Dec 2026\nDrill and record bore measurement CRS1\nNot Started\nAssign / add operators\n3\nHydro Test CRS1\nHydro Test Bench HT-1 · Ganesh Patil · est 2h · started 19 Dec 2026 · done 19 Dec 2026\nCompleted\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "evidence": {
+        "recovered": [
+          "customer",
+          "supplier",
+          "raw",
+          "fg",
+          "warehouse"
+        ]
+      },
+      "after": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 19 Dec 2026\n\nAll systems operational\nSales this month\n₹3,76,243.00\nOpen invoice value\n₹2,68,506.50\nCustomers\n17\nSuppliers\n9\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n5 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n9 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n7 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n29 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n19 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nStock 7 ≤ min 10\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n3\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves CRS1 · 50 pcsJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nAPPROVE · JobcardOperationAssignee #3\n[email-redacted] · 19 Dec 2026\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nSUBMIT · JobcardOperationAssignee #3\n[email-redacted] · 19 Dec 2026\nSTART · JobcardOperationAssignee #3\n[email-redacted] · 19 Dec 2026\nLOGIN · User #8\n[email-redacted] · 19 Dec 2026\nREWORK · JobcardOperationAssignee #3\n[email-redacted] · 19 Dec 2026\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nGo to invoicing"
+      }
+    },
+    {
+      "id": "details-sales",
+      "module": "Route Coverage",
+      "title": "Open created sales and master detail routes",
+      "ok": true,
+      "seconds": 17.279,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/parties/25",
+        "/parties/26",
+        "/items/31",
+        "/items/32",
+        "/quotations/7",
+        "/sales-orders/11",
+        "/invoices/16",
+        "/invoices/17",
+        "/dispatch/6",
+        "/dispatch/7",
+        "/sales-returns/2"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 19 Dec 2026\n\nAll systems operational\nSales this month\n₹3,76,243.00\nOpen invoice value\n₹2,68,506.50\nCustomers\n17\nSuppliers\n9\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n5 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n9 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n7 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n29 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n19 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nStock 7 ≤ min 10\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n3\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves CRS1 · 50 pcsJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nAPPROVE · JobcardOperationAssignee #3\n[email-redacted] · 19 Dec 2026\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nSUBMIT · JobcardOperationAssignee #3\n[email-redacted] · 19 Dec 2026\nSTART · JobcardOperationAssignee #3\n[email-redacted] · 19 Dec 2026\nLOGIN · User #8\n[email-redacted] · 19 Dec 2026\nREWORK · JobcardOperationAssignee #3\n[email-redacted] · 19 Dec 2026\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nGo to invoicing"
+      },
+      "evidence": {
+        "checks": [
+          {
+            "path": "/parties/25",
+            "finalPath": "/parties/25",
+            "heading": "Sahyadri Valves CRS1"
+          },
+          {
+            "path": "/parties/26",
+            "finalPath": "/parties/26",
+            "heading": "Deccan Metals CRS1"
+          },
+          {
+            "path": "/items/31",
+            "finalPath": "/items/31",
+            "heading": "RM-SS304-CRS1 · SS304 Round Bar 40mm CRS1"
+          },
+          {
+            "path": "/items/32",
+            "finalPath": "/items/32",
+            "heading": "FG-VALVE-CRS1 · Ball Valve Body DN40 CRS1"
+          },
+          {
+            "path": "/quotations/7",
+            "finalPath": "/quotations/7",
+            "heading": "Quotation QTN-26-00007"
+          },
+          {
+            "path": "/sales-orders/11",
+            "finalPath": "/sales-orders/11",
+            "heading": "Sales Order SO-26-00011"
+          },
+          {
+            "path": "/invoices/16",
+            "finalPath": "/invoices/16",
+            "heading": "Invoice INV-26-00016"
+          },
+          {
+            "path": "/invoices/17",
+            "finalPath": "/invoices/17",
+            "heading": "Invoice INV-26-00017"
+          },
+          {
+            "path": "/dispatch/6",
+            "finalPath": "/dispatch/6",
+            "heading": "Dispatch Challan DC-26-00006"
+          },
+          {
+            "path": "/dispatch/7",
+            "finalPath": "/dispatch/7",
+            "heading": "Dispatch Challan DC-26-00007"
+          },
+          {
+            "path": "/sales-returns/2",
+            "finalPath": "/sales-returns/2",
+            "heading": "Sales Return SR-26-00002"
+          }
+        ]
+      },
+      "after": {
+        "url": "[local-training-server]/sales-returns/2",
+        "heading": "Sales Return SR-26-00002",
+        "text": "Sales Return SR-26-00002\n\nCustomer: Sahyadri Valves CRS1\n\n← Back\nSTATUS\nProcessed\nDATE\n19 Dec 2026\nAGAINST INVOICE\nINV-26-00016\nREASON\nTraining return with source-derived rate, GST and warehouse\nDISCOUNT / ROUND-OFF\n₹0.00 / ₹0.00\nLINKED CREDIT NOTE\nCN-26-00002\nITEM\tSOURCE LINES\tWAREHOUSE\tQTY\tRATE\tGST\tAMOUNT\nBall Valve Body DN40 CRS1\tInvoice 17 / Dispatch 8\tFinished Goods Store\t2\t₹1,850.00\t18%\t₹3,700.00\nSubtotal\n₹3,700.00\nCGST\n₹333.00\nSGST\n₹333.00\nTotal\n₹4,366.00"
+      }
+    },
+    {
+      "id": "details-operations",
+      "module": "Route Coverage",
+      "title": "Open created manufacturing and linked-transaction details",
+      "ok": true,
+      "seconds": 13.739,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/boms/8",
+        "/jobcards/10",
+        "/jobcards/11",
+        "/issue-slips/2",
+        "/production/5",
+        "/production/6",
+        "/quality/6",
+        "/jobwork/4",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/sales-returns/2",
+        "heading": "Sales Return SR-26-00002",
+        "text": "Sales Return SR-26-00002\n\nCustomer: Sahyadri Valves CRS1\n\n← Back\nSTATUS\nProcessed\nDATE\n19 Dec 2026\nAGAINST INVOICE\nINV-26-00016\nREASON\nTraining return with source-derived rate, GST and warehouse\nDISCOUNT / ROUND-OFF\n₹0.00 / ₹0.00\nLINKED CREDIT NOTE\nCN-26-00002\nITEM\tSOURCE LINES\tWAREHOUSE\tQTY\tRATE\tGST\tAMOUNT\nBall Valve Body DN40 CRS1\tInvoice 17 / Dispatch 8\tFinished Goods Store\t2\t₹1,850.00\t18%\t₹3,700.00\nSubtotal\n₹3,700.00\nCGST\n₹333.00\nSGST\n₹333.00\nTotal\n₹4,366.00"
+      },
+      "evidence": {
+        "checks": [
+          {
+            "path": "/boms/8",
+            "finalPath": "/boms/8",
+            "heading": "BOM BOM-FG-VALVE-CRS1 · Valve body DN40 CRS1"
+          },
+          {
+            "path": "/jobcards/10",
+            "finalPath": "/jobcards/10",
+            "heading": "Jobcard JC-26-00010"
+          },
+          {
+            "path": "/jobcards/11",
+            "finalPath": "/jobcards/11",
+            "heading": "Jobcard JC-26-00011"
+          },
+          {
+            "path": "/issue-slips/2",
+            "finalPath": "/issue-slips/2",
+            "heading": "Issue Slip IS-26-00002"
+          },
+          {
+            "path": "/production/5",
+            "finalPath": "/production/5",
+            "heading": "Production Batch PB-26-00005"
+          },
+          {
+            "path": "/production/6",
+            "finalPath": "/production/6",
+            "heading": "Production Batch PB-26-00006"
+          },
+          {
+            "path": "/quality/6",
+            "finalPath": "/quality/6",
+            "heading": "Quality Check QC-26-00006"
+          },
+          {
+            "path": "/jobwork/4",
+            "finalPath": "/jobwork/4",
+            "heading": "Jobwork Challan JW-26-00004"
+          },
+          {
+            "path": "/jobwork-transactions/1",
+            "finalPath": "/jobwork-transactions/1",
+            "heading": "Transaction JTX-26-00001"
+          }
+        ]
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nBilled\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nView Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t5\t5\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\nDC-26-00007\nKirloskar Hydraulics Ltd · Jobcard JC-26-00011 · 19 Dec 2026\nDelivered\nBilling / Invoices\nINV-26-00017\nBill To: Precision Auto Components Pvt Ltd · Jobcard JC-26-00011 · 19 Dec 2026\nIssued\n\nShift #1 applied at creation"
+      }
+    },
+    {
+      "id": "details-purchase-admin",
+      "module": "Route Coverage",
+      "title": "Open created purchase, stock, journal and vendor details",
+      "ok": true,
+      "seconds": 13.324,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/purchase-orders/7",
+        "/grn/8",
+        "/grn/9",
+        "/vendor-bills/3",
+        "/purchase-returns/2",
+        "/stock-entries/2",
+        "/journals/48",
+        "/vendor-work-orders/2",
+        "/vendor-work-orders/3"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nBilled\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nView Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t5\t5\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\nDC-26-00007\nKirloskar Hydraulics Ltd · Jobcard JC-26-00011 · 19 Dec 2026\nDelivered\nBilling / Invoices\nINV-26-00017\nBill To: Precision Auto Components Pvt Ltd · Jobcard JC-26-00011 · 19 Dec 2026\nIssued\n\nShift #1 applied at creation"
+      },
+      "evidence": {
+        "checks": [
+          {
+            "path": "/purchase-orders/7",
+            "finalPath": "/purchase-orders/7",
+            "heading": "Purchase Order PO-26-00007"
+          },
+          {
+            "path": "/grn/8",
+            "finalPath": "/grn/8",
+            "heading": "Goods Receipt GRN-26-00008"
+          },
+          {
+            "path": "/grn/9",
+            "finalPath": "/grn/9",
+            "heading": "Goods Receipt GRN-26-00009"
+          },
+          {
+            "path": "/vendor-bills/3",
+            "finalPath": "/vendor-bills/3",
+            "heading": "Vendor Bill VB-26-00003"
+          },
+          {
+            "path": "/purchase-returns/2",
+            "finalPath": "/purchase-returns/2",
+            "heading": "Purchase Return PR-26-00002"
+          },
+          {
+            "path": "/stock-entries/2",
+            "finalPath": "/stock-entries/2",
+            "heading": "Stock Entry SE-26-00002"
+          },
+          {
+            "path": "/journals/48",
+            "finalPath": "/journals/48",
+            "heading": "Journal JE-26-00048"
+          },
+          {
+            "path": "/vendor-work-orders/2",
+            "finalPath": "/vendor-work-orders/2",
+            "heading": "Vendor Work Order VWO-26-00002"
+          },
+          {
+            "path": "/vendor-work-orders/3",
+            "finalPath": "/vendor-work-orders/3",
+            "heading": "Vendor Work Order VWO-26-00003"
+          }
+        ]
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-work-orders/3",
+        "heading": "Vendor Work Order VWO-26-00003",
+        "text": "Vendor Work Order VWO-26-00003\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00003\nDraft\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nRework of VWO-26-00002\n\nRework rejection VREJ-26-00002: Rework one kg to drawing tolerance CRS1\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t1\t0\t0\t0\t0\tSet on first issue\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-CRS1 · Valve Line Store CRS1\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRM-SS304-CRS1 · Vendor machining CRS1\nIssue balance 1; sent 0/1\nNotes\nIssue selected quantities"
+      }
+    },
+    {
+      "id": "list-route-sweep",
+      "module": "Route Coverage",
+      "title": "Open remaining list, settings and analytics routes",
+      "ok": true,
+      "seconds": 57.405,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-3b",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/accounts",
+        "/departments",
+        "/settings",
+        "/my-work",
+        "/my-projects",
+        "/department",
+        "/vendor-work-orders",
+        "/vendor-rejections",
+        "/jobwork-transactions",
+        "/credit-notes",
+        "/payments",
+        "/stock-entries",
+        "/issue-slips",
+        "/production",
+        "/quality",
+        "/jobwork",
+        "/boms",
+        "/jobcards",
+        "/parties",
+        "/items",
+        "/warehouses",
+        "/machines",
+        "/processes",
+        "/employees",
+        "/leaves",
+        "/expenses",
+        "/leads",
+        "/purchase-suggestions",
+        "/back-orders",
+        "/approvals",
+        "/hsn-approvals",
+        "/gst-returns",
+        "/projects",
+        "/scheduling",
+        "/analytics/sales",
+        "/analytics/inventory",
+        "/analytics/production",
+        "/reports/general-ledger",
+        "/reports/party-ledger",
+        "/reports/pnl",
+        "/reports/receivables-aging",
+        "/reports/trial-balance",
+        "/users",
+        "/settings/numbering",
+        "/notifications",
+        "/tools/metal-calculator"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-work-orders/3",
+        "heading": "Vendor Work Order VWO-26-00003",
+        "text": "Vendor Work Order VWO-26-00003\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00003\nDraft\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nRework of VWO-26-00002\n\nRework rejection VREJ-26-00002: Rework one kg to drawing tolerance CRS1\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t1\t0\t0\t0\t0\tSet on first issue\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-CRS1 · Valve Line Store CRS1\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRM-SS304-CRS1 · Vendor machining CRS1\nIssue balance 1; sent 0/1\nNotes\nIssue selected quantities"
+      },
+      "evidence": {
+        "checks": [
+          {
+            "path": "/accounts",
+            "finalPath": "/accounts",
+            "heading": "Chart of Accounts"
+          },
+          {
+            "path": "/departments",
+            "finalPath": "/departments",
+            "heading": "Departments"
+          },
+          {
+            "path": "/settings",
+            "finalPath": "/settings",
+            "heading": "Settings"
+          },
+          {
+            "path": "/my-work",
+            "finalPath": "/my-work",
+            "heading": "My Work"
+          },
+          {
+            "path": "/my-projects",
+            "finalPath": "/my-projects",
+            "heading": "My Projects"
+          },
+          {
+            "path": "/department",
+            "finalPath": "/department",
+            "heading": "Department"
+          },
+          {
+            "path": "/vendor-work-orders",
+            "finalPath": "/vendor-work-orders",
+            "heading": "Vendor Work Orders"
+          },
+          {
+            "path": "/vendor-rejections",
+            "finalPath": "/vendor-rejections",
+            "heading": "Vendor Rejections"
+          },
+          {
+            "path": "/jobwork-transactions",
+            "finalPath": "/jobwork-transactions",
+            "heading": "Inward / Outward Transactions"
+          },
+          {
+            "path": "/credit-notes",
+            "finalPath": "/credit-notes",
+            "heading": "Credit & Debit Notes"
+          },
+          {
+            "path": "/payments",
+            "finalPath": "/payments",
+            "heading": "Payments"
+          },
+          {
+            "path": "/stock-entries",
+            "finalPath": "/stock-entries",
+            "heading": "Stock Entries"
+          },
+          {
+            "path": "/issue-slips",
+            "finalPath": "/issue-slips",
+            "heading": "Issue Slips"
+          },
+          {
+            "path": "/production",
+            "finalPath": "/production",
+            "heading": "Production Batches"
+          },
+          {
+            "path": "/quality",
+            "finalPath": "/quality",
+            "heading": "Quality Checks"
+          },
+          {
+            "path": "/jobwork",
+            "finalPath": "/jobwork",
+            "heading": "Jobwork Challans"
+          },
+          {
+            "path": "/boms",
+            "finalPath": "/boms",
+            "heading": "Bills of Material"
+          },
+          {
+            "path": "/jobcards",
+            "finalPath": "/jobcards",
+            "heading": "Jobcards"
+          },
+          {
+            "path": "/parties",
+            "finalPath": "/parties",
+            "heading": "Customers & Suppliers"
+          },
+          {
+            "path": "/items",
+            "finalPath": "/items",
+            "heading": "Items"
+          },
+          {
+            "path": "/warehouses",
+            "finalPath": "/warehouses",
+            "heading": "Warehouses"
+          },
+          {
+            "path": "/machines",
+            "finalPath": "/machines",
+            "heading": "Machines"
+          },
+          {
+            "path": "/processes",
+            "finalPath": "/processes",
+            "heading": "Processes"
+          },
+          {
+            "path": "/employees",
+            "finalPath": "/employees",
+            "heading": "Employees"
+          },
+          {
+            "path": "/leaves",
+            "finalPath": "/leaves",
+            "heading": "Leave Requests"
+          },
+          {
+            "path": "/expenses",
+            "finalPath": "/expenses",
+            "heading": "Expenses"
+          },
+          {
+            "path": "/leads",
+            "finalPath": "/leads",
+            "heading": "Leads"
+          },
+          {
+            "path": "/purchase-suggestions",
+            "finalPath": "/purchase-suggestions",
+            "heading": "Purchase Suggestions"
+          },
+          {
+            "path": "/back-orders",
+            "finalPath": "/back-orders",
+            "heading": "Back Orders"
+          },
+          {
+            "path": "/approvals",
+            "finalPath": "/approvals",
+            "heading": "Approvals"
+          },
+          {
+            "path": "/hsn-approvals",
+            "finalPath": "/hsn-approvals",
+            "heading": "HSN Approvals"
+          },
+          {
+            "path": "/gst-returns",
+            "finalPath": "/gst-returns",
+            "heading": "GST Returns & Exports"
+          },
+          {
+            "path": "/projects",
+            "finalPath": "/projects",
+            "heading": "Projects"
+          },
+          {
+            "path": "/scheduling",
+            "finalPath": "/scheduling",
+            "heading": "Scheduling"
+          },
+          {
+            "path": "/analytics/sales",
+            "finalPath": "/analytics/sales",
+            "heading": "Sales Analytics"
+          },
+          {
+            "path": "/analytics/inventory",
+            "finalPath": "/analytics/inventory",
+            "heading": "Inventory Analytics"
+          },
+          {
+            "path": "/analytics/production",
+            "finalPath": "/analytics/production",
+            "heading": "Production Analytics"
+          },
+          {
+            "path": "/reports/general-ledger",
+            "finalPath": "/reports/general-ledger",
+            "heading": "General Ledger"
+          },
+          {
+            "path": "/reports/party-ledger",
+            "finalPath": "/reports/party-ledger",
+            "heading": "Party Ledger"
+          },
+          {
+            "path": "/reports/pnl",
+            "finalPath": "/reports/pnl",
+            "heading": "Profit & Loss"
+          },
+          {
+            "path": "/reports/receivables-aging",
+            "finalPath": "/reports/receivables-aging",
+            "heading": "Receivables Aging"
+          },
+          {
+            "path": "/reports/trial-balance",
+            "finalPath": "/reports/trial-balance",
+            "heading": "Trial Balance"
+          },
+          {
+            "path": "/users",
+            "finalPath": "/users",
+            "heading": "Users & Roles"
+          },
+          {
+            "path": "/settings/numbering",
+            "finalPath": "/settings/numbering",
+            "heading": "Number Series"
+          },
+          {
+            "path": "/notifications",
+            "finalPath": "/notifications",
+            "heading": "Notifications"
+          },
+          {
+            "path": "/tools/metal-calculator",
+            "finalPath": "/tools/metal-calculator",
+            "heading": "Metal Calculator"
+          }
+        ]
+      },
+      "after": {
+        "url": "[local-training-server]/tools/metal-calculator",
+        "heading": "Metal Calculator",
+        "text": "Metal Calculator\n\nWeight and price of raw-metal shapes — ported from the UTech ERP tool chain\n\nShape & metal\nShape\nRound Bar\nHex Bar\nSquare Bar\nFlat Bar\nPipe / Tube (round)\nSquare Tube\nPlate / Sheet\nRing / Flange blank\nAngle (1 m length)\nMetal\nMS (Mild Steel)\nSS 304\nSS 316\nSS 410\nEN8\nEN19\nCast Iron\nBrass\nCopper\nAluminium\nGI\nQuantity (pieces)\nDimensions\nDiameter (mm)\nLength (mm)\nResult\nTotal weight\n15.41 kg\nRate (₹ per kg)\nEstimated material cost\n₹1,464.28\n\nWeight = volume (mm³) × density (g/cm³) ÷ 1,000,000 → kg. The angle shape assumes a fixed 1 m length."
+      }
+    },
+    {
+      "id": "print-pdf",
+      "module": "Printing",
+      "title": "Render quotation, invoice, jobcard and quality PDFs",
+      "ok": true,
+      "seconds": 6.042,
+      "api": [],
+      "pageErrors": [],
+      "visited": [
+        "/quotations/7/print",
+        "/invoices/16/print",
+        "/jobcards/10/print",
+        "/quality/6/print"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/tools/metal-calculator",
+        "heading": "Metal Calculator",
+        "text": "Metal Calculator\n\nWeight and price of raw-metal shapes — ported from the UTech ERP tool chain\n\nShape & metal\nShape\nRound Bar\nHex Bar\nSquare Bar\nFlat Bar\nPipe / Tube (round)\nSquare Tube\nPlate / Sheet\nRing / Flange blank\nAngle (1 m length)\nMetal\nMS (Mild Steel)\nSS 304\nSS 316\nSS 410\nEN8\nEN19\nCast Iron\nBrass\nCopper\nAluminium\nGI\nQuantity (pieces)\nDimensions\nDiameter (mm)\nLength (mm)\nResult\nTotal weight\n15.41 kg\nRate (₹ per kg)\nEstimated material cost\n₹1,464.28\n\nWeight = volume (mm³) × density (g/cm³) ÷ 1,000,000 → kg. The angle shape assumes a fixed 1 m length."
+      },
+      "evidence": {
+        "checks": [
+          {
+            "kind": "quotation",
+            "path": "/quotations/7/print",
+            "bytes": 52348
+          },
+          {
+            "kind": "invoice",
+            "path": "/invoices/16/print",
+            "bytes": 55274
+          },
+          {
+            "kind": "jobcard",
+            "path": "/jobcards/10/print",
+            "bytes": 46085
+          },
+          {
+            "kind": "quality",
+            "path": "/quality/6/print",
+            "bytes": 41405
+          }
+        ]
+      },
+      "after": {
+        "url": "[local-training-server]/quality/6/print",
+        "heading": "",
+        "text": "Back to document\nPrint / Save as PDF\nSHREEFORGE INDUSTRIES\nPlot 42, MIDC Bhosari, Pune 411026 · GSTIN: 27ABCDE1234F1Z5\nQUALITY CERTIFICATE\nCertificate No.: QC-26-00006\nDate: 19/12/2026\nInspection against\nPRODUCTION PB-26-00005\nInspector\nRahul Patil\nOverall result\nPASSED\n#\tParameter\tExpected\tActual\tResult\n1\tBore diameter\t40.00 ±0.05 mm\t40.02 mm\tPASS\nRemarks: Dimensional + hydro test OK\nInspected by:\nRahul Patil\nAuthorised signatory:\n \n\nThis certificate is generated from the recorded inspection results and is valid for the referenced lot only.\n\nInstall help\nHide\nOnline"
+      }
+    },
+    {
+      "id": "list-controls",
+      "module": "List Controls",
+      "title": "Search, date filters, Clear filters and filtered CSV",
+      "ok": true,
+      "seconds": 8.603,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/parties",
+        "/jobcards"
+      ],
+      "downloads": [
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        }
+      ],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/quality/6/print",
+        "heading": "",
+        "text": "Back to document\nPrint / Save as PDF\nSHREEFORGE INDUSTRIES\nPlot 42, MIDC Bhosari, Pune 411026 · GSTIN: 27ABCDE1234F1Z5\nQUALITY CERTIFICATE\nCertificate No.: QC-26-00006\nDate: 19/12/2026\nInspection against\nPRODUCTION PB-26-00005\nInspector\nRahul Patil\nOverall result\nPASSED\n#\tParameter\tExpected\tActual\tResult\n1\tBore diameter\t40.00 ±0.05 mm\t40.02 mm\tPASS\nRemarks: Dimensional + hydro test OK\nInspected by:\nRahul Patil\nAuthorised signatory:\n \n\nThis certificate is generated from the recorded inspection results and is valid for the referenced lot only.\n\nInstall help\nHide\nOnline\nPrinting — Render quotation, invoice, jobcard and quality PDFs"
+      },
+      "evidence": {
+        "filteredCsv": {
+          "filename": "lastrivon-export-2026-12-19.csv",
+          "bytes": 172,
+          "matchesVisibleRows": true
+        },
+        "dateClear": true
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards",
+        "heading": "Jobcards",
+        "text": "Jobcards\n\nShop-floor work orders with actual quantity, operation and approval gates · linked cards retain their original Inward Party\n\nNew Jobcard\nParty: all\nAnand Marine Engineering\nAurangabad Auto Ancillaries\nBharat Forge Equipment\nDeccan Thermal Systems\nGujarat Forge Works LLP\nHyderabad Pumps Co\nKarnataka Machine Tools\nKirloskar Hydraulics Ltd\nMumbai Port Fabricators\nNagpur Foundry Cluster\nPrecision Auto Components Pvt Ltd\nRajkot Engineering Works\nSahyadri Valves CRS1\nShakti Gearboxes India\nSiddhi Steel Traders\nTamil Nadu Agro Machinery\nVikrant Pumps & Valves\nJob Card Status: all\nDRAFT\nIN PROGRESS\nON HOLD\nCOMPLETED\nCANCELLED\nPending Status: all\nPending\nCompleted\nDate\nto\nExport CSV\nNUMBER\tDATE\tTRANSACTION\tINWARD PARTY\tOUTWARD PARTY\tBILL TO PARTY\tORIGINAL PARTY\tINWARD ID\tLOT/BATCH\tJOB ITEM\tORDERED\tPRODUCED\tQTY PENDING\tOPS\tPRIORITY\tSTATUS\tJOB CARD PENDING\nJC-26-00011\t19 Dec 2026\tJTX-26-00001\tSahyadri Valves CRS1\tKirloskar Hydraulics Ltd\tPrecision Auto Components Pvt Ltd\tSahyadri Valves CRS1\t#4\tCUST-LOT-CRS1\tCustomer-supplied valve bodies CRS1\t5\t0\t5\t0/1\tHigh\tDraft\tPending\nJC-26-00010\t19 Dec 2026\t-\tSahyadri Valves CRS1\t-\t-\t-\t-\t-\tValve bodies DN40 for Sahyadri Valves CRS1\t50\t50\t0\t2/3\tHigh\tIn Progress\tPending\nJC-26-00009\t11 Dec 2026\t-\tMumbai Port Fabricators\t-\t-\t-\t-\t-\tFlange DN80 lot 10\t10\t0\t10\t0/4\tUrgent\tDraft\tPending\nJC-26-00008\t03 Dec 2026\t-\tDeccan Thermal Systems\t-\t-\t-\t-\t-\tFlange DN50 lot 80\t80\t40\t40\t2/4\tMedium\tIn Progress\tPending\nJC-26-00007\t27 Nov 2026\t-\tAnand Marine Engineering\t-\t-\t-\t-\t-\tGear blanks EN19 x15\t15\t8\t7\t1/4\tHigh\tIn Progress\tPending\nJC-26-00006\t19 Nov 2026\t-\tSiddhi Steel Traders\t-\t-\t-\t-\t-\tStud bolt kits 30\t30\t30\t0\t4/4\tMedium\tCompleted\tPending\nJC-26-00005\t13 Nov 2026\t-\tVikrant Pumps & Valves\t-\t-\t-\t-\t-\tShaft EN8 lot 25\t25\t25\t0\t4/4\tMedium\tCompleted\tPending\nJC-26-00004\t08 Nov 2026\t-\tGujarat Forge Works LLP\t-\t-\t-\t-\t-\tFlange DN80 SS316 lot 25\t25\t25\t0\t4/4\tMedium\tCompleted\tPending\nJC-26-00003\t05 Nov 2026\t-\tBharat Forge Equipment\t-\t-\t-\t-\t-\tFlange DN50 repeat order\t60\t60\t0\t4/4\tHigh\tCompleted\tPending\nJC-26-00002\t15 Oct 2026\t-\tKirloskar Hydraulics Ltd\t-\t-\t-\t-\t-\tShaft EN8 40mm lot 40\t40\t40\t0\t4/4\tMedium\tCompleted\tPending\nJC-26-00001\t07 Oct 2026\t-\tPrecision Auto Components Pvt Ltd\t-\t-\t-\t-\t-\tFlange DN50 SS304 lot 120\t120\t120\t0\t4/4\tMedium\tCompleted\tCompleted"
+      }
+    },
+    {
+      "id": "csv-exports",
+      "module": "List Controls",
+      "title": "Check Export CSV presence and downloads across list routes",
+      "ok": true,
+      "seconds": 57.755,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/parties",
+        "/items",
+        "/warehouses",
+        "/quotations",
+        "/sales-orders",
+        "/invoices",
+        "/dispatch",
+        "/payments",
+        "/sales-returns",
+        "/credit-notes",
+        "/purchase-suggestions",
+        "/purchase-orders",
+        "/grn",
+        "/vendor-bills",
+        "/purchase-returns",
+        "/boms",
+        "/jobcards",
+        "/issue-slips",
+        "/production",
+        "/quality",
+        "/jobwork",
+        "/jobwork-transactions",
+        "/customer-material",
+        "/vendor-work-orders",
+        "/vendor-rejections",
+        "/journals",
+        "/expenses",
+        "/employees",
+        "/leaves",
+        "/leads",
+        "/machines",
+        "/processes",
+        "/stock-entries",
+        "/back-orders",
+        "/users",
+        "/departments"
+      ],
+      "downloads": [
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "items-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "credit-debit-notes-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "vendor-bills-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "issue-slips-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "jobwork-transactions-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "linked-inward-pending-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "machines-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "processes-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        },
+        {
+          "suggestedFilename": "lastrivon-export-2026-12-19.csv"
+        }
+      ],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards",
+        "heading": "Jobcards",
+        "text": "Jobcards\n\nShop-floor work orders with actual quantity, operation and approval gates · linked cards retain their original Inward Party\n\nNew Jobcard\nParty: all\nAnand Marine Engineering\nAurangabad Auto Ancillaries\nBharat Forge Equipment\nDeccan Thermal Systems\nGujarat Forge Works LLP\nHyderabad Pumps Co\nKarnataka Machine Tools\nKirloskar Hydraulics Ltd\nMumbai Port Fabricators\nNagpur Foundry Cluster\nPrecision Auto Components Pvt Ltd\nRajkot Engineering Works\nSahyadri Valves CRS1\nShakti Gearboxes India\nSiddhi Steel Traders\nTamil Nadu Agro Machinery\nVikrant Pumps & Valves\nJob Card Status: all\nDRAFT\nIN PROGRESS\nON HOLD\nCOMPLETED\nCANCELLED\nPending Status: all\nPending\nCompleted\nDate\nto\nExport CSV\nNUMBER\tDATE\tTRANSACTION\tINWARD PARTY\tOUTWARD PARTY\tBILL TO PARTY\tORIGINAL PARTY\tINWARD ID\tLOT/BATCH\tJOB ITEM\tORDERED\tPRODUCED\tQTY PENDING\tOPS\tPRIORITY\tSTATUS\tJOB CARD PENDING\nJC-26-00011\t19 Dec 2026\tJTX-26-00001\tSahyadri Valves CRS1\tKirloskar Hydraulics Ltd\tPrecision Auto Components Pvt Ltd\tSahyadri Valves CRS1\t#4\tCUST-LOT-CRS1\tCustomer-supplied valve bodies CRS1\t5\t0\t5\t0/1\tHigh\tDraft\tPending\nJC-26-00010\t19 Dec 2026\t-\tSahyadri Valves CRS1\t-\t-\t-\t-\t-\tValve bodies DN40 for Sahyadri Valves CRS1\t50\t50\t0\t2/3\tHigh\tIn Progress\tPending\nJC-26-00009\t11 Dec 2026\t-\tMumbai Port Fabricators\t-\t-\t-\t-\t-\tFlange DN80 lot 10\t10\t0\t10\t0/4\tUrgent\tDraft\tPending\nJC-26-00008\t03 Dec 2026\t-\tDeccan Thermal Systems\t-\t-\t-\t-\t-\tFlange DN50 lot 80\t80\t40\t40\t2/4\tMedium\tIn Progress\tPending\nJC-26-00007\t27 Nov 2026\t-\tAnand Marine Engineering\t-\t-\t-\t-\t-\tGear blanks EN19 x15\t15\t8\t7\t1/4\tHigh\tIn Progress\tPending\nJC-26-00006\t19 Nov 2026\t-\tSiddhi Steel Traders\t-\t-\t-\t-\t-\tStud bolt kits 30\t30\t30\t0\t4/4\tMedium\tCompleted\tPending\nJC-26-00005\t13 Nov 2026\t-\tVikrant Pumps & Valves\t-\t-\t-\t-\t-\tShaft EN8 lot 25\t25\t25\t0\t4/4\tMedium\tCompleted\tPending\nJC-26-00004\t08 Nov 2026\t-\tGujarat Forge Works LLP\t-\t-\t-\t-\t-\tFlange DN80 SS316 lot 25\t25\t25\t0\t4/4\tMedium\tCompleted\tPending\nJC-26-00003\t05 Nov 2026\t-\tBharat Forge Equipment\t-\t-\t-\t-\t-\tFlange DN50 repeat order\t60\t60\t0\t4/4\tHigh\tCompleted\tPending\nJC-26-00002\t15 Oct 2026\t-\tKirloskar Hydraulics Ltd\t-\t-\t-\t-\t-\tShaft EN8 40mm lot 40\t40\t40\t0\t4/4\tMedium\tCompleted\tPending\nJC-26-00001\t07 Oct 2026\t-\tPrecision Auto Components Pvt Ltd\t-\t-\t-\t-\t-\tFlange DN50 SS304 lot 120\t120\t120\t0\t4/4\tMedium\tCompleted\tCompleted"
+      },
+      "evidence": {
+        "checks": [
+          {
+            "route": "/parties",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 2473,
+            "lines": 27
+          },
+          {
+            "route": "/items",
+            "exposed": true,
+            "filename": "items-2026-12-19.csv",
+            "bytes": 3159,
+            "lines": 33
+          },
+          {
+            "route": "/warehouses",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 287,
+            "lines": 7
+          },
+          {
+            "route": "/quotations",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1404,
+            "lines": 8
+          },
+          {
+            "route": "/sales-orders",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1555,
+            "lines": 12
+          },
+          {
+            "route": "/invoices",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 3627,
+            "lines": 18
+          },
+          {
+            "route": "/dispatch",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1031,
+            "lines": 8
+          },
+          {
+            "route": "/payments",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1805,
+            "lines": 13
+          },
+          {
+            "route": "/sales-returns",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 351,
+            "lines": 3
+          },
+          {
+            "route": "/credit-notes",
+            "exposed": true,
+            "filename": "credit-debit-notes-2026-12-19.csv",
+            "bytes": 870,
+            "lines": 5
+          },
+          {
+            "route": "/purchase-suggestions",
+            "exposed": false
+          },
+          {
+            "route": "/purchase-orders",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1411,
+            "lines": 8
+          },
+          {
+            "route": "/grn",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1219,
+            "lines": 10
+          },
+          {
+            "route": "/vendor-bills",
+            "exposed": true,
+            "filename": "vendor-bills-2026-12-19.csv",
+            "bytes": 679,
+            "lines": 4
+          },
+          {
+            "route": "/purchase-returns",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 330,
+            "lines": 3
+          },
+          {
+            "route": "/boms",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 693,
+            "lines": 9
+          },
+          {
+            "route": "/jobcards",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 2227,
+            "lines": 12
+          },
+          {
+            "route": "/issue-slips",
+            "exposed": true,
+            "filename": "issue-slips-2026-12-19.csv",
+            "bytes": 424,
+            "lines": 3
+          },
+          {
+            "route": "/production",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 939,
+            "lines": 7
+          },
+          {
+            "route": "/quality",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 833,
+            "lines": 7
+          },
+          {
+            "route": "/jobwork",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1084,
+            "lines": 6
+          },
+          {
+            "route": "/jobwork-transactions",
+            "exposed": true,
+            "filename": "jobwork-transactions-2026-12-19.csv",
+            "bytes": 476,
+            "lines": 2
+          },
+          {
+            "route": "/customer-material",
+            "exposed": true,
+            "filename": "linked-inward-pending-2026-12-19.csv",
+            "bytes": 550,
+            "lines": 2
+          },
+          {
+            "route": "/vendor-work-orders",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 605,
+            "lines": 4
+          },
+          {
+            "route": "/vendor-rejections",
+            "exposed": false
+          },
+          {
+            "route": "/journals",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 7272,
+            "lines": 52
+          },
+          {
+            "route": "/expenses",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1035,
+            "lines": 7
+          },
+          {
+            "route": "/employees",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1717,
+            "lines": 12
+          },
+          {
+            "route": "/leaves",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1720,
+            "lines": 10
+          },
+          {
+            "route": "/leads",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1561,
+            "lines": 12
+          },
+          {
+            "route": "/machines",
+            "exposed": true,
+            "filename": "machines-2026-12-19.csv",
+            "bytes": 632,
+            "lines": 8
+          },
+          {
+            "route": "/processes",
+            "exposed": true,
+            "filename": "processes-2026-12-19.csv",
+            "bytes": 608,
+            "lines": 11
+          },
+          {
+            "route": "/stock-entries",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 306,
+            "lines": 3
+          },
+          {
+            "route": "/back-orders",
+            "exposed": false
+          },
+          {
+            "route": "/users",
+            "exposed": true,
+            "filename": "lastrivon-export-2026-12-19.csv",
+            "bytes": 1371,
+            "lines": 14
+          },
+          {
+            "route": "/departments",
+            "exposed": false
+          }
+        ]
+      },
+      "after": {
+        "url": "[local-training-server]/departments",
+        "heading": "Departments",
+        "text": "Departments\n\nOrg structure behind the assignment chain — each drawing is delegated into a department\n\nNew department\nCODE\tDEPARTMENT\tHEAD\tMEMBERS\tDELEGATED / OPEN\tSTATUS\nMCH\tMachining\tSuresh Mane\t3Suresh, Ganesh, Kiran\t10 / 5\tActive\nFAB\tFabrication & Welding\tPrakash Jadhav\t2Prakash, Mahesh\t3 / 3\tActive\nQA-CRS1\tQuality Assurance CRS1\tMeera Joshi (Manager)\t0\t0 / 0\tActive"
+      }
+    },
+    {
+      "id": "export-formats",
+      "module": "GST Exports",
+      "title": "Verify GSTR, e-invoice and Tally formats and disabled push",
+      "ok": true,
+      "seconds": 16.109,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-1",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/gstr-3b",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/tally-masters",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/tally-masters",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/reports/tally-vouchers",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/reports/tally-sync",
+          "status": 503
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/invoices/16/e-invoice",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/gst-returns",
+        "/invoices/16"
+      ],
+      "downloads": [
+        {
+          "suggestedFilename": "gstr1-2026-12.json"
+        },
+        {
+          "suggestedFilename": "gstr3b-2026-12.json"
+        },
+        {
+          "suggestedFilename": "tally-parties.xml"
+        },
+        {
+          "suggestedFilename": "tally-items.xml"
+        },
+        {
+          "suggestedFilename": "tally-vouchers-2026-11-19-2026-12-19.xml"
+        },
+        {
+          "suggestedFilename": "einvoice-INV-26-00016.json"
+        }
+      ],
+      "expectedHttp": [
+        {
+          "method": "POST",
+          "path": "/api/reports/tally-sync",
+          "status": 503
+        }
+      ],
+      "before": {
+        "url": "[local-training-server]/departments",
+        "heading": "Departments",
+        "text": "Departments\n\nOrg structure behind the assignment chain — each drawing is delegated into a department\n\nNew department\nCODE\tDEPARTMENT\tHEAD\tMEMBERS\tDELEGATED / OPEN\tSTATUS\nMCH\tMachining\tSuresh Mane\t3Suresh, Ganesh, Kiran\t10 / 5\tActive\nFAB\tFabrication & Welding\tPrakash Jadhav\t2Prakash, Mahesh\t3 / 3\tActive\nQA-CRS1\tQuality Assurance CRS1\tMeera Joshi (Manager)\t0\t0 / 0\tActive"
+      },
+      "evidence": {
+        "gstr1": {
+          "filename": "gstr1-2026-12.json",
+          "bytes": 4618,
+          "hsnRows": 3
+        },
+        "gstr3b": {
+          "filename": "gstr3b-2026-12.json",
+          "bytes": 801,
+          "note": "Draft worksheet only: only customer outward credit notes are netted. Input tax credit, tax adjustments on credit notes, reverse charge, interest, and prior-period adjustments must be verified by an accountant before filing.",
+          "draftWorksheet": true
+        },
+        "tallyXml": [
+          {
+            "name": "parties",
+            "filename": "tally-parties.xml",
+            "bytes": 14246
+          },
+          {
+            "name": "items",
+            "filename": "tally-items.xml",
+            "bytes": 12394
+          },
+          {
+            "name": "vouchers",
+            "filename": "tally-vouchers-2026-11-19-2026-12-19.xml",
+            "bytes": 14692
+          }
+        ],
+        "tallyPush": {
+          "status": 503,
+          "error": "Direct Tally connection is not configured. Set TALLY_ENDPOINT on the ERP server; use the XML downloads meanwhile.",
+          "endpointConfigured": false
+        },
+        "einvoice": {
+          "filename": "einvoice-INV-26-00016.json",
+          "bytes": 1061,
+          "document": "INV-26-00016",
+          "governmentIrn": false
+        }
+      },
+      "after": {
+        "url": "[local-training-server]/invoices/16",
+        "heading": "Invoice INV-26-00016",
+        "text": "Invoice INV-26-00016\n\nCustomer: Sahyadri Valves CRS1\n\n🖨 Print\ne-Invoice JSON\n← Back\nSTATUS\nPaid\nINVOICE DATE\n19 Dec 2026\nDUE DATE\n18 Jan 2027\nFROM SO\n-\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\n-\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nJOBCARD / INWARD\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nAMOUNT PAID\n₹87,320.00\nPROCESSED RETURNS\n₹4,366.00\nBALANCE\n₹0.00\nCUSTOMER CREDIT / REFUND PENDING\n₹4,366.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-CRS1\tBall valve body DN40, SS304, hydro-tested\t40\t₹1,850.00\t18\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPayments\n19 Dec 2026 · BANK\n₹87,320.00\nRef: HDFCRCRS188231\n\nAgainst PO SV/CRS1/26\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      }
+    },
+    {
+      "id": "backorder-so-a",
+      "module": "Back Orders",
+      "title": "Create a two-line order for partial dispatch",
+      "ok": true,
+      "seconds": 16.277,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/sales-orders",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/sales-orders/12/confirm",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/sales-orders/12/process",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/sales-orders/new",
+        "/sales-orders/12"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/invoices/16",
+        "heading": "Invoice INV-26-00016",
+        "text": "Invoice INV-26-00016\n\nCustomer: Sahyadri Valves CRS1\n\n🖨 Print\ne-Invoice JSON\n← Back\nSTATUS\nPaid\nINVOICE DATE\n19 Dec 2026\nDUE DATE\n18 Jan 2027\nFROM SO\n-\nTRANSACTION\n-\nINWARD PARTY\n-\nOUTWARD PARTY\n-\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nJOBCARD / INWARD\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nAMOUNT PAID\n₹87,320.00\nPROCESSED RETURNS\n₹4,366.00\nBALANCE\n₹0.00\nCUSTOMER CREDIT / REFUND PENDING\n₹4,366.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-CRS1\tBall valve body DN40, SS304, hydro-tested\t40\t₹1,850.00\t18\t₹74,000.00\nSubtotal\n₹74,000.00\nCGST\n₹6,660.00\nSGST\n₹6,660.00\nTotal\n₹87,320.00\nPayments\n19 Dec 2026 · BANK\n₹87,320.00\nRef: HDFCRCRS188231\n\nAgainst PO SV/CRS1/26\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      },
+      "after": {
+        "url": "[local-training-server]/sales-orders/12",
+        "heading": "Sales Order SO-26-00012",
+        "text": "Sales Order SO-26-00012\n\nCustomer: Sahyadri Valves CRS1\n\n← Back\nSTATUS\nProcessing\nDATE\n19 Dec 2026\nFROM QUOTATION\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nINVOICES\n-\nDISPATCHES\n-\nITEM\tDESCRIPTION\tQTY\tDISPATCHED\tRATE\tAMOUNT\nFG-FLANGE-DN50-SS304\tBack-order flange CRS1\t6\t0\t₹1,200.00\t₹7,200.00\nFG-STUD-BOLT-KIT\tBack-order studs CRS1\t2\t0\t₹500.00\t₹1,000.00\nSubtotal\n₹8,200.00\nCGST\n₹738.00\nSGST\n₹738.00\nTotal\n₹9,676.00"
+      }
+    },
+    {
+      "id": "backorder-dispatch-a1",
+      "module": "Back Orders",
+      "title": "Partially dispatch both lines and create shortfalls",
+      "ok": true,
+      "seconds": 18.596,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch/8/dispatch",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/dispatch/new",
+        "/dispatch/8",
+        "/back-orders"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/sales-orders/12",
+        "heading": "Sales Order SO-26-00012",
+        "text": "Sales Order SO-26-00012\n\nCustomer: Sahyadri Valves CRS1\n\n← Back\nSTATUS\nProcessing\nDATE\n19 Dec 2026\nFROM QUOTATION\n-\nGSTIN\n27AAKCS4821M1Z3\nSTATE\n27\nINVOICES\n-\nDISPATCHES\n-\nITEM\tDESCRIPTION\tQTY\tDISPATCHED\tRATE\tAMOUNT\nFG-FLANGE-DN50-SS304\tBack-order flange CRS1\t6\t0\t₹1,200.00\t₹7,200.00\nFG-STUD-BOLT-KIT\tBack-order studs CRS1\t2\t0\t₹500.00\t₹1,000.00\nSubtotal\n₹8,200.00\nCGST\n₹738.00\nSGST\n₹738.00\nTotal\n₹9,676.00"
+      },
+      "after": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00012\tSahyadri Valves CRS1\tStud Bolt Kit ASTM\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves CRS1\tMachined Flange DN50 SS304\t6\t4\t2\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel"
+      }
+    },
+    {
+      "id": "backorder-edit-rejected",
+      "module": "Back Orders",
+      "title": "Demonstrate that controlled-field Edit is rejected",
+      "ok": true,
+      "seconds": 6.002,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "PUT",
+          "path": "/api/back-orders/1",
+          "status": 409
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/back-orders"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00012\tSahyadri Valves CRS1\tStud Bolt Kit ASTM\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves CRS1\tMachined Flange DN50 SS304\t6\t4\t2\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel"
+      },
+      "evidence": {
+        "status": 409,
+        "error": "Back-order quantities, source links and status are derived/controlled; use dispatch and fulfill/cancel actions instead",
+        "quantitiesUnchanged": {
+          "ordered": 6,
+          "shipped": 4,
+          "short": 2
+        },
+        "functionality": "incomplete-as-wired"
+      },
+      "after": {
+        "url": "[local-training-server]/back-orders",
+        "heading": "Back Orders",
+        "text": "Back Orders\n\nShortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts\n\nExport CSV\nSALES ORDER\tCUSTOMER\tITEM\tORDERED\tSHIPPED\tSHORT\tSTATUS\tCREATED\t\nSO-26-00012\tSahyadri Valves CRS1\tStud Bolt Kit ASTM\t2\t1\t1\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel\n\nSO-26-00012\tSahyadri Valves CRS1\tMachined Flange DN50 SS304\t6\t4\t2\tOpen\t19 Dec 2026\t\nEdit\nFulfil\nCancel"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "unattributedPageErrors": [],
+  "stateErrors": [],
+  "fatalRunError": null,
+  "provenance": {
+    "originalResultFileName": "segment-083-production-rework-to-backorder-edit-rejected.json",
+    "rawEvidenceRetainedLocalOnly": true,
+    "mediaApproval": "not-approved",
+    "intentionalNegativeTest": false
+  },
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

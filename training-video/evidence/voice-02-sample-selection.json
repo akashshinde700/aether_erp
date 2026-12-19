@@ -1,0 +1,28 @@
+{
+  "sessionDate": "2026-12-19",
+  "voiceId": "voice-02",
+  "selectionBattleId": "02",
+  "sampleSelectedByUser": true,
+  "sampleFile": "training-video/draft/voice-02-hindi-course-preview.mp3",
+  "sampleSha256": "64fa5e39a433915e7056c265b5b01e91624167645b4755737976b6466edf88f0",
+  "sampleBytes": 57261,
+  "measuredContainerDurationSeconds": 14.2,
+  "durationMeasurement": "FFmpeg n9.0.2 container/input duration and full decode; centisecond container precision",
+  "fullDecodeCompleted": true,
+  "audio": {
+    "codec": "mp3",
+    "sampleRateHz": 24000,
+    "channels": 1,
+    "bitrateBitsPerSecond": 32000
+  },
+  "sampleText": "Aether ERP ki is practical Hindi training mein aap har module real screen par dekhenge. Login se lekar stock, production, invoice aur vendor workflow tak, har step saaf aur dheere samjhaya jayega.",
+  "scope": "User selected this voice after the Hindi audition and subsequently explicitly approved voice-02 for the complete series. The agent did not perform an independent listening review; script, narration rendering and final synchronization remain separate gates.",
+  "completeHindiScriptApproved": false,
+  "naturalVoiceApprovedForCompleteSeries": true,
+  "completeSeriesVoiceApproval": "Explicit user selection approve-voice-series on 2026-12-19",
+  "bragOmniVoiceVoicestudioAuditionsDocumented": false,
+  "finalNarrationRendered": false,
+  "captionNarrationSynchronizationApproved": false,
+  "humanMediaPrivacyChapterApproval": false,
+  "releaseReady": false
+}

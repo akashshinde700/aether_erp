@@ -1,0 +1,109 @@
+{
+  "scenarioId": "independent-fullscreen-05",
+  "status": "failed-candidate-preserved-not-reused",
+  "sessionDate": "2026-12-18",
+  "resultEvidence": "training-video/evidence/independent-fullscreen-course-result-05.json",
+  "boundary": {
+    "recordingStarted": true,
+    "rawMediaCreated": true,
+    "partyFieldsFilled": 12,
+    "partyReviewPassed": true,
+    "partyCreated": true,
+    "partyId": 25,
+    "otherFormsFilled": 0,
+    "otherFormsSubmitted": 0,
+    "scenarioCompleted": false,
+    "candidateApproved": false
+  },
+  "cause": "Recorder waited for singular /api/party although the actual EntityForm endpoint is plural /api/parties. The real submission succeeded and created the fictional party; the response wait then timed out.",
+  "readOnlyDatabaseDiff": {
+    "AuditLog": {
+      "added": 3,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "2",
+          "row": {
+            "action": "LOGIN",
+            "entity": "User",
+            "entityId": 1
+          }
+        },
+        {
+          "key": "3",
+          "row": {
+            "action": "LOGIN",
+            "entity": "User",
+            "entityId": 1
+          }
+        },
+        {
+          "key": "4",
+          "row": {
+            "action": "CREATE",
+            "entity": "Party",
+            "entityId": 25
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "Party": {
+      "added": 1,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "25",
+          "row": {
+            "id": 25,
+            "code": "P-634223",
+            "name": "Aurora Training Industries (Fictional)",
+            "type": "BOTH"
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "sqlite_sequence": {
+      "added": 0,
+      "updated": 2,
+      "deleted": 0,
+      "addedRows": [],
+      "updatedRows": []
+    }
+  },
+  "preservedRawMedia": {
+    "externalLocalOnly": true,
+    "fileLabel": "page@77e44847acb50e8fd27cd625e1577c8b.webm",
+    "sha256": "cdbf9dfe48f630d3a2ae6fec6f937b4a270f6b758df414bd23c488d8df601302",
+    "bytes": 4723844,
+    "durationSeconds": 39.64,
+    "width": 1920,
+    "height": 1080,
+    "fullDecodePassed": true,
+    "visualPrivacyReview": false,
+    "releaseReady": false
+  },
+  "visualReviewFindings": [
+    "Next development issue badge was visible. Server log showed hydration class mismatch caused by the former identity-mask implementation.",
+    "PWA Install help/Hide controls were visible.",
+    "The rupee glyph was blank because Chromium fontconfig excluded the system DejaVu fallback."
+  ],
+  "corrections": [
+    "Source-verified plural submit endpoints are explicit in the next plan/recorder.",
+    "Identity masks are separate fixed elements; React-owned nodes remain untouched and console/hydration errors are captured.",
+    "PWA uses its own install-dismissed preference; Next dev indicators are disabled only by explicit clean-capture config.",
+    "External DejaVu fontconfig plus synthetic CDP glyph and full-HD video smoke passed."
+  ],
+  "syntheticCaptureSmokeEvidence": "training-video/evidence/independent-capture-runtime-smoke-02.json",
+  "protectedOriginal": {
+    "sha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "retryDecision": "Preserve this root, raw media, screenshots and reports. Do not rerun or reseed it; use a fresh root/plan/preflight/result for the next candidate.",
+  "humanApproval": false,
+  "finalPrivacyReview": false,
+  "releaseReady": false
+}

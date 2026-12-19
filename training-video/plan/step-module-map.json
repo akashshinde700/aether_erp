@@ -1,0 +1,685 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-19T08:48:20.410Z",
+  "status": "DRAFT — human editorial review required",
+  "scope": "One primary course-module home for each integrated flow step. Related routes and recaps remain in plan/route-map.json; this assignment does not certify any route, action, recording or caption.",
+  "courseModuleCount": 38,
+  "integratedStepCount": 152,
+  "assignedStepCount": 152,
+  "modules": [
+    {
+      "id": "01",
+      "title": "Landing, login, dashboard and offline boundary",
+      "primaryStepIds": [
+        "login",
+        "home",
+        "admin-again",
+        "landing-logout",
+        "offline-boundary"
+      ],
+      "primaryRoutes": [
+        "/",
+        "/login",
+        "/offline",
+        "/home"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "02",
+      "title": "Seven roles, users, settings, numbering and notifications",
+      "primaryStepIds": [
+        "user",
+        "numbering",
+        "notifications",
+        "numbering-actions",
+        "user-grant-revoke",
+        "notification-actions-offline",
+        "topbar-bell-online-offline"
+      ],
+      "primaryRoutes": [
+        "/users",
+        "/settings",
+        "/settings/numbering",
+        "/notifications"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "03",
+      "title": "My Work, My Projects, Department and scheduling",
+      "primaryStepIds": [
+        "scheduling"
+      ],
+      "primaryRoutes": [
+        "/my-work",
+        "/my-projects",
+        "/department",
+        "/scheduling"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "04",
+      "title": "Party master and customer/supplier detail",
+      "primaryStepIds": [
+        "customer",
+        "supplier"
+      ],
+      "primaryRoutes": [
+        "/parties",
+        "/parties/new",
+        "/parties/[id]"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "05",
+      "title": "Item master, item detail and metal calculator",
+      "primaryStepIds": [
+        "item-raw",
+        "item-fg",
+        "calculator"
+      ],
+      "primaryRoutes": [
+        "/items",
+        "/items/new",
+        "/items/[id]",
+        "/tools/metal-calculator"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "06",
+      "title": "Warehouses, stock ledger and stock entries",
+      "primaryStepIds": [
+        "warehouse",
+        "stock-entry",
+        "stock"
+      ],
+      "primaryRoutes": [
+        "/warehouses",
+        "/warehouses/new",
+        "/stock",
+        "/stock-entries",
+        "/stock-entries/new",
+        "/stock-entries/[id]"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "07",
+      "title": "Leads, quotations and quotation print",
+      "primaryStepIds": [
+        "lead",
+        "quotation",
+        "quotation-convert"
+      ],
+      "primaryRoutes": [
+        "/leads",
+        "/leads/new",
+        "/quotations",
+        "/quotations/new",
+        "/quotations/[id]",
+        "/quotations/[id]/print"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "08",
+      "title": "Sales orders and back orders",
+      "primaryStepIds": [
+        "so-confirm",
+        "back-orders",
+        "backorder-so-a",
+        "backorder-dispatch-a1",
+        "backorder-edit-rejected",
+        "backorder-dispatch-a2",
+        "backorder-fulfil",
+        "backorder-so-b",
+        "backorder-dispatch-b",
+        "backorder-cancel"
+      ],
+      "primaryRoutes": [
+        "/sales-orders",
+        "/sales-orders/new",
+        "/sales-orders/[id]",
+        "/back-orders"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "09",
+      "title": "Sales invoices, invoice print and e-invoice JSON",
+      "primaryStepIds": [
+        "invoice",
+        "print",
+        "invoice-attachment-panel"
+      ],
+      "primaryRoutes": [
+        "/invoices",
+        "/invoices/new",
+        "/invoices/[id]",
+        "/invoices/[id]/print"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "10",
+      "title": "Dispatch challans and delivery",
+      "primaryStepIds": [
+        "dispatch"
+      ],
+      "primaryRoutes": [
+        "/dispatch",
+        "/dispatch/new",
+        "/dispatch/[id]"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "11",
+      "title": "Customer receipts and payment allocation",
+      "primaryStepIds": [
+        "payment"
+      ],
+      "primaryRoutes": [
+        "/payments",
+        "/payments/new"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "12",
+      "title": "Sales returns and credit/debit notes",
+      "primaryStepIds": [
+        "sales-return",
+        "credit-note"
+      ],
+      "primaryRoutes": [
+        "/sales-returns",
+        "/sales-returns/new",
+        "/sales-returns/[id]",
+        "/credit-notes"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "13",
+      "title": "Purchase suggestions, purchase orders and approvals",
+      "primaryStepIds": [
+        "po",
+        "po-approve",
+        "suggestions",
+        "approvals"
+      ],
+      "primaryRoutes": [
+        "/purchase-suggestions",
+        "/purchase-orders",
+        "/purchase-orders/new",
+        "/purchase-orders/[id]",
+        "/approvals"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "14",
+      "title": "GRN acceptance and vendor bills",
+      "primaryStepIds": [
+        "grn",
+        "grn-accept",
+        "vendor-bill",
+        "vendor-bill-post",
+        "vendor-bill-attachment-panel"
+      ],
+      "primaryRoutes": [
+        "/grn",
+        "/grn/new",
+        "/grn/[id]",
+        "/vendor-bills",
+        "/vendor-bills/new",
+        "/vendor-bills/[id]"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "15",
+      "title": "Purchase returns",
+      "primaryStepIds": [
+        "purchase-return"
+      ],
+      "primaryRoutes": [
+        "/purchase-returns",
+        "/purchase-returns/new",
+        "/purchase-returns/[id]"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "16",
+      "title": "BOM creation, detail and explosion",
+      "primaryStepIds": [
+        "bom"
+      ],
+      "primaryRoutes": [
+        "/boms",
+        "/boms/new",
+        "/boms/[id]"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "17",
+      "title": "Jobcards, progress and jobcard print",
+      "primaryStepIds": [
+        "jobcard"
+      ],
+      "primaryRoutes": [
+        "/jobcards",
+        "/jobcards/new",
+        "/jobcards/[id]",
+        "/jobcards/[id]/print"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "18",
+      "title": "Drawing attachments and assignment chain",
+      "primaryStepIds": [
+        "pe-upload",
+        "pe-assign",
+        "dh-submit",
+        "pe-review",
+        "pe-history",
+        "jobcard-collaboration-actions",
+        "attachment-actions"
+      ],
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/jobcards/[id]",
+        "/my-projects",
+        "/my-work",
+        "/department"
+      ]
+    },
+    {
+      "id": "19",
+      "title": "Department delegation and operation tasks",
+      "primaryStepIds": [
+        "dh-delegate",
+        "op-submit",
+        "dh-review",
+        "operation-direct",
+        "operation-assign",
+        "operation-submit",
+        "operation-rework",
+        "operation-resubmit",
+        "operation-approve",
+        "operation-skip"
+      ],
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/department",
+        "/my-work",
+        "/my-projects",
+        "/jobcards/[id]"
+      ]
+    },
+    {
+      "id": "20",
+      "title": "Issue slips and bay consumption",
+      "primaryStepIds": [
+        "issue-slip"
+      ],
+      "primaryRoutes": [
+        "/issue-slips",
+        "/issue-slips/new",
+        "/issue-slips/[id]"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "21",
+      "title": "Production planning and completion",
+      "primaryStepIds": [
+        "production",
+        "production-complete",
+        "production-rework",
+        "production-rework-complete"
+      ],
+      "primaryRoutes": [
+        "/production",
+        "/production/new",
+        "/production/[id]"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "22",
+      "title": "Quality checks and certificate print",
+      "primaryStepIds": [
+        "quality"
+      ],
+      "primaryRoutes": [
+        "/quality",
+        "/quality/new",
+        "/quality/[id]",
+        "/quality/[id]/print"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "23",
+      "title": "Legacy jobwork challans and returns",
+      "primaryStepIds": [
+        "jobwork",
+        "jobwork-attachment-panel"
+      ],
+      "primaryRoutes": [
+        "/jobwork",
+        "/jobwork/new",
+        "/jobwork/[id]"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "24",
+      "title": "Inward/Outward jobwork transactions",
+      "primaryStepIds": [
+        "transaction-create",
+        "transaction-inward",
+        "transaction-jobcard",
+        "transaction-outward-material",
+        "billto-request",
+        "billto-confirm",
+        "billto-reverse-request",
+        "billto-reverse-cancel",
+        "transaction-invoice",
+        "transaction-dispatch"
+      ],
+      "primaryRoutes": [
+        "/jobwork-transactions",
+        "/jobwork-transactions/new",
+        "/jobwork-transactions/[id]"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "25",
+      "title": "Customer material and Bill To Shift",
+      "primaryStepIds": [
+        "customer-material"
+      ],
+      "primaryRoutes": [
+        "/customer-material",
+        "/customer-material/new"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "26",
+      "title": "Vendor work orders and company material issue",
+      "primaryStepIds": [
+        "vwo-create",
+        "vwo-issue",
+        "vendor-grn-accept",
+        "vwo-action-audit-create",
+        "vwo-action-audit-issue",
+        "vwo-action-audit-grn"
+      ],
+      "primaryRoutes": [
+        "/vendor-work-orders",
+        "/vendor-work-orders/new",
+        "/vendor-work-orders/[id]"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "27",
+      "title": "Vendor portal and vendor rejections",
+      "primaryStepIds": [
+        "vendor-delivery",
+        "vendor-scope",
+        "vendor-dispose-rework",
+        "vendor-dispose-return",
+        "vendor-dispose-scrap",
+        "vwo-action-audit-delivery",
+        "vwo-action-audit-role-scope"
+      ],
+      "primaryRoutes": [
+        "/vendor-portal",
+        "/vendor-rejections"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "28",
+      "title": "Accounts and double-entry journals",
+      "primaryStepIds": [
+        "journal"
+      ],
+      "primaryRoutes": [
+        "/accounts",
+        "/journals",
+        "/journals/new",
+        "/journals/[id]"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "29",
+      "title": "Expenses, employees, departments and leave",
+      "primaryStepIds": [
+        "expense",
+        "employee",
+        "leave",
+        "department"
+      ],
+      "primaryRoutes": [
+        "/expenses",
+        "/expenses/new",
+        "/employees",
+        "/employees/new",
+        "/departments",
+        "/leaves",
+        "/leaves/new"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "30",
+      "title": "Machines and processes",
+      "primaryStepIds": [
+        "machine",
+        "process"
+      ],
+      "primaryRoutes": [
+        "/machines",
+        "/machines/new",
+        "/processes",
+        "/processes/new"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "31",
+      "title": "Projects and operational analytics",
+      "primaryStepIds": [
+        "analytics",
+        "projects"
+      ],
+      "primaryRoutes": [
+        "/projects",
+        "/analytics/production",
+        "/analytics/inventory",
+        "/analytics/sales"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "32",
+      "title": "Financial reports",
+      "primaryStepIds": [
+        "reports"
+      ],
+      "primaryRoutes": [
+        "/reports/general-ledger",
+        "/reports/party-ledger",
+        "/reports/pnl",
+        "/reports/receivables-aging",
+        "/reports/trial-balance"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "33",
+      "title": "GST returns, HSN approvals and Tally boundary",
+      "primaryStepIds": [
+        "gst",
+        "hsn",
+        "export-formats",
+        "gst-remaining-actions",
+        "hsn-actions"
+      ],
+      "primaryRoutes": [
+        "/gst-returns",
+        "/hsn-approvals"
+      ],
+      "relatedRoutes": []
+    },
+    {
+      "id": "34",
+      "title": "Common list controls, CSV export and global search",
+      "primaryStepIds": [
+        "search",
+        "list-route-sweep",
+        "list-controls",
+        "csv-exports",
+        "all-export-controls",
+        "topbar-create-search-shortcuts"
+      ],
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/home",
+        "/parties",
+        "/items",
+        "/quotations",
+        "/sales-orders",
+        "/invoices",
+        "/purchase-orders",
+        "/grn",
+        "/vendor-bills",
+        "/jobcards",
+        "/production",
+        "/quality",
+        "/journals",
+        "/reports/general-ledger",
+        "/gst-returns"
+      ]
+    },
+    {
+      "id": "35",
+      "title": "Print and Save as PDF cross-check",
+      "primaryStepIds": [
+        "print-pdf",
+        "printbar-window-print"
+      ],
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/quotations/[id]/print",
+        "/invoices/[id]/print",
+        "/jobcards/[id]/print",
+        "/quality/[id]/print"
+      ]
+    },
+    {
+      "id": "36",
+      "title": "Validation and common-error clinic",
+      "primaryStepIds": [
+        "form-sweep-1",
+        "form-sweep-2",
+        "form-sweep-3",
+        "form-sweep-4",
+        "form-sweep-5",
+        "form-sweep-6",
+        "negative-journal",
+        "settings-required-cancel",
+        "vendor-bill-validation-back",
+        "negative-payment",
+        "negative-returns",
+        "negative-stock"
+      ],
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/parties/new",
+        "/items/new",
+        "/quotations/new",
+        "/sales-orders/new",
+        "/invoices/new",
+        "/invoices/[id]",
+        "/vendor-bills/new",
+        "/vendor-bills/[id]",
+        "/jobcards/[id]",
+        "/stock-entries/new",
+        "/journals/new",
+        "/back-orders",
+        "/hsn-approvals"
+      ]
+    },
+    {
+      "id": "37",
+      "title": "End-to-end role-based capstone",
+      "primaryStepIds": [
+        "capstone-fresh-project",
+        "capstone-production",
+        "capstone-packing",
+        "capstone-close-project",
+        "capstone-manager-staff",
+        "capstone-qc-fail-setup",
+        "capstone-qc-fail-boundary",
+        "capstone-manual-rework",
+        "capstone-manual-invoice",
+        "capstone-tally-export",
+        "capstone-seven-roles"
+      ],
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/quotations/[id]",
+        "/sales-orders/[id]",
+        "/invoices/[id]",
+        "/dispatch/[id]",
+        "/payments",
+        "/production/[id]",
+        "/quality/[id]",
+        "/grn/[id]",
+        "/vendor-bills/[id]",
+        "/purchase-returns/[id]",
+        "/vendor-work-orders/[id]",
+        "/vendor-portal",
+        "/vendor-rejections",
+        "/jobcards/[id]"
+      ]
+    },
+    {
+      "id": "38",
+      "title": "Limitations, support checklist and recap",
+      "primaryStepIds": [
+        "recover-master-ids",
+        "details-sales",
+        "details-operations",
+        "details-purchase-admin"
+      ],
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/offline",
+        "/notifications",
+        "/back-orders",
+        "/gst-returns",
+        "/invoices/[id]",
+        "/vendor-bills/[id]"
+      ]
+    }
+  ],
+  "humanMappingApproved": false,
+  "releaseReady": false
+}

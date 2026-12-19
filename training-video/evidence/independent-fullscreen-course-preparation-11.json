@@ -1,0 +1,63 @@
+{
+  "sessionDate": "2026-12-18",
+  "status": "prepared",
+  "scenarioId": "independent-fullscreen-11",
+  "scenarioClass": "new-independent-disposable-fixture",
+  "disposableRoot": "training-video/runtime/roots/course-fullscreen-20261219-11",
+  "activityDecision": {
+    "evidence": "training-video/evidence/independent-fullscreen-scope-decision-11.json",
+    "sha256": "a11bd091b8a6a5032dc36beeb2750c7bf095be0de65443755c1604958e2e2651",
+    "permission": "preflight-only"
+  },
+  "historicalResultsModified": false,
+  "firstResultFile": "independent-001.json",
+  "originalFixture": {
+    "sha256Before": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "sha256After": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "pristineCopySha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+  "schemaCreation": "current Prisma schema pushed only to a new empty disposable DB; historical fixture was not migrated",
+  "prismaGenerateStatus": "passed-on-disposable-database-url",
+  "seededUserColumns": [
+    "id",
+    "email",
+    "name",
+    "passwordHash",
+    "role",
+    "isActive",
+    "departmentId",
+    "partyId",
+    "createdAt",
+    "canApproveHsn"
+  ],
+  "seededDisposableSha256": "b141695cb8df940096799d493941828a9eb00fe06ad1c6d7c7f3fb5f2294f3ab",
+  "preRecordingBackupSha256": "b141695cb8df940096799d493941828a9eb00fe06ad1c6d7c7f3fb5f2294f3ab",
+  "validatedRoles": [
+    "ADMIN",
+    "MANAGER",
+    "STAFF",
+    "PROJECT_ENGINEER",
+    "DEPARTMENT_HEAD",
+    "OPERATOR",
+    "VENDOR"
+  ],
+  "credentialVerification": "bcrypt compare passed for all seven roles; emails, passwords, hashes and session secrets are not included in this report",
+  "localConfig": {
+    "location": "git-ignored-workspace-local-only",
+    "permissions": "0600",
+    "includedInReport": false
+  },
+  "storageAuthorization": {
+    "evidence": "training-video/evidence/independent-recording-scope-runtime-09.json",
+    "sha256": "6aed3ee566005c92f499acf15e0e6f9887fe2c922315d573447ee250b79bba28",
+    "rawMediaStorage": "git-ignored-workspace-local-only",
+    "gitIgnored": true
+  },
+  "recordingStarted": false,
+  "serverStarted": false,
+  "recordedCoverageGranted": false,
+  "humanApproval": false,
+  "releaseReady": false,
+  "retryRule": "Never rerun seed on this root. Preserve failures and choose a fresh approved local root/report for any retry."
+}

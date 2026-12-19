@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "sessionDate": "2026-12-18",
+  "status": "scoped-independent-local-candidate-authorized-not-release-approved",
+  "supersedes": {
+    "evidence": "training-video/evidence/independent-recording-scope-20261219.json",
+    "sha256": "5b7b73783991c5449db14a5f2df66e7260aeeef61dea95de5531b240d2ffff40",
+    "change": "raw-media/tool/disposable-root storage location only; every other authorization and release gate remains unchanged"
+  },
+  "explicitUserDecisions": {
+    "independentLocalRecordingPrivacy": "approved",
+    "voice02ForCompleteSeries": "approved",
+    "fullScreen": "required-by-user",
+    "formsFilledCompletely": "required-by-user",
+    "explanationRequired": "required-by-user",
+    "driveUpload": "not-approved",
+    "publicSharing": "not-approved"
+  },
+  "storageAuthorization": {
+    "userDelegatedChoice": true,
+    "userResponse": "jo best he wo karo",
+    "decisionContext": "The user was offered Git-ignored workspace runtime, session-local /tmp only, or stop recording after a sandbox reset removed all /tmp roots/tools; the user delegated the choice.",
+    "selectedByAgent": "training-video/runtime/",
+    "selectionReason": "Persistent shared-workspace storage is safer than another resettable /tmp root for raw candidate preservation.",
+    "rawMediaStorage": "git-ignored-workspace-local-only",
+    "gitIgnored": true,
+    "gitIgnoreRule": "/training-video/runtime/",
+    "rawMediaRoot": "training-video/runtime/roots/",
+    "syntheticSmokeRoot": "training-video/runtime/smoke/",
+    "toolsRoot": "training-video/runtime/tools/",
+    "commitOrPushRawMedia": false,
+    "driveUpload": false,
+    "publicSharing": false,
+    "finalHumanPrivacyApproval": false
+  },
+  "recordingScope": {
+    "scenarioClass": "new-independent-end-to-end-scenarios-only",
+    "freshDisposableDbStateAndOutputRequired": true,
+    "historicalDriversResultsSegmentsOrCompletedMutationsMayBeRerun": false,
+    "originalFixtureMayBeMutated": false,
+    "credentialCookieAndSessionStateExclusionRequired": true,
+    "rawMediaStorage": "git-ignored-workspace-local-only",
+    "captureDesign": "full-viewport real-UI clean candidate with non-obscuring cursor/highlight and measured action timeline; no draft caption burn-in and no recorded narration",
+    "postProduction": "Add only reviewed/approved Hindi explanation, captions and measured chapters using the explicitly approved voice-02; perform complete visual/privacy/sync review afterward.",
+    "rawMediaRoot": "training-video/runtime/roots/",
+    "gitIgnored": true,
+    "storagePersistenceReason": "Avoid recurrence of the observed /tmp sandbox-reset media loss; local ignored workspace storage selected under the user-delegated storage decision."
+  },
+  "stillNotApproved": {
+    "editorial38ModuleMap": false,
+    "shortHindiCaptions": false,
+    "completeHindiNarrationScript": false,
+    "finalCaptionNarrationSynchronization": false,
+    "finalMediaPrivacyReview": false,
+    "measuredChapterTimestamps": false,
+    "continuousSixtyMinuteCourse": false,
+    "everyModuleFinalCoursePresence": false,
+    "release": false
+  },
+  "releaseReady": false
+}

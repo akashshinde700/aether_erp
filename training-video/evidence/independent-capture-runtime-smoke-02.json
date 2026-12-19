@@ -1,0 +1,59 @@
+{
+  "sessionDate": "2026-12-18",
+  "status": "passed",
+  "purpose": "synthetic-independent-capture-runtime-smoke-only",
+  "syntheticContent": true,
+  "erpData": false,
+  "credentialsOrCookies": false,
+  "candidateMedia": false,
+  "rawStorage": "external-local-only",
+  "playwrightVersion": "1.66.1",
+  "playwrightFfmpegRevision": "1013",
+  "ffmpegVersion": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+  "ffmpegSha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "rupeeFont": {
+    "fileLabel": "DejaVuSans.ttf",
+    "sha256": "abdc775b21b1bc470d50c97e790d276f2054b7504e56e5bd3e64f48d68582322",
+    "fontConfigPath": "/tmp/fonts",
+    "source": "Local system DejaVu font added to the external Chromium fontconfig directory"
+  },
+  "humanVisualReview": false,
+  "humanApproval": false,
+  "releaseReady": false,
+  "chromiumVersion": "158.0.8127.0",
+  "textPreserved": true,
+  "installDismissPreference": "1",
+  "platformFonts": [
+    {
+      "familyName": "DejaVu Sans",
+      "postScriptName": "DejaVuSans",
+      "isCustomFont": false,
+      "glyphCount": 1
+    },
+    {
+      "familyName": "Open Sans",
+      "postScriptName": "OpenSans-Regular",
+      "isCustomFont": false,
+      "glyphCount": 15
+    }
+  ],
+  "rupeeGlyphProof": true,
+  "otherGlyphCount": 15,
+  "screenshot": {
+    "fileLabel": "synthetic-rupee.png",
+    "sha256": "8d52ad635b8321a659c3f60e6254cfd14273a6c9e3a3312adb6dab052223a13c",
+    "bytes": 10521,
+    "visualReviewStatus": "not-human-reviewed"
+  },
+  "video": {
+    "durationSeconds": 2.44,
+    "width": 1920,
+    "height": 1080,
+    "fullDecodePassed": true,
+    "bytes": 40148,
+    "sha256": "d328216073e062c9a36f5d8137f1639b9cb50b2efd577e85e74cfba2063d826d",
+    "metadataParser": "FFmpeg full-decode metadata; final human visual and frame-sync review still required",
+    "fileLabel": "synthetic-capture.webm"
+  },
+  "automatedRuntimeSmokePassed": true
+}
