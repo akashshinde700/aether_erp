@@ -3,9 +3,10 @@
 // Mutates only the explicitly configured disposable training server.
 // Disposable user creation/login also requires local-only TRAINING_GENERATED_USER_PASSWORD.
 import { expect } from "../../lastrivon-erp/node_modules/@playwright/test/index.mjs";
-import { act, autoConfirm, choose, control, expectStatus, fill, go, hooks, line, login, mini, save, select } from "../../lastrivon-erp/e2e/lib.mjs";
+import { act, autoConfirm, choose, control, expectStatus, fill, go as baseGo, hooks, line, login, mini, save, select } from "../../lastrivon-erp/e2e/lib.mjs";
 import { fileURLToPath } from "node:url";
 import fs from "node:fs";
+import { createCapstoneAddons } from "./course-capstone-addons.mjs";
 
 const users = Object.fromEntries((JSON.parse(process.env.TRAINING_USERS_JSON || "[]")).map(([role, email, password]) => [role, { email, password }]));
 for (const role of ["ADMIN", "MANAGER", "STAFF", "PROJECT_ENGINEER", "DEPARTMENT_HEAD", "OPERATOR", "VENDOR"]) {
@@ -32,6 +33,23 @@ const backorderItemNames = {
   "FG-FLANGE-DN50-SS304": "Machined Flange DN50 SS304",
   "FG-STUD-BOLT-KIT": "Stud Bolt Kit ASTM",
 };
+
+async function go(p, path) {
+  await baseGo(p, path);
+  // Recording restores the caption in the new document and revalidates its font
+  // after every full navigation. The default non-recording hook is a no-op.
+  await hooks.pause("navigation");
+}
+
+async function readJsonBounded(response, milliseconds = 10000) {
+  let timer;
+  try {
+    return await Promise.race([
+      response.json(),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`Response body read exceeded ${milliseconds}ms`)), milliseconds); }),
+    ]);
+  } finally { clearTimeout(timer); }
+}
 
 async function rememberNumber(p, key, prefix) {
   const heading = await p.locator("main h1").first().innerText();
@@ -72,7 +90,7 @@ async function actWithin(scope, name) {
     button.click(),
   ]);
   if (!response.ok()) {
-    const body = await response.json().catch(() => ({}));
+    const body = await readJsonBounded(response, 5000).catch(() => ({}));
     throw new Error(`Action "${name}" -> HTTP ${response.status()}: ${body.error || ""}`);
   }
   await scope.page().waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
@@ -101,8 +119,11 @@ async function postJson(p, scope, buttonName, apiPath) {
   }, { timeout: 20000 }),
   button.click(),
  ]);
- const data = await response.json().catch(() => ({}));
- if (!response.ok()) throw new Error(`${buttonName} -> HTTP ${response.status()}: ${data.error || "Action failed"}`);
+ if (!response.ok()) {
+  const data = await readJsonBounded(response, 5000).catch(() => ({}));
+  throw new Error(`${buttonName} -> HTTP ${response.status()}: ${data.error || "Action failed"}`);
+ }
+ const data = await readJsonBounded(response);
  await p.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
  await p.waitForTimeout(350);
  return data;
@@ -129,16 +150,18 @@ function generatedTrainingUserPassword() {
 
 async function getTrainingApi(p, apiPath) {
  const origin = new URL(p.url()).origin;
- const response = await p.request.get(`${origin}${apiPath}`);
- const body = await response.json().catch(() => ({}));
- if (!response.ok()) throw new Error(`GET ${apiPath} -> HTTP ${response.status()}: ${body.error || "Request failed"}`);
- return body;
+ const response = await p.request.get(`${origin}${apiPath}`, { timeout: 15000 });
+ if (!response.ok()) {
+  const body = await readJsonBounded(response, 5000).catch(() => ({}));
+  throw new Error(`GET ${apiPath} -> HTTP ${response.status()}: ${body.error || "Request failed"}`);
+ }
+ return readJsonBounded(response);
 }
 
 async function trainingApiError(p, apiPath, data, expectedStatus, expectedError = null) {
  const origin = new URL(p.url()).origin;
- const response = await p.request.post(`${origin}${apiPath}`, { data });
- const body = await response.json().catch(() => ({}));
+ const response = await p.request.post(`${origin}${apiPath}`, { data, timeout: 15000 });
+ const body = await readJsonBounded(response).catch(() => ({}));
  if (response.status() !== expectedStatus || !body.error || (expectedError && body.error !== expectedError)) {
   throw new Error(`Unexpected guard for POST ${apiPath}: expected ${expectedStatus} ${expectedError || "an error"}; received ${response.status()} ${JSON.stringify(body)}`);
  }
@@ -1686,8 +1709,7 @@ export const steps = [
   } },
   { id: "backorder-fulfil", module: "Back Orders", title: "Use the explicit Fulfil action on the remaining shortfall", run: async (p) => {
     await go(p, "/back-orders");
-    const origin = new URL(p.url()).origin;
-    const rows = await (await p.request.get(`${origin}/api/back-orders`)).json();
+    const rows = await getTrainingApi(p, "/api/back-orders");
     const backorder = rows.find((row) => row.salesOrder?.number === ctx.numbers.backorderSoA && row.item?.code === ctx.numbers.backorderItemB);
     if (!backorder) throw new Error("Stud-kit back order is missing");
     ctx.ids.backorderFulfilled = backorder.id;
@@ -1698,12 +1720,20 @@ export const steps = [
         p.waitForResponse((r) => new URL(r.url()).pathname === `/api/back-orders/${backorder.id}/fulfill` && r.request().method() === "POST", { timeout: 20000 }),
         row.getByRole("button", { name: "Fulfil", exact: true }).click(),
       ]);
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok()) throw new Error(`Fulfil -> HTTP ${response.status()}: ${data.error || "Action failed"}`);
+      if (!response.ok()) {
+        const data = await readJsonBounded(response, 5000).catch(() => ({}));
+        throw new Error(`Fulfil -> HTTP ${response.status()}: ${data.error || "Action failed"}`);
+      }
       action = "manual-status-fulfil";
     }
-    await expect(row).toContainText(/fulfilled/i);
-    return { previousShort: Number(backorder.qtyShort), previousStatus: backorder.status, action, note: "Fulfil changes status; it is not a substitute for dispatch stock movement" };
+    // Let router.refresh() settle with a full navigation before using the
+    // shared API request context. OK response bodies are not read unnecessarily.
+    await go(p, "/back-orders");
+    const refreshed = (await getTrainingApi(p, "/api/back-orders")).find((item) => item.id === backorder.id);
+    if (!refreshed || refreshed.status !== "FULFILLED") throw new Error(`Fulfil did not persist FULFILLED status: ${JSON.stringify(refreshed?.status || null)}`);
+    const refreshedRow = p.locator("main tbody tr").filter({ hasText: ctx.numbers.backorderSoA }).filter({ hasText: backorder.item.name });
+    await expect(refreshedRow).toContainText(/fulfilled/i, { timeout: 15000 });
+    return { previousShort: Number(backorder.qtyShort), previousStatus: backorder.status, action, persistedStatus: refreshed.status, note: "Fulfil changes status; it is not a substitute for dispatch stock movement" };
   } },
   { id: "backorder-so-b", module: "Back Orders", title: "Create a separate order for cancellation", run: async (p) => {
     ctx.numbers.backorderItemC = "FG-GEAR-BLANK-EN19";
@@ -1716,8 +1746,7 @@ export const steps = [
   } },
   { id: "backorder-cancel", module: "Back Orders", title: "Cancel the separate open back order", run: async (p) => {
     await go(p, "/back-orders");
-    const origin = new URL(p.url()).origin;
-    const rows = await (await p.request.get(`${origin}/api/back-orders`)).json();
+    const rows = await getTrainingApi(p, "/api/back-orders");
     const backorder = rows.find((row) => row.salesOrder?.number === ctx.numbers.backorderSoB);
     if (!backorder) throw new Error("Cancellation back order is missing");
     ctx.ids.backorderCancelled = backorder.id;
@@ -1728,12 +1757,18 @@ export const steps = [
         p.waitForResponse((r) => new URL(r.url()).pathname === `/api/back-orders/${backorder.id}/cancel` && r.request().method() === "POST", { timeout: 20000 }),
         row.getByRole("button", { name: "Cancel", exact: true }).click(),
       ]);
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok()) throw new Error(`Cancel -> HTTP ${response.status()}: ${data.error || "Action failed"}`);
+      if (!response.ok()) {
+        const data = await readJsonBounded(response, 5000).catch(() => ({}));
+        throw new Error(`Cancel -> HTTP ${response.status()}: ${data.error || "Action failed"}`);
+      }
       action = "manual-cancel";
     }
-    await expect(row).toContainText(/cancelled/i);
-    return { previousStatus: backorder.status, action };
+    await go(p, "/back-orders");
+    const refreshed = (await getTrainingApi(p, "/api/back-orders")).find((item) => item.id === backorder.id);
+    if (!refreshed || refreshed.status !== "CANCELLED") throw new Error(`Cancel did not persist CANCELLED status: ${JSON.stringify(refreshed?.status || null)}`);
+    const refreshedRow = p.locator("main tbody tr").filter({ hasText: ctx.numbers.backorderSoB });
+    await expect(refreshedRow).toContainText(/cancelled/i, { timeout: 15000 });
+    return { previousStatus: backorder.status, action, persistedStatus: refreshed.status };
   } },
 
   // ───────────── Session and offline safety boundary ─────────────
@@ -2848,3 +2883,11 @@ export const steps = [
     return { vwoId: id, visibleVendorControls: visible, vendorIssue, vendorGrn, vendorDisposition, repeatDelivery, projectEngineer: { listedOutsideScope: outsideProjectScope, issue: projectIssue }, expectedBusinessMutation: false };
   } },
 ];
+
+// Kept after the original 141 entries so existing result IDs and the active
+// recording manifest remain stable. These add-ons run only when explicitly selected.
+steps.push(...createCapstoneAddons({
+  ctx, U, today, plus, expect, act, control, fill, go, line, save, select,
+  saveJson, postJson, getTrainingApi, setRole, rememberNumber,
+  fillProductionCompletion, downloadClick,
+}));

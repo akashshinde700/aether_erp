@@ -1,0 +1,2722 @@
+{
+  "generatedAt": "2026-12-19T08:48:20.410Z",
+  "sessionDate": "2026-12-19",
+  "status": "DRAFT REVIEW MATRIX — no final-course coverage or approval granted",
+  "courseModuleCount": 38,
+  "integratedStepCount": 152,
+  "mappedStepCount": 152,
+  "modulesWithPrimarySteps": 38,
+  "captionDocumentStatus": "DRAFT — human Hindi review and approval required; not approved for release",
+  "draftCaptionCount": 152,
+  "captionApproved": false,
+  "historicalEvidence": {
+    "readablePassingSteps": 143,
+    "cleanRunReadableSteps": 139,
+    "currentRawMediaAvailable": false,
+    "currentHistoricalCandidateVideosPresent": 0,
+    "historicalCandidateVideosExpected": 12,
+    "interpretation": "Historical readable/diagnostic flags are not current raw-file availability, final continuous-course coverage, visual/privacy approval or Hindi synchronization approval."
+  },
+  "independentPreflight": {
+    "loginPassedWithoutRecording": true,
+    "recordedStepsAdded": 0,
+    "evidence": "evidence/independent-login-preflight-001.json"
+  },
+  "finalContinuousCourse": {
+    "produced": false,
+    "measuredSeconds": null,
+    "minimumSeconds": 3600,
+    "everyModulePresent": false
+  },
+  "humanMappingApproval": false,
+  "humanMediaPrivacyHindiChapterApproval": false,
+  "releaseReady": false,
+  "modules": [
+    {
+      "id": "01",
+      "title": "Landing, login, dashboard and offline boundary",
+      "primaryRoutes": [
+        "/",
+        "/login",
+        "/offline",
+        "/home"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "login",
+          "title": "Admin login",
+          "flowLabel": "Login",
+          "draftHindiCaption": "एडमिन लॉगिन — सुरक्षित रूप से ERP में प्रवेश करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "home",
+          "title": "Dashboard overview",
+          "flowLabel": "Dashboard",
+          "draftHindiCaption": "डैशबोर्ड — आज का काम, लंबित approvals और alerts देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "admin-again",
+          "title": "Back to admin",
+          "flowLabel": "Login",
+          "draftHindiCaption": "वापस admin login करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "landing-logout",
+          "title": "Landing, authenticated redirect and logout",
+          "flowLabel": "Session",
+          "draftHindiCaption": "Landing, authenticated redirect और logout देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "offline-boundary",
+          "title": "Offline shell, private-data cache boundary and no queued mutation",
+          "flowLabel": "Offline",
+          "draftHindiCaption": "Offline shell, private-cache सीमा और no queued mutation समझें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "title": "Seven roles, users, settings, numbering and notifications",
+      "primaryRoutes": [
+        "/users",
+        "/settings",
+        "/settings/numbering",
+        "/notifications"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "user",
+          "title": "New user with a role",
+          "flowLabel": "Users",
+          "draftHindiCaption": "Role के साथ नया user बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "numbering",
+          "title": "Company settings and number series",
+          "flowLabel": "Settings",
+          "draftHindiCaption": "Company settings और number series समझें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "notifications",
+          "title": "Notifications feed",
+          "flowLabel": "Notifications",
+          "draftHindiCaption": "Notifications feed और linked activity देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "numbering-actions",
+          "title": "Advance a number series and reject rewind",
+          "flowLabel": "Settings",
+          "draftHindiCaption": "Number series advance करें; rewind reject होना चाहिए",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "user-grant-revoke",
+          "title": "Grant and revoke HSN approval with login proof",
+          "flowLabel": "Users and Permissions",
+          "draftHindiCaption": "HSN approval grant/revoke करें और login से proof जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "notification-actions-offline",
+          "title": "Mark one/all read and offline server-confirmation boundary",
+          "flowLabel": "Notifications",
+          "draftHindiCaption": "Notification read actions और offline server-confirmation सीमा समझें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "topbar-bell-online-offline",
+          "title": "TopBar notification bell online persistence and offline limitation",
+          "flowLabel": "Shared Navigation",
+          "draftHindiCaption": "TopBar bell की online persistence और offline limitation समझें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "title": "My Work, My Projects, Department and scheduling",
+      "primaryRoutes": [
+        "/my-work",
+        "/my-projects",
+        "/department",
+        "/scheduling"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "scheduling",
+          "title": "Two-week scheduling board",
+          "flowLabel": "Scheduling",
+          "draftHindiCaption": "दो हफ्तों का scheduling board देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "title": "Party master and customer/supplier detail",
+      "primaryRoutes": [
+        "/parties",
+        "/parties/new",
+        "/parties/[id]"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "customer",
+          "title": "New customer",
+          "flowLabel": "Parties",
+          "draftHindiCaption": "नया customer बनाएँ और party details save करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "supplier",
+          "title": "New supplier (Gujarat, IGST)",
+          "flowLabel": "Parties",
+          "draftHindiCaption": "गुजरात का नया supplier बनाएँ; inter-state IGST समझें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "title": "Item master, item detail and metal calculator",
+      "primaryRoutes": [
+        "/items",
+        "/items/new",
+        "/items/[id]",
+        "/tools/metal-calculator"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "item-raw",
+          "title": "New raw material item",
+          "flowLabel": "Items",
+          "draftHindiCaption": "Raw material का नया item code और UOM बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "item-fg",
+          "title": "New finished good item",
+          "flowLabel": "Items",
+          "draftHindiCaption": "Finished good का नया item और sales details बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "calculator",
+          "title": "Metal weight calculator",
+          "flowLabel": "Tools",
+          "draftHindiCaption": "Metal weight calculator से weight निकालें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "title": "Warehouses, stock ledger and stock entries",
+      "primaryRoutes": [
+        "/warehouses",
+        "/warehouses/new",
+        "/stock",
+        "/stock-entries",
+        "/stock-entries/new",
+        "/stock-entries/[id]"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "warehouse",
+          "title": "New warehouse",
+          "flowLabel": "Warehouses",
+          "draftHindiCaption": "नया warehouse बनाएँ और stock location तैयार करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "stock-entry",
+          "title": "Opening stock in the new warehouse",
+          "flowLabel": "Stock Entries",
+          "draftHindiCaption": "नए warehouse में opening stock दर्ज करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "stock",
+          "title": "Stock ledger shows the receipts",
+          "flowLabel": "Stock",
+          "draftHindiCaption": "Stock ledger में receipts और balances जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "title": "Leads, quotations and quotation print",
+      "primaryRoutes": [
+        "/leads",
+        "/leads/new",
+        "/quotations",
+        "/quotations/new",
+        "/quotations/[id]",
+        "/quotations/[id]/print"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "lead",
+          "title": "New lead",
+          "flowLabel": "Leads",
+          "draftHindiCaption": "नया sales lead दर्ज करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "quotation",
+          "title": "Quotation to the customer",
+          "flowLabel": "Quotations",
+          "draftHindiCaption": "Customer को quotation भेजें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "quotation-convert",
+          "title": "Convert quotation to sales order",
+          "flowLabel": "Quotations",
+          "draftHindiCaption": "Quotation को sales order में बदलें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "title": "Sales orders and back orders",
+      "primaryRoutes": [
+        "/sales-orders",
+        "/sales-orders/new",
+        "/sales-orders/[id]",
+        "/back-orders"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "so-confirm",
+          "title": "Confirm and start the sales order",
+          "flowLabel": "Sales Orders",
+          "draftHindiCaption": "Sales order confirm करें और work शुरू करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "back-orders",
+          "title": "Back orders list",
+          "flowLabel": "Back Orders",
+          "draftHindiCaption": "Back orders list और shortfalls देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "backorder-so-a",
+          "title": "Create a two-line order for partial dispatch",
+          "flowLabel": "Back Orders",
+          "draftHindiCaption": "Partial dispatch के लिए दो-line order बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "backorder-dispatch-a1",
+          "title": "Partially dispatch both lines and create shortfalls",
+          "flowLabel": "Back Orders",
+          "draftHindiCaption": "दोनों lines partially dispatch करके shortfalls बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "backorder-edit-rejected",
+          "title": "Demonstrate that controlled-field Edit is rejected",
+          "flowLabel": "Back Orders",
+          "draftHindiCaption": "Controlled-field Edit reject होता है—working edit न मानें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "backorder-dispatch-a2",
+          "title": "Deliver the finished-item balance and auto-fulfil its back order",
+          "flowLabel": "Back Orders",
+          "draftHindiCaption": "Finished-item balance deliver करें; back order auto-fulfil जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": false,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "backorder-fulfil",
+          "title": "Use the explicit Fulfil action on the remaining shortfall",
+          "flowLabel": "Back Orders",
+          "draftHindiCaption": "शेष shortfall पर explicit Fulfil action इस्तेमाल करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": false,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "backorder-so-b",
+          "title": "Create a separate order for cancellation",
+          "flowLabel": "Back Orders",
+          "draftHindiCaption": "Cancellation के लिए अलग order बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": false,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "backorder-dispatch-b",
+          "title": "Create the cancellation example by partial dispatch",
+          "flowLabel": "Back Orders",
+          "draftHindiCaption": "Partial dispatch से cancellation example तैयार करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": false,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "backorder-cancel",
+          "title": "Cancel the separate open back order",
+          "flowLabel": "Back Orders",
+          "draftHindiCaption": "अलग open back order cancel करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "title": "Sales invoices, invoice print and e-invoice JSON",
+      "primaryRoutes": [
+        "/invoices",
+        "/invoices/new",
+        "/invoices/[id]",
+        "/invoices/[id]/print"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "invoice",
+          "title": "GST invoice (CGST + SGST)",
+          "flowLabel": "Invoices",
+          "draftHindiCaption": "CGST और SGST के साथ GST invoice बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "print",
+          "title": "Printable GST invoice",
+          "flowLabel": "Printing",
+          "draftHindiCaption": "Printable GST invoice देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "invoice-attachment-panel",
+          "title": "Invoice customer payment-proof panel and read-only guards",
+          "flowLabel": "Attachments",
+          "draftHindiCaption": "Invoice payment-proof panel और read-only guards जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "title": "Dispatch challans and delivery",
+      "primaryRoutes": [
+        "/dispatch",
+        "/dispatch/new",
+        "/dispatch/[id]"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "dispatch",
+          "title": "Dispatch challan, stock out, delivered",
+          "flowLabel": "Dispatch",
+          "draftHindiCaption": "Dispatch challan बनाएँ; stock-out और delivery जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "title": "Customer receipts and payment allocation",
+      "primaryRoutes": [
+        "/payments",
+        "/payments/new"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "payment",
+          "title": "Customer payment received",
+          "flowLabel": "Payments",
+          "draftHindiCaption": "Customer से payment receive करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "title": "Sales returns and credit/debit notes",
+      "primaryRoutes": [
+        "/sales-returns",
+        "/sales-returns/new",
+        "/sales-returns/[id]",
+        "/credit-notes"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "sales-return",
+          "title": "Sales return for 2 damaged pieces",
+          "flowLabel": "Sales Returns",
+          "draftHindiCaption": "दो damaged pieces का sales return दर्ज करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "credit-note",
+          "title": "Credit note for the return",
+          "flowLabel": "Credit Notes",
+          "draftHindiCaption": "Return के लिए credit note बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "title": "Purchase suggestions, purchase orders and approvals",
+      "primaryRoutes": [
+        "/purchase-suggestions",
+        "/purchase-orders",
+        "/purchase-orders/new",
+        "/purchase-orders/[id]",
+        "/approvals"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "po",
+          "title": "Purchase order for raw material",
+          "flowLabel": "Purchase Orders",
+          "draftHindiCaption": "Raw material के लिए purchase order बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "po-approve",
+          "title": "Submit and approve the PO",
+          "flowLabel": "Purchase Orders",
+          "draftHindiCaption": "Purchase order submit करें और approval की स्थिति जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "suggestions",
+          "title": "Reorder suggestions to a draft PO",
+          "flowLabel": "Purchase Suggestions",
+          "draftHindiCaption": "Reorder suggestions से draft purchase order बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "approvals",
+          "title": "Unified approvals inbox",
+          "flowLabel": "Approvals",
+          "draftHindiCaption": "Unified approvals inbox देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "title": "GRN acceptance and vendor bills",
+      "primaryRoutes": [
+        "/grn",
+        "/grn/new",
+        "/grn/[id]",
+        "/vendor-bills",
+        "/vendor-bills/new",
+        "/vendor-bills/[id]"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "grn",
+          "title": "Goods receipt against the PO",
+          "flowLabel": "GRN",
+          "draftHindiCaption": "Purchase order के against goods receipt दर्ज करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "grn-accept",
+          "title": "Post line-wise GRN QC (stock in + journal)",
+          "flowLabel": "GRN",
+          "draftHindiCaption": "Line-wise GRN QC पोस्ट करें; stock-in और journal जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vendor-bill",
+          "title": "Vendor bill linked to the GRN",
+          "flowLabel": "Vendor Bills",
+          "draftHindiCaption": "GRN से linked vendor bill बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vendor-bill-post",
+          "title": "Post bill and record payment",
+          "flowLabel": "Vendor Bills",
+          "draftHindiCaption": "Vendor bill post करें और payment record करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vendor-bill-attachment-panel",
+          "title": "Fresh vendor-bill copy panel, Cancel dismissal and confirmed bill cancellation",
+          "flowLabel": "Attachments",
+          "draftHindiCaption": "Vendor-bill copy, Cancel dismissal और confirmed cancellation जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "title": "Purchase returns",
+      "primaryRoutes": [
+        "/purchase-returns",
+        "/purchase-returns/new",
+        "/purchase-returns/[id]"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "purchase-return",
+          "title": "Return 20 kg to the supplier",
+          "flowLabel": "Purchase Returns",
+          "draftHindiCaption": "Supplier को 20 kg material वापस करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "title": "BOM creation, detail and explosion",
+      "primaryRoutes": [
+        "/boms",
+        "/boms/new",
+        "/boms/[id]"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "bom",
+          "title": "Bill of materials for the valve body",
+          "flowLabel": "BOMs",
+          "draftHindiCaption": "Valve body के लिए bill of materials बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "title": "Jobcards, progress and jobcard print",
+      "primaryRoutes": [
+        "/jobcards",
+        "/jobcards/new",
+        "/jobcards/[id]",
+        "/jobcards/[id]/print"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "jobcard",
+          "title": "Jobcard with operations",
+          "flowLabel": "Jobcards",
+          "draftHindiCaption": "Operations के साथ jobcard बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "title": "Drawing attachments and assignment chain",
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/jobcards/[id]",
+        "/my-projects",
+        "/my-work",
+        "/department"
+      ],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "pe-upload",
+          "title": "Project engineer uploads and assigns drawing pages 1-2",
+          "flowLabel": "Assignments",
+          "draftHindiCaption": "Project engineer drawing pages 1–2 upload और assign करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "pe-assign",
+          "title": "Project engineer assigns drawing pages 1-2 to the department head",
+          "flowLabel": "Assignments",
+          "draftHindiCaption": "Project engineer pages 1–2 department head को assign करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "dh-submit",
+          "title": "Department head submits the covered root assignment",
+          "flowLabel": "Assignments",
+          "draftHindiCaption": "Department head covered root assignment submit करे",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "pe-review",
+          "title": "Project engineer independently approves the root assignment",
+          "flowLabel": "Assignments",
+          "draftHindiCaption": "Project engineer root assignment independently approve करे",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "pe-history",
+          "title": "Review assignment history on the jobcard detail",
+          "flowLabel": "Assignments",
+          "draftHindiCaption": "Jobcard detail पर assignment history देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "jobcard-collaboration-actions",
+          "title": "Assignment, checklist, notes and completion guards",
+          "flowLabel": "Jobcards",
+          "draftHindiCaption": "Assignment, checklist, notes और completion guards जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "attachment-actions",
+          "title": "Upload, view, download, delete and role guards",
+          "flowLabel": "Attachments",
+          "draftHindiCaption": "Upload, view, download, delete और role guards जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "title": "Department delegation and operation tasks",
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/department",
+        "/my-work",
+        "/my-projects",
+        "/jobcards/[id]"
+      ],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "dh-delegate",
+          "title": "Department head delegates the allowed pages to an operator",
+          "flowLabel": "Assignments",
+          "draftHindiCaption": "Department head allowed pages operator को delegate करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "op-submit",
+          "title": "Operator starts and submits work for independent review",
+          "flowLabel": "Assignments",
+          "draftHindiCaption": "Operator work शुरू करके independent review के लिए submit करे",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "dh-review",
+          "title": "Department head approves the operator child task",
+          "flowLabel": "Assignments",
+          "draftHindiCaption": "Department head operator की child task approve करे",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "operation-direct",
+          "title": "Start and complete an operation without individual assignees",
+          "flowLabel": "Operation Tasks",
+          "draftHindiCaption": "Individual assignees के बिना operation शुरू और पूरा करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "operation-assign",
+          "title": "Assign an operation to a department operator",
+          "flowLabel": "Operation Tasks",
+          "draftHindiCaption": "Operation department operator को assign करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "operation-submit",
+          "title": "Operator starts and submits measurements",
+          "flowLabel": "Operation Tasks",
+          "draftHindiCaption": "Operator measurements भरकर operation submit करे",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "operation-rework",
+          "title": "Reviewer returns the submitted operation for correction",
+          "flowLabel": "Operation Tasks",
+          "draftHindiCaption": "Reviewer submitted operation correction के लिए वापस करे",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "operation-resubmit",
+          "title": "Operator corrects and resubmits revision two",
+          "flowLabel": "Operation Tasks",
+          "draftHindiCaption": "Operator correction करके revision two resubmit करे",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "operation-approve",
+          "title": "Reviewer approves the corrected operation and opens history",
+          "flowLabel": "Operation Tasks",
+          "draftHindiCaption": "Reviewer corrected operation approve करके history खोले",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "operation-skip",
+          "title": "Start, Cancel, reason guards and manager Skip for an operation",
+          "flowLabel": "Operation Tasks",
+          "draftHindiCaption": "Operation Start, Cancel, reason guards और manager Skip जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "title": "Issue slips and bay consumption",
+      "primaryRoutes": [
+        "/issue-slips",
+        "/issue-slips/new",
+        "/issue-slips/[id]"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "issue-slip",
+          "title": "Issue raw material to the bay",
+          "flowLabel": "Issue Slips",
+          "draftHindiCaption": "Bay को raw material issue करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "21",
+      "title": "Production planning and completion",
+      "primaryRoutes": [
+        "/production",
+        "/production/new",
+        "/production/[id]"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "production",
+          "title": "Production batch completed",
+          "flowLabel": "Production",
+          "draftHindiCaption": "Production batch पूरा करें और output जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "production-complete",
+          "title": "Complete with actual leaf consumption and good-only output",
+          "flowLabel": "Production",
+          "draftHindiCaption": "Actual leaf consumption और good-only output पोस्ट करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "production-rework",
+          "title": "Create a linked batch for rejected output",
+          "flowLabel": "Production",
+          "draftHindiCaption": "Rejected output के लिए linked batch बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "production-rework-complete",
+          "title": "Complete rework with actual material and good-only stock",
+          "flowLabel": "Production",
+          "draftHindiCaption": "Actual material से rework पूरा करें; good-only stock पोस्ट करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "title": "Quality checks and certificate print",
+      "primaryRoutes": [
+        "/quality",
+        "/quality/new",
+        "/quality/[id]",
+        "/quality/[id]/print"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "quality",
+          "title": "Quality check passed",
+          "flowLabel": "Quality",
+          "draftHindiCaption": "Quality check पास करें और result save करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "title": "Legacy jobwork challans and returns",
+      "primaryRoutes": [
+        "/jobwork",
+        "/jobwork/new",
+        "/jobwork/[id]"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "jobwork",
+          "title": "Send bodies for plating (jobwork)",
+          "flowLabel": "Jobwork",
+          "draftHindiCaption": "Plating के लिए bodies jobwork पर भेजें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "jobwork-attachment-panel",
+          "title": "Jobwork vendor calculation/drawing panel and denied-role guards",
+          "flowLabel": "Attachments",
+          "draftHindiCaption": "Jobwork calculation/drawing panel और denied-role guards जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "title": "Inward/Outward jobwork transactions",
+      "primaryRoutes": [
+        "/jobwork-transactions",
+        "/jobwork-transactions/new",
+        "/jobwork-transactions/[id]"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "transaction-create",
+          "title": "Create a transaction with three independent party roles",
+          "flowLabel": "Inward Outward",
+          "draftHindiCaption": "तीन independent party roles के साथ transaction बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "transaction-inward",
+          "title": "Receive customer material against the exact transaction",
+          "flowLabel": "Inward Outward",
+          "draftHindiCaption": "Exact transaction के against customer material receive करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "transaction-jobcard",
+          "title": "Link a jobcard to the transaction and exact Inward ID",
+          "flowLabel": "Inward Outward",
+          "draftHindiCaption": "Transaction और exact Inward ID से jobcard लिंक करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "transaction-outward-material",
+          "title": "Issue customer material against the same Inward ID and jobcard",
+          "flowLabel": "Inward Outward",
+          "draftHindiCaption": "Same Inward ID और jobcard पर customer material issue करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "billto-request",
+          "title": "Staff requests a Bill To shift without changing the current party",
+          "flowLabel": "Inward Outward",
+          "draftHindiCaption": "Staff current party बदले बिना Bill To shift request करे",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "billto-confirm",
+          "title": "Admin confirms the shift for future invoices only",
+          "flowLabel": "Inward Outward",
+          "draftHindiCaption": "Admin future invoices के लिए Bill To shift confirm करे",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "billto-reverse-request",
+          "title": "Request a reverse shift to demonstrate cancellation",
+          "flowLabel": "Inward Outward",
+          "draftHindiCaption": "Cancellation दिखाने के लिए reverse shift request करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "billto-reverse-cancel",
+          "title": "Cancel the pending reverse shift and preserve the confirmed party",
+          "flowLabel": "Inward Outward",
+          "draftHindiCaption": "Pending reverse shift cancel करें; confirmed party सुरक्षित रहे",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "transaction-invoice",
+          "title": "Invoice the linked jobcard to the latest confirmed Bill To party",
+          "flowLabel": "Inward Outward",
+          "draftHindiCaption": "Latest confirmed Bill To party को linked jobcard invoice करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "transaction-dispatch",
+          "title": "Dispatch to the Outward party using the same transaction and jobcard",
+          "flowLabel": "Inward Outward",
+          "draftHindiCaption": "Same transaction और jobcard से Outward party को dispatch करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "title": "Customer material and Bill To Shift",
+      "primaryRoutes": [
+        "/customer-material",
+        "/customer-material/new"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "customer-material",
+          "title": "Customer material received",
+          "flowLabel": "Customer Material",
+          "draftHindiCaption": "Customer का material receive करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "26",
+      "title": "Vendor work orders and company material issue",
+      "primaryRoutes": [
+        "/vendor-work-orders",
+        "/vendor-work-orders/new",
+        "/vendor-work-orders/[id]"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "vwo-create",
+          "title": "Create a supplier-scoped vendor work order",
+          "flowLabel": "Vendor Work Orders",
+          "draftHindiCaption": "Supplier-scoped vendor work order बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vwo-issue",
+          "title": "Issue company material once and post stock out",
+          "flowLabel": "Vendor Work Orders",
+          "draftHindiCaption": "Company material एक बार issue करें और stock-out पोस्ट करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vendor-grn-accept",
+          "title": "Company accepts three kg and quarantines three kg",
+          "flowLabel": "Vendor Work Orders",
+          "draftHindiCaption": "Company 3 kg accept और 3 kg quarantine करे",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vwo-action-audit-create",
+          "title": "Create an isolated four kg vendor-action audit order",
+          "flowLabel": "Vendor Work Orders",
+          "draftHindiCaption": "Isolated 4 kg vendor-action audit order बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": false,
+          "historicalReadablePassingMedia": false,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vwo-action-audit-issue",
+          "title": "Guard duplicate/over-issue then issue four kg once",
+          "flowLabel": "Vendor Work Orders",
+          "draftHindiCaption": "Duplicate/over-issue रोकें; 4 kg एक बार issue करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": false,
+          "historicalReadablePassingMedia": false,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vwo-action-audit-grn",
+          "title": "Reject invalid GRN input then accept one kg and quarantine three kg",
+          "flowLabel": "Vendor Work Orders",
+          "draftHindiCaption": "Invalid GRN रोकें; 1 kg accept और 3 kg quarantine करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": false,
+          "historicalReadablePassingMedia": false,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "title": "Vendor portal and vendor rejections",
+      "primaryRoutes": [
+        "/vendor-portal",
+        "/vendor-rejections"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "vendor-delivery",
+          "title": "Vendor returns six kg and submits the work order",
+          "flowLabel": "Vendor Portal",
+          "draftHindiCaption": "Vendor 6 kg return करके work order submit करे",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vendor-scope",
+          "title": "Vendor rejection is read-only and server denies disposition",
+          "flowLabel": "Vendor Portal",
+          "draftHindiCaption": "Vendor rejection read-only है; server disposition deny करता है",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vendor-dispose-rework",
+          "title": "Record one kg REWORK and create a linked work order",
+          "flowLabel": "Vendor Rejections",
+          "draftHindiCaption": "1 kg REWORK दर्ज करके linked work order बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vendor-dispose-return",
+          "title": "Record one kg RETURN in quarantine without available stock",
+          "flowLabel": "Vendor Rejections",
+          "draftHindiCaption": "1 kg RETURN quarantine में दर्ज करें; available stock न बढ़े",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vendor-dispose-scrap",
+          "title": "Record the final one kg SCRAP and resolve rejection",
+          "flowLabel": "Vendor Rejections",
+          "draftHindiCaption": "अंतिम 1 kg SCRAP दर्ज करके rejection resolve करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vwo-action-audit-delivery",
+          "title": "Guard early/over-delivery then return four kg and submit",
+          "flowLabel": "Vendor Portal",
+          "draftHindiCaption": "Early/over-delivery रोकें; 4 kg return और submit करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": false,
+          "historicalReadablePassingMedia": false,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vwo-action-audit-role-scope",
+          "title": "Verify vendor read-only and project-scope denials without mutation",
+          "flowLabel": "Vendor Portal",
+          "draftHindiCaption": "Vendor read-only और project-scope denials बिना mutation जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": false,
+          "historicalReadablePassingMedia": false,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "28",
+      "title": "Accounts and double-entry journals",
+      "primaryRoutes": [
+        "/accounts",
+        "/journals",
+        "/journals/new",
+        "/journals/[id]"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "journal",
+          "title": "Manual journal, balanced and posted",
+          "flowLabel": "Journals",
+          "draftHindiCaption": "Balanced manual journal बनाएँ और post करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "29",
+      "title": "Expenses, employees, departments and leave",
+      "primaryRoutes": [
+        "/expenses",
+        "/expenses/new",
+        "/employees",
+        "/employees/new",
+        "/departments",
+        "/leaves",
+        "/leaves/new"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "expense",
+          "title": "Expense with input GST",
+          "flowLabel": "Expenses",
+          "draftHindiCaption": "Input GST के साथ expense दर्ज करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "employee",
+          "title": "New employee",
+          "flowLabel": "Employees",
+          "draftHindiCaption": "नया employee और job details जोड़ें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "leave",
+          "title": "Leave request and approval",
+          "flowLabel": "Leaves",
+          "draftHindiCaption": "Leave request करें और approval की स्थिति देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "department",
+          "title": "New department",
+          "flowLabel": "Departments",
+          "draftHindiCaption": "नया department बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "30",
+      "title": "Machines and processes",
+      "primaryRoutes": [
+        "/machines",
+        "/machines/new",
+        "/processes",
+        "/processes/new"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "machine",
+          "title": "New machine",
+          "flowLabel": "Machines",
+          "draftHindiCaption": "नई machine जोड़ें और production resource तैयार करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "process",
+          "title": "New process",
+          "flowLabel": "Processes",
+          "draftHindiCaption": "Manufacturing का नया process परिभाषित करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "31",
+      "title": "Projects and operational analytics",
+      "primaryRoutes": [
+        "/projects",
+        "/analytics/production",
+        "/analytics/inventory",
+        "/analytics/sales"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "analytics",
+          "title": "Sales, inventory and production analytics",
+          "flowLabel": "Analytics",
+          "draftHindiCaption": "Sales, inventory और production analytics देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "projects",
+          "title": "Projects register",
+          "flowLabel": "Projects",
+          "draftHindiCaption": "Projects register और status देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "32",
+      "title": "Financial reports",
+      "primaryRoutes": [
+        "/reports/general-ledger",
+        "/reports/party-ledger",
+        "/reports/pnl",
+        "/reports/receivables-aging",
+        "/reports/trial-balance"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "reports",
+          "title": "Trial balance, P&L, ledgers, aging",
+          "flowLabel": "Reports",
+          "draftHindiCaption": "Trial balance, P&L, ledgers और aging देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "33",
+      "title": "GST returns, HSN approvals and Tally boundary",
+      "primaryRoutes": [
+        "/gst-returns",
+        "/hsn-approvals"
+      ],
+      "relatedRoutes": [],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "gst",
+          "title": "GSTR-1 / 3B and Tally exports",
+          "flowLabel": "GST Returns",
+          "draftHindiCaption": "GSTR-1, GSTR-3B और Tally exports देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "hsn",
+          "title": "HSN approval queue",
+          "flowLabel": "HSN Approvals",
+          "draftHindiCaption": "HSN approval queue और pending items देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "export-formats",
+          "title": "Verify GSTR, e-invoice and Tally formats and disabled push",
+          "flowLabel": "GST Exports",
+          "draftHindiCaption": "GSTR, e-invoice और Tally formats देखें; disabled push समझें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "gst-remaining-actions",
+          "title": "Rebuild, remaining Tally push buttons and STAFF denial",
+          "flowLabel": "GST Exports",
+          "draftHindiCaption": "GST rebuild, Tally push buttons और STAFF denial जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "hsn-actions",
+          "title": "Urgency, Send, Approve, Close and non-approver denial",
+          "flowLabel": "HSN Approvals",
+          "draftHindiCaption": "Urgency, Send, Approve, Close और non-approver denial जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": false,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "34",
+      "title": "Common list controls, CSV export and global search",
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/home",
+        "/parties",
+        "/items",
+        "/quotations",
+        "/sales-orders",
+        "/invoices",
+        "/purchase-orders",
+        "/grn",
+        "/vendor-bills",
+        "/jobcards",
+        "/production",
+        "/quality",
+        "/journals",
+        "/reports/general-ledger",
+        "/gst-returns"
+      ],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "search",
+          "title": "Global search (Ctrl+K)",
+          "flowLabel": "Search",
+          "draftHindiCaption": "Ctrl+K से global search करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "list-route-sweep",
+          "title": "Open remaining list, settings and analytics routes",
+          "flowLabel": "Route Coverage",
+          "draftHindiCaption": "शेष list, settings और analytics routes खोलें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "list-controls",
+          "title": "Search, date filters, Clear filters and filtered CSV",
+          "flowLabel": "List Controls",
+          "draftHindiCaption": "Search, date filters, Clear filters और filtered CSV जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "csv-exports",
+          "title": "Check Export CSV presence and downloads across list routes",
+          "flowLabel": "List Controls",
+          "draftHindiCaption": "List routes पर Export CSV buttons और downloads जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "all-export-controls",
+          "title": "Download every exposed Export CSV button and link",
+          "flowLabel": "List Controls",
+          "draftHindiCaption": "हर visible Export CSV button और link download करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "topbar-create-search-shortcuts",
+          "title": "TopBar quick-create, remote search, Cancel and keyboard shortcuts",
+          "flowLabel": "Shared Navigation",
+          "draftHindiCaption": "TopBar quick-create, search, Cancel और keyboard shortcuts जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "35",
+      "title": "Print and Save as PDF cross-check",
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/quotations/[id]/print",
+        "/invoices/[id]/print",
+        "/jobcards/[id]/print",
+        "/quality/[id]/print"
+      ],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "print-pdf",
+          "title": "Render quotation, invoice, jobcard and quality PDFs",
+          "flowLabel": "Printing",
+          "draftHindiCaption": "Quotation, invoice, jobcard और quality PDFs render करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "printbar-window-print",
+          "title": "All four PrintBars invoke window.print and print CSS; native dialog remains manual",
+          "flowLabel": "Printing",
+          "draftHindiCaption": "चारों PrintBars window.print बुलाते हैं; native dialog manual जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "36",
+      "title": "Validation and common-error clinic",
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/parties/new",
+        "/items/new",
+        "/quotations/new",
+        "/sales-orders/new",
+        "/invoices/new",
+        "/invoices/[id]",
+        "/vendor-bills/new",
+        "/vendor-bills/[id]",
+        "/jobcards/[id]",
+        "/stock-entries/new",
+        "/journals/new",
+        "/back-orders",
+        "/hsn-approvals"
+      ],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "form-sweep-1",
+          "title": "Required-field and Cancel sweep 1 of 6",
+          "flowLabel": "Validation and Cancel",
+          "draftHindiCaption": "Required fields और Cancel — sweep 1 of 6",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "form-sweep-2",
+          "title": "Required-field and Cancel sweep 2 of 6",
+          "flowLabel": "Validation and Cancel",
+          "draftHindiCaption": "Required fields और Cancel — sweep 2 of 6",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "form-sweep-3",
+          "title": "Required-field and Cancel sweep 3 of 6",
+          "flowLabel": "Validation and Cancel",
+          "draftHindiCaption": "Required fields और Cancel — sweep 3 of 6",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "form-sweep-4",
+          "title": "Required-field and Cancel sweep 4 of 6",
+          "flowLabel": "Validation and Cancel",
+          "draftHindiCaption": "Required fields और Cancel — sweep 4 of 6",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "form-sweep-5",
+          "title": "Required-field and Cancel sweep 5 of 6",
+          "flowLabel": "Validation and Cancel",
+          "draftHindiCaption": "Required fields और Cancel — sweep 5 of 6",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "form-sweep-6",
+          "title": "Required-field and Cancel sweep 6 of 6",
+          "flowLabel": "Validation and Cancel",
+          "draftHindiCaption": "Required fields और Cancel — sweep 6 of 6",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "negative-journal",
+          "title": "Empty journal rejection and unbalanced draft post rejection",
+          "flowLabel": "Validation and Common Errors",
+          "draftHindiCaption": "Empty journal और unbalanced draft post reject होने चाहिए",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "settings-required-cancel",
+          "title": "Company required name and Cancel restoration",
+          "flowLabel": "Validation and Common Errors",
+          "draftHindiCaption": "Company name required है; Cancel से पुराना data restore हो",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "vendor-bill-validation-back",
+          "title": "Vendor bill client validation, line removal and Back",
+          "flowLabel": "Validation and Common Errors",
+          "draftHindiCaption": "Vendor bill validation, line removal और Back जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "negative-payment",
+          "title": "Zero and excess customer receipt prevention",
+          "flowLabel": "Validation and Common Errors",
+          "draftHindiCaption": "Zero और excess customer receipt रोकें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "negative-returns",
+          "title": "Empty and cumulative-over-limit sales/purchase returns",
+          "flowLabel": "Validation and Common Errors",
+          "draftHindiCaption": "Empty और cumulative over-limit returns रोकें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "negative-stock",
+          "title": "Stock overdraft rejected without ledger movement",
+          "flowLabel": "Validation and Common Errors",
+          "draftHindiCaption": "Stock overdraft reject हो; ledger movement न हो",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "37",
+      "title": "End-to-end role-based capstone",
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/quotations/[id]",
+        "/sales-orders/[id]",
+        "/invoices/[id]",
+        "/dispatch/[id]",
+        "/payments",
+        "/production/[id]",
+        "/quality/[id]",
+        "/grn/[id]",
+        "/vendor-bills/[id]",
+        "/purchase-returns/[id]",
+        "/vendor-work-orders/[id]",
+        "/vendor-portal",
+        "/vendor-rejections",
+        "/jobcards/[id]"
+      ],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "capstone-fresh-project",
+          "title": "Create and start a fresh project without open operations or assignments",
+          "flowLabel": "Capstone Add-ons",
+          "draftHindiCaption": "कैपस्टोन: खुले operations/assignments के बिना fresh project शुरू करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "capstone-production",
+          "title": "Produce the full fresh-project quantity through actual consumption",
+          "flowLabel": "Capstone Add-ons",
+          "draftHindiCaption": "कैपस्टोन: actual consumption से पूरी project quantity produce करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "capstone-packing",
+          "title": "Packing Done is a jobcard checklist item, not an automatic dispatch",
+          "flowLabel": "Capstone Add-ons",
+          "draftHindiCaption": "Packing Done checklist item है; automatic dispatch नहीं",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "capstone-close-project",
+          "title": "Successfully close the fresh project and verify no automatic invoice",
+          "flowLabel": "Capstone Add-ons",
+          "draftHindiCaption": "Project close करें; automatic invoice नहीं बना—यह जाँचें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "capstone-manager-staff",
+          "title": "Same closed project in Manager Projects and Staff My Work",
+          "flowLabel": "Capstone Add-ons",
+          "draftHindiCaption": "Manager Projects और Staff My Work में same closed project देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "capstone-qc-fail-setup",
+          "title": "Create an independent completed batch with one rejected unit",
+          "flowLabel": "Capstone Add-ons",
+          "draftHindiCaption": "एक rejected unit के साथ independent completed batch बनाएँ",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "capstone-qc-fail-boundary",
+          "title": "QC FAIL does not change production rejection or create automatic rework",
+          "flowLabel": "Capstone Add-ons",
+          "draftHindiCaption": "QC FAIL से production rejection या automatic rework नहीं बदलता",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "capstone-manual-rework",
+          "title": "Manually create PLANNED rework with zero consumption and no automatic routing",
+          "flowLabel": "Capstone Add-ons",
+          "draftHindiCaption": "Zero consumption से PLANNED rework manually बनाएँ; automatic routing नहीं",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "capstone-manual-invoice",
+          "title": "Create and issue a separate manual post-closure invoice",
+          "flowLabel": "Capstone Add-ons",
+          "draftHindiCaption": "Closure के बाद अलग manual invoice बनाएँ और issue करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "capstone-tally-export",
+          "title": "Download the manual invoice in Tally voucher XML without pushing",
+          "flowLabel": "Capstone Add-ons",
+          "draftHindiCaption": "Manual invoice का Tally voucher XML download करें; push न करें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "capstone-seven-roles",
+          "title": "Walk through all seven actual role workspaces",
+          "flowLabel": "Capstone Add-ons",
+          "draftHindiCaption": "कैपस्टोन: सातों actual role workspaces देखें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    },
+    {
+      "id": "38",
+      "title": "Limitations, support checklist and recap",
+      "primaryRoutes": [],
+      "relatedRoutes": [
+        "/offline",
+        "/notifications",
+        "/back-orders",
+        "/gst-returns",
+        "/invoices/[id]",
+        "/vendor-bills/[id]"
+      ],
+      "finalCoursePresence": "not-established",
+      "steps": [
+        {
+          "id": "recover-master-ids",
+          "title": "Resolve created master IDs from scoped list APIs",
+          "flowLabel": "Route Coverage",
+          "draftHindiCaption": "Scoped lists से बनाए गए records के IDs पहचानें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "details-sales",
+          "title": "Open created sales and master detail routes",
+          "flowLabel": "Route Coverage",
+          "draftHindiCaption": "बनाए गए sales और master detail routes खोलें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "details-operations",
+          "title": "Open created manufacturing and linked-transaction details",
+          "flowLabel": "Route Coverage",
+          "draftHindiCaption": "Manufacturing और linked-transaction details खोलें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        },
+        {
+          "id": "details-purchase-admin",
+          "title": "Open created purchase, stock, journal and vendor details",
+          "flowLabel": "Route Coverage",
+          "draftHindiCaption": "Purchase, stock, journal और vendor details खोलें",
+          "captionApproved": false,
+          "historicalPassingDiagnostic": true,
+          "historicalPassingRecordedStep": true,
+          "historicalReadablePassingMedia": true,
+          "historicalCleanRunReadableMedia": true,
+          "currentRawMediaVerified": false,
+          "newIndependentRecordedCoverage": false,
+          "finalCoursePresence": "not-established"
+        }
+      ]
+    }
+  ]
+}

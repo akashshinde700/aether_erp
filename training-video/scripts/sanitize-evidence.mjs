@@ -10,6 +10,8 @@ function sanitize(value, key = "") {
     return value
       .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[email-redacted]")
       .replace(/https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?/g, "[local-training-server]")
+      .replace(/\/tmp\/playwright_chromiumdev_profile-[A-Z0-9_-]+/gi, "[local-browser-profile]")
+      .replace(/\/tmp\/chromium(?=\s|$)/g, "[local-browser-binary]")
       .replace(/(?:\/tmp\/|\/home\/[^\s"']+\/)(?:aether[\w.-]*)/g, "[local-workspace]/")
       .replace(/((?:password|passwd|token|secret|authorization|cookie)['"]?\s*[:=]\s*['"])[^'"\n]+(['"])/gi, "$1[redacted]$2");
   }

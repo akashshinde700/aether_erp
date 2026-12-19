@@ -1,0 +1,42 @@
+{
+  "sessionDate": "2026-12-18",
+  "status": "passed",
+  "scope": "Blank-page Chromium smoke of the actual recording overlay; no ERP server, DB, mutation, narration, synchronization or human approval",
+  "fontSha256": "c0c216139887209ae388882ada54778c284abf2559049d2a9f0753cf4f118cdd",
+  "captionFileSha256": "a9561ffa3e04971840a6a9b597032e022597447bb97dec52fb53c5241c96218c",
+  "captionCount": 152,
+  "failures": [],
+  "pageErrors": [],
+  "screenshots": [
+    {
+      "id": "login",
+      "sha256": "ae56cb40d481255d4a65aa93cf8d227f975b73f85961168d9ae409d3df9961ba",
+      "bytes": 17405
+    },
+    {
+      "id": "user-grant-revoke",
+      "sha256": "68a48bc17345e1539b99bdce0a1dfecf294944fb51e8dc2b380cc2f305979780",
+      "bytes": 18805
+    },
+    {
+      "id": "capstone-seven-roles",
+      "sha256": "69a5ef0fcbe61b42437a5c2d098a1b6e8b19043eaffd045b42a1c1e51374a6e3",
+      "bytes": 17810
+    }
+  ],
+  "visualReviewStatus": "not-reviewed",
+  "shapingApproved": false,
+  "humanApproval": false,
+  "releaseReady": false,
+  "bundledLibrariesUsed": true,
+  "chromiumVersion": "158.0.8127.0",
+  "fontFaces": [
+    {
+      "family": "Training Devanagari",
+      "status": "loaded",
+      "weight": "100 900"
+    }
+  ],
+  "supersededBy": "evidence/font-browser-smoke.json",
+  "agentNote": "Superseded because the synthetic HTML body label lacked UTF-8 charset; caption checks had passed, but this report is retained as historical evidence."
+}

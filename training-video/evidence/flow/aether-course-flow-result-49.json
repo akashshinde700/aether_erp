@@ -1,0 +1,913 @@
+{
+  "baseUrl": "[local-training-server]",
+  "startedAt": "2026-12-19T03:53:18.313Z",
+  "finishedAt": "2026-12-19T03:56:49.191Z",
+  "dbBefore": "b84c474cc4b8c807b862379cbfda44eb787b1f09ec520ad5eab6293225c45dfd",
+  "dbAfter": "fc62f578a7733f0765f347bd5efcd39968e4eb89e6c604e2453c9d1ad3a6f77f",
+  "backup": "[external-disposable-backup]",
+  "selected": [
+    "search",
+    "notifications",
+    "transaction-create",
+    "transaction-inward",
+    "transaction-jobcard",
+    "transaction-outward-material",
+    "billto-request",
+    "billto-confirm",
+    "billto-reverse-request",
+    "billto-reverse-cancel",
+    "transaction-invoice",
+    "transaction-dispatch",
+    "vwo-create",
+    "vwo-issue",
+    "vendor-delivery",
+    "vendor-grn-accept",
+    "vendor-scope",
+    "vendor-dispose-rework",
+    "vendor-dispose-return",
+    "vendor-dispose-scrap"
+  ],
+  "interpretation": "Current-UI diagnostic evidence. A passed step still requires review of resulting related data before course release.",
+  "recording": {
+    "file": "segment-search-to-vendor-dispose-scrap.webm",
+    "width": 1440,
+    "height": 900,
+    "sensitivity": "LOCAL ONLY: redact and review before release",
+    "wallDurationMs": 211286,
+    "timelineFile": "timeline.json",
+    "cursorHighlight": true,
+    "controlZoom": true,
+    "privateDataRedaction": true
+  },
+  "results": [
+    {
+      "id": "search",
+      "module": "Search",
+      "title": "Global search (Ctrl+K)",
+      "ok": true,
+      "seconds": 6.34,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/search",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/home"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/tools/metal-calculator",
+        "heading": "Metal Calculator",
+        "text": "Metal Calculator\n\nWeight and price of raw-metal shapes — ported from the UTech ERP tool chain\n\nShape & metal\nShape\nRound Bar\nHex Bar\nSquare Bar\nFlat Bar\nPipe / Tube (round)\nSquare Tube\nPlate / Sheet\nRing / Flange blank\nAngle (1 m length)\nMetal\nMS (Mild Steel)\nSS 304\nSS 316\nSS 410\nEN8\nEN19\nCast Iron\nBrass\nCopper\nAluminium\nGI\nQuantity (pieces)\nDimensions\nDiameter (mm)\nLength (mm)\nResult\nTotal weight\n15.41 kg\nRate (₹ per kg)\nEstimated material cost\n₹1,464.28\n\nWeight = volume (mm³) × density (g/cm³) ÷ 1,000,000 → kg. The angle shape assumes a fixed 1 m length."
+      },
+      "after": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 19 Dec 2026\n\nAll systems operational\nSales this month\n₹3,65,328.00\nOpen invoice value\n₹2,57,591.50\nCustomers\n17\nSuppliers\n9\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n5 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n9 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n7 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n29 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n19 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nStock 10 ≤ min 10\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n3\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves CRS1 · 50 pcsJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nUPDATE · Company #1\n[email-redacted] · 19 Dec 2026\nCREATE · User #13\n[email-redacted] · 19 Dec 2026\nCREATE · Department #3\n[email-redacted] · 19 Dec 2026\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nAPPROVE · Assignment #12\n[email-redacted] · 19 Dec 2026\nLOGIN · User #5\n[email-redacted] · 19 Dec 2026\nSUBMIT · Assignment #12\n[email-redacted] · 19 Dec 2026\nAPPROVE · Assignment #13\n[email-redacted] · 19 Dec 2026\nGo to invoicing"
+      }
+    },
+    {
+      "id": "notifications",
+      "module": "Notifications",
+      "title": "Notifications feed",
+      "ok": true,
+      "seconds": 4.006,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/notifications"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/home",
+        "heading": "ShreeForge Industries",
+        "text": "ShreeForge Industries\n\nERP control centre · 19 Dec 2026\n\nAll systems operational\nSales this month\n₹3,65,328.00\nOpen invoice value\n₹2,57,591.50\nCustomers\n17\nSuppliers\n9\nAttention Required\nINV-26-00012 · Tamil Nadu Agro Machinery\n5 days overdue · ₹18,408.00 due\nOverdue\nINV-26-00011 · Mumbai Port Fabricators\n9 days overdue · ₹51,684.00 due\nOverdue\nINV-26-00006 · Vikrant Pumps & Valves\n7 days overdue · ₹11,997.50 due\nOverdue\nINV-26-00010 · Anand Marine Engineering\n29 days overdue · ₹35,046.00 due\nOverdue\nINV-26-00009 · Karnataka Machine Tools\n19 days overdue · ₹12,656.00 due\nOverdue\nFG-PIPE-SPOOL-SS304 · Pipe Spool SS304 machined\nStock 0 ≤ min 4\nLOW STOCK\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nStock 10 ≤ min 10\nLOW STOCK\nPending Actions\nPurchase orders awaiting approval\n2\nPO-26-00005 · Bhagwati Lubricants · ₹49,560.00PO-26-00004 · Sunrise Hardware & Fasteners · ₹31,152.00\nSales orders in draft\n2\nJobcards in progress\n3\nJC-26-00010 · Valve bodies DN40 for Sahyadri Valves CRS1 · 50 pcsJC-26-00008 · Flange DN50 lot 80 · 80 pcsJC-26-00007 · Gear blanks EN19 x15 · 15 pcs\nQuick Links\nCreate Invoice\nNew Customer\nNew Purchase Order\nCreate Sales Order\nNew Jobcard\nMetal Calculator\nView Reports\nRecent Activity\nUPDATE · Company #1\n[email-redacted] · 19 Dec 2026\nCREATE · User #13\n[email-redacted] · 19 Dec 2026\nCREATE · Department #3\n[email-redacted] · 19 Dec 2026\nLOGIN · User #1\n[email-redacted] · 19 Dec 2026\nAPPROVE · Assignment #12\n[email-redacted] · 19 Dec 2026\nLOGIN · User #5\n[email-redacted] · 19 Dec 2026\nSUBMIT · Assignment #12\n[email-redacted] · 19 Dec 2026\nAPPROVE · Assignment #13\n[email-redacted] · 19 Dec 2026\nGo to invoicing"
+      },
+      "after": {
+        "url": "[local-training-server]/notifications",
+        "heading": "Notifications",
+        "text": "Notifications\n\n7 unread of 7 — assignment, approval and workflow events\n\n7 unread\nMark all read\nLeave request from Swati Jagtap CRS1 needs review\nAPPROVAL\n·\n19 Dec 2026, 09:20 am\nMark read\nPurchase order PO-26-00007 awaits approval\nAPPROVAL\n·\n19 Dec 2026, 09:16 am\nMark read\nPurchase order PO-26-00004 awaits approval\nSunrise Hardware & Fasteners\nAPPROVAL\n·\n19 Dec 2026, 09:06 am\nMark read\nLeave request from Sunil Pawar needs review\nAPPROVAL\n·\n19 Dec 2026, 09:06 am\nMark read\nTwo HSN approval tasks are overdue\nINFO\n·\n19 Dec 2026, 09:06 am\nMark read\nVendor delivery GRN-26-00006 awaits GRN/QC\nAccept good quantity only; record a reason for every rejected piece.\nAPPROVAL\n·\n19 Dec 2026, 09:06 am\nMark read\nVREJ-26-00001 awaits disposition\nTwo rejected hubs are quarantined; choose rework, return or scrap.\nAPPROVAL\n·\n19 Dec 2026, 09:06 am\nMark read"
+      }
+    },
+    {
+      "id": "transaction-create",
+      "module": "Inward Outward",
+      "title": "Create a transaction with three independent party roles",
+      "ok": true,
+      "seconds": 8.994,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobwork-transactions",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobwork-transactions/new",
+        "/jobwork-transactions",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/notifications",
+        "heading": "Notifications",
+        "text": "Notifications\n\n7 unread of 7 — assignment, approval and workflow events\n\n7 unread\nMark all read\nLeave request from Swati Jagtap CRS1 needs review\nAPPROVAL\n·\n19 Dec 2026, 09:20 am\nMark read\nPurchase order PO-26-00007 awaits approval\nAPPROVAL\n·\n19 Dec 2026, 09:16 am\nMark read\nPurchase order PO-26-00004 awaits approval\nSunrise Hardware & Fasteners\nAPPROVAL\n·\n19 Dec 2026, 09:06 am\nMark read\nLeave request from Sunil Pawar needs review\nAPPROVAL\n·\n19 Dec 2026, 09:06 am\nMark read\nTwo HSN approval tasks are overdue\nINFO\n·\n19 Dec 2026, 09:06 am\nMark read\nVendor delivery GRN-26-00006 awaits GRN/QC\nAccept good quantity only; record a reason for every rejected piece.\nAPPROVAL\n·\n19 Dec 2026, 09:06 am\nMark read\nVREJ-26-00001 awaits disposition\nTwo rejected hubs are quarantined; choose rework, return or scrap.\nAPPROVAL\n·\n19 Dec 2026, 09:06 am\nMark read"
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves CRS1\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n0\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves CRS1 · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nView Shift History (0)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\nNo IN customer-material rows linked yet. Record an Inward movement with this transaction ID.\nJob Cards\n\nNo Jobcard linked. Create one from the Inward ID; do not create a duplicate during Bill To shift.\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "transaction-inward",
+      "module": "Inward Outward",
+      "title": "Receive customer material against the exact transaction",
+      "ok": true,
+      "seconds": 18.654,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/customer-material",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/customer-material/new",
+        "/customer-material",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves CRS1\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n0\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves CRS1 · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nView Shift History (0)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\nNo IN customer-material rows linked yet. Record an Inward movement with this transaction ID.\nJob Cards\n\nNo Jobcard linked. Create one from the Inward ID; do not create a duplicate during Bill To shift.\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves CRS1\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves CRS1 · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nView Shift History (0)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\n\nNo Jobcard linked. Create one from the Inward ID; do not create a duplicate during Bill To shift.\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "transaction-jobcard",
+      "module": "Inward Outward",
+      "title": "Link a jobcard to the transaction and exact Inward ID",
+      "ok": true,
+      "seconds": 15.391,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobcards",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobcards/new",
+        "/jobcards/11"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves CRS1\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves CRS1 · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nView Shift History (0)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\n\nNo Jobcard linked. Create one from the Inward ID; do not create a duplicate during Bill To shift.\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/jobcards/11",
+        "heading": "Jobcard JC-26-00011",
+        "text": "Jobcard JC-26-00011\n\nCustomer-supplied valve bodies CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nStart jobcard\nComplete project\n← Back\nDraft\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-LINK-CRS1\nDRAWING NO.\nDRG-LINK-CRS1\nASSEMBLY NO.\n-\nDATE\n19 Dec 2026\nTRANSACTION\nJTX-26-00001\nINWARD PARTY / ID\nSahyadri Valves CRS1 · #4\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nBILL TO / ORIGINAL PARTY\nSahyadri Valves CRS1 / Sahyadri Valves CRS1\nLOT / BATCH\nCUST-LOT-CRS1\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n5\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n5\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nLinked customer-material training jobcard\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\nUpload PDF\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nLinked inspection\nHydro Test Bench HT-1 · Ganesh Patil · est 1h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      }
+    },
+    {
+      "id": "transaction-outward-material",
+      "module": "Inward Outward",
+      "title": "Issue customer material against the same Inward ID and jobcard",
+      "ok": true,
+      "seconds": 12.965,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/customer-material",
+          "status": 201
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/customer-material/new",
+        "/customer-material",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobcards/11",
+        "heading": "Jobcard JC-26-00011",
+        "text": "Jobcard JC-26-00011\n\nCustomer-supplied valve bodies CRS1 · Sahyadri Valves CRS1\n\n🖨 Print\nStart jobcard\nComplete project\n← Back\nDraft\nHigh\nNot Started\n0% complete\nPROJECT NO.\nPRJ-LINK-CRS1\nDRAWING NO.\nDRG-LINK-CRS1\nASSEMBLY NO.\n-\nDATE\n19 Dec 2026\nTRANSACTION\nJTX-26-00001\nINWARD PARTY / ID\nSahyadri Valves CRS1 · #4\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nBILL TO / ORIGINAL PARTY\nSahyadri Valves CRS1 / Sahyadri Valves CRS1\nLOT / BATCH\nCUST-LOT-CRS1\nITEM\nFG-VALVE-CRS1 · Ball Valve Body DN40 CRS1\nQTY ORDERED\n5\nGOOD QTY PRODUCED\n0\nCUMULATIVE REJECTED OUTPUT\n0\nGOOD QTY PENDING\n5\nSTART / END\n19 Dec 2026 → 26 Dec 2026\nOPERATOR\nGanesh Patil\nPROJECT ENGINEER\nRahul Deshmukh\nBATCHES\n-\n\nLinked customer-material training jobcard\n\nShop-floor checklist\n0/6 done\nwork status\nNOT STARTED\nIN PROGRESS\nTESTING\nCOMPLETED\nMaterial Ready\nDrawing Approved\nProduction Started\nQuality Check Done\nPacking Done\nDispatched\nAssignment\nAssigned operator (runs the job)\n— unassigned —\nAsha Kulkarni (HSN Approver)\nGanesh Patil (Machining)\nKiran Shinde (Machining)\nMahesh Raut (Fabrication & Welding)\nSunil Pawar (Staff)\nSwati Jagtap CRS1\nProject engineer (owns the project)\n— unassigned —\nRahul Deshmukh\nSave assignment\nProject files — assembly / subassembly / subpart drawings\nAssembly Drawings\n0\nUpload PDF\n\nNo assembly drawings uploaded yet.\n\nSubassembly Drawings\n0\nUpload PDF\n\nNo subassembly drawings uploaded yet.\n\nSubpart Drawings\n0\nUpload PDF\n\nNo subpart drawings uploaded yet.\n\nOther Files\n0\nUpload PDF\n\nNo other files uploaded yet.\n\nDrawing assignments — project engineer → department head → operator\n\nNo drawing assignments yet — upload a drawing above and use its Assign button to hand it down the chain.\n\nOperations — task progress\n1\nLinked inspection\nHydro Test Bench HT-1 · Ganesh Patil · est 1h\nNot Started\nStart\nAssign / add operators\nActivity & notes\n\nNo notes yet.\n\nComment\nWork update\nPost"
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves CRS1\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves CRS1 · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nView Shift History (0)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "billto-request",
+      "module": "Inward Outward",
+      "title": "Staff requests a Bill To shift without changing the current party",
+      "ok": true,
+      "seconds": 8.402,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobwork-transactions/1/shift-request",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves CRS1\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves CRS1 · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nView Shift History (0)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves CRS1\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves CRS1 · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nHide Shift History (1)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nShift requested and is awaiting confirmation.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nSahyadri Valves CRS1\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto CRS1\t19/12/2026\nSunil Pawar (Staff)\tPending\tCancel Shift\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "billto-confirm",
+      "module": "Inward Outward",
+      "title": "Admin confirms the shift for future invoices only",
+      "ok": true,
+      "seconds": 7.15,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobwork-transactions/1/shift-confirm",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nSahyadri Valves CRS1\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Sahyadri Valves CRS1 · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nHide Shift History (1)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nShift requested and is awaiting confirmation.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nSahyadri Valves CRS1\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto CRS1\t19/12/2026\nSunil Pawar (Staff)\tPending\tCancel Shift\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nHide Shift History (1)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nShift confirmed. Existing invoices and accounting were not changed.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nSahyadri Valves CRS1\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto CRS1\t19/12/2026\nSunil Pawar (Staff) · confirmed by Rajesh Forge (Admin)\tConfirmed\t\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "billto-reverse-request",
+      "module": "Inward Outward",
+      "title": "Request a reverse shift to demonstrate cancellation",
+      "ok": true,
+      "seconds": 8.163,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobwork-transactions/1/shift-request",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nHide Shift History (1)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nShift confirmed. Existing invoices and accounting were not changed.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nSahyadri Valves CRS1\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto CRS1\t19/12/2026\nSunil Pawar (Staff) · confirmed by Rajesh Forge (Admin)\tConfirmed\t\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nHide Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nShift requested and is awaiting confirmation.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nPrecision Auto Components Pvt Ltd\tSahyadri Valves CRS1\tReverse shift cancellation training CRS1\t19/12/2026\nSunil Pawar (Staff)\tPending\tCancel Shift\nSahyadri Valves CRS1\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto CRS1\t19/12/2026\nSunil Pawar (Staff) · confirmed by Rajesh Forge (Admin)\tConfirmed\t\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "billto-reverse-cancel",
+      "module": "Inward Outward",
+      "title": "Cancel the pending reverse shift and preserve the confirmed party",
+      "ok": true,
+      "seconds": 6.949,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/jobwork-transactions/1/shift-cancel",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nHide Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nShift requested and is awaiting confirmation.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nPrecision Auto Components Pvt Ltd\tSahyadri Valves CRS1\tReverse shift cancellation training CRS1\t19/12/2026\nSunil Pawar (Staff)\tPending\tCancel Shift\nSahyadri Valves CRS1\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto CRS1\t19/12/2026\nSunil Pawar (Staff) · confirmed by Rajesh Forge (Admin)\tConfirmed\t\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nHide Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending shift cancelled; current Bill To Party is unchanged.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nPrecision Auto Components Pvt Ltd\tSahyadri Valves CRS1\tReverse shift cancellation training CRS1 · Cancel: Cancelled from Shift History\t19/12/2026\nSunil Pawar (Staff)\tCancelled\t\nSahyadri Valves CRS1\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto CRS1\t19/12/2026\nSunil Pawar (Staff) · confirmed by Rajesh Forge (Admin)\tConfirmed\t\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      }
+    },
+    {
+      "id": "transaction-invoice",
+      "module": "Inward Outward",
+      "title": "Invoice the linked jobcard to the latest confirmed Bill To party",
+      "ok": true,
+      "seconds": 13.447,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/invoices",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/invoices/17/issue",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/invoices/new",
+        "/invoices/17"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nNot Started\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nHide Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending shift cancelled; current Bill To Party is unchanged.\n\nOriginal Party\tShifted Party\tShift Reason\tShift Date / By\tApproval Status\tActions\nPrecision Auto Components Pvt Ltd\tSahyadri Valves CRS1\tReverse shift cancellation training CRS1 · Cancel: Cancelled from Shift History\t19/12/2026\nSunil Pawar (Staff)\tCancelled\t\nSahyadri Valves CRS1\tPrecision Auto Components Pvt Ltd\tBill future training invoices to Precision Auto CRS1\t19/12/2026\nSunil Pawar (Staff) · confirmed by Rajesh Forge (Admin)\tConfirmed\t\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t0\t0\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\n\nNo Outward challan linked.\n\nBilling / Invoices\n\nNo invoice linked. New invoices use the latest confirmed Bill To Party."
+      },
+      "after": {
+        "url": "[local-training-server]/invoices/17",
+        "heading": "Invoice INV-26-00017",
+        "text": "Invoice INV-26-00017\n\nCustomer: Precision Auto Components Pvt Ltd\n\n🖨 Print\ne-Invoice JSON\nRecord Payment\n← Back\nSTATUS\nIssued\nINVOICE DATE\n19 Dec 2026\nDUE DATE\n18 Jan 2027\nFROM SO\n-\nTRANSACTION\nJTX-26-00001\nINWARD PARTY\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nJOBCARD / INWARD\nJC-26-00011 · Inward #4\nGSTIN\n27AAFCP9876K1Z2\nSTATE\n27\nAMOUNT PAID\n₹0.00\nPROCESSED RETURNS\n₹0.00\nBALANCE\n₹10,915.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-CRS1\tLinked customer-material billing CRS1\t5\t₹1,850.00\t18\t₹9,250.00\nSubtotal\n₹9,250.00\nCGST\n₹832.50\nSGST\n₹832.50\nTotal\n₹10,915.00\nPayments\n\nNo payments recorded.\n\nFuture invoice after confirmed Bill To shift CRS1\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nView Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      }
+    },
+    {
+      "id": "transaction-dispatch",
+      "module": "Inward Outward",
+      "title": "Dispatch to the Outward party using the same transaction and jobcard",
+      "ok": true,
+      "seconds": 20.507,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch/7/dispatch",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/dispatch/7/deliver",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/dispatch/new",
+        "/dispatch/7",
+        "/jobwork-transactions/1"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/invoices/17",
+        "heading": "Invoice INV-26-00017",
+        "text": "Invoice INV-26-00017\n\nCustomer: Precision Auto Components Pvt Ltd\n\n🖨 Print\ne-Invoice JSON\nRecord Payment\n← Back\nSTATUS\nIssued\nINVOICE DATE\n19 Dec 2026\nDUE DATE\n18 Jan 2027\nFROM SO\n-\nTRANSACTION\nJTX-26-00001\nINWARD PARTY\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nJOBCARD / INWARD\nJC-26-00011 · Inward #4\nGSTIN\n27AAFCP9876K1Z2\nSTATE\n27\nAMOUNT PAID\n₹0.00\nPROCESSED RETURNS\n₹0.00\nBALANCE\n₹10,915.00\nITEM\tDESCRIPTION\tQTY\tRATE\tGST %\tAMOUNT\nFG-VALVE-CRS1\tLinked customer-material billing CRS1\t5\t₹1,850.00\t18\t₹9,250.00\nSubtotal\n₹9,250.00\nCGST\n₹832.50\nSGST\n₹832.50\nTotal\n₹10,915.00\nPayments\n\nNo payments recorded.\n\nFuture invoice after confirmed Bill To shift CRS1\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nView Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nCustomer payment proofs (UPI screenshot / cheque / bank advice)\n0\nUpload payment proof\n\nNo payment proof uploaded by the customer for this bill yet — jobcard bill payments land here."
+      },
+      "after": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nBilled\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nView Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t5\t5\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\nDC-26-00007\nKirloskar Hydraulics Ltd · Jobcard JC-26-00011 · 19 Dec 2026\nDelivered\nBilling / Invoices\nINV-26-00017\nBill To: Precision Auto Components Pvt Ltd · Jobcard JC-26-00011 · 19 Dec 2026\nIssued\n\nShift #1 applied at creation"
+      }
+    },
+    {
+      "id": "vwo-create",
+      "module": "Vendor Work Orders",
+      "title": "Create a supplier-scoped vendor work order",
+      "ok": true,
+      "seconds": 16.153,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-work-orders",
+          "status": 201
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/vendor-work-orders/new",
+        "/vendor-work-orders/2"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/jobwork-transactions/1",
+        "heading": "Transaction JTX-26-00001",
+        "text": "Transaction JTX-26-00001\n\nInward → Job Card → Outward → Billing · all links use database IDs, not party names\n\n← Back to transactions\nParties and transaction status\nOpen\nBilled\nTRANSACTION / DATE\nJTX-26-00001 · 19 Dec 2026\nINWARD PARTY (PRESERVED)\nSahyadri Valves CRS1\nOUTWARD PARTY\nKirloskar Hydraulics Ltd\nCURRENT BILL TO PARTY\nPrecision Auto Components Pvt Ltd\nORIGINAL BILL TO PARTY\nSahyadri Valves CRS1\nINWARD PENDING\n10\nOUTWARD PENDING\n0\nBILLING PENDING\n0\n\nLinked training transaction CRS1; party roles are intentionally different\n\nBill To Party\n\nCurrent: Precision Auto Components Pvt Ltd · Original: Sahyadri Valves CRS1\n\nShift Bill To Party\nView Shift History (2)\n\nConfirmed shifts apply to future invoices only. Existing invoice party, tax and finalized accounting are not silently rewritten; use the document amendment/cancellation workflow for finalized bills.\n\nPending Inward by explicit Inward ID / Material / Lot\nInward ID\tMaterial / Lot\tReceived\tGood Processed\tDispatched\tInvoiced\tInward Pending\tOutward Pending\tStatus\n#4\t\nCustomer-supplied valve bodies CRS1\nMaterial ID 32 · NOS · Lot/Batch CUST-LOT-CRS1\n\t10\t0\t5\t5\t10\t0\tPending\nJob Cards\nJC-26-00011\nInward #4 · 0/5 good · Lot CUST-LOT-CRS1\nDraft\nPending\n\nOperations or approvals still pending\n\nOutward / Dispatch\nDC-26-00007\nKirloskar Hydraulics Ltd · Jobcard JC-26-00011 · 19 Dec 2026\nDelivered\nBilling / Invoices\nINV-26-00017\nBill To: Precision Auto Components Pvt Ltd · Jobcard JC-26-00011 · 19 Dec 2026\nIssued\n\nShift #1 applied at creation"
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-work-orders/2",
+        "heading": "Vendor Work Order VWO-26-00002",
+        "text": "Vendor Work Order VWO-26-00002\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00002\nDraft\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nMachine six kilograms; return with measurement report\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t6\t0\t0\t0\t0\tSet on first issue\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-CRS1 · Valve Line Store CRS1\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRM-SS304-CRS1 · Vendor machining CRS1\nIssue balance 6; sent 0/6\nNotes\nIssue selected quantities"
+      }
+    },
+    {
+      "id": "vwo-issue",
+      "module": "Vendor Work Orders",
+      "title": "Issue company material once and post stock out",
+      "ok": true,
+      "seconds": 8.826,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-work-orders/2/issue",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/vendor-work-orders/2"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-work-orders/2",
+        "heading": "Vendor Work Order VWO-26-00002",
+        "text": "Vendor Work Order VWO-26-00002\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00002\nDraft\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nMachine six kilograms; return with measurement report\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t6\t0\t0\t0\t0\tSet on first issue\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-CRS1 · Valve Line Store CRS1\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRM-SS304-CRS1 · Vendor machining CRS1\nIssue balance 6; sent 0/6\nNotes\nIssue selected quantities"
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-work-orders/2",
+        "heading": "Vendor Work Order VWO-26-00002",
+        "text": "Vendor Work Order VWO-26-00002\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00002\nIssued\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nMachine six kilograms; return with measurement report\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t6\t6\t0\t0\t0\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00004\nSent\nTO_VENDOR\n19 Dec 2026\nJW-26-00005 · ISSUED\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-CRS1 · Valve Line Store CRS1\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRM-SS304-CRS1 · Vendor machining CRS1\nIssue balance 0; sent 6/6\nNotes\nIssue selected quantities\n\nMaterial issued on jobwork #5; stock-out posted once."
+      }
+    },
+    {
+      "id": "vendor-delivery",
+      "module": "Vendor Portal",
+      "title": "Vendor returns six kg and submits the work order",
+      "ok": true,
+      "seconds": 9.39,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-portal/deliveries",
+          "status": 201
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-work-orders/2/submit",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/vendor-portal"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-work-orders/2",
+        "heading": "Vendor Work Order VWO-26-00002",
+        "text": "Vendor Work Order VWO-26-00002\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00002\nIssued\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nMachine six kilograms; return with measurement report\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t6\t6\t0\t0\t0\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00004\nSent\nTO_VENDOR\n19 Dec 2026\nJW-26-00005 · ISSUED\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-CRS1 · Valve Line Store CRS1\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRM-SS304-CRS1 · Vendor machining CRS1\nIssue balance 0; sent 6/6\nNotes\nIssue selected quantities\n\nMaterial issued on jobwork #5; stock-out posted once."
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-portal",
+        "heading": "Vendor Portal",
+        "text": "Vendor Portal\n\nS-0001 Vendor Portal · work orders, deliveries and rejection status restricted to your supplier party\n\nAap material/work return delivery submit kar sakte hain. Company QC accepted quantity hi stock mein legi. Aap GRN accept, stock issue ya rejection disposition nahi kar sakte.\nVWO-26-00002\nSubmitted\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nMachine six kilograms; return with measurement report\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t6\t6\t6\t0\t0\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00005\nSubmitted\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00009 · PENDING\nVDC-26-00004\nSent\nTO_VENDOR\n19 Dec 2026\nVWO-26-00001\nIn Progress\n\nMahavir Metals & Alloys · JC-26-00007 · Machining\n\nDate 17 Dec 2026 · Expected return 24 Dec 2026 · Drawing DRG-GB-114 / Rev C\n\nMachine the gear-blank hub to the approved drawing; return material with the inspection slip.\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRB-20-SS304 · Gear-blank hub machining — SS304 bar\nSS 304 Round Bar 20mm\n\t20\t10\t10\t0\t2\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00003\nReceived\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00007 · REJECTED\nVDC-26-00002\nSubmitted\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00006 · PENDING\nVDC-26-00001\nSent\nTO_VENDOR\n19 Dec 2026\nSubmit return delivery challan\nDate\nVehicle no.\nRB-20-SS304 · Gear-blank hub machining — SS304 bar\nReturn balance 0; used 0, accepted 0, rejected 2\nNotes\nSubmit delivery for company GRN/QC\nSubmit work order after delivery\nMy rejection status (read only)\nVREJ-26-00001\nPending\nRB-20-SS304 · SS 304 Round Bar 20mm\nRejected 2 · unresolved 2\n\nGRN GRN-26-00007 · 18 Dec 2026 · Reason: Bore measures 60.08 mm against the 60H7 drawing tolerance."
+      }
+    },
+    {
+      "id": "vendor-grn-accept",
+      "module": "Vendor Work Orders",
+      "title": "Company accepts three kg and quarantines three kg",
+      "ok": true,
+      "seconds": 8.756,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/grn/9/accept",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/grn/9",
+        "/vendor-rejections"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-portal",
+        "heading": "Vendor Portal",
+        "text": "Vendor Portal\n\nS-0001 Vendor Portal · work orders, deliveries and rejection status restricted to your supplier party\n\nAap material/work return delivery submit kar sakte hain. Company QC accepted quantity hi stock mein legi. Aap GRN accept, stock issue ya rejection disposition nahi kar sakte.\nVWO-26-00002\nSubmitted\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nMachine six kilograms; return with measurement report\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t6\t6\t6\t0\t0\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00005\nSubmitted\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00009 · PENDING\nVDC-26-00004\nSent\nTO_VENDOR\n19 Dec 2026\nVWO-26-00001\nIn Progress\n\nMahavir Metals & Alloys · JC-26-00007 · Machining\n\nDate 17 Dec 2026 · Expected return 24 Dec 2026 · Drawing DRG-GB-114 / Rev C\n\nMachine the gear-blank hub to the approved drawing; return material with the inspection slip.\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRB-20-SS304 · Gear-blank hub machining — SS304 bar\nSS 304 Round Bar 20mm\n\t20\t10\t10\t0\t2\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00003\nReceived\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00007 · REJECTED\nVDC-26-00002\nSubmitted\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00006 · PENDING\nVDC-26-00001\nSent\nTO_VENDOR\n19 Dec 2026\nSubmit return delivery challan\nDate\nVehicle no.\nRB-20-SS304 · Gear-blank hub machining — SS304 bar\nReturn balance 0; used 0, accepted 0, rejected 2\nNotes\nSubmit delivery for company GRN/QC\nSubmit work order after delivery\nMy rejection status (read only)\nVREJ-26-00001\nPending\nRB-20-SS304 · SS 304 Round Bar 20mm\nRejected 2 · unresolved 2\n\nGRN GRN-26-00007 · 18 Dec 2026 · Reason: Bore measures 60.08 mm against the 60H7 drawing tolerance."
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-rejections",
+        "heading": "Vendor Rejections",
+        "text": "Vendor Rejections\n\n2 open · rejected quantity is quarantined in history, never available stock\n\n2\nOpen rejections\n5\nUnresolved quantity\n0\nRecorded dispositions\nVREJ-26-00002\nPending\nMahavir Metals & Alloys · RM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nRejected 3 · unresolved 3\n\nGRN GRN-26-00009 · VWO VWO-26-00002 · 19 Dec 2026 · WH-RM\n\nReason: Vendor dimension outside tolerance CRS1\n\nDispose VREJ-26-00002 · 3 unresolved\nVREJ-26-00001\nPending\nMahavir Metals & Alloys · RB-20-SS304 · SS 304 Round Bar 20mm\nRejected 2 · unresolved 2\n\nGRN GRN-26-00007 · VWO VWO-26-00001 · 18 Dec 2026 · WH-RM\n\nReason: Bore measures 60.08 mm against the 60H7 drawing tolerance.\n\nDispose VREJ-26-00001 · 2 unresolved"
+      }
+    },
+    {
+      "id": "vendor-scope",
+      "module": "Vendor Portal",
+      "title": "Vendor rejection is read-only and server denies disposition",
+      "ok": true,
+      "seconds": 7.06,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/vendor-rejections",
+        "/vendor-portal"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-rejections",
+        "heading": "Vendor Rejections",
+        "text": "Vendor Rejections\n\n2 open · rejected quantity is quarantined in history, never available stock\n\n2\nOpen rejections\n5\nUnresolved quantity\n0\nRecorded dispositions\nVREJ-26-00002\nPending\nMahavir Metals & Alloys · RM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nRejected 3 · unresolved 3\n\nGRN GRN-26-00009 · VWO VWO-26-00002 · 19 Dec 2026 · WH-RM\n\nReason: Vendor dimension outside tolerance CRS1\n\nDispose VREJ-26-00002 · 3 unresolved\nVREJ-26-00001\nPending\nMahavir Metals & Alloys · RB-20-SS304 · SS 304 Round Bar 20mm\nRejected 2 · unresolved 2\n\nGRN GRN-26-00007 · VWO VWO-26-00001 · 18 Dec 2026 · WH-RM\n\nReason: Bore measures 60.08 mm against the 60H7 drawing tolerance.\n\nDispose VREJ-26-00001 · 2 unresolved"
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-portal",
+        "heading": "Vendor Portal",
+        "text": "Vendor Portal\n\nS-0001 Vendor Portal · work orders, deliveries and rejection status restricted to your supplier party\n\nAap material/work return delivery submit kar sakte hain. Company QC accepted quantity hi stock mein legi. Aap GRN accept, stock issue ya rejection disposition nahi kar sakte.\nVWO-26-00002\nSubmitted\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nMachine six kilograms; return with measurement report\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t6\t6\t6\t3\t3\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00005\nReceived\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00009 · ACCEPTED\nVDC-26-00004\nSent\nTO_VENDOR\n19 Dec 2026\nVWO-26-00001\nIn Progress\n\nMahavir Metals & Alloys · JC-26-00007 · Machining\n\nDate 17 Dec 2026 · Expected return 24 Dec 2026 · Drawing DRG-GB-114 / Rev C\n\nMachine the gear-blank hub to the approved drawing; return material with the inspection slip.\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRB-20-SS304 · Gear-blank hub machining — SS304 bar\nSS 304 Round Bar 20mm\n\t20\t10\t10\t0\t2\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00003\nReceived\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00007 · REJECTED\nVDC-26-00002\nSubmitted\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00006 · PENDING\nVDC-26-00001\nSent\nTO_VENDOR\n19 Dec 2026\nSubmit return delivery challan\nDate\nVehicle no.\nRB-20-SS304 · Gear-blank hub machining — SS304 bar\nReturn balance 0; used 0, accepted 0, rejected 2\nNotes\nSubmit delivery for company GRN/QC\nSubmit work order after delivery\nMy rejection status (read only)\nVREJ-26-00002\nPending\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nRejected 3 · unresolved 3\n\nGRN GRN-26-00009 · 19 Dec 2026 · Reason: Vendor dimension outside tolerance CRS1\n\nVREJ-26-00001\nPending\nRB-20-SS304 · SS 304 Round Bar 20mm\nRejected 2 · unresolved 2\n\nGRN GRN-26-00007 · 18 Dec 2026 · Reason: Bore measures 60.08 mm against the 60H7 drawing tolerance."
+      }
+    },
+    {
+      "id": "vendor-dispose-rework",
+      "module": "Vendor Rejections",
+      "title": "Record one kg REWORK and create a linked work order",
+      "ok": true,
+      "seconds": 15.382,
+      "api": [
+        {
+          "method": "POST",
+          "path": "/api/auth/login",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-rejections/2/dispose",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/login",
+        "/home",
+        "/vendor-rejections",
+        "/vendor-work-orders/3"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-portal",
+        "heading": "Vendor Portal",
+        "text": "Vendor Portal\n\nS-0001 Vendor Portal · work orders, deliveries and rejection status restricted to your supplier party\n\nAap material/work return delivery submit kar sakte hain. Company QC accepted quantity hi stock mein legi. Aap GRN accept, stock issue ya rejection disposition nahi kar sakte.\nVWO-26-00002\nSubmitted\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nMachine six kilograms; return with measurement report\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t6\t6\t6\t3\t3\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00005\nReceived\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00009 · ACCEPTED\nVDC-26-00004\nSent\nTO_VENDOR\n19 Dec 2026\nVWO-26-00001\nIn Progress\n\nMahavir Metals & Alloys · JC-26-00007 · Machining\n\nDate 17 Dec 2026 · Expected return 24 Dec 2026 · Drawing DRG-GB-114 / Rev C\n\nMachine the gear-blank hub to the approved drawing; return material with the inspection slip.\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRB-20-SS304 · Gear-blank hub machining — SS304 bar\nSS 304 Round Bar 20mm\n\t20\t10\t10\t0\t2\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00003\nReceived\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00007 · REJECTED\nVDC-26-00002\nSubmitted\nFROM_VENDOR\n19 Dec 2026\nGRN GRN-26-00006 · PENDING\nVDC-26-00001\nSent\nTO_VENDOR\n19 Dec 2026\nSubmit return delivery challan\nDate\nVehicle no.\nRB-20-SS304 · Gear-blank hub machining — SS304 bar\nReturn balance 0; used 0, accepted 0, rejected 2\nNotes\nSubmit delivery for company GRN/QC\nSubmit work order after delivery\nMy rejection status (read only)\nVREJ-26-00002\nPending\nRM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nRejected 3 · unresolved 3\n\nGRN GRN-26-00009 · 19 Dec 2026 · Reason: Vendor dimension outside tolerance CRS1\n\nVREJ-26-00001\nPending\nRB-20-SS304 · SS 304 Round Bar 20mm\nRejected 2 · unresolved 2\n\nGRN GRN-26-00007 · 18 Dec 2026 · Reason: Bore measures 60.08 mm against the 60H7 drawing tolerance."
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-work-orders/3",
+        "heading": "Vendor Work Order VWO-26-00003",
+        "text": "Vendor Work Order VWO-26-00003\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00003\nDraft\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nRework of VWO-26-00002\n\nRework rejection VREJ-26-00002: Rework one kg to drawing tolerance CRS1\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t1\t0\t0\t0\t0\tSet on first issue\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-CRS1 · Valve Line Store CRS1\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRM-SS304-CRS1 · Vendor machining CRS1\nIssue balance 1; sent 0/1\nNotes\nIssue selected quantities"
+      }
+    },
+    {
+      "id": "vendor-dispose-return",
+      "module": "Vendor Rejections",
+      "title": "Record one kg RETURN in quarantine without available stock",
+      "ok": true,
+      "seconds": 6.555,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-rejections/2/dispose",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/vendor-rejections"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-work-orders/3",
+        "heading": "Vendor Work Order VWO-26-00003",
+        "text": "Vendor Work Order VWO-26-00003\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00003\nDraft\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nRework of VWO-26-00002\n\nRework rejection VREJ-26-00002: Rework one kg to drawing tolerance CRS1\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t1\t0\t0\t0\t0\tSet on first issue\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nIssue material / work to supplier\nSource warehouse\nDefault main warehouse\nWH-BAY · Shop Floor Bays\nWH-CRS1 · Valve Line Store CRS1\nWH-DISP · Dispatch Area\nWH-FG · Finished Goods Store\nWH-MAIN · Main Store\nWH-RM · Raw Material Store\nDate\nVehicle no.\nRM-SS304-CRS1 · Vendor machining CRS1\nIssue balance 1; sent 0/1\nNotes\nIssue selected quantities"
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-rejections",
+        "heading": "Vendor Rejections",
+        "text": "Vendor Rejections\n\n2 open · rejected quantity is quarantined in history, never available stock\n\n2\nOpen rejections\n3\nUnresolved quantity\n2\nRecorded dispositions\nVREJ-26-00002\nPartial\nMahavir Metals & Alloys · RM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nRejected 3 · unresolved 1\n\nGRN GRN-26-00009 · VWO VWO-26-00002 · 19 Dec 2026 · WH-RM\n\nReason: Vendor dimension outside tolerance CRS1\n\nRETURN · 1 · Return one kg to supplier in quarantine CRS1 · 19 Dec 2026 · Challan VDC-26-00006\nREWORK · 1 · Rework one kg to drawing tolerance CRS1 · 19 Dec 2026 · Rework VWO-26-00003 (DRAFT)\nDispose VREJ-26-00002 · 1 unresolved\nDisposition\nREWORK — create linked VWO\nRETURN — quarantine challan\nSCRAP — record only\nQuantity\nDate\nReason *\nSave disposition\nReturn challan recorded in quarantine history; no available-stock movement posted.\nVREJ-26-00001\nPending\nMahavir Metals & Alloys · RB-20-SS304 · SS 304 Round Bar 20mm\nRejected 2 · unresolved 2\n\nGRN GRN-26-00007 · VWO VWO-26-00001 · 18 Dec 2026 · WH-RM\n\nReason: Bore measures 60.08 mm against the 60H7 drawing tolerance.\n\nDispose VREJ-26-00001 · 2 unresolved"
+      }
+    },
+    {
+      "id": "vendor-dispose-scrap",
+      "module": "Vendor Rejections",
+      "title": "Record the final one kg SCRAP and resolve rejection",
+      "ok": true,
+      "seconds": 7.433,
+      "api": [
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/api/vendor-rejections/2/dispose",
+          "status": 200
+        },
+        {
+          "method": "GET",
+          "path": "/api/notifications/unread-count",
+          "status": 200
+        }
+      ],
+      "pageErrors": [],
+      "visited": [
+        "/vendor-rejections",
+        "/vendor-work-orders/2"
+      ],
+      "downloads": [],
+      "expectedHttp": [],
+      "before": {
+        "url": "[local-training-server]/vendor-rejections",
+        "heading": "Vendor Rejections",
+        "text": "Vendor Rejections\n\n2 open · rejected quantity is quarantined in history, never available stock\n\n2\nOpen rejections\n3\nUnresolved quantity\n2\nRecorded dispositions\nVREJ-26-00002\nPartial\nMahavir Metals & Alloys · RM-SS304-CRS1 · SS304 Round Bar 40mm CRS1\nRejected 3 · unresolved 1\n\nGRN GRN-26-00009 · VWO VWO-26-00002 · 19 Dec 2026 · WH-RM\n\nReason: Vendor dimension outside tolerance CRS1\n\nRETURN · 1 · Return one kg to supplier in quarantine CRS1 · 19 Dec 2026 · Challan VDC-26-00006\nREWORK · 1 · Rework one kg to drawing tolerance CRS1 · 19 Dec 2026 · Rework VWO-26-00003 (DRAFT)\nDispose VREJ-26-00002 · 1 unresolved\nDisposition\nREWORK — create linked VWO\nRETURN — quarantine challan\nSCRAP — record only\nQuantity\nDate\nReason *\nSave disposition\nReturn challan recorded in quarantine history; no available-stock movement posted.\nVREJ-26-00001\nPending\nMahavir Metals & Alloys · RB-20-SS304 · SS 304 Round Bar 20mm\nRejected 2 · unresolved 2\n\nGRN GRN-26-00007 · VWO VWO-26-00001 · 18 Dec 2026 · WH-RM\n\nReason: Bore measures 60.08 mm against the 60H7 drawing tolerance.\n\nDispose VREJ-26-00001 · 2 unresolved"
+      },
+      "after": {
+        "url": "[local-training-server]/vendor-work-orders/2",
+        "heading": "Vendor Work Order VWO-26-00002",
+        "text": "Vendor Work Order VWO-26-00002\n\nQuantities and stock movements are posted by the server in scoped transactions\n\nBack to VWO list\nVWO-26-00002\nCompleted\n\nMahavir Metals & Alloys · JC-26-00010 · Machining\n\nDate 19 Dec 2026 · Expected return 26 Dec 2026 · Drawing DRG-VENDOR-CRS1\n\nMachine six kilograms; return with measurement report\n\nItem / description\tOrdered\tSent\tReturn delivered\tAccepted\tRejected\tFixed warehouse\nRM-SS304-CRS1 · Vendor machining CRS1\nSS304 Round Bar 40mm CRS1\n\t6\t6\t6\t3\t3\tWH-RM\n\nAccepted quantity alone enters available stock after company GRN. Rejected quantity remains traceable for REWORK / RETURN / SCRAP and is never posted as available stock.\n\nDelivery challans\nVDC-26-00006\nSent\nTO_VENDOR\n19 Dec 2026\nVDC-26-00005\nReceived\nFROM_VENDOR\n19 Dec 2026\nGRN-26-00009 · ACCEPTED\nVDC-26-00004\nSent\nTO_VENDOR\n19 Dec 2026\nJW-26-00005 · RECEIVED"
+      }
+    }
+  ],
+  "serverErrors": [],
+  "unattributedPageErrors": [],
+  "stateErrors": [],
+  "fatalRunError": null,
+  "provenance": {
+    "originalResultFileName": "segment-063-search-to-vendor-dispose-scrap.json",
+    "rawEvidenceRetainedLocalOnly": true,
+    "mediaApproval": "not-approved",
+    "intentionalNegativeTest": false
+  },
+  "sanitization": "Email identities, credentials, local URLs and workspace paths redacted. Fictional seed business data retained for training evidence."
+}

@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "purpose": "synthetic-playwright-video-mux-runtime-smoke-only",
+  "syntheticContent": true,
+  "erpData": false,
+  "credentialsOrCookies": false,
+  "candidateMedia": false,
+  "rawStorage": "external-local-only",
+  "playwrightVersion": "1.66.1",
+  "chromiumVersion": "158.0.8127.0",
+  "ffmpegVersion": "ffmpeg version n9.0.2-17-g2a571b6068-20260930 Copyright (c) 2000-2026 the FFmpeg developers",
+  "ffmpegSha256": "0d709a0bed1a43f24cd2c420878c63afea4580671b6949ad19ed124572f3bc3d",
+  "playwrightFfmpegRevision": "1013",
+  "registryConfiguration": "PLAYWRIGHT_BROWSERS_PATH external registry with ffmpeg-linux resolving to the pinned FFMPEG_BINARY",
+  "video": {
+    "durationSeconds": 1,
+    "width": 640,
+    "height": 360,
+    "fullDecodePassed": true,
+    "bytes": 24405,
+    "sha256": "b0f782857f0798b6eb8bac7ffec501a6625f0c0eeb87783af5109d826ec4bd7a",
+    "metadataParser": "FFmpeg full-decode metadata; final human visual and frame-sync review still required",
+    "fileLabel": "synthetic.webm"
+  },
+  "humanApproval": false,
+  "releaseReady": false
+}

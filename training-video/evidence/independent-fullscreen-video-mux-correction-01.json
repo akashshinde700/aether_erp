@@ -1,0 +1,50 @@
+{
+  "scenarioId": "independent-fullscreen-04",
+  "status": "video-mux-runtime-corrected-previous-root-not-reused",
+  "sessionDate": "2026-12-18",
+  "previousResultEvidence": "training-video/evidence/independent-fullscreen-course-result-04.json",
+  "issue": "Playwright video recording requires its registry FFmpeg at PLAYWRIGHT_BROWSERS_PATH/ffmpeg-1013/ffmpeg-linux. The first recorded page could not be created because that executable was absent.",
+  "failedAttemptBoundary": {
+    "recordingStarted": false,
+    "firstRecordedPageCreated": false,
+    "rawMediaCreated": false,
+    "formsFilled": 0,
+    "formsSubmitted": 0,
+    "scenarioRowsCreated": 0,
+    "screenshotsCreated": 0,
+    "authentication": "One additional disposable API LOGIN occurred before the failed first-page creation"
+  },
+  "readOnlyDiffValidation": {
+    "previousRootReusedForRecording": false,
+    "totalLoginAuditsSinceFreshSeed": 2,
+    "otherAuditActions": 0,
+    "unexpectedTableChanges": 0,
+    "deletedRows": 0,
+    "updatedHistoricalRows": 0,
+    "previousDisposableAfterFailedAttemptSha256": "378ab5bc0b7bff0b65b58f767a6af36ac5e42ad05c5db6d2974af2ef8cd849c4",
+    "previousDisposableBackupSha256": "6ed37ed208fb0fe731c5086f1e90ab9dceb3293d68af0cfae7521b1ded66f1c1"
+  },
+  "correction": "Created an external Playwright registry whose revision-matched ffmpeg-linux resolves to the same pinned external FFmpeg binary, then proved actual Playwright WebM muxing on a synthetic blank page.",
+  "syntheticSmokeEvidence": "training-video/evidence/independent-video-runtime-smoke.json",
+  "syntheticSmoke": {
+    "status": "passed",
+    "playwrightVersion": "1.66.1",
+    "chromiumVersion": "158.0.8127.0",
+    "durationSeconds": 1,
+    "width": 640,
+    "height": 360,
+    "fullDecodePassed": true,
+    "syntheticContent": true,
+    "erpData": false,
+    "credentialsOrCookies": false,
+    "candidateMedia": false
+  },
+  "guardChange": "Preflight and recording now require the synthetic smoke evidence, matching Playwright/FFmpeg revisions and hashes, matching Chromium version, and a registry FFmpeg realpath equal to FFMPEG_BINARY before any ERP page is created.",
+  "protectedOriginal": {
+    "sha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "retryDecision": "Preserve the failed root/report and use a fresh external root/report for the next preflight and candidate; do not retry on the previous root.",
+  "humanApproval": false,
+  "releaseReady": false
+}

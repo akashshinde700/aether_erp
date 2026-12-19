@@ -1,0 +1,51 @@
+{
+  "scenarioId": "independent-fullscreen-06",
+  "status": "failed-preflight-preserved-not-reused",
+  "sessionDate": "2026-12-18",
+  "resultEvidence": "training-video/evidence/independent-fullscreen-runtime-preflight-06.json",
+  "boundary": {
+    "recordingStarted": false,
+    "rawMediaCreated": false,
+    "formsInventoried": 0,
+    "formsFilled": 0,
+    "formsSubmitted": 0,
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "serverErrors": 0
+  },
+  "observedFailure": "The clean-capture assertion rejected the mere presence of a nextjs-portal element. It did not establish that a badge or overlay was visible.",
+  "sourceFinding": "Next uses the portal for its error overlay; the development badge has a distinct data-next-badge marker. devIndicators:false does not require portal removal.",
+  "correction": "Allow a hidden portal; fail on any visible data-next-badge or open visible dialog overlay. Continue to fail on all console/hydration errors.",
+  "readOnlyDatabaseDiff": {
+    "AuditLog": {
+      "added": 1,
+      "updated": 0,
+      "deleted": 0,
+      "addedRows": [
+        {
+          "key": "2",
+          "row": {
+            "action": "LOGIN",
+            "entity": "User",
+            "entityId": 1
+          }
+        }
+      ],
+      "updatedRows": []
+    },
+    "sqlite_sequence": {
+      "added": 0,
+      "updated": 1,
+      "deleted": 0,
+      "addedRows": [],
+      "updatedRows": []
+    }
+  },
+  "protectedOriginal": {
+    "sha256": "63c776a2d491ecfdc9b1c8fd972da52bd4f902ce6b8867be0a6a76894ebedc79",
+    "unchanged": true
+  },
+  "retryDecision": "Preserve this root/report and use a fresh successor; do not rerun login, seed or preflight on -06.",
+  "humanApproval": false,
+  "releaseReady": false
+}
