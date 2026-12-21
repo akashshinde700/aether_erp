@@ -6,9 +6,9 @@ import { Button, Input, Field } from "@/components/ui";
 import { Anvil, ChevronDown, ChevronRight } from "lucide-react";
 
 /** Demo / training sign-in helper. The account list comes from the server
- * (/api/auth/demo-accounts) and contains no passwords; each row signs in via
- * /api/auth/demo-login. Both endpoints exist only when the server enables
- * NEXT_PUBLIC_DEMO_LOGIN=true. */
+ *  (/api/auth/demo-accounts) and contains no passwords; each row signs in via
+ *  /api/auth/demo-login. Both endpoints exist only when the server enables
+ *  NEXT_PUBLIC_DEMO_LOGIN=true. */
 type DemoAccount = { email: string; name: string; role: string };
 
 export default function LoginPage() {
