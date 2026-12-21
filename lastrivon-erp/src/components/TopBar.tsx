@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { Search, Plus, Bell, Keyboard, TriangleAlert, X } from "lucide-react";
 import { can, moduleForPath, type Role } from "../lib/permissions";
 
-/* ─────────────── static navigation registry (command palette + shortcuts) ─────────────── */
+/* ─────────────────── static navigation registry (command palette + shortcuts) ─────────────────── */
 
 export type NavEntry = { href: string; label: string; group: string; key?: string };
 
@@ -61,10 +61,8 @@ export const NAV_ENTRIES: NavEntry[] = [
   { href: "/analytics/sales", label: "Sales Analytics", group: "Analytics" },
   { href: "/analytics/inventory", label: "Inventory Analytics", group: "Analytics" },
   { href: "/analytics/production", label: "Production Analytics", group: "Analytics" },
-  { href: "/employees", label: "Employees", group: "HR & CRM" },
-  { href: "/departments", label: "Departments", group: "HR & CRM" },
-  { href: "/leaves", label: "Leave Requests", group: "HR & CRM" },
-  { href: "/leads", label: "Leads", group: "HR & CRM" },
+  { href: "/departments", label: "Departments", group: "CRM & Admin" },
+  { href: "/leads", label: "Leads", group: "CRM & Admin" },
   { href: "/users", label: "Users & Roles", group: "Admin" },
   { href: "/tools/metal-calculator", label: "Metal Calculator", group: "Tools" },
   { href: "/settings/numbering", label: "Number Series", group: "Tools" },
@@ -89,7 +87,7 @@ const QUICK_ACTIONS = [
   { href: "/expenses/new", label: "New Expense", group: "Create" },
 ];
 
-/* ─────────────── command palette (Ctrl/Cmd+K) ─────────────── */
+/* ─────────────────── command palette (Ctrl/Cmd+K) ─────────────────── */
 
 type Hit = { href: string; label: string; sub?: string };
 type RemoteGroup = { label: string; results: { id: number; title: string; sub?: string; href: string }[] };
@@ -206,7 +204,7 @@ function CommandPalette({
   );
 }
 
-/* ─────────────── notification bell ─────────────── */
+/* ─────────────────── notification bell ─────────────────── */
 
 function BellMenu() {
   const [count, setCount] = useState(0);
@@ -305,7 +303,7 @@ function BellMenu() {
   );
 }
 
-/* ─────────────── quick create ─────────────── */
+/* ─────────────────── quick create ─────────────────── */
 
 function QuickCreate({ actions }: { actions: NavEntry[] }) {
   const [open, setOpen] = useState(false);
@@ -332,7 +330,7 @@ function QuickCreate({ actions }: { actions: NavEntry[] }) {
   );
 }
 
-/* ─────────────── shortcuts help ─────────────── */
+/* ─────────────────── shortcuts help ─────────────────── */
 
 const SHORTCUTS: [string, string][] = [
   ["Ctrl/⌘ + K", "Open global search & command palette"],
@@ -368,7 +366,7 @@ function ShortcutHelp({ open, onClose }: { open: boolean; onClose: () => void })
   );
 }
 
-/* ─────────────── top bar ─────────────── */
+/* ─────────────────── top bar ─────────────────── */
 
 export function TopBar({ user }: { user: { name: string; role: string } }) {
   const router = useRouter();
