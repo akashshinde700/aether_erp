@@ -5,9 +5,9 @@ import { isRoleName } from "@/lib/permissions";
 import { DEMO_EMAILS, demoLoginEnabled } from "../demo-accounts/route";
 
 /** One-click demo sign-in for training setups. Enabled only when
- * NEXT_PUBLIC_DEMO_LOGIN=true (plus ALLOW_DEMO_LOGIN=true in production
- * builds). Creates a normal session for a whitelisted seed account without
- * the browser ever seeing its password. */
+ *  NEXT_PUBLIC_DEMO_LOGIN=true (plus ALLOW_DEMO_LOGIN=true in production
+ *  builds). Creates a normal session for a whitelisted seed account without
+ *  the browser ever seeing its password. */
 export async function POST(req: NextRequest) {
   const originDenied = checkSameOrigin(req);
   if (originDenied) return originDenied;
