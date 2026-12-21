@@ -19,7 +19,8 @@ export default async function NewVendorWorkOrderPage() {
     prisma.purchaseOrder.findMany({ where: { status: { notIn: ["DRAFT", "REJECTED", "CANCELLED"] } }, include: { party: { select: { name: true } } }, orderBy: { id: "desc" }, take: 200 }),
   ]);
   return <DocForm title="New Vendor Work Order" subtitle="Link supplier, jobcard/drawing and responsible department. Issue partial quantities later; every return delivery creates a pending GRN."
-    endpoint="/api/vendor-work-orders" successBase="/vendor-work-orders" back="/vendor-work-orders" taxMode="gst" usePurchaseRate parties={suppliers}
+    endpoint="/api/vendor-work-orders" successBase="/vendor-work-orders" back="/vendor-work-orders" taxMode="gst" usePurchaseRate
+    parties={suppliers.map((party) => ({ id: party.id, name: party.name, stateCode: party.stateCode }))}
     items={items.map((item) => ({ id: item.id, code: item.code, name: item.name, purchaseRate: Number(item.purchaseRate ?? 0), saleRate: Number(item.saleRate ?? 0), gstRate: Number(item.gstRate) }))}
     headers={[
       { key: "date", label: "Date", type: "date", required: true },
