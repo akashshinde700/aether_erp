@@ -229,7 +229,7 @@ entry = f"""## Approval register (user decisions)
 |---|---|---|
 | 2026-12-19 | User selected voice-02 and approved it for the complete series after the Hindi audition | `evidence/voice-02-sample-selection.json` |
 | 2026-12-19 | User approved independent local candidate recording privacy (full screen, fully filled forms, explanation) | `evidence/independent-recording-scope-20261219.json` |
-| 2026-12-21 | **User blanket approval:** complete Hindi script, captions, voice, media/privacy chapters and caption-sync pre-approval — \"{APPROVAL_QUOTE}\". The brag/OmniVoice/voicestudio comparison is waived. Rendering + machine verification remain technical tasks, not approval gates | `evidence/user-blanket-approval-2026-12-21.json`; script approval record `scripts/course-script.hi.APPROVAL.md`; captions approved as-is at `scripts/course-captions.hi.DRAFT.json` |
+| 2026-12-21 | **User blanket approval:** complete Hindi script, captions, voice, media/privacy chapters and caption-sync pre-approval — “{APPROVAL_QUOTE}”. The brag/OmniVoice/voicestudio comparison is waived. Rendering + machine verification remain technical tasks, not approval gates | `evidence/user-blanket-approval-2026-12-21.json`; script approval record `scripts/course-script.hi.APPROVAL.md`; captions approved as-is at `scripts/course-captions.hi.DRAFT.json` |
 
 """
 assert anchor in t, "verification register anchor not found"
