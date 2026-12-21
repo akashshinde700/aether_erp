@@ -14,6 +14,7 @@ The application lives in [`lastrivon-erp/`](./lastrivon-erp).
 | `audit-evidence/` | Reference screenshots used by the audit reports |
 | `scripts/` | Audit report generators (`.js`), live-server smoke/E2E scripts (`.sh`), and `e2e_business_flow.py` (quote-to-cash + procure-to-pay chain test) |
 | `.github/workflows/ci.yml` | CI workflow (schema validate, migrate, seed, typecheck, lint, tests, build) |
+| `repos/` | Reference-only git submodules (`playwright-mcp`, `utech`) — not required to install, build, test, or run the app; clone with `git clone --recurse-submodules` if you want them |
 
 ## Quick start
 
@@ -37,6 +38,8 @@ npm run lint
 npm test
 npm run build
 ```
+
+> **Note:** `npm run build` runs with `NODE_ENV=production`, so `lastrivon-erp/.env` must exist with a ≥32-byte `JWT_SECRET` first (see Quick start). Without it the build fails fast with `JWT_SECRET must be configured with at least 32 bytes in production`.
 
 ## Documentation
 

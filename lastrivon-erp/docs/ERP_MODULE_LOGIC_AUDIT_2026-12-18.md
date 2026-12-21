@@ -5,6 +5,26 @@
 **Baseline:** `f0b0090d0e8b396cde9a71277718a49f05a0301a`
 **Mode:** review-only static code audit; no business-logic changes made in this pass.
 
+> **Remediation status (updated 2026-12-21):** Findings below are point-in-time
+> as of the audit date. The following have since been fixed and are pinned by
+> regression tests in `lastrivon-erp/tests/`:
+>
+> | Finding | Fix pinned by |
+> | --- | --- |
+> | F01 (P0 vendor/jobcard attachment exposure) | `audit-remediation.test.ts` (vendor 403, PE/operator page-range downloads) |
+> | F02 (quality source links / row scope) | `quality-source.test.ts` |
+> | F04 (GRN/PO lineage & accept guards) | `audit-remediation.test.ts` (poLineId claims, bad-accept atomicity, race) |
+> | F05 (read-model row/field scope — issue slips, analytics) | `row-scoping.test.ts`, `rbac-scoping.test.ts` (employee-API part moot: HR removed 2026-12-21) |
+> | F06 (multi-invoice receipt double-count) | `audit-remediation.test.ts` (ledger rows, unapplied credits, single receipt journal) |
+> | F07 (returns preserve source value/tax/warehouse/aging) | `returns-sales.test.ts`, `returns-purchase.test.ts` |
+> | F08 (production completion invariants) | `audit-remediation.test.ts` (empty-material completion rejected atomically) |
+> | F09 (sales document state/quantity transitions) | `audit-remediation.test.ts` (back-order qty guards), `financial-tax-gst.test.ts` (invoice status recalc) |
+> | F10 (tax/GST — partial) | `financial-tax-gst.test.ts` (allocation, Tally host allowlist, XML escaping); e-invoice IRN persistence still open |
+>
+> **Still open (not yet verified as fixed):** F03 (inventory valuation/COGS layers),
+> F11 (financial report reconciliation gaps), F12–F14 (P2/P3 depth, hardening, security-ops).
+> Treat the table above as the source of truth for what remains actionable.
+
 ## 1. Scope, evidence and limits
 
 This review covered the current working tree under `lastrivon-erp/`: 108 dashboard pages, four print pages, 73 Prisma models, the catch-all API dispatcher, RBAC/scoping, document/action/master/report handlers, stock/journal/tax/BOM utilities, vendor and production flows, attachments, print/PWA/CSV paths, and the main UI forms/detail pages for every module group.

@@ -41,7 +41,9 @@ try {
         await expect(page.locator("body")).toContainText(/You’re offline|offline/i);
         await page.context().setOffline(false);
         await page.goto(`${BASE}/users`);
-        const tableRows = page.locator("main table tbody tr");
+        // Scope to the FIRST table (the users grid); /users also renders the
+        // HSN-grant panel as a second table, which must not be counted here.
+        const tableRows = page.locator("main table").first().locator("tbody tr");
         await expect(tableRows).toHaveCount(10);
         await expect(page.getByText(/Showing 1–10 of \d+ records · page 1 of \d+ \(10 per page\)/)).toBeVisible();
         await page.setViewportSize({ width: 390, height: 844 });
@@ -52,15 +54,22 @@ try {
         await page.keyboard.press("Escape");
         await page.setViewportSize({ width: 1440, height: 900 });
       }
-      await page.getByRole("button", { name: "Sign out" }).click();
+      // The Next.js dev-tools badge (dev mode only, bottom-left corner)
+      // overlaps the sidebar's Sign out button and intercepts pointer events;
+      // click the element directly so the test behaves as in production
+      // (where no overlay exists). The URL assertions below verify the effect.
+      await page.getByRole("button", { name: "Sign out" }).evaluate((el) => el.click());
       await page.waitForURL((url) => url.pathname === "/login" || url.pathname === "/", { timeout: 15000 });
       await page.goto(`${BASE}/home`);
       await page.waitForURL((url) => url.pathname === "/login", { timeout: 15000 });
       if (errors.length) throw new Error(`browser errors: ${errors.join("; ")}`);
       console.log(`PASS login → protected home → logout → protected redirect: ${email}`);
+      console.log(`::notice::auth PASS ${email}`);
     } catch (error) {
       failures++;
       console.error(`FAIL ${email}: ${error.message}`);
+      const msg = `auth failed for ${email}: ${error.message}`.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+      console.log(`::error::${msg}`);
     } finally {
       await context.close();
     }

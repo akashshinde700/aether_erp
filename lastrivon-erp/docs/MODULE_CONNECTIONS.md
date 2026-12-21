@@ -78,9 +78,9 @@ Jobcard completion gated: production recorded AND every drawing assignment close
 
 | Service | Connection |
 | --- | --- |
-| **RBAC** (6 roles) | One static permission matrix enforced at three layers: middleware, every RSC page (`requirePageAccess`), and the API dispatcher (`authorizeRoute`). Jobcards/attachments are row-scoped server-side. |
-| **Notifications** | Single per-user feed fed by: drawing assignments, assignment completions, PO approvals, leave requests, HSN reminders. Bell polls unread count every 30 s. |
-| **Approvals inbox** (`/approvals`) | Unified queue for purchase orders, leave requests, quality checks (ADMIN/MANAGER gated). |
+| **RBAC** (7 roles) | One static permission matrix enforced at three layers: middleware, every RSC page (`requirePageAccess`), and the API dispatcher (`authorizeRoute`). Jobcards/attachments are row-scoped server-side. |
+| **Notifications** | Single per-user feed fed by: drawing assignments, assignment completions, PO approvals, HSN reminders. Bell polls unread count every 30 s. |
+| **Approvals inbox** (`/approvals`) | Unified queue for purchase orders and quality checks (ADMIN/MANAGER gated). |
 | **Global search & shortcuts** | Ctrl/⌘+K palette searches records AND pages; `g`+letter jumps; the quick-create New menu offers every write-permitted action for the role. |
 | **Number series** | Every document type draws from one forward-set series (`QTN`, `SO`, `INV`, …) under `Setup → Number Series`. |
 | **CSV export** | Every list page exports with formula-injection neutralization — safe to open in Excel. |
@@ -97,9 +97,9 @@ Purchasing ──┬─▶ Inventory (GRN stock IN, returns)
              ├─▶ Accounting (GRN clearing → vendor bill → payment)
              └─▶ Setup (suggestions → draft PO per vendor)
 Manufacturing┬─▶ Inventory (production stock IN, issue slips to bays, customer material)
-             ├─▶ HR (departments, operators, leave approvals)
+             ├─▶ Departments (operators, assignment chain)
              └─▶ Quality (QC gates jobcard/batch release)
-HR & CRM ────┬─▶ Approvals (leave requests)
+CRM ─────────┬─▶ Approvals (purchase orders, quality checks)
              └─▶ Notifications (assignment + approval events)
 Accounting ──┴─▶ Reports (GL, trial balance, P&L, party ledger, receivables aging)
 ```

@@ -92,14 +92,16 @@ export default async function DashboardPage() {
     .map((it) => ({ ...it, stock: stockMap[it.id] ?? 0 }))
     .filter((it) => Number(it.minStock) > 0 && it.stock <= Number(it.minStock));
 
+  // Labels promise the action they perform: "Create/New" links open the create
+  // form (write permission), view links open the list/report (read permission).
   const QUICK = [
-    { href: "/invoices", label: "Create Invoice", icon: ReceiptText, area: "invoices" },
-    { href: "/parties", label: "New Customer", icon: Users, area: "parties" },
-    { href: "/purchase-orders", label: "New Purchase Order", icon: ShoppingCart, area: "purchase-orders" },
-    { href: "/sales-orders", label: "Create Sales Order", icon: ClipboardCheck, area: "sales-orders" },
-    { href: "/jobcards/new", label: "New Jobcard", icon: Wrench, area: "jobcards" },
-    { href: "/tools/metal-calculator", label: "Metal Calculator", icon: Zap, area: "tools" },
-    { href: "/reports/general-ledger", label: "View Reports", icon: Activity, area: "reports" },
+    { href: "/invoices/new", label: "Create Invoice", icon: ReceiptText, area: "invoices", need: "write" as const },
+    { href: "/parties/new", label: "New Customer", icon: Users, area: "parties", need: "write" as const },
+    { href: "/purchase-orders/new", label: "New Purchase Order", icon: ShoppingCart, area: "purchase-orders", need: "write" as const },
+    { href: "/sales-orders/new", label: "Create Sales Order", icon: ClipboardCheck, area: "sales-orders", need: "write" as const },
+    { href: "/jobcards/new", label: "New Jobcard", icon: Wrench, area: "jobcards", need: "write" as const },
+    { href: "/tools/metal-calculator", label: "Metal Calculator", icon: Zap, area: "tools", need: "read" as const },
+    { href: "/reports/general-ledger", label: "View Reports", icon: Activity, area: "reports", need: "read" as const },
   ];
 
   return (
@@ -207,7 +209,7 @@ export default async function DashboardPage() {
               <h3 className="text-sm font-semibold text-slate-800">Quick Links</h3>
             </div>
             <div className="grid grid-cols-2 gap-2 p-3">
-              {QUICK.filter((q) => can(role, q.area, "read")).map((q) => (
+              {QUICK.filter((q) => can(role, q.area, q.need)).map((q) => (
                 <Link key={q.href + q.label} href={q.href}
                   className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-[13px] font-medium text-slate-700 ring-1 ring-slate-200 transition hover:bg-indigo-50 hover:text-indigo-700">
                   <q.icon className="h-4 w-4" /> {q.label}

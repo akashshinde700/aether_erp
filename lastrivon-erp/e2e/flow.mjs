@@ -435,29 +435,9 @@ export const steps = [
     await fill(p, "Notes", "Met at Engimach 2026, needs 200 flanges per month");
     await save(p, /^save/i);
   } },
-  { id: "employee", module: "Employees", title: "New employee", run: async (p) => {
-    await go(p, "/employees/new");
-    await fill(p, "Code", `EMP-${U}`);
-    await fill(p, "Name", `Swati Jagtap ${U}`);
-    await fill(p, "Department", "Quality");
-    await fill(p, "Designation", "QC Engineer");
-    await fill(p, "Email", `swati.${U.toLowerCase()}@shreeforge.example.com`);
-    await fill(p, "Phone", "9922011223");
-    await fill(p, "Salary (₹/month)", 42000);
-    await save(p, /^save/i);
-  } },
-  { id: "leave", module: "Leaves", title: "Leave request and approval", run: async (p) => {
-    await go(p, "/leaves/new");
-    await select(p, "Employee", `Swati Jagtap ${U}`);
-    await fill(p, "From", plus(10));
-    await fill(p, "To", plus(11));
-    await fill(p, "Reason", "Family function");
-    await save(p, /^save/i);
-    await go(p, "/leaves");
-    const card = p.locator("main div", { hasText: `Swati Jagtap ${U} · Family function` }).filter({ has: p.getByRole("button", { name: "Approve" }) }).last();
-    await card.getByRole("button", { name: "Approve" }).click();
-    await expect(p.locator("main tr", { hasText: `Swati Jagtap ${U}` })).toContainText(/approved/i, { timeout: 10000 });
-  } },
+  // HR steps (employee/leave) removed 2026-12-21: the HR module was removed by
+  // owner decision (see docs/MODULE_CONNECTIONS.md); the flow only covers
+  // modules that still exist.
 
   // ───────────── More purchasing & inventory ─────────────
   { id: "purchase-return", module: "Purchase Returns", title: "Return 20 kg to the supplier", run: async (p) => {
@@ -660,6 +640,8 @@ async function main() {
     } catch (e) {
       failed++;
       console.log(`FAIL ${s.id.padEnd(18)} ${s.title}\n     ${e.message.split("\n").slice(0, 4).join("\n     ")}\n     at ${page.url()}`);
+      const msg = `flow step ${s.id}: ${e.message.split("\n")[0]} @ ${page.url()}`.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+      console.log(`::error::${msg}`);
       await page.screenshot({ path: `e2e/fail-${s.id}.png`, fullPage: true }).catch(() => {});
       if (!process.env.CONTINUE) break;
     }
