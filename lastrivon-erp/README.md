@@ -77,4 +77,4 @@ every drawing assignment must be closed first
 - Prisma 6 + SQLite with versioned migrations under `prisma/migrations/` (use `Decimal` money/qty columns; keep `prisma/schema.prisma` ready for PostgreSQL/MySQL migration if scaling beyond single-node SQLite)
 - Thin catch-all REST dispatcher (`src/app/api/[...path]/route.ts`) delegating to typed domain modules under `src/server/api/` (`rbac`, `helpers`, `reports`, `attachments`, `assignments`, `documents`, `actions`, `masters`, `misc`) with `zod` request validation (`src/lib/validation.ts`)
 - Core domain helpers in `src/lib/`: `auth` (HS256 JWT + DB-fresh lookup + origin check), `rate-limit`, `permissions`, `scoping`, `numbering`, `tax`, `stock`, `journal`, `notify`, `checklist`, `attachments`, `csv`, `words`, `gst-tally`
-- Auth: `HS256` JWT HttpOnly cookie across all 6 roles with bcrypt password hashing, per-IP/email login rate limiting, and nonce-based CSP headers
+- Auth: `HS256` JWT HttpOnly cookie across all 7 roles with bcrypt password hashing, per-IP/email login rate limiting (unspoofable in direct deployments — see `TRUST_PROXY` in `docs/OPERATIONS.md`), and nonce-based CSP headers
