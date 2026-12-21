@@ -640,6 +640,8 @@ async function main() {
     } catch (e) {
       failed++;
       console.log(`FAIL ${s.id.padEnd(18)} ${s.title}\n     ${e.message.split("\n").slice(0, 4).join("\n     ")}\n     at ${page.url()}`);
+      const msg = `flow step ${s.id}: ${e.message.split("\n")[0]} @ ${page.url()}`.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+      console.log(`::error::${msg}`);
       await page.screenshot({ path: `e2e/fail-${s.id}.png`, fullPage: true }).catch(() => {});
       if (!process.env.CONTINUE) break;
     }
