@@ -142,8 +142,10 @@ export const steps = [
     await line(p, 0, ctx.raw, [500, 240]);
     ctx.ids.grn = await save(p);
   } },
-  { id: "grn-accept", module: "GRN", title: "Accept GRN (stock in + journal)", run: async (p) => {
-    await act(p, "Accept (stock IN + journal)");
+  { id: "grn-accept", module: "GRN", title: "Accept GRN (line-wise QC → stock in + journal)", run: async (p) => {
+    // Line-wise QC acceptance form (GrnAcceptanceForm): default accepted qty = received qty.
+    await p.getByRole("button", { name: /post line-wise qc/i }).click();
+    await expect(p.locator("main")).toContainText(/accepted/i, { timeout: 10000 });
     await expectStatus(p, /^accepted$/i);
   } },
   { id: "vendor-bill", module: "Vendor Bills", title: "Vendor bill linked to the GRN", run: async (p) => {
@@ -186,7 +188,7 @@ export const steps = [
   } },
   { id: "customer-material", module: "Customer Material", title: "Customer material received", run: async (p) => {
     await go(p, "/customer-material/new");
-    await select(p, "Customer", ctx.customer);
+    await select(p, "Customer (material owner)", ctx.customer);
     await select(p, "Movement", "IN");
     await fill(p, "Material description", "Customer-supplied PTFE seats");
     await fill(p, "Quantity", 60);
@@ -208,8 +210,8 @@ export const steps = [
   } },
   { id: "jobcard", module: "Jobcards", title: "Jobcard with operations", run: async (p) => {
     await go(p, "/jobcards/new");
-    await select(p, "Customer (optional)", ctx.customer);
-    await select(p, "Item (optional)", ctx.fg);
+    await select(p, "Customer", ctx.customer);
+    await select(p, "Item", ctx.fg);
     await fill(p, "Job description", `Valve bodies DN40 for ${ctx.customer}`);
     await fill(p, "Qty ordered", 50);
     await select(p, "Priority", "High");
@@ -250,14 +252,21 @@ export const steps = [
     await fill(p, "Qty planned", 50);
     await fill(p, "Machine", `CNC-${U}`);
     ctx.ids.batch = await save(p);
-    await expect(p.locator("main tbody")).toContainText("130"); // planned from BOM: 2.6 kg × 50
-    await mini(p, "Complete Batch", { "Qty produced (planned 50)": 48, "Qty rejected": 2 });
+    const h1 = (await p.locator("main h1").innerText().catch(() => "")) || "";
+    ctx.ids.batchNumber = /PB-\d+-\d+/.exec(h1)?.[0] ?? `#${ctx.ids.batch}`;
+    await expect(p.locator("main tbody").first()).toContainText("130", { timeout: 20000 }); // planned from BOM: 2.6 kg × 50
+    // Inline completion form (ProductionCompletionForm): good/rejected + per-material consumption.
+    await fill(p, "Good produced qty", 48);
+    await fill(p, "Rejected qty (no stock-in)", 2);
+    await p.locator("input[aria-label^='Actual consumed for']").first().fill("130");
+    await p.locator("input[aria-label^='Consumption variance reason for']").first().fill("As per plan");
+    await act(p, /complete and post stock/i);
     await expectStatus(p, /completed/i);
   } },
   { id: "quality", module: "Quality", title: "Quality check passed", run: async (p) => {
     await go(p, "/quality/new");
     await select(p, "Against type", "Production batch");
-    await fill(p, "Reference no", `PB batch of ${ctx.fg}`);
+    await fill(p, "Reference no", ctx.ids.batchNumber);
     await fill(p, "Inspector", "Rahul Patil");
     await fill(p, "Remarks", "Dimensional + hydro test OK");
     const r = p.locator("main table tbody tr").first();
@@ -266,7 +275,9 @@ export const steps = [
     await r.locator("input").nth(2).fill("40.02 mm");
     await choose(r.locator("select").first(), "PASS");
     ctx.ids.qc = await save(p);
-    await act(p, "Mark PASS");
+    // Record parameter results (QualityResultForm): line defaults PASS; enter actual and save.
+    await p.locator("input[aria-label^='Actual for']").first().fill("40.02 mm");
+    await act(p, "Save Quality Result");
     await expectStatus(p, /pass/i);
   } },
   { id: "jobwork", module: "Jobwork", title: "Send bodies for plating (jobwork)", run: async (p) => {
@@ -310,7 +321,7 @@ export const steps = [
   } },
   { id: "invoice", module: "Invoices", title: "GST invoice (CGST + SGST)", run: async (p) => {
     await go(p, "/invoices/new");
-    await select(p, "Customer", ctx.customer);
+    await select(p, "Customer (bill to)", ctx.customer);
     await fill(p, "Due date", plus(30));
     await fill(p, "Notes", `Against PO SV/${U}/26`);
     await line(p, 0, ctx.fg, ["Ball valve body DN40, SS304, hydro-tested", 40, 1850]);
@@ -321,9 +332,9 @@ export const steps = [
   } },
   { id: "dispatch", module: "Dispatch", title: "Dispatch challan, stock out, delivered", run: async (p) => {
     await go(p, "/dispatch/new");
-    await select(p, "Customer", ctx.customer);
+    await select(p, "Dispatch to party", ctx.customer);
     await select(p, "Sales order (optional)", ctx.customer);
-    await select(p, "Invoice (optional)", ctx.customer);
+    await select(p, "Invoice", ctx.customer);
     await fill(p, "Vehicle no", "MH12QW7788");
     await fill(p, "Driver name", "Santosh Gaikwad");
     await fill(p, "Driver phone", "9881234567");
@@ -349,10 +360,14 @@ export const steps = [
   } },
   { id: "sales-return", module: "Sales Returns", title: "Sales return for 2 damaged pieces", run: async (p) => {
     await go(p, "/sales-returns/new");
-    await select(p, "Invoice", ctx.customer);
-    await fill(p, "Reason", "Transit damage on 2 pieces");
-    await line(p, 0, ctx.fg, [2, 1850]);
-    ctx.ids.sr = await save(p);
+    // SourceReturnForm: label without <span>, first select = invoice
+    const docSel = p.locator("main form label").filter({ hasText: "Invoice" }).locator("select");
+    await choose(docSel, ctx.customer);
+    await p.locator("main form label").filter({ hasText: "Reason / notes" }).locator("input").first().fill("Transit damage on 2 pieces");
+    await p.locator("main input[aria-label^='Return quantity for line']").first().fill("2");
+    await p.getByRole("button", { name: /create return/i }).click();
+    await p.waitForURL((u) => !u.pathname.endsWith("/new"), { timeout: 20000 });
+    ctx.ids.sr = Number(/\/(\d+)$/.exec(new URL(p.url()).pathname)?.[1] ?? 0);
     await act(p, "Process (restore stock IN)");
   } },
   { id: "credit-note", module: "Credit Notes", title: "Credit note for the return", run: async (p) => {
@@ -435,10 +450,13 @@ export const steps = [
   // ───────────── More purchasing & inventory ─────────────
   { id: "purchase-return", module: "Purchase Returns", title: "Return 20 kg to the supplier", run: async (p) => {
     await go(p, "/purchase-returns/new");
-    await select(p, "Against GRN", ctx.supplier);
-    await fill(p, "Notes", "Surface cracks found on 20 kg");
-    await line(p, 0, ctx.raw, [20, 240]);
-    await save(p);
+    // SourceReturnForm: label without <span>, first select = accepted GRN
+    const docSel = p.locator("main form label").filter({ hasText: "Accepted GRN" }).locator("select");
+    await choose(docSel, ctx.supplier);
+    await p.locator("main form label").filter({ hasText: "Reason / notes" }).locator("input").first().fill("Surface cracks found on 20 kg");
+    await p.locator("main input[aria-label^='Return quantity for line']").first().fill("20");
+    await p.getByRole("button", { name: /create return/i }).click();
+    await p.waitForURL((u) => !u.pathname.endsWith("/new"), { timeout: 20000 });
     await act(p, "Process (stock OUT)");
     await expectStatus(p, /processed/i);
   } },
@@ -475,11 +493,12 @@ export const steps = [
     if (!resp.ok()) throw new Error(`upload failed: HTTP ${resp.status()}`);
     await p.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
     await p.getByRole("button", { name: "Assign", exact: true }).first().click();
-    await choose(p.getByLabel("Assign to"), "Suresh");
-    await p.getByLabel("Due date").fill(plus(3));
-    await choose(p.getByLabel("Priority"), "High");
-    await p.getByLabel("Instructions").fill("Machine as per sheet 1-2, hydro test as per sheet 3");
-    await p.locator("div.fixed").getByRole("button", { name: "Assign", exact: true }).click();
+    const dlg = p.locator("div.fixed");
+    await choose(dlg.getByLabel("Assign to"), "Suresh");
+    await dlg.getByLabel("Due date").fill(plus(3));
+    await choose(dlg.getByLabel("Priority"), "High");
+    await dlg.getByLabel("Instructions").fill("Machine as per sheet 1-2, hydro test as per sheet 3");
+    await dlg.getByRole("button", { name: "Assign", exact: true }).click();
     await expect(p.locator("main")).toContainText(/Suresh/);
   } },
   { id: "dh-delegate", module: "Assignments", title: "Department head delegates pages to an operator", run: async (p) => {
@@ -489,16 +508,17 @@ export const steps = [
     await expect(p.locator("main")).toContainText("DRG-VB40");
     await go(p, `/jobcards/${ctx.ids.jobcard}`);
     await p.getByRole("button", { name: "Assign", exact: true }).first().click();
-    await choose(p.getByLabel("Delegate from incoming assignment"), "whole PDF");
-    await choose(p.getByLabel("Assign to"), "Ganesh");
-    await p.getByLabel("Due date").fill(plus(2));
-    await p.getByText("Assign selected pages only").click();
-    await p.getByLabel("Pages to assign").fill("1-2");
-    await p.getByLabel("Instructions").fill("Turning and drilling only, pages 1-2");
-    await p.locator("div.fixed").getByRole("button", { name: "Assign", exact: true }).click();
+    const dlg = p.locator("div.fixed");
+    await choose(dlg.getByLabel("Delegate from incoming assignment"), "whole PDF");
+    await choose(dlg.getByLabel("Assign to"), "Ganesh");
+    await dlg.getByLabel("Due date").fill(plus(2));
+    await dlg.getByText("Assign selected pages only").click();
+    await dlg.getByLabel("Pages to assign").fill("1-2");
+    await dlg.getByLabel("Instructions").fill("Turning and drilling only, pages 1-2");
+    await dlg.getByRole("button", { name: "Assign", exact: true }).click();
     await expect(p.locator("main")).toContainText(/Ganesh/);
   } },
-  { id: "op-complete", module: "Assignments", title: "Operator starts and completes the work", run: async (p) => {
+  { id: "op-complete", module: "Assignments", title: "Operator starts and submits the work for review", run: async (p) => {
     await p.context().clearCookies();
     await login(p, "op.ganesh@shreeforge.example.com", "operator123");
     await go(p, "/my-work");
@@ -506,9 +526,16 @@ export const steps = [
     const row = (btn) => p.locator("main div").filter({ has: p.getByRole("link", { name: "DRG-VB40-assembly.pdf" }) }).filter({ has: p.getByRole("button", { name: btn }) }).last();
     await row(/^start$/i).getByRole("button", { name: /^start$/i }).click();
     await p.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
-    await row(/^complete$/i).getByRole("button", { name: /^complete$/i }).click();
-    await p.getByPlaceholder("Completion remarks (optional)").fill("Pages 1-2 machined, 50 pcs OK");
-    await p.getByRole("button", { name: "Confirm complete" }).click();
+    await p.getByRole("button", { name: /submit for review/i }).first().click();
+    await p.getByPlaceholder(/What did you complete/).fill("Pages 1-2 machined, 50 pcs OK");
+    await p.getByRole("button", { name: /confirm submission/i }).click();
+    await expect(p.locator("main")).toContainText(/submitted/i, { timeout: 10000 });
+  } },
+  { id: "dh-approve", module: "Assignments", title: "Department head approves the operator's submission", run: async (p) => {
+    await p.context().clearCookies();
+    await login(p, "dh.suresh@shreeforge.example.com", "dept123");
+    await go(p, "/department"); // DH reviews delegated work on the department board
+    await p.getByRole("button", { name: /^approve$/i }).first().click();
     await expect(p.locator("main")).toContainText(/completed/i, { timeout: 10000 });
   } },
   { id: "pe-review", module: "Assignments", title: "Engineer sees progress in My Projects", run: async (p) => {
@@ -602,7 +629,7 @@ export const steps = [
 
 async function main() {
   const from = process.argv[2];
-  const browser = await chromium.launch({ channel: "chrome" });
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] } : { channel: "chrome" });
   const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   autoConfirm(page);
   const problems = [];
@@ -630,4 +657,5 @@ async function main() {
   process.exitCode = failed || problems.length ? 1 : 0;
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, "/")}`) await main();
+import { pathToFileURL } from "node:url";
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
