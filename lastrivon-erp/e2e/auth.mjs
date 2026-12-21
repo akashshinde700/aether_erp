@@ -58,9 +58,12 @@ try {
       await page.waitForURL((url) => url.pathname === "/login", { timeout: 15000 });
       if (errors.length) throw new Error(`browser errors: ${errors.join("; ")}`);
       console.log(`PASS login → protected home → logout → protected redirect: ${email}`);
+      console.log(`::notice::auth PASS ${email}`);
     } catch (error) {
       failures++;
       console.error(`FAIL ${email}: ${error.message}`);
+      const msg = `auth failed for ${email}: ${error.message}`.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+      console.log(`::error::${msg}`);
     } finally {
       await context.close();
     }
