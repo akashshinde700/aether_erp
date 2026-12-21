@@ -1,3 +1,4 @@
+import { todayISO } from "@/lib/format";
 import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
@@ -76,7 +77,7 @@ export default async function NewSalesReturnPage() {
   return (
     <div>
       <PageHeader title="New Sales Return" subtitle="Available quantities exclude earlier returns · processing restores stock to the actual dispatch warehouse" />
-      <SourceReturnForm mode="sales" documents={documents} endpoint="/api/sales-returns" successBase="/sales-returns" defaultDate={new Date().toISOString().slice(0, 10)} />
+      <SourceReturnForm mode="sales" documents={documents} endpoint="/api/sales-returns" successBase="/sales-returns" defaultDate={todayISO()} />
     </div>
   );
 }
