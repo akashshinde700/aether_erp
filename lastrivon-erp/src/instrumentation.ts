@@ -10,18 +10,12 @@
  * Set TRUST_PROXY=true when a reverse proxy owns those headers.
  * Only `x-forwarded-for` / `x-real-ip` are touched — host/proto/port headers
  * used by redirect and CSRF checks are left intact.
+ *
+ * The actual patch lives in src/instrumentation.node.ts (node:http is not
+ * available to the Edge Runtime compile pass of this file).
  */
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  const { stripUntrustedForwardingHeaders } = await import("./lib/client-ip");
-  const http = await import("node:http");
-  const originalEmit = http.Server.prototype.emit;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (http.Server.prototype as any).emit = function (this: unknown, event: string, ...args: unknown[]) {
-    if (event === "request" && args.length >= 1 && args[0] && typeof args[0] === "object") {
-      const req = args[0] as { headers?: Record<string, unknown> };
-      if (req.headers) stripUntrustedForwardingHeaders(req.headers);
-    }
-    return originalEmit.apply(this, [event, ...args] as never);
-  };
+  const { patchForwardingHeaders } = await import("./instrumentation.node");
+  patchForwardingHeaders();
 }
