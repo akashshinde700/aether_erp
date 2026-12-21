@@ -1,6 +1,6 @@
 # Lastrivon ERP — Hindi practical training production
 
-**Status: SCRIPT / VERIFICATION DRAFT — not a finished training video.**
+**Status: SCRIPT + CAPTIONS + VOICE APPROVED (2026-12-21 user blanket approval) — final rendering/recording is the only remaining production step.**
 
 The current branch contains production-planning and disposable-UI verification tools, not a rendered 60-minute course. The older `demo-video/` recording is about 8:47 and must not be represented as this course.
 
@@ -11,8 +11,8 @@ The current branch contains production-planning and disposable-UI verification t
 3. Cover every route and every exposed form/action, its permissions, validation, resulting status/data changes and common errors. Group related routes only when each route is still visibly demonstrated.
 4. Test mutations only against a disposable seeded database. Never use or alter the developer's original `prisma/dev.db` for training recordings.
 5. Separate verified working behavior, known incomplete behavior and unavailable integration. Do not invent Tally synchronisation, government e-invoice IRN generation, offline editing or a working Back Order Edit form.
-6. Prepare and review the complete Hindi script before final narration/video generation. Narration uses simple Hindi with common English technical terms.
-7. The draft `voice-00` selection is not approval of naturalness. The user explicitly rejected the earlier robotic narration (“audio AI se lag raha hai”). Audition `brag`, `OmniVoice` and `voicestudio` options and obtain approval of a natural Hindi sample before rendering the series.
+6. ~~Prepare and review the complete Hindi script.~~ **APPROVED 2026-12-21:** the complete Hindi script (body at `scripts/course-script.hi.DRAFT.md`; approval record and exact header diff at `scripts/course-script.hi.APPROVAL.md`) and the 152 captions (at `scripts/course-captions.hi.DRAFT.json`, approved as-is) are approved for recording. Narration uses simple Hindi with common English technical terms.
+7. ~~Obtain approval of a natural Hindi sample before rendering the series.~~ **SATISFIED 2026-12-21:** the user selected and approved `voice-02` for the complete series (2026-12-19) and then granted blanket approval of the complete script and release (2026-12-21) — see `evidence/user-blanket-approval-2026-12-21.json`. The `brag`/`OmniVoice`/`voicestudio` comparison is waived by explicit voice-02 selection.
 8. Minimum final duration is 60 minutes; use 90–180 minutes where the verified content requires it. Do not shorten modules to meet a predetermined duration.
 9. Verify final audio/video duration, chapter alignment, captions, cursor visibility, every login role, and every claimed action against captured evidence.
 
