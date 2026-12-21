@@ -27,9 +27,9 @@ export default async function NewCustomerMaterialPage() {
       subtitle="IN = material received from the Inward Party · OUT/RETURN = linked by exact Inward ID · linked rows never use party-name balance closure"
       endpoint="/api/customer-material" successHref="/customer-material" back="/customer-material"
       fields={[
-        { key: "transactionId", label: "Jobwork Transaction (optional for legacy)", type: "select", col: 1,
-          opts: [{ value: "", label: "— Unlinked legacy movement —" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Inward ${transaction.inwardParty.name}` }))] },
-        { key: "partyId", label: "Inward Party / material owner", type: "select", required: true,
+        { key: "transactionId", label: "Jobwork transaction", type: "select", col: 1, hint: "Optional — links IN/OUT/RETURN to a single customer-material cycle.",
+          opts: [{ value: "", label: "— Not linked (standalone entry) —" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Inward ${transaction.inwardParty.name}` }))] },
+        { key: "partyId", label: "Customer (material owner)", type: "select", required: true,
           opts: [{ value: "", label: "— Select customer —" }, ...parties.map((p) => ({ value: p.id, label: `${p.name}${p.gstin ? ` · ${p.gstin}` : ""}${p.city ? ` · ${p.city}` : ""}` }))] },
         { key: "kind", label: "Movement", type: "select", required: true,
           opts: [
@@ -37,7 +37,7 @@ export default async function NewCustomerMaterialPage() {
             { value: "OUT", label: "OUT — issued to jobcard" },
             { value: "RETURN", label: "RETURN — back to customer" },
           ] },
-        { key: "inwardMovementId", label: "Against exact Inward ID (required for linked OUT/RETURN)", type: "select", col: 1,
+        { key: "inwardMovementId", label: "Against inward row", type: "select", col: 1, hint: "OUT/RETURN must reference the exact IN row they draw from.",
           opts: [{ value: "", label: "— None / root IN row —" }, ...inwardOptions] },
         { key: "date", label: "Date", type: "date", required: true },
         { key: "itemId", label: "Material ID (where available)", type: "select", opts: [{ value: "", label: "— No Item master / description only —" }, ...items.map((item) => ({ value: item.id, label: `${item.code} · ${item.name}` }))] },
