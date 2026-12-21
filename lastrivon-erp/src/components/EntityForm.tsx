@@ -18,7 +18,7 @@ export type FormField = {
 };
 
 /**
- * Generic master-entity create/edit form (parties, items, employees, leads…).
+ * Generic master-entity create/edit form (parties, items, leads…).
  * POSTs JSON to `endpoint` and redirects to `successHref`.
  */
 export function EntityForm({

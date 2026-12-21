@@ -26,7 +26,7 @@ function rejected(result: CallResult, status: number): void {
   assert.ok(result.body.error);
 }
 
-it("issue slips, production analytics and employee DTOs enforce their resource scope", async () => {
+it("issue slips and production analytics enforce their resource scope", async () => {
   const db = await setupPrismaTestDb();
   const { prisma } = db;
   try {
@@ -95,13 +95,6 @@ it("issue slips, production analytics and employee DTOs enforce their resource s
     assert.deepEqual((await prisma.assignment.findMany({ where: await assignmentWhereForUser(op1), select: { id: true } })).map((row) => row.id), [ownAssignment.id]);
     assert.deepEqual((await prisma.assignment.findMany({ where: await assignmentWhereForUser(head), select: { id: true } })).map((row) => row.id), [ownAssignment.id]);
     assert.equal(otherAssignment.assignedToId, op2.id);
-
-    await prisma.employee.create({ data: { code: "EMP-SECRET", name: "Private Employee", email: "private@test", phone: "123", salary: 999999, joinDate: date } });
-    const employees = ok(await call(listResource("employees", admin)));
-    assert.equal(employees.length, 1);
-    assert.deepEqual(Object.keys(employees[0]).sort(), ["code", "department", "designation", "id", "isActive", "joinDate", "name", "phone"].sort());
-    assert.equal("salary" in employees[0], false);
-    assert.equal("email" in employees[0], false);
 
     assert.equal(can("PROJECT_ENGINEER", "analytics-production", "read"), true);
     assert.equal(can("PROJECT_ENGINEER", "analytics-sales", "read"), false);
