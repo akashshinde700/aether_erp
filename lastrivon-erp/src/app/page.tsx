@@ -13,7 +13,7 @@ const MODULES = [
   { icon: Boxes, title: "Inventory", desc: "Items, warehouses, movement-based stock ledger with running balances" },
   { icon: Truck, title: "Sales & Purchase", desc: "Quotations → orders → dispatch → invoices → payments, GRN returns" },
   { icon: Wrench, title: "Manufacturing", desc: "BOMs, jobcards with task progress, production batches, jobwork" },
-  { icon: Users, title: "HR & CRM", desc: "Employees, leave approvals, and a leads pipeline" },
+  { icon: Users, title: "CRM", desc: "Leads pipeline with status progression and value tracking" },
   { icon: Calculator, title: "Metal Calculator", desc: "Weight and price of raw-metal shapes for the shop floor" },
 ];
 

@@ -51,7 +51,7 @@ export function NotificationsList({ rows }: { rows: Row[] }) {
       <div className="rounded-lg bg-white p-10 text-center ring-1 ring-slate-200">
         <Bell className="mx-auto h-8 w-8 text-slate-300" />
         <div className="mt-2 text-sm font-medium text-slate-500">No notifications yet</div>
-        <div className="text-xs text-slate-400">Assignments, leave requests and purchase approvals land here.</div>
+        <div className="text-xs text-slate-400">Assignments, purchase approvals and quality checks land here.</div>
       </div>
     );
   }

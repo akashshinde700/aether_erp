@@ -94,10 +94,8 @@ export const MODULES: Record<string, Partial<Record<RoleName, Access>>> = {
   "analytics-inventory": { ADMIN: "read", MANAGER: "read", STAFF: "read", PROJECT_ENGINEER: "none", DEPARTMENT_HEAD: "none", OPERATOR: "none" },
   "analytics-production": { ADMIN: "read", MANAGER: "read", STAFF: "read", PROJECT_ENGINEER: "read", DEPARTMENT_HEAD: "read", OPERATOR: "none" },
 
-  // HR & CRM
-  employees:   { ADMIN: "write", MANAGER: "write", STAFF: "read", PROJECT_ENGINEER: "none", DEPARTMENT_HEAD: "read", OPERATOR: "none" },
+  // CRM & Admin
   departments: { ADMIN: "write", MANAGER: "read", STAFF: "none", PROJECT_ENGINEER: "read", DEPARTMENT_HEAD: "read", OPERATOR: "none" },
-  leaves:      { ADMIN: "write", MANAGER: "write", STAFF: "write", PROJECT_ENGINEER: "none", DEPARTMENT_HEAD: "none", OPERATOR: "none" },
   leads:       { ADMIN: "write", MANAGER: "write", STAFF: "write", PROJECT_ENGINEER: "none", DEPARTMENT_HEAD: "none", OPERATOR: "none" },
   jobcardFlow: { ADMIN: "write", MANAGER: "write", STAFF: "write", PROJECT_ENGINEER: "write", DEPARTMENT_HEAD: "write", OPERATOR: "write" },
 
@@ -163,7 +161,6 @@ export const PAGE_MODULES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\/quotations(\/|$)/, "quotations"],
   [/^\/department(\/|$)/, "department"],
   [/^\/approvals(\/|$)/, "approvals"],
-  [/^\/employees(\/|$)/, "employees"],
   [/^\/processes(\/|$)/, "processes"],
   [/^\/analytics\/sales(\/|$)/, "analytics-sales"],
   [/^\/analytics\/inventory(\/|$)/, "analytics-inventory"],
@@ -185,7 +182,6 @@ export const PAGE_MODULES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\/reports(\/|$)/, "reports"],
   [/^\/quality(\/|$)/, "quality"],
   [/^\/jobwork(\/|$)/, "jobwork"],
-  [/^\/leaves(\/|$)/, "leaves"],
   [/^\/items(\/|$)/, "items"],
   [/^\/stock(\/|$)/, "stock"],
   [/^\/leads(\/|$)/, "leads"],
