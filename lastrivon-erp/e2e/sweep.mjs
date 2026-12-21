@@ -4,14 +4,11 @@ import { chromium } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 const BASE = process.env.BASE_URL || "http://localhost:3100";
-const USERS = [
-  ["admin@shreeforge.example.com", "forge123"],
-  ["manager@shreeforge.example.com", "manager123"],
-  ["staff@shreeforge.example.com", "staff123"],
-  ["pe.rahul@shreeforge.example.com", "engineer123"],
-  ["dh.suresh@shreeforge.example.com", "dept123"],
-  ["op.ganesh@shreeforge.example.com", "operator123"],
-];
+// Supply TEST_USERS as JSON: [[email,password], ...]. Never bake demo credentials into source.
+const USERS = JSON.parse(process.env.TEST_USERS || "[]");
+if (!Array.isArray(USERS) || USERS.length === 0 || USERS.some((u) => !Array.isArray(u) || u.length !== 2 || u.some((v) => typeof v !== "string" || !v))) {
+  throw new Error('Set TEST_USERS to JSON pairs, e.g. \'[["admin@example.test","password"]]\'. Use disposable seeded test accounts only.');
+}
 function routes(dir, prefix = "") {
   let out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -62,7 +59,7 @@ async function sweep(browser, email, pw) {
 }
 
 if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, "/")}`) {
-  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] } : { channel: "chrome" });
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] } : {});
   const anon = await browser.newPage();
   const r = await anon.goto(BASE + "/home");
   console.log(`anonymous /home -> ${new URL(anon.url()).pathname} (${r.status()})`);

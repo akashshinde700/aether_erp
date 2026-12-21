@@ -3,6 +3,18 @@
 import { chromium, expect } from "@playwright/test";
 import { act, autoConfirm, choose, control, expectStatus, fill, go, hooks, line, login, mini, save, select } from "./lib.mjs";
 
+const E2E_USERS = {
+  admin: [process.env.E2E_ADMIN_EMAIL, process.env.E2E_ADMIN_PASSWORD],
+  engineer: [process.env.E2E_ENGINEER_EMAIL, process.env.E2E_ENGINEER_PASSWORD],
+  departmentHead: [process.env.E2E_DH_EMAIL, process.env.E2E_DH_PASSWORD],
+  operator: [process.env.E2E_OPERATOR_EMAIL, process.env.E2E_OPERATOR_PASSWORD],
+};
+function loginAs(page, role) {
+  const credentials = E2E_USERS[role];
+  if (!credentials?.every(Boolean)) throw new Error(`Set E2E credentials for ${role} using E2E_*_EMAIL and E2E_*_PASSWORD environment variables.`);
+  return login(page, ...credentials);
+}
+
 const U = Date.now().toString(36).slice(-4).toUpperCase(); // unique suffix so the flow can be re-run
 const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const plus = (d) => new Date(Date.parse(today) + d * 86400000).toISOString().slice(0, 10);
@@ -19,7 +31,7 @@ export const ctx = {
 /** Each step: { id, module, title, run(page) }. Steps run in order and share ctx. */
 export const steps = [
   // ───────────── Masters ─────────────
-  { id: "login", module: "Login", title: "Admin login", run: async (p) => login(p, "admin@shreeforge.example.com", "forge123") },
+  { id: "login", module: "Login", title: "Admin login", run: async (p) => loginAs(p, "admin") },
   { id: "home", module: "Dashboard", title: "Dashboard overview", run: async (p) => {
     await go(p, "/home");
     await expect(p.locator("main")).toContainText(/attention|recent|pending/i);
@@ -484,7 +496,7 @@ export const steps = [
   // ───────────── Drawing assignment workflow (3 roles) ─────────────
   { id: "pe-upload", module: "Assignments", title: "Project engineer uploads and assigns a drawing", run: async (p) => {
     await p.context().clearCookies();
-    await login(p, "pe.rahul@shreeforge.example.com", "engineer123");
+    await loginAs(p, "engineer");
     await go(p, `/jobcards/${ctx.ids.jobcard}`);
     const [resp] = await Promise.all([
       p.waitForResponse((r) => r.url().includes("/api/attachments") && r.request().method() === "POST"),
@@ -503,7 +515,7 @@ export const steps = [
   } },
   { id: "dh-delegate", module: "Assignments", title: "Department head delegates pages to an operator", run: async (p) => {
     await p.context().clearCookies();
-    await login(p, "dh.suresh@shreeforge.example.com", "dept123");
+    await loginAs(p, "departmentHead");
     await go(p, "/my-work");
     await expect(p.locator("main")).toContainText("DRG-VB40");
     await go(p, `/jobcards/${ctx.ids.jobcard}`);
@@ -520,7 +532,7 @@ export const steps = [
   } },
   { id: "op-complete", module: "Assignments", title: "Operator starts and submits the work for review", run: async (p) => {
     await p.context().clearCookies();
-    await login(p, "op.ganesh@shreeforge.example.com", "operator123");
+    await loginAs(p, "operator");
     await go(p, "/my-work");
     // the drawing row = smallest block holding both the file link and its action button
     const row = (btn) => p.locator("main div").filter({ has: p.getByRole("link", { name: "DRG-VB40-assembly.pdf" }) }).filter({ has: p.getByRole("button", { name: btn }) }).last();
@@ -533,14 +545,14 @@ export const steps = [
   } },
   { id: "dh-approve", module: "Assignments", title: "Department head approves the operator's submission", run: async (p) => {
     await p.context().clearCookies();
-    await login(p, "dh.suresh@shreeforge.example.com", "dept123");
+    await loginAs(p, "departmentHead");
     await go(p, "/department"); // DH reviews delegated work on the department board
     await p.getByRole("button", { name: /^approve$/i }).first().click();
     await expect(p.locator("main")).toContainText(/completed/i, { timeout: 10000 });
   } },
   { id: "pe-review", module: "Assignments", title: "Engineer sees progress in My Projects", run: async (p) => {
     await p.context().clearCookies();
-    await login(p, "pe.rahul@shreeforge.example.com", "engineer123");
+    await loginAs(p, "engineer");
     await go(p, "/my-projects");
     await expect(p.locator("main")).toContainText("DRG-VB40-assembly.pdf");
     await go(p, `/jobcards/${ctx.ids.jobcard}`);
@@ -550,7 +562,7 @@ export const steps = [
   // ───────────── Setup & administration ─────────────
   { id: "admin-again", module: "Login", title: "Back to admin", run: async (p) => {
     await p.context().clearCookies();
-    await login(p, "admin@shreeforge.example.com", "forge123");
+    await loginAs(p, "admin");
   } },
   { id: "department", module: "Departments", title: "New department", run: async (p) => {
     await go(p, "/departments");
@@ -629,7 +641,7 @@ export const steps = [
 
 async function main() {
   const from = process.argv[2];
-  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] } : { channel: "chrome" });
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] } : {});
   const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   autoConfirm(page);
   const problems = [];

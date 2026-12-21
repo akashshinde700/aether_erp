@@ -11,7 +11,7 @@ import {
   ShieldCheck, Hammer, Target, Calculator, Settings,
   HardHat, Building2, Send, CalendarClock, Wallet, Scale, ClipboardCheck,
   Cog, Workflow, FileMinus, ListRestart, PackageOpen, FolderKanban, Bell,
-  TrendingUp, Hash, BarChart2, FileDiff, ListChecks, Lightbulb, Hourglass, Landmark, Menu, X,
+  TrendingUp, Hash, BarChart2, FileDiff, ListChecks, Lightbulb, Hourglass, Landmark, Menu, X, ChevronDown,
 } from "lucide-react";
 import { can } from "../lib/permissions";
 import type { LucideIcon } from "lucide-react";
@@ -125,6 +125,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
 function SidebarContent({ user, onNavigate }: { user: { name: string; email: string; role: string }; onNavigate?: () => void }) {
   const pathname = usePathname();
   const role = user.role as Role;
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const activeHref = NAV.flatMap((g) => g.items)
     .filter((it) => pathname === it.href || (it.href !== "/" && pathname.startsWith(`${it.href}/`)))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
@@ -141,10 +142,13 @@ function SidebarContent({ user, onNavigate }: { user: { name: string; email: str
         {NAV.map((g) => {
           const items = g.items.filter((it) => can(role, it.area, "read"));
           if (!items.length) return null;
+          const expanded = expandedGroups[g.group] ?? items.some((it) => it.href === activeHref);
           return (
-            <div key={g.group} className="mb-1">
-              {g.group && <div className="mt-3 px-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">{g.group}</div>}
-              {items.map((it) => {
+            <div key={g.group || "shortcuts"} className="mb-1">
+              {g.group && <button type="button" aria-expanded={expanded} onClick={() => setExpandedGroups((state) => ({ ...state, [g.group]: !expanded }))} className="mt-3 flex min-h-10 w-full items-center justify-between rounded px-2 pb-1 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-400 hover:bg-slate-800 hover:text-white">
+                <span>{g.group}</span><ChevronDown aria-hidden="true" className={clsx("h-3.5 w-3.5 transition-transform", expanded && "rotate-180")} />
+              </button>}
+              {(!g.group || expanded) && items.map((it) => {
                 const active = it.href === activeHref;
                 const Icon = it.icon;
                 return (
