@@ -38,10 +38,10 @@ export default async function NewJobcardPage() {
       items={items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}
       headers={[
         { key: "date", label: "Date", type: "date", required: true },
-        { key: "transactionId", label: "Jobwork Transaction (optional)", type: "select", opts: [{ value: "", label: "— Unlinked / internal Jobcard —" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Inward ${transaction.inwardParty.name}` }))] },
-        { key: "inwardMovementId", label: "Inward ID (required with transaction)", type: "select", opts: [{ value: "", label: "— Select exact IN row —" }, ...inwardOptions] },
-        { key: "partyId", label: "Original Inward Party (preserved)", type: "select", opts: parties.map((p) => ({ value: p.id, label: p.name })) },
-        { key: "itemId", label: "Material / Item (optional)", type: "select", opts: items.map((i) => ({ value: i.id, label: `${i.code} · ${i.name}` })) },
+        { key: "transactionId", label: "Jobwork transaction", type: "select", hint: "Optional — pick when this job works on customer-supplied material; it links inward, outward and billing together.", opts: [{ value: "", label: "— Not linked (internal job) —" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Inward ${transaction.inwardParty.name}` }))] },
+        { key: "inwardMovementId", label: "Material inward row", type: "select", hint: "Which received-material row this jobcard consumes. Required when a jobwork transaction is selected.", opts: [{ value: "", label: "— Select exact IN row —" }, ...inwardOptions] },
+        { key: "partyId", label: "Customer", type: "select", hint: "Party whose job/material we are working on.", opts: parties.map((p) => ({ value: p.id, label: p.name })) },
+        { key: "itemId", label: "Item", type: "select", opts: items.map((i) => ({ value: i.id, label: `${i.code} · ${i.name}` })) },
         { key: "lotBatchNo", label: "Lot / Batch ID", type: "text", placeholder: "Must match linked Inward lot when present" },
         { key: "itemDescription", label: "Job description", type: "text", placeholder: "Flange DN50 machining lot", required: true },
         { key: "qtyOrdered", label: "Qty ordered", type: "number", required: true },
