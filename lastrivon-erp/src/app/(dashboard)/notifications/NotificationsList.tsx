@@ -1,27 +1,49 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck, TriangleAlert } from "lucide-react";
 
 type Row = { id: number; type: string; title: string; body: string; link: string; isRead: boolean; createdAt: string };
 
 export function NotificationsList({ rows }: { rows: Row[] }) {
   const [items, setItems] = useState(rows);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
+  // Only flip the local copy once the server has confirmed the write, so an
+  // offline/rejected request can never claim "read" while the server
+  // disagrees (fixes the optimistic UI/server mismatch).
   async function markAll() {
     setBusy(true);
+    setError("");
     try {
-      await fetch("/api/notifications/read-all", { method: "POST" }).catch(() => {});
+      const res = await fetch("/api/notifications/read-all", { method: "POST" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setItems((xs) => xs.map((x) => ({ ...x, isRead: true })));
+    } catch {
+      setError(
+        typeof navigator !== "undefined" && !navigator.onLine
+          ? "You appear to be offline — notifications were NOT marked read."
+          : "The server rejected the update — notifications were NOT marked read. Try again.",
+      );
     } finally {
       setBusy(false);
     }
   }
 
   async function markOne(id: number) {
-    await fetch(`/api/notifications/${id}/read`, { method: "POST" }).catch(() => {});
-    setItems((xs) => xs.map((x) => (x.id === id ? { ...x, isRead: true } : x)));
+    setError("");
+    try {
+      const res = await fetch(`/api/notifications/${id}/read`, { method: "POST" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setItems((xs) => xs.map((x) => (x.id === id ? { ...x, isRead: true } : x)));
+    } catch {
+      setError(
+        typeof navigator !== "undefined" && !navigator.onLine
+          ? "You appear to be offline — notification was NOT marked read."
+          : "The server rejected the update — notification was NOT marked read. Try again.",
+      );
+    }
   }
 
   if (!items.length) {
@@ -36,6 +58,11 @@ export function NotificationsList({ rows }: { rows: Row[] }) {
 
   return (
     <div>
+      {error && (
+        <div className="mb-3 flex items-center gap-2 rounded-md bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 ring-1 ring-amber-200" role="alert">
+          <TriangleAlert className="h-3.5 w-3.5 shrink-0" /> {error}
+        </div>
+      )}
       <div className="mb-3 flex justify-end">
         <button onClick={markAll} disabled={busy || items.every((i) => i.isRead)}
           className="flex items-center gap-1.5 rounded-md bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50 disabled:opacity-50">
