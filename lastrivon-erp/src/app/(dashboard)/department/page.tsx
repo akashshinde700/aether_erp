@@ -83,7 +83,7 @@ export default async function DepartmentPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title={dept.name} subtitle={`Head: ${dept.headUser?.name ?? "—"} · ${members.length} operators/employees on the floor`} />
+      <PageHeader title={dept.name} subtitle={`Head: ${dept.headUser?.name ?? "—"} · ${members.length} operators on the floor`} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon={Users} label="Department members" value={members.length} />
