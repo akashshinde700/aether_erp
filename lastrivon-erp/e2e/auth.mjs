@@ -1,0 +1,71 @@
+// Real-browser login/session smoke test for every supplied role.
+// TEST_USERS is JSON [[email,password], ...]; use disposable accounts only.
+import { chromium, expect } from "@playwright/test";
+import { BASE } from "./lib.mjs";
+
+const users = JSON.parse(process.env.TEST_USERS || "[]");
+if (!Array.isArray(users) || users.length === 0 || users.some((u) => !Array.isArray(u) || u.length !== 2 || u.some((value) => typeof value !== "string" || !value))) {
+  throw new Error("Set TEST_USERS to JSON pairs of disposable email/password credentials.");
+}
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] } : {});
+let failures = 0;
+try {
+  for (const [email, password] of users) {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    try {
+      await page.goto(`${BASE}/login`);
+      await page.locator('input[type="email"]').fill(email);
+      await page.locator('input[type="password"]').fill(password);
+      await Promise.all([
+        page.waitForURL((url) => !url.pathname.startsWith("/login"), { timeout: 20000 }),
+        page.getByRole("button", { name: /sign in|log in/i }).click(),
+      ]);
+      await page.goto(`${BASE}/home`);
+      await expect(page.locator("main")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+      if (email === process.env.E2E_OPERATOR_EMAIL) {
+        const deniedInvoices = await page.request.get(`${BASE}/api/invoices`);
+        if (deniedInvoices.status() !== 403) throw new Error(`operator invoice API expected 403, got ${deniedInvoices.status()}`);
+        const readableItems = await page.request.get(`${BASE}/api/items`);
+        if (!readableItems.ok()) throw new Error(`operator item read expected success, got ${readableItems.status()}`);
+      }
+      if (email === process.env.E2E_ADMIN_EMAIL) {
+        await page.goto(`${BASE}/home`);
+        await page.evaluate(() => navigator.serviceWorker.ready);
+        await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15000 });
+        await page.context().setOffline(true);
+        await page.goto(`${BASE}/home`);
+        await expect(page.locator("body")).toContainText(/You’re offline|offline/i);
+        await page.context().setOffline(false);
+        await page.goto(`${BASE}/users`);
+        const tableRows = page.locator("main table tbody tr");
+        await expect(tableRows).toHaveCount(10);
+        await expect(page.getByText(/Showing 1–10 of \d+ records · page 1 of \d+ \(10 per page\)/)).toBeVisible();
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto(`${BASE}/home`);
+        await page.getByRole("button", { name: "Open navigation" }).click();
+        await page.getByRole("button", { name: "Selling" }).click();
+        await expect(page.getByRole("link", { name: "Quotations" })).toBeVisible();
+        await page.keyboard.press("Escape");
+        await page.setViewportSize({ width: 1440, height: 900 });
+      }
+      await page.getByRole("button", { name: "Sign out" }).click();
+      await page.waitForURL((url) => url.pathname === "/login" || url.pathname === "/", { timeout: 15000 });
+      await page.goto(`${BASE}/home`);
+      await page.waitForURL((url) => url.pathname === "/login", { timeout: 15000 });
+      if (errors.length) throw new Error(`browser errors: ${errors.join("; ")}`);
+      console.log(`PASS login → protected home → logout → protected redirect: ${email}`);
+    } catch (error) {
+      failures++;
+      console.error(`FAIL ${email}: ${error.message}`);
+    } finally {
+      await context.close();
+    }
+  }
+} finally {
+  await browser.close();
+}
+if (failures) process.exitCode = 1;
