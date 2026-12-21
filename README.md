@@ -44,3 +44,9 @@ npm run build
 - Operations, deployment, reverse proxy, backups & security: [`lastrivon-erp/docs/OPERATIONS.md`](./lastrivon-erp/docs/OPERATIONS.md)
 - Project drawing delegation & Tally XML integration: [`lastrivon-erp/docs/PROJECT_ASSIGNMENT_AND_TALLY.md`](./lastrivon-erp/docs/PROJECT_ASSIGNMENT_AND_TALLY.md)
 - PWA security & audit report: [`lastrivon-erp/docs/PWA_AUDIT_REPORT.md`](./lastrivon-erp/docs/PWA_AUDIT_REPORT.md)
+
+## Security
+
+- `lastrivon-erp/.env` is no longer tracked in Git. The `JWT_SECRET` value that was previously committed must be treated as **public** — rotate it on every deployed environment (generate a new one with `openssl rand -base64 36` and update the server's `.env`). Rotation also invalidates all existing session cookies, forcing a fresh login for every user.
+- CI provides its own `DATABASE_URL` and `JWT_SECRET`, so nothing in the pipeline depends on the removed file. Local setup continues to work via `cp .env.example lastrivon-erp/.env`.
+- The old secret remains visible in Git **history**; untracking only stops future checkouts. If the repository is shared beyond trusted developers, prefer rotating the secret (done above) over rewriting history.
