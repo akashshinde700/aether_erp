@@ -12,7 +12,7 @@ The application lives in [`lastrivon-erp/`](./lastrivon-erp).
 | `lastrivon-erp/docs/` | Architecture, drawing/Tally workflow, PWA audit, and operations/deployment guides |
 | `download/` | Generated `.docx` audit reports, charts, and archived browser test screenshots |
 | `audit-evidence/` | Reference screenshots used by the audit reports |
-| `scripts/` | Audit report generators (`.js`) and live-server smoke/E2E scripts (`.sh`) |
+| `scripts/` | Audit report generators (`.js`), live-server smoke/E2E scripts (`.sh`), and `e2e_business_flow.py` (quote-to-cash + procure-to-pay chain test) |
 | `.github/workflows/ci.yml` | CI workflow (schema validate, migrate, seed, typecheck, lint, tests, build) |
 
 ## Quick start
@@ -44,3 +44,9 @@ npm run build
 - Operations, deployment, reverse proxy, backups & security: [`lastrivon-erp/docs/OPERATIONS.md`](./lastrivon-erp/docs/OPERATIONS.md)
 - Project drawing delegation & Tally XML integration: [`lastrivon-erp/docs/PROJECT_ASSIGNMENT_AND_TALLY.md`](./lastrivon-erp/docs/PROJECT_ASSIGNMENT_AND_TALLY.md)
 - PWA security & audit report: [`lastrivon-erp/docs/PWA_AUDIT_REPORT.md`](./lastrivon-erp/docs/PWA_AUDIT_REPORT.md)
+
+## Security
+
+- `lastrivon-erp/.env` is no longer tracked in Git. The `JWT_SECRET` value that was previously committed must be treated as **public** — rotate it on every deployed environment (generate a new one with `openssl rand -base64 36` and update the server's `.env`). Rotation also invalidates all existing session cookies, forcing a fresh login for every user.
+- CI provides its own `DATABASE_URL` and `JWT_SECRET`, so nothing in the pipeline depends on the removed file. Local setup continues to work via `cp .env.example lastrivon-erp/.env`.
+- The old secret remains visible in Git **history**; untracking only stops future checkouts. If the repository is shared beyond trusted developers, prefer rotating the secret (done above) over rewriting history.
