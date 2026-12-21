@@ -62,7 +62,7 @@ async function sweep(browser, email, pw) {
 }
 
 if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, "/")}`) {
-  const browser = await chromium.launch({ channel: "chrome" });
+  const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] } : { channel: "chrome" });
   const anon = await browser.newPage();
   const r = await anon.goto(BASE + "/home");
   console.log(`anonymous /home -> ${new URL(anon.url()).pathname} (${r.status()})`);
