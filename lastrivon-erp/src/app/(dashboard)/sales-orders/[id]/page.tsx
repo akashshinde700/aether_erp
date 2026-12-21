@@ -3,7 +3,7 @@ import { requirePageAccess } from "@/lib/scoping";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
-import { PageHeader, Badge } from "@/components/ui";
+import { PageHeader, Badge, LinkButton } from "@/components/ui";
 import { DetailGrid, LineTable, TotalsBox } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
 import { DocLink, DocLinks } from "@/components/DocLink";
@@ -26,10 +26,16 @@ export default async function SalesOrderDetail({ params }: { params: Promise<{ i
   return (
     <div>
       <PageHeader title={`Sales Order ${o.number}`} subtitle={`Customer: ${o.party.name}`}
-        actions={<DocActions backHref="/sales-orders" actions={[
-          { label: "Confirm", endpoint: `/api/sales-orders/${o.id}/confirm`, hidden: !canWrite || o.status !== "DRAFT", confirm: `Confirm ${o.number}?` },
-          { label: "Start Processing", endpoint: `/api/sales-orders/${o.id}/process`, hidden: !canWrite || o.status !== "CONFIRMED" },
-        ]} />} />
+        actions={<div className="flex flex-wrap items-center gap-2">
+          {/* Automation: one click → pre-filled invoice (party, notes, every line). */}
+          {canWrite && (o.status === "CONFIRMED" || o.status === "PROCESSING") && (
+            <LinkButton href={`/invoices/new?salesOrderId=${o.id}`} label="Create Invoice" variant="secondary" />
+          )}
+          <DocActions backHref="/sales-orders" actions={[
+            { label: "Confirm", endpoint: `/api/sales-orders/${o.id}/confirm`, hidden: !canWrite || o.status !== "DRAFT", confirm: `Confirm ${o.number}?` },
+            { label: "Start Processing", endpoint: `/api/sales-orders/${o.id}/process`, hidden: !canWrite || o.status !== "CONFIRMED" },
+          ]} />
+        </div>} />
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <DetailGrid items={[
           { label: "Status", value: <Badge status={o.status} /> },
