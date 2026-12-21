@@ -30,8 +30,6 @@
 00:05:41 Reports
 00:05:51 GST Returns
 00:05:58 Leads
-00:06:05 Employees
-00:06:11 Leaves
 00:06:17 Purchase Returns
 00:06:28 Purchase Suggestions
 00:06:36 HSN Approvals
