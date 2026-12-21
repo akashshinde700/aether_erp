@@ -12,7 +12,7 @@ The application lives in [`lastrivon-erp/`](./lastrivon-erp).
 | `lastrivon-erp/docs/` | Architecture, drawing/Tally workflow, PWA audit, and operations/deployment guides |
 | `download/` | Generated `.docx` audit reports, charts, and archived browser test screenshots |
 | `audit-evidence/` | Reference screenshots used by the audit reports |
-| `scripts/` | Audit report generators (`.js`) and live-server smoke/E2E scripts (`.sh`) |
+| `scripts/` | Audit report generators (`.js`), live-server smoke/E2E scripts (`.sh`), and `e2e_business_flow.py` (quote-to-cash + procure-to-pay chain test) |
 | `.github/workflows/ci.yml` | CI workflow (schema validate, migrate, seed, typecheck, lint, tests, build) |
 
 ## Quick start
