@@ -13,6 +13,7 @@ export type FormField = {
   required?: boolean;
   defaultValue?: string | number;
   placeholder?: string;
+  hint?: string;
   col?: 1 | 2;
 };
 
@@ -72,7 +73,7 @@ export function EntityForm({
       {error && <p className="mb-4 rounded-md bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-200">{error}</p>}
       <div className="grid grid-cols-1 gap-x-5 gap-y-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-3">
         {fields.map((f) => (
-          <Field key={f.key} label={f.label} className={f.col === 2 ? "sm:col-span-2" : ""}>
+          <Field key={f.key} label={f.label} hint={f.hint} className={f.col === 2 ? "sm:col-span-2" : ""}>
             {f.type === "select" ? (
               <Select value={values[f.key]} required={f.required} onChange={(e) => set(f.key, e.target.value)}>
                 {f.opts?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

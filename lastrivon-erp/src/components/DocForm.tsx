@@ -39,13 +39,17 @@ export type LineCol = {
 export function DocForm({
   title, subtitle, endpoint, headers, lineCols, lineInit, items,
   parties, companyState = 27, taxMode = "gst", usePurchaseRate = false,
-  successBase, submitLabel = "Create", back,
+  successBase, submitLabel = "Create", back, defaultLines, defaults,
 }: {
   title: string; subtitle?: string; endpoint: string;
   headers: HeaderField[]; lineCols: LineCol[]; lineInit: Record<string, string | number>;
   items?: ItemOpt[]; parties?: PartyOpt[]; accounts?: AccountOpt[];
   companyState?: number; taxMode?: "gst" | "plain"; usePurchaseRate?: boolean;
   successBase: string; submitLabel?: string; back?: string;
+  /** Prefilled line rows (e.g. "create invoice from sales order" automation). */
+  defaultLines?: Record<string, string | number>[];
+  /** Prefilled header values (override header defaultValue). */
+  defaults?: Record<string, string | number>;
 }) {
   const router = useRouter();
   const [hv, setHv] = useState<Record<string, string | number>>(() => {
@@ -56,14 +60,24 @@ export function DocForm({
       else if (f.type === "select") v[f.key] = f.defaultValue ?? "";
       else v[f.key] = f.defaultValue ?? "";
     }
-    return v;
+    return { ...v, ...defaults };
   });
   const [lines, setLines] = useState<Record<string, string | number>[]>(() => {
-    const l: Record<string, string | number> = { ...lineInit };
-    for (const c of lineCols) {
-      if (l[c.key] === undefined) l[c.key] = "";
-    }
-    return [l];
+    const blank = () => {
+      const l: Record<string, string | number> = { ...lineInit };
+      for (const c of lineCols) {
+        if (l[c.key] === undefined) l[c.key] = "";
+      }
+      return l;
+    };
+    const pre = (defaultLines ?? []).map((row) => {
+      const l = blank();
+      for (const c of lineCols) {
+        if (row[c.key] !== undefined && row[c.key] !== null) l[c.key] = row[c.key];
+      }
+      return l;
+    });
+    return pre.length ? pre : [blank()];
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
