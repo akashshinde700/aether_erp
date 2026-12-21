@@ -4,7 +4,7 @@ import { APP_TIME_ZONE } from "@/lib/format";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Plus, Bell, Keyboard, X } from "lucide-react";
+import { Search, Plus, Bell, Keyboard, TriangleAlert, X } from "lucide-react";
 import { can, moduleForPath, type Role } from "../lib/permissions";
 
 /* ─────────────── static navigation registry (command palette + shortcuts) ─────────────── */
@@ -212,6 +212,7 @@ function BellMenu() {
   const [count, setCount] = useState(0);
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
+  const [warn, setWarn] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -233,6 +234,7 @@ function BellMenu() {
   async function openBell() {
     const next = !open;
     setOpen(next);
+    setWarn("");
     if (next) {
       try {
         const r = await fetch("/api/notifications");
@@ -242,10 +244,22 @@ function BellMenu() {
     }
   }
 
+  // Only clear the badge and the list once the server confirms the write, so
+  // an offline/rejected request cannot claim "read" while the server
+  // disagrees (fixes the optimistic UI/server mismatch).
   async function markAllRead() {
-    await fetch("/api/notifications/read-all", { method: "POST" }).catch(() => {});
-    setCount(0);
-    setItems((xs) => xs.map((x) => ({ ...x, isRead: true })));
+    try {
+      const r = await fetch("/api/notifications/read-all", { method: "POST" });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      setCount(0);
+      setItems((xs) => xs.map((x) => ({ ...x, isRead: true })));
+    } catch {
+      setWarn(
+        typeof navigator !== "undefined" && !navigator.onLine
+          ? "Offline — not marked read."
+          : "Server rejected — not marked read.",
+      );
+    }
   }
 
   return (
@@ -264,6 +278,11 @@ function BellMenu() {
             <span className="text-xs font-semibold text-slate-700">Notifications</span>
             <button onClick={markAllRead} className="text-[11px] text-indigo-600 hover:underline">Mark all read</button>
           </div>
+          {warn && (
+            <div className="flex items-center gap-1.5 bg-amber-50 px-3 py-1.5 text-[11px] font-medium text-amber-800" role="alert">
+              <TriangleAlert className="h-3 w-3 shrink-0" /> {warn}
+            </div>
+          )}
           <div className="max-h-80 overflow-y-auto">
             {items.length === 0 && <div className="px-3 py-6 text-center text-xs text-slate-400">Nothing here yet.</div>}
             {items.map((n) => (
@@ -290,8 +309,9 @@ function BellMenu() {
 
 function QuickCreate({ actions }: { actions: NavEntry[] }) {
   const [open, setOpen] = useState(false);
-  const common = actions.slice(0, 8);
-  if (common.length === 0) return null;
+  // Render every quick action the role may write to; the list scrolls when
+  // long, instead of silently hiding all but the first eight entries.
+  if (actions.length === 0) return null;
   return (
     <div className="relative">
       <button onClick={() => setOpen((v) => !v)}
@@ -301,8 +321,8 @@ function QuickCreate({ actions }: { actions: NavEntry[] }) {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-12 z-50 w-56 overflow-hidden rounded-lg bg-white py-1 shadow-xl ring-1 ring-slate-200">
-            {common.map((a) => (
+          <div className="absolute right-0 top-12 z-50 max-h-[70vh] w-56 overflow-y-auto rounded-lg bg-white py-1 shadow-xl ring-1 ring-slate-200">
+            {actions.map((a) => (
               <Link key={a.href} href={a.href} onClick={() => setOpen(false)} className="flex min-h-11 items-center px-3 py-2 text-sm text-slate-700 hover:bg-indigo-50">{a.label}</Link>
             ))}
           </div>
