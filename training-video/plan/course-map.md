@@ -1,6 +1,6 @@
 # Course map — all 118 source route entries
 
-**Draft structure; no timing or release approval.** This file is generated from `plan/route-map.json`; do not renumber modules manually. Every source route has exactly one primary home. `relatedRoutes` identifies cross-cutting demonstration panels without creating duplicate primary assignments.
+**Draft structure; timing not measured. Script/captions/voice APPROVED by user 2026-12-21 (blanket approval — see `../evidence/user-blanket-approval-2026-12-21.json`).** This file is generated from `plan/route-map.json`; do not renumber modules manually. Every source route has exactly one primary home. `relatedRoutes` identifies cross-cutting demonstration panels without creating duplicate primary assignments.
 
 Verification snapshot: **141/141 latest-passing steps**, **118/118 real-UI route templates visited**, **179 inventoried component/form entries**, and **0 automatically certified entries**. Scoped reviews: 12 total (7 verified-scoped, 2 with manual gate, 0 candidate-only, 2 incomplete-as-wired, 1 limited-as-wired). Failed attempts remain visible (6); unexpected HTTP 5xx: 0. Scoped postconditions passed: true (14/14, results 32–37); isolated vendor-action postconditions passed: true (58/58, results 38–42). These facts do not clear the release blockers.
 

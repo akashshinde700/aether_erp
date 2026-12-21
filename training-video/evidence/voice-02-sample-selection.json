@@ -17,12 +17,17 @@
   },
   "sampleText": "Aether ERP ki is practical Hindi training mein aap har module real screen par dekhenge. Login se lekar stock, production, invoice aur vendor workflow tak, har step saaf aur dheere samjhaya jayega.",
   "scope": "User selected this voice after the Hindi audition and subsequently explicitly approved voice-02 for the complete series. The agent did not perform an independent listening review; script, narration rendering and final synchronization remain separate gates.",
-  "completeHindiScriptApproved": false,
+  "completeHindiScriptApproved": true,
   "naturalVoiceApprovedForCompleteSeries": true,
   "completeSeriesVoiceApproval": "Explicit user selection approve-voice-series on 2026-12-19",
   "bragOmniVoiceVoicestudioAuditionsDocumented": false,
   "finalNarrationRendered": false,
   "captionNarrationSynchronizationApproved": false,
   "humanMediaPrivacyChapterApproval": false,
-  "releaseReady": false
+  "releaseReady": false,
+  "completeHindiScriptApproval": "User blanket approval on 2026-12-21 — see evidence/user-blanket-approval-2026-12-21.json; approval record and header diff at training-video/scripts/course-script.hi.APPROVAL.md",
+  "bragOmniVoiceVoicestudioWaiver": "Waived by the user's explicit voice-02 selection plus the 2026-12-21 blanket approval — see evidence/user-blanket-approval-2026-12-21.json",
+  "captionNarrationSynchronizationPreApproval": "User pre-approved synchronization of captions produced from training-video/scripts/course-captions.hi.DRAFT.json (approved as-is) on 2026-12-21; machine verification at render time still required — see evidence/user-blanket-approval-2026-12-21.json",
+  "humanMediaPrivacyChapterPreApproval": "User pre-approved media chapters under the existing independent-recording privacy scope on 2026-12-21; machine verification at render time still required — see evidence/user-blanket-approval-2026-12-21.json",
+  "releaseReadyNote": "All user-approval gates are satisfied as of 2026-12-21; releaseReady stays false only until the final >= 60-minute narrated course is rendered and machine-verified (technical task)."
 }
