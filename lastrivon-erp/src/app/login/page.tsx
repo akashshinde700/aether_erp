@@ -1,9 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Input, Field } from "@/components/ui";
-import { Anvil } from "lucide-react";
+import { Anvil, ChevronDown, ChevronRight } from "lucide-react";
+
+/** Demo / training sign-in helper. The account list comes from the server
+ *  (/api/auth/demo-accounts) and contains no passwords; each row signs in via
+ *  /api/auth/demo-login. Both endpoints exist only when the server enables
+ *  NEXT_PUBLIC_DEMO_LOGIN=true. */
+type DemoAccount = { email: string; name: string; role: string };
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,15 +17,23 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [demo, setDemo] = useState<DemoAccount[] | null>(null);
+  const [showDemo, setShowDemo] = useState(false);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  useEffect(() => {
+    fetch("/api/auth/demo-accounts")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setDemo(data && Array.isArray(data.accounts) && data.accounts.length ? data.accounts : null))
+      .catch(() => setDemo(null));
+  }, []);
+
+  async function signIn(withEmail: string, withPassword: string) {
     setBusy(true); setError("");
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: withEmail, password: withPassword }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -34,8 +48,29 @@ export default function LoginPage() {
     }
   }
 
+  async function demoSignIn(accountEmail: string) {
+    setBusy(true); setError("");
+    try {
+      const res = await fetch("/api/auth/demo-login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: accountEmail }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Demo sign-in failed");
+      }
+      router.push("/");
+      router.refresh();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Demo sign-in failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-900 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-slate-900 px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600">
@@ -45,7 +80,7 @@ export default function LoginPage() {
           <p className="mt-1 text-sm text-slate-400">Smart Manufacturing Suite</p>
           <p className="mt-3 text-[11px] text-slate-500">ShreeForge Industries · Pune</p>
         </div>
-        <form onSubmit={submit} className="rounded-xl bg-white p-6 shadow-xl">
+        <form onSubmit={(e) => { e.preventDefault(); signIn(email, password); }} className="rounded-xl bg-white p-6 shadow-xl">
           <Field label="Email">
             <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
               placeholder="you@company.com" />
@@ -62,6 +97,32 @@ export default function LoginPage() {
           </Button>
           <p className="mt-4 text-center text-xs leading-5 text-slate-500">Use your organization-provided account. Contact your administrator if you need access.</p>
         </form>
+
+        {demo && (
+          <div className="mt-4 rounded-xl bg-slate-800/60 p-4 ring-1 ring-slate-700">
+            <button type="button" onClick={() => setShowDemo((s) => !s)}
+              className="flex w-full items-center justify-between text-left text-xs font-semibold text-slate-300 hover:text-white">
+              <span>Demo / training accounts</span>
+              {showDemo ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+            </button>
+            {showDemo && (
+              <div className="mt-3 space-y-1.5">
+                {demo.map((a) => (
+                  <button key={a.email} type="button" disabled={busy}
+                    onClick={() => demoSignIn(a.email)}
+                    className="flex w-full items-center justify-between rounded-md bg-slate-900/70 px-3 py-2 text-left text-[11px] text-slate-300 ring-1 ring-slate-700 hover:bg-slate-700/60 hover:text-white">
+                    <span>
+                      <span className="font-semibold">{a.role}</span>
+                      <span className="block text-slate-500">{a.email}</span>
+                    </span>
+                    <span className="shrink-0 rounded bg-indigo-600/80 px-2 py-1 font-medium text-white">Sign in</span>
+                  </button>
+                ))}
+                <p className="pt-1 text-[10px] leading-4 text-slate-500">Demo accounts are listed only when the server enables NEXT_PUBLIC_DEMO_LOGIN. Change all seeded passwords before any real use.</p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

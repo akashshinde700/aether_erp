@@ -1,3 +1,4 @@
+import { todayISO } from "@/lib/format";
 import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
@@ -49,7 +50,7 @@ export default async function NewPurchaseReturnPage() {
   return (
     <div>
       <PageHeader title="New Purchase Return" subtitle="Available quantities exclude earlier returns · processing posts stock OUT from the original receipt warehouse" />
-      <SourceReturnForm mode="purchase" documents={documents} endpoint="/api/purchase-returns" successBase="/purchase-returns" defaultDate={new Date().toISOString().slice(0, 10)} />
+      <SourceReturnForm mode="purchase" documents={documents} endpoint="/api/purchase-returns" successBase="/purchase-returns" defaultDate={todayISO()} />
     </div>
   );
 }

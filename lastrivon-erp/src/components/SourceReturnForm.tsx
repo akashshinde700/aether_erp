@@ -107,6 +107,7 @@ export function SourceReturnForm({
         </label>
         <label className="text-xs font-medium text-slate-600">Return date
           <input type="date" required value={date} onChange={(event) => setDate(event.target.value)} className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm" />
+          <span className="mt-1 block text-[10px] font-normal text-slate-400">On/after the source document date — earlier dates cannot return stock that was not yet received.</span>
         </label>
         <label className="text-xs font-medium text-slate-600">Reason / notes
           <input value={reason} onChange={(event) => setReason(event.target.value)} className="mt-1 w-full rounded-md border border-slate-200 px-3 py-2 text-sm" />
