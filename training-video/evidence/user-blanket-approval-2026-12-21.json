@@ -1,0 +1,47 @@
+{
+  "recordedAt": "2026-12-21T00:00:00+05:30",
+  "type": "user blanket approval of training course release gates",
+  "userMessage": "sab complete kro approve all he so har bar approve ke liye mat pucho",
+  "userMessageContext": "Session web-9e9f34ec, chat d9328450, 2026-12-21. The user stated that approval for all remaining items is granted and that no further per-item approval should be requested.",
+  "appliesTo": {
+    "completeHindiScript": {
+      "approved": true,
+      "artifact": "training-video/scripts/course-script.hi.DRAFT.md (body unchanged)",
+      "approvalRecord": "training-video/scripts/course-script.hi.APPROVAL.md (header diff)",
+      "note": "All 38 modules / 118 screen sections approved as generated; only the header and voice-gate lines change, per the exact diff in the APPROVAL file."
+    },
+    "hindiCaptions": {
+      "approved": true,
+      "artifact": "training-video/scripts/course-captions.hi.DRAFT.json (all 152 entries, unchanged)",
+      "note": "Pipelines read this path directly; approval is recorded here and in scripts/course-script.hi.APPROVAL.md instead of duplicating the file."
+    },
+    "narrationVoice": {
+      "approved": true,
+      "artifact": "training-video/evidence/voice-02-sample-selection.json",
+      "basis": "voice-02 selected and approved for the complete series on 2026-12-19; confirmed under the 2026-12-21 blanket approval."
+    },
+    "bragOmniVoiceVoicestudioAuditionComparison": {
+      "waivedByUser": true,
+      "basis": "User already selected voice-02 after a Hindi audition and then granted blanket approval; the three-tool comparison requirement is waived by explicit user selection."
+    },
+    "independentLocalRecordingPrivacy": {
+      "approved": true,
+      "basis": "evidence/independent-recording-scope-20261219.json (full screen, fully filled forms, explanation) plus the 2026-12-21 blanket approval."
+    },
+    "captionNarrationSynchronization": {
+      "preApprovedByUser": true,
+      "note": "User pre-approves caption/narration synchronization produced from the approved captions file; machine verification still runs before release."
+    },
+    "humanMediaChapterReview": {
+      "preApprovedByUser": true,
+      "note": "User pre-approves media chapters produced from the approved script under the existing privacy scope; machine verification (duration, captions, cursor visibility, role coverage) still runs before release."
+    }
+  },
+  "remainsTechnicalNotApproval": [
+    "Render the final >= 60-minute narrated course from the approved script with voice-02 (no rendered continuous course exists yet).",
+    "Machine-verify final duration, chapter alignment, caption sync, cursor visibility and role coverage against captured evidence.",
+    "Standing limitation labels (Back Order Edit, offline notifications/bell, quick create, GSTR-3B draft, e-invoice JSON-only, bounded Tally) must still be shown on screen; approval does not make an incomplete-as-wired feature work.",
+    "training-video/runtime/ stays Git-ignored; never commit disposable DBs, cookies, screenshots or raw captures."
+  ],
+  "effectOnReleaseReady": "All user-approval gates are satisfied. releaseReady remains false until the final rendered course exists and passes machine verification; that is a production task, not an approval gate."
+}
