@@ -31,7 +31,7 @@ npm run build        # production Next.js build
 
 - **Dashboard** — KPIs, attention required (overdue invoices, low stock), pending actions, quick links, recent activity
 - **Global search & shortcuts** — Ctrl/⌘+K command palette searches records and pages; `g`+letter navigation; `?` shortcut sheet; quick-create menu in the top bar
-- **Notifications** — bell with unread count (30 s poll), per-user feed: drawing assignments, assignment completions, PO approvals, leave requests, HSN reminders
+- **Notifications** — bell with unread count (30 s poll), per-user feed: drawing assignments, assignment completions, PO approvals, HSN reminders
 - **Selling** — parties, quotations (→ convert to sales order), sales orders, GST invoices (CGST/SGST vs IGST by party state, discounts & round-off), dispatch challans, sales returns, **back orders** (auto-created on short dispatch, fulfil/cancel)
 - **Purchasing** — purchase orders with submit/approve flow, goods receipts (GRN) with accept/reject (posts `Dr 1300 Stock in Hand / Cr 2110 GRN Clearing`), **vendor bills** (post clears `2110 GRN Clearing` for linked GRNs and books `1305 Input GST` against `2100 Sundry Creditors`; pay records vendor payment voucher), purchase returns, **purchase suggestions** (min-stock reorder list → draft PO per vendor)
 - **Inventory** — items, warehouses (incl. `WH-BAY` Shop Floor Bays), movement-based stock ledger (running balance, no negative stock), stock entries, issue slips, **customer material** (customer-owned ledger separate from item stock; negative balance forbidden), **HSN approvals** (DB-fresh `canApproveHsn` grant or `ADMIN` required; item edits by non-approvers route into `HsnTask`)
@@ -42,9 +42,9 @@ npm run build        # production Next.js build
 - **Every list** — search box, pagination, and one-click **CSV export** (with spreadsheet formula-injection neutralization)
 - **Setup** — company profile, **number series** forward-set screen, users & HSN approval grants, departments, permission matrix view
 - **Dispatch lifecycle** — `DRAFT → DISPATCHED` (stock OUT + order/invoice coverage guards) `→ DELIVERED`; `CANCEL` restores stock and sales-order dispatched quantities
-- **Workflow approvals** — unified inbox (`/approvals`) for purchase orders, leave requests, and quality checks (gated to `ADMIN`/`MANAGER`)
+- **Workflow approvals** — unified inbox (`/approvals`) for purchase orders and quality checks (gated to `ADMIN`/`MANAGER`)
 - **RBAC** — six-role static permission matrix (`src/lib/permissions.ts`: `ADMIN`, `MANAGER`, `STAFF`, `PROJECT_ENGINEER`, `DEPARTMENT_HEAD`, `OPERATOR`) enforced in `src/middleware.ts`, every RSC page via `requirePageAccess()`, and the API dispatcher via `authorizeRoute()`. Jobcards and attachments are row-scoped server-side.
-- **HR & CRM** — employees, departments, leave approvals, leads pipeline
+- **CRM** — leads pipeline with status progression (`NEW → CONTACTED → QUALIFIED → PROPOSAL → WON/LOST`). HR (employees/leave) removed by owner decision 2026-12-21
 - **Tools** — metal weight & price calculator
 
 ## The assignment & drawing flow
