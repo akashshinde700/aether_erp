@@ -5,18 +5,13 @@ import { prisma } from "@/lib/db";
 import { loginEmailLimiter, loginIpLimiter } from "@/lib/rate-limit";
 import { isHttpsRequest } from "@/lib/http-security";
 import { loginSchema } from "@/lib/validation";
-
-function clientIp(req: NextRequest): string {
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim() || "unknown";
-  return req.headers.get("x-real-ip")?.trim() || "unknown";
-}
+import { clientIpFromHeaders } from "@/lib/client-ip";
 
 export async function POST(req: NextRequest) {
   const originDenied = checkSameOrigin(req);
   if (originDenied) return originDenied;
   try {
-    const ip = clientIp(req);
+    const ip = clientIpFromHeaders(req.headers);
     const ipCheck = loginIpLimiter.check(ip);
     if (!ipCheck.allowed) {
       return NextResponse.json(
