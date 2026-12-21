@@ -2,7 +2,7 @@
 
 **Status: SCRIPT + CAPTIONS + VOICE APPROVED (2026-12-21 user blanket approval) — final rendering/recording is the only remaining production step.**
 
-The current branch contains production-planning and disposable-UI verification tools, not a rendered 60-minute course. The older `demo-video/` recording is about 8:47 and must not be represented as this course.
+The current branch contains production-planning and disposable-UI verification tools, not a rendered 60-minute course. At the user's request, all MP4s under `demo-video/` (the short walkthrough and module clips) were removed because they lacked sufficient explanation. The replacement detailed Hindi workflow guide is [`plan/deep-flow-guide.hi.md`](./plan/deep-flow-guide.hi.md); it is instructional text, not a rendered or verified video. Do not present it as a finished recording.
 
 ## Non-negotiable release gates
 

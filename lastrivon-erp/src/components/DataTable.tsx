@@ -38,7 +38,7 @@ function cell(v: unknown, t?: Col["type"]) {
 const RIGHT: Col["type"][] = ["money", "qty", "num", "pct"];
 
 export function DataTable<T extends Record<string, unknown>>({
-  rows, columns, searchKeys, pageSize = 12, rowHrefPattern, idKey = "id", emptyText, exportName, filters, dateRangeKey,
+  rows, columns, searchKeys, pageSize = 10, rowHrefPattern, idKey = "id", emptyText, exportName, filters, dateRangeKey,
 }: {
   rows: T[]; columns: Col[]; searchKeys?: string[]; pageSize?: number;
   rowHrefPattern?: string; idKey?: string; emptyText?: string; exportName?: string;
@@ -70,7 +70,7 @@ export function DataTable<T extends Record<string, unknown>>({
     return out;
   }, [rows, q, searchKeys, filters, picked, dateRangeKey, dateFrom, dateTo]);
 
-  const activeFilters = Object.values(picked).filter(Boolean).length + Number(Boolean(dateFrom || dateTo));
+  const activeFilters = Object.values(picked).filter(Boolean).length + Number(Boolean(dateFrom || dateTo)) + Number(Boolean(q.trim()));
 
   function exportCsv() {
     const cols = columns.map((c) => c.label);
@@ -123,7 +123,7 @@ export function DataTable<T extends Record<string, unknown>>({
           </div>
         )}
         {activeFilters > 0 && (
-          <button onClick={() => { setPicked({}); setDateFrom(""); setDateTo(""); }} className="rounded-md bg-white px-2 py-1 text-[11px] font-medium text-indigo-600 ring-1 ring-indigo-100 hover:bg-indigo-50">
+          <button onClick={() => { setPicked({}); setDateFrom(""); setDateTo(""); setQ(""); setPage(1); }} className="rounded-md bg-white px-2 py-1 text-[11px] font-medium text-indigo-600 ring-1 ring-indigo-100 hover:bg-indigo-50">
             Clear filters ({activeFilters})
           </button>
         )}
@@ -163,7 +163,7 @@ export function DataTable<T extends Record<string, unknown>>({
       </div>
       {filtered.length > pageSize && (
         <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-          <span>{filtered.length} records · page {cur} of {pages}</span>
+          <span aria-live="polite">Showing {(cur - 1) * pageSize + 1}–{Math.min(cur * pageSize, filtered.length)} of {filtered.length} records · page {cur} of {pages} ({pageSize} per page)</span>
           <div className="flex gap-1">
             <button onClick={() => setPage(Math.max(1, cur - 1))} disabled={cur === 1}
               className="rounded p-1 ring-1 ring-slate-200 disabled:opacity-40"><ChevronLeft className="h-3.5 w-3.5" /></button>
