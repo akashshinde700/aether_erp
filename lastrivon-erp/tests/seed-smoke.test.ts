@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { it } from "node:test";
+
+const appDir = path.resolve(__dirname, "..");
+
+/**
+ * End-to-end seed smoke test: applies every migration to a fresh temp database
+ * and runs the real `prisma/seed.ts` script (same entry as `npm run db:seed`),
+ * then asserts the demo dataset materialized and the ledger balances.
+ *
+ * This is the regression gate for schema/seed drift — e.g. a migration that
+ * drops a table the seed still writes to (broke CI in PR #17).
+ */
+it("migrations + demo seed run cleanly against a fresh database", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "seed-smoke-"));
+  const dbPath = path.join(dir, "seed.db");
+  const url = `file:${dbPath}`;
+  try {
+    // 1. Apply all migrations exactly as prisma/migrations defines them.
+    const db = new DatabaseSync(dbPath);
+    db.exec("PRAGMA foreign_keys = ON;");
+    const migrationsDir = path.join(appDir, "prisma", "migrations");
+    const files = fs
+      .readdirSync(migrationsDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => path.join(migrationsDir, entry.name, "migration.sql"))
+      .filter((file) => fs.existsSync(file))
+      .sort();
+    assert.ok(files.length >= 2, "expected baseline + follow-up migrations");
+    for (const file of files) db.exec(fs.readFileSync(file, "utf8"));
+    db.close();
+
+    // 2. Run the real seed script the same way `npm run db:seed` does.
+    const tsx = path.join(appDir, "node_modules", ".bin", "tsx");
+    const result = spawnSync(tsx, ["prisma/seed.ts"], {
+      cwd: appDir,
+      env: { ...process.env, DATABASE_URL: url, NODE_ENV: "test" },
+      encoding: "utf8",
+      timeout: 120_000,
+    });
+    assert.equal(
+      result.status,
+      0,
+      `seed exited ${result.status}\n--- stdout ---\n${result.stdout}\n--- stderr ---\n${result.stderr}`,
+    );
+
+    // 3. Assert key tables actually contain data and the ledger balances.
+    const check = new DatabaseSync(dbPath);
+    try {
+      const count = (table: string): number =>
+        (check.prepare(`SELECT COUNT(*) AS c FROM "${table}"`).get() as { c: number }).c;
+      assert.ok(count("User") >= 7, `expected >= 7 seeded users, got ${count("User")}`);
+      assert.ok(count("Account") >= 13, `expected seeded chart of accounts, got ${count("Account")}`);
+      assert.ok(count("Item") > 0, "expected seeded items");
+      assert.ok(count("SalesInvoice") > 0, "expected seeded invoices");
+      assert.ok(count("StockLedger") > 0, "expected seeded stock movements");
+      assert.ok(count("JournalEntry") > 0, "expected seeded journal entries");
+      const totals = check
+        .prepare(
+          "SELECT ROUND(SUM(totalDebit), 2) AS d, ROUND(SUM(totalCredit), 2) AS cr FROM JournalEntry WHERE status = 'POSTED'",
+        )
+        .get() as { d: number; cr: number };
+      assert.ok(totals.d > 0, "expected non-zero posted journal totals");
+      assert.equal(totals.d, totals.cr, "seeded journal debits must equal credits");
+    } finally {
+      check.close();
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

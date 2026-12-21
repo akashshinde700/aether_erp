@@ -11,6 +11,7 @@ Requires **Node.js `>=22.5`** (used by the built-in `node:sqlite` migration test
 | `DATABASE_URL` | Yes | SQLite URL (e.g. `file:/var/lib/lastrivon/erp.db`). Relative paths resolve from `prisma/`. |
 | `JWT_SECRET` | Yes (prod) | Random secret of **at least 32 UTF-8 bytes** (`openssl rand -base64 36`). Startup throws in production if missing or shorter than 32 bytes. |
 | `APP_ORIGIN` | Recommended | Canonical public origin (e.g. `https://erp.example.com`) for strict redirect and Origin checks behind a proxy. |
+| `TRUST_PROXY` | Behind proxy only | Set `true` when a reverse proxy owns `x-forwarded-for` / `x-real-ip`. When unset, those headers are stripped at the socket boundary so clients cannot spoof the IP used by the login rate limiter. |
 | `TALLY_ENDPOINT` | No | Private-LAN Tally HTTP listener URL (e.g. `http://192.168.1.20:9000`). Must be a private/loopback IP/host with no credentials; redirects are blocked. |
 | `APP_BUILD_ID` | No | Optional version string used to rotate the PWA service worker cache (`/api/pwa/sw`). |
 | `SEED_*_PASSWORD` | No | Overrides default fixture passwords during `npm run db:seed` (local/staging only). |
@@ -29,7 +30,7 @@ Lastrivon ERP uses versioned Prisma migrations under `prisma/migrations/`.
   ```bash
   npm run db:seed
   ```
-  `prisma/seed.ts` wipes all 64 tables in foreign-key order, creates the balanced ShreeForge Industries demo dataset, copies sample drawing PDFs from `prisma/fixtures/uploads/` into `uploads/`, and syncs all `NumberSequence` rows. It refuses to run in `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`.
+  `prisma/seed.ts` wipes all 73 tables in foreign-key order, creates the balanced ShreeForge Industries demo dataset, copies sample drawing PDFs from `prisma/fixtures/uploads/` into `uploads/`, and syncs all `NumberSequence` rows. It refuses to run in `NODE_ENV=production` unless `ALLOW_DEMO_SEED=true`. (`tests/seed-smoke.test.ts` runs migrations + seed against a fresh temp database on every `npm test`.)
 - **SQLite pragmas:** ensure the database file resides on reliable local storage (not NFS) and run regular online backups (see Section 5). Enable WAL mode (`PRAGMA journal_mode=WAL;`) when deploying for concurrent readers/writers.
 
 ## 3. Reverse proxy & TLS
@@ -66,7 +67,7 @@ To restore, stop the Node process, replace the `.db` file and `uploads/` directo
 
 - Rotating `JWT_SECRET` immediately invalidates all active sessions (users must sign in again).
 - Role changes, deactivation (`isActive = false`), and `canApproveHsn` grants take effect immediately without waiting for JWT expiry because `getFreshSessionUser()` re-reads the user record from the database on protected pages and API calls.
-- Login is rate-limited per IP and per normalized email address (`src/lib/rate-limit.ts`). If running multiple instances behind a load balancer, replace the in-memory store with a shared Redis/edge rate limiter.
+- Login is rate-limited per IP and per normalized email address (`src/lib/rate-limit.ts`). In direct (no-proxy) deployments, client-supplied `x-forwarded-for` / `x-real-ip` headers are stripped at startup by `src/instrumentation.ts`, so the per-IP limit cannot be spoofed; behind a reverse proxy set `TRUST_PROXY=true` so the proxy's forwarded headers are honored (the last XFF entry is used — the address your single proxy observed). If running multiple instances behind a load balancer, replace the in-memory store with a shared Redis/edge rate limiter.
 
 ## 7. Known dependency advisories
 

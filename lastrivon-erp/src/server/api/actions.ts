@@ -1150,30 +1150,6 @@ export async function runAction(
       return ok({ id });
     }
 
-    case "leaves/approve": {
-      if (!isManager(user)) return bad("Only Admin/Manager can approve leaves", 403);
-      const claim = await prisma.leaveRequest.updateMany({ where: { id, status: "PENDING" }, data: { status: "APPROVED" } });
-      if (claim.count !== 1) {
-        const exists = await prisma.leaveRequest.findUnique({ where: { id }, select: { status: true } });
-        if (!exists) return bad("Leave request not found", 404);
-        return bad(`Leave request is already ${exists.status}`, 409);
-      }
-      await audit(user.email, "APPROVE", "LeaveRequest", id);
-      return ok({ id });
-    }
-
-    case "leaves/reject": {
-      if (!isManager(user)) return bad("Only Admin/Manager can reject leaves", 403);
-      const claim = await prisma.leaveRequest.updateMany({ where: { id, status: "PENDING" }, data: { status: "REJECTED" } });
-      if (claim.count !== 1) {
-        const exists = await prisma.leaveRequest.findUnique({ where: { id }, select: { status: true } });
-        if (!exists) return bad("Leave request not found", 404);
-        return bad(`Leave request is already ${exists.status}`, 409);
-      }
-      await audit(user.email, "REJECT", "LeaveRequest", id);
-      return ok({ id });
-    }
-
     case "leads/status": {
       const parsed = leadStatusSchema.safeParse(body.status ?? "CONTACTED");
       if (!parsed.success) return bad("Invalid lead status");

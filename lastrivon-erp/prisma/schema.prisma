@@ -1517,37 +1517,9 @@ model Expense {
   @@index([date])
 }
 
-// ─────────── HR & CRM ───────────
-model Employee {
-  id          Int            @id @default(autoincrement())
-  code        String         @unique
-  name        String
-  email       String?
-  phone       String?
-  department  String?
-  designation String?
-  joinDate    DateTime
-  salary      Decimal?
-  isActive    Boolean        @default(true)
-  leaves      LeaveRequest[]
-}
-
-enum LeaveStatus {
-  PENDING
-  APPROVED
-  REJECTED
-}
-
-model LeaveRequest {
-  id          Int         @id @default(autoincrement())
-  employeeId  Int
-  employee    Employee    @relation(fields: [employeeId], references: [id])
-  fromDate    DateTime
-  toDate      DateTime
-  reason      String
-  status      LeaveStatus @default(PENDING)
-  requestedAt DateTime    @default(now())
-}
+// ─────────── CRM ───────────
+// HR (Employee / LeaveRequest) removed by owner decision 2026-12-21;
+// migration 20261221000000_remove_hr dropped the tables.
 
 enum LeadStatus {
   NEW
