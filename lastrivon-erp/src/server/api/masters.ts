@@ -3,8 +3,8 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
 import { isAdmin } from "@/lib/auth";
-import { audit, bad, dateOf, HttpError, num, ok, optionalStr, posInt } from "@/lib/api";
-import { notifyRoles, notifyUsers } from "@/lib/notify";
+import { audit, bad, HttpError, num, ok, optionalStr, posInt } from "@/lib/api";
+import { notifyUsers } from "@/lib/notify";
 import { hsnApproverGate, hsnApproverIds, issueSlipWhereForUser, jobcardWhereForUser, productionBatchWhereForUser } from "@/lib/scoping";
 import {
   createUserSchema,
@@ -30,13 +30,6 @@ export async function listResource(resource: string, user: SessionUser): Promise
       return ok(await prisma.warehouse.findMany({ orderBy: { code: "asc" } }));
     case "accounts":
       return ok(await prisma.account.findMany({ orderBy: { code: "asc" } }));
-    case "employees":
-      return ok(await prisma.employee.findMany({
-        orderBy: { name: "asc" },
-        select: { id: true, code: true, name: true, department: true, designation: true, joinDate: true, phone: true, isActive: true },
-      }));
-    case "leaves":
-      return ok(await prisma.leaveRequest.findMany({ orderBy: { requestedAt: "desc" }, include: { employee: true } }));
     case "leads":
       return ok(await prisma.lead.findMany({ orderBy: { createdAt: "desc" } }));
     case "users":
@@ -303,46 +296,6 @@ export async function createMaster(
       const code = optionalStr(body.code) || `WH-${Date.now().toString().slice(-5)}`;
       const row = await prisma.warehouse.create({ data: { code, name } });
       await audit(user.email, "CREATE", "Warehouse", row.id);
-      return ok({ id: row.id });
-    }
-
-    case "employees": {
-      const name = optionalStr(body.name);
-      if (!name) return bad("Employee name is required");
-      const code = optionalStr(body.code) || `EMP-${Date.now().toString().slice(-5)}`;
-      const salary = body.salary !== undefined && body.salary !== "" ? r2(num(body.salary)) : null;
-      if (salary !== null && salary < 0) return bad("Salary cannot be negative", 422);
-      const row = await prisma.employee.create({
-        data: {
-          code,
-          name,
-          email: optionalStr(body.email),
-          phone: optionalStr(body.phone),
-          department: optionalStr(body.department),
-          designation: optionalStr(body.designation),
-          joinDate: dateOf(body.joinDate),
-          salary,
-        },
-      });
-      await audit(user.email, "CREATE", "Employee", row.id);
-      return ok({ id: row.id });
-    }
-
-    case "leaves": {
-      const employeeId = posInt(body.employeeId);
-      if (!employeeId) return bad("Select an employee");
-      const fromDate = dateOf(body.fromDate);
-      const toDate = dateOf(body.toDate);
-      if (toDate < fromDate) return bad("Leave end date cannot be before start date");
-      const row = await prisma.leaveRequest.create({
-        data: { employeeId, fromDate, toDate, reason: optionalStr(body.reason) ?? "" },
-      });
-      const emp = await prisma.employee.findUnique({ where: { id: row.employeeId }, select: { name: true } });
-      await notifyRoles(["ADMIN", "MANAGER"], {
-        type: "APPROVAL",
-        title: `Leave request from ${emp?.name ?? "employee"} needs review`,
-        link: "/leaves",
-      });
       return ok({ id: row.id });
     }
 
