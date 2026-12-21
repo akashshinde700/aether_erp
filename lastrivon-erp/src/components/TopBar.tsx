@@ -334,6 +334,7 @@ function QuickCreate({ actions }: { actions: NavEntry[] }) {
 
 const SHORTCUTS: [string, string][] = [
   ["Ctrl/⌘ + K", "Open global search & command palette"],
+  ["/", "Focus search (same as Ctrl+K)"],
   ["g then h", "Go to Dashboard"],
   ["g then p", "Go to Parties"],
   ["g then i", "Go to Items"],
@@ -401,6 +402,8 @@ export function TopBar({ user }: { user: { name: string; role: string } }) {
       }
       if (typing) return;
       if (e.key === "Escape") { setPaletteOpen(false); setHelpOpen(false); }
+      // "/" focuses search when not typing (common ERP/Linear-style shortcut).
+      if (e.key === "/") { e.preventDefault(); setPaletteOpen(true); return; }
       if (e.key === "?") { e.preventDefault(); setHelpOpen(true); }
       if (e.key.toLowerCase() === "g") { gPressed.current = true; setTimeout(() => (gPressed.current = false), 900); return; }
       if (gPressed.current) {
