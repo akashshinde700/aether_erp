@@ -120,4 +120,3 @@ Primary evidence: `evidence/aether-course-flow-summary.json`, `evidence/recordin
 - [ ] Native print-dialog/Save-as-PDF workflow manually completed and inspected where narrated.
 - [ ] Offline notification/bell, quick-create, Back Order, GST, e-invoice and Tally limitations are spoken and shown accurately.
 - [ ] No credentials, original business data, session state or temporary local paths exposed in final media.
-
