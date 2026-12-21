@@ -15,7 +15,6 @@ import {
   ItemType,
   JobcardStatus,
   LeadStatus,
-  LeaveStatus,
   PartyType,
   Priority,
   PurchaseStatus,
@@ -111,9 +110,7 @@ async function wipeAll(): Promise<void> {
   await prisma.paymentAllocation.deleteMany();
   await prisma.payment.deleteMany();
   await prisma.invoicePayment.deleteMany();
-  await prisma.leaveRequest.deleteMany();
   await prisma.lead.deleteMany();
-  await prisma.employee.deleteMany();
   await prisma.machine.deleteMany();
   await prisma.process.deleteMany();
   await prisma.qualityCheckLine.deleteMany();
@@ -1584,39 +1581,7 @@ async function main(): Promise<void> {
     ]);
   }
 
-  /* ── HR, CRM & notifications ── */
-  const employees: [string, string, string, string, number, string][] = [
-    ["EMP-001", "Sunil Pawar", "Production", "Senior Machine Operator", 42000, "+91 9822000101"],
-    ["EMP-002", "Rahul Patil", "Quality", "QC Inspector", 38000, "+91 9822000102"],
-    ["EMP-003", "Dattatray Salunkhe", "Production", "Machine Operator", 36000, "+91 9822000103"],
-    ["EMP-004", "Kiran More", "Production", "Grinding Specialist", 40000, "+91 9822000104"],
-    ["EMP-005", "Vaibhav Jadhav", "Production", "Machine Operator", 35000, "+91 9822000105"],
-    ["EMP-006", "Meera Joshi", "Operations", "Production Manager", 68000, "+91 9822000106"],
-    ["EMP-007", "Riyaz Shaikh", "Production", "Heat Treatment Operator", 39000, "+91 9822000107"],
-    ["EMP-008", "Prakash Kamble", "Stores", "Store Keeper", 32000, "+91 9822000108"],
-    ["EMP-009", "Anita Deshmukh", "Accounts", "Accounts Executive", 45000, "+91 9822000109"],
-    ["EMP-010", "Mahesh Forge", "Management", "Proprietor", 120000, "+91 9822000110"],
-  ];
-  const empIds: Record<string, number> = {};
-  for (const [code, name, department, designation, salary, phone] of employees) {
-    const row = await prisma.employee.create({
-      data: { code, name, department, designation, joinDate: D("2023-04-01"), salary, email: `${name.split(" ")[0].toLowerCase()}@shreeforge.example.com`, phone },
-    });
-    empIds[code] = row.id;
-  }
-  const leaves: [string, string, string, string, LeaveStatus][] = [
-    ["EMP-001", "2026-12-22", "2026-12-24", "Family function", LeaveStatus.PENDING],
-    ["EMP-002", "2026-12-18", "2026-12-19", "Medical", LeaveStatus.APPROVED],
-    ["EMP-003", "2026-11-14", "2026-11-15", "Village visit", LeaveStatus.APPROVED],
-    ["EMP-004", "2026-12-28", "2026-12-30", "Year-end leave", LeaveStatus.PENDING],
-    ["EMP-005", "2026-11-20", "2026-11-21", "Personal", LeaveStatus.REJECTED],
-    ["EMP-006", "2026-12-24", "2026-12-25", "Holiday travel", LeaveStatus.APPROVED],
-    ["EMP-007", "2026-12-30", "2026-12-31", "Nikah ceremony", LeaveStatus.PENDING],
-    ["EMP-008", "2026-11-08", "2026-11-09", "Sick leave", LeaveStatus.APPROVED],
-  ];
-  for (const [emp, fromDate, toDate, reason, status] of leaves) {
-    await prisma.leaveRequest.create({ data: { employeeId: empIds[emp], fromDate: D(fromDate), toDate: D(toDate), reason, status } });
-  }
+  /* ── CRM & notifications ── */
   const leads: [string, string, string, LeadStatus, number, string][] = [
     ["Sanjay Mehta", "Mumbai Port Fabricators", "WEBSITE", LeadStatus.NEW, 850000, "Wants DN80 flanges Q1"],
     ["Dr. Ashwin Rao", "Karnataka Machine Tools", "REFERRAL", LeadStatus.CONTACTED, 1200000, "Gear blank trial order"],
