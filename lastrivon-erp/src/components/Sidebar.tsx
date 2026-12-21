@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Users, FileText, ClipboardList, ReceiptText, Truck, Undo2,
   ShoppingCart, PackageCheck, RotateCcw, Boxes, Warehouse, Layers, ArrowLeftRight,
   BookOpen, NotebookPen, CreditCard, BarChart3, GitBranch, Wrench, Factory,
-  ShieldCheck, Hammer, UserCog, CalendarDays, Target, Calculator, Settings,
+  ShieldCheck, Hammer, Target, Calculator, Settings,
   HardHat, Building2, Send, CalendarClock, Wallet, Scale, ClipboardCheck,
   Cog, Workflow, FileMinus, ListRestart, PackageOpen, FolderKanban, Bell,
   TrendingUp, Hash, BarChart2, FileDiff, ListChecks, Lightbulb, Hourglass, Landmark, Menu, X,
@@ -105,11 +105,9 @@ const NAV: { group: string; items: NavItem[] }[] = [
     ],
   },
   {
-    group: "HR & CRM",
+    group: "CRM & Admin",
     items: [
-      { href: "/employees", label: "Employees", icon: UserCog, area: "employees" },
       { href: "/departments", label: "Departments", icon: Building2, area: "departments" },
-      { href: "/leaves", label: "Leave Requests", icon: CalendarDays, area: "leaves" },
       { href: "/leads", label: "Leads", icon: Target, area: "leads" },
       { href: "/users", label: "Users & Roles", icon: Users, area: "users" },
     ],

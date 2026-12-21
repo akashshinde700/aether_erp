@@ -16,8 +16,6 @@ export const RESOURCE_MODULE: Record<string, string> = {
   items: "items",
   warehouses: "warehouses",
   accounts: "accounts",
-  employees: "employees",
-  leaves: "leaves",
   leads: "leads",
   users: "users",
   departments: "departments",
@@ -198,9 +196,6 @@ export function resolveRoutePermission(method: HttpMethod, segments: string[]): 
           return { kind: "authenticated" };
         case "issue-slips/consume":
           return { kind: "module", module: "issue-slips", action: "write" };
-        case "leaves/approve":
-        case "leaves/reject":
-          return { kind: "roles", roles: ["ADMIN", "MANAGER"], label: "approve or reject leave requests" };
         case "leads/status":
           return { kind: "module", module: "leads", action: "write" };
         case "assignments/start":
