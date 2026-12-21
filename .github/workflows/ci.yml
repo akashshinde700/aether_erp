@@ -58,3 +58,62 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+  browser-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: lastrivon-erp
+    env:
+      DATABASE_URL: file:./e2e-ci.db
+      JWT_SECRET: e2e-only-ci-secret-at-least-32-bytes-long
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: lastrivon-erp/package-lock.json
+      - name: Install dependencies and browser
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Initialize isolated E2E database and temporary accounts
+        run: |
+          PASSWORD="$(openssl rand -hex 24)"
+          echo "E2E_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+          export SEED_ADMIN_PASSWORD="$PASSWORD" SEED_MANAGER_PASSWORD="$PASSWORD" SEED_STAFF_PASSWORD="$PASSWORD"
+          export SEED_ENGINEER_PASSWORD="$PASSWORD" SEED_DEPT_PASSWORD="$PASSWORD" SEED_OPERATOR_PASSWORD="$PASSWORD" SEED_VENDOR_PASSWORD="$PASSWORD"
+          npm run db:generate
+          npx prisma migrate deploy
+          npm run db:seed
+      - name: Start isolated ERP server
+        run: |
+          npm run dev -- --hostname 127.0.0.1 --port 3100 > /tmp/lastrivon-e2e.log 2>&1 &
+          for attempt in $(seq 1 90); do
+            if curl --silent --fail http://127.0.0.1:3100/login >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/lastrivon-e2e.log
+          exit 1
+      - name: Run full browser business-flow test
+        run: |
+          export BASE_URL=http://127.0.0.1:3100
+          export E2E_ADMIN_EMAIL=admin@shreeforge.example.com E2E_ADMIN_PASSWORD="$E2E_PASSWORD"
+          export E2E_ENGINEER_EMAIL=pe.rahul@shreeforge.example.com E2E_ENGINEER_PASSWORD="$E2E_PASSWORD"
+          export E2E_DH_EMAIL=dh.suresh@shreeforge.example.com E2E_DH_PASSWORD="$E2E_PASSWORD"
+          export E2E_OPERATOR_EMAIL=op.ganesh@shreeforge.example.com E2E_OPERATOR_PASSWORD="$E2E_PASSWORD"
+          node e2e/flow.mjs
+      - name: Verify login/logout for every role
+        run: |
+          export BASE_URL=http://127.0.0.1:3100
+          export E2E_ADMIN_EMAIL=admin@shreeforge.example.com E2E_OPERATOR_EMAIL=op.ganesh@shreeforge.example.com
+          export TEST_USERS="$(node -e 'const p=process.env.E2E_PASSWORD; console.log(JSON.stringify([["admin@shreeforge.example.com",p],["manager@shreeforge.example.com",p],["staff@shreeforge.example.com",p],["pe.rahul@shreeforge.example.com",p],["dh.suresh@shreeforge.example.com",p],["op.ganesh@shreeforge.example.com",p],["vendor.s0001@shreeforge.example.com",p]]))')"
+          node e2e/auth.mjs
+      - name: Server log on failure
+        if: failure()
+        run: cat /tmp/lastrivon-e2e.log

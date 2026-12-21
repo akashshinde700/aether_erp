@@ -1,10 +1,10 @@
 import { chromium } from "@playwright/test";
-import { login } from "./sweep.mjs";
-const BASE = "http://localhost:3100";
+import { login, BASE } from "./lib.mjs";
 const pages = process.argv.slice(2);
-const b = await chromium.launch({ channel: "chrome" });
+const b = await chromium.launch();
 const p = await (await b.newContext()).newPage();
-await login(p, "admin@shreeforge.example.com", "forge123");
+if (!process.env.E2E_ADMIN_EMAIL || !process.env.E2E_ADMIN_PASSWORD) throw new Error("Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD for a disposable seeded test user.");
+await login(p, process.env.E2E_ADMIN_EMAIL, process.env.E2E_ADMIN_PASSWORD);
 for (const u of pages) {
   await p.goto(BASE + u, { waitUntil: "networkidle" });
   const info = await p.evaluate(() => {
