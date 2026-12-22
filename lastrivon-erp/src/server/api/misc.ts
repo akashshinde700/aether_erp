@@ -219,6 +219,12 @@ export async function runReminderEngine(now = new Date()): Promise<void> {
     });
   }
 
+  // Refresh time-based OVERDUE so persisted status matches effectiveInvoiceStatus.
+  await prisma.salesInvoice.updateMany({
+    where: { status: { in: ["ISSUED", "PARTIALLY_PAID"] }, dueDate: { lt: now } },
+    data: { status: "OVERDUE" },
+  });
+
   const threeDaysAgo = new Date(now.getTime() - 3 * 86_400_000);
   const openChallans = await prisma.jobworkChallan.findMany({
     where: {

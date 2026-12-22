@@ -19,6 +19,7 @@ import {
 import { r2, r3, stringFields } from "./helpers";
 import { OPERATION_TASK_INCLUDE } from "./operationTasks";
 import { qualityWhereForUser } from "./qualitySource";
+import { effectiveInvoiceStatus } from "@/lib/invoice";
 
 export async function listResource(resource: string, user: SessionUser): Promise<Response | null> {
   switch (resource) {
@@ -66,8 +67,10 @@ export async function listResource(resource: string, user: SessionUser): Promise
       return ok(await prisma.quotation.findMany({ orderBy: { id: "desc" }, include: { party: true } }));
     case "sales-orders":
       return ok(await prisma.salesOrder.findMany({ orderBy: { id: "desc" }, include: { party: true } }));
-    case "invoices":
-      return ok(await prisma.salesInvoice.findMany({ orderBy: { id: "desc" }, include: { party: true } }));
+    case "invoices": {
+      const rows = await prisma.salesInvoice.findMany({ orderBy: { id: "desc" }, include: { party: true } });
+      return ok(rows.map((row) => ({ ...row, status: effectiveInvoiceStatus(row) })));
+    }
     case "dispatch":
       return ok(await prisma.dispatchChallan.findMany({ orderBy: { id: "desc" }, include: { party: true } }));
     case "sales-returns":
@@ -81,7 +84,7 @@ export async function listResource(resource: string, user: SessionUser): Promise
     case "journals":
       return ok(await prisma.journalEntry.findMany({ orderBy: { id: "desc" }, include: { lines: { include: { account: true } } } }));
     case "payments":
-      return ok(await prisma.payment.findMany({ orderBy: { id: "desc" }, include: { party: true, invoice: true } }));
+      return ok(await prisma.payment.findMany({ orderBy: { id: "desc" }, include: { party: true, invoice: true, vendorBill: true } }));
     case "stock-entries":
       return ok(await prisma.stockEntry.findMany({ orderBy: { id: "desc" }, include: { warehouse: true } }));
     case "boms":

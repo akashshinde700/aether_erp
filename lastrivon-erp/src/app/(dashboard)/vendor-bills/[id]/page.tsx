@@ -20,7 +20,7 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
   if (!recordId) notFound();
   const vb = await prisma.vendorBill.findUnique({
     where: { id: recordId },
-    include: { party: true, grn: true, lines: true, purchaseReturns: { select: { id: true, status: true } } },
+    include: { party: true, grn: true, lines: true, purchaseReturns: { select: { id: true, status: true } }, payments: { orderBy: { date: "asc" } } },
   });
   if (!vb) notFound();
   const attachments = await prisma.attachment.findMany({
@@ -78,6 +78,17 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
           { label: "Net outstanding", value: fmtMoney(outstanding) },
         ]} />
       </Card>
+
+      {vb.payments.length > 0 && (
+        <Card title="Payments" className="mt-6">
+          <LineTable
+            columns={[{ label: "Voucher" }, { label: "Date" }, { label: "Mode" }, { label: "Reference" }, { label: "Amount" }]}
+            rows={vb.payments.map((p) => ({
+              key: p.id,
+              cells: [p.number, fmtDate(p.date), p.mode, p.reference ?? "-", fmtMoney(Number(p.amount))],
+            }))} />
+        </Card>
+      )}
 
       <div className="mt-6">
         <SimpleAttachmentPanel

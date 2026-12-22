@@ -357,6 +357,28 @@ describe("static security contracts across pages", () => {
     assert.deepEqual(bad, [], `user.find* missing explicit select: ${bad.join("; ")}`);
   });
 
+  it("documents a not-found and error boundary for unexpected failures", () => {
+    assert.equal(fs.existsSync(path.join(appRoot, "error.tsx")), true, "app/error.tsx error boundary");
+    assert.equal(fs.existsSync(path.join(appRoot, "not-found.tsx")), true, "app/not-found.tsx 404 boundary");
+    assert.equal(fs.existsSync(path.join(appRoot, "global-error.tsx")), true, "app/global-error.tsx root fallback");
+    const errorSrc = fs.readFileSync(path.join(appRoot, "error.tsx"), "utf8");
+    assert.match(errorSrc, /reset\(\)/, "error boundary offers recovery");
+    assert.equal(errorSrc.includes("error.stack"), false, "stack traces are never rendered");
+  });
+
+  it("keeps the documented seed/upload hygiene: no tracked upload PDFs and no hardcoded demo passwords in scripts", () => {
+    const pagesHttp = fs.readFileSync(path.join(appRoot, "..", "..", "e2e", "pages-http.mjs"), "utf8");
+    for (const password of ["forge123", "manager123", "staff123", "engineer123", "dept123", "operator123", "vendor123"]) {
+      assert.equal(pagesHttp.includes(password), false, `e2e/pages-http.mjs must not hardcode ${password}`);
+    }
+    assert.match(pagesHttp, /process\.env\.TEST_USERS/, "pages-http reads TEST_USERS");
+    const flowPy = fs.readFileSync(path.join(appRoot, "..", "..", "..", "scripts", "e2e_business_flow.py"), "utf8");
+    for (const password of ["forge123", "operator123"]) {
+      assert.equal(flowPy.includes(password), false, `scripts/e2e_business_flow.py must not hardcode ${password}`);
+    }
+    assert.equal(fs.existsSync(path.join(appRoot, "..", "..", "public", "file.svg")), false, "unused template SVGs removed");
+  });
+
   it("guards every [id] page with posInt instead of raw Number(id)", () => {
     const idPages = walkPages(appRoot).filter((p) => p.includes(`${path.sep}[id]${path.sep}`));
     assert.ok(idPages.length >= 20);

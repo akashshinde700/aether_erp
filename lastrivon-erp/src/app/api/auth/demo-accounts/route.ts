@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkSameOrigin } from "@/lib/api";
 import { prisma } from "@/lib/db";
 import { isRoleName } from "@/lib/permissions";
+import { demoAccountsIpLimiter } from "@/lib/rate-limit";
+import { clientIpFromHeaders } from "@/lib/client-ip";
 
 /** Emails seeded by `npm run db:seed` (prisma/seed.ts). Passwords are never
  *  exposed here — the one-click demo sign-in goes through /api/auth/demo-login,
@@ -29,6 +31,14 @@ export async function GET(req: NextRequest) {
   if (originDenied) return originDenied;
   if (!demoLoginEnabled()) {
     return NextResponse.json({ error: "Demo login is not enabled on this server" }, { status: 404 });
+  }
+  const ip = clientIpFromHeaders(req.headers);
+  const ipCheck = demoAccountsIpLimiter.check(ip);
+  if (!ipCheck.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please wait and try again." },
+      { status: 429, headers: { "retry-after": String(ipCheck.retryAfterSec) } },
+    );
   }
   const users = await prisma.user.findMany({
     where: { email: { in: DEMO_EMAILS.map((d) => d.email) }, isActive: true },

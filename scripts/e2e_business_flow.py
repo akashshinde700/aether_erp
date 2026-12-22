@@ -11,11 +11,12 @@ quote-to-cash and procure-to-pay chains plus platform checks:
               purchase suggestions, GSTR-1, e-invoice JSON, general ledger
   RBAC        operator login must be blocked from the users API
 
-Usage (server must be running, database seeded):
-  BASE=http://localhost:3000 ADMIN_PW=forge123 python3 scripts/e2e_business_flow.py
+Usage (server must be running, database seeded with disposable accounts):
+  BASE=http://localhost:3000 ADMIN_PW='<admin password>' OPERATOR_PW='<operator password>' \
+    python3 scripts/e2e_business_flow.py
 
-ADMIN_PW defaults to the seed password (forge123) and only works against a
-disposable seeded database; never point this at production data.
+Passwords are never hardcoded: export ADMIN_PW and OPERATOR_PW from a local
+secret manager or shell. Point this only at a disposable seeded database.
 """
 import http.cookiejar
 import json
@@ -25,11 +26,17 @@ import urllib.error
 import urllib.request
 
 BASE = os.environ.get("BASE", "http://localhost:3000")
-ADMIN_PW = os.environ.get("ADMIN_PW", "forge123")
-OPERATOR_PW = os.environ.get("OPERATOR_PW", "operator123")
+def require_env(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        sys.stderr.write(f"Set {name} to the disposable test account password.\n")
+        raise SystemExit(2)
+    return value
+
+ADMIN_PW = require_env("ADMIN_PW")
+OPERATOR_PW = require_env("OPERATOR_PW")
 ADMIN_EMAIL = "admin@shreeforge.example.com"
 OPERATOR_EMAIL = "op.ganesh@shreeforge.example.com"
-
 PASS = 0
 FAIL = 0
 ERRORS = []

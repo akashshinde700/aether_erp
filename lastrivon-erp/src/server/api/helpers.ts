@@ -102,8 +102,10 @@ export async function recalcInvoiceStatus(id: number, db: DbClient = prisma): Pr
     if (returned >= Number(inv.total) - 0.01) status = "RETURNED";
     else if (paid >= netTotal - 0.01) status = "PAID";
     else if (returned > 0) status = "PARTIALLY_RETURNED";
-    else if (paid > 0) status = "PARTIALLY_PAID";
+    // An unpaid balance past its due date is OVERDUE, whether or not part of
+    // it has been paid (matches effectiveInvoiceStatus in lib/invoice.ts).
     else if (inv.dueDate && new Date(inv.dueDate) < new Date()) status = "OVERDUE";
+    else if (paid > 0) status = "PARTIALLY_PAID";
     else status = "ISSUED";
   }
   const claim = await db.salesInvoice.updateMany({

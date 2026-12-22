@@ -12,6 +12,7 @@ These scripts operate on a real ERP instance and create business records. Run on
 export BASE_URL=http://localhost:3100
 export TEST_USERS='[["admin@shreeforge.example.com","<disposable password>"],["manager@shreeforge.example.com","<disposable password>"],["staff@shreeforge.example.com","<disposable password>"],["pe.rahul@shreeforge.example.com","<disposable password>"],["dh.suresh@shreeforge.example.com","<disposable password>"],["op.ganesh@shreeforge.example.com","<disposable password>"]]'
 node e2e/sweep.mjs
+node e2e/pages-http.mjs   # zero-dependency HTTP variant of the same sweep
 ```
 
 The sweep visits every app route per supplied role, captures console/page exceptions and HTTP 5xx responses, and reports redirected routes separately. Review the denied-route list against the current permission matrix; a redirect can be an expected role gate, so never interpret a raw denied count as a failure or proof of correct authorization.

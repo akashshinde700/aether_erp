@@ -1,7 +1,7 @@
 #!/bin/bash
 # HSN approval-gate + report endpoints end-to-end verification
 BASE="${BASE:-http://localhost:3000}"
-: "${ADMIN_PW:?Set ADMIN_PW}" "${MANAGER_PW:?Set MANAGER_PW}" "${STAFF_PW:?Set STAFF_PW}"
+: "${ADMIN_PW:?Set ADMIN_PW}" "${MANAGER_PW:?Set MANAGER_PW}" "${STAFF_PW:?Set STAFF_PW}" "${HSN_PW:?Set HSN_PW}"
 J1=/tmp/staff.jar; J2=/tmp/mgr.jar; J3=/tmp/admin.jar; J4=/tmp/hsnstaff.jar
 rm -f $J1 $J2 $J3 $J4
 
@@ -26,9 +26,9 @@ cat /tmp/out.json; echo
 
 echo "── 3) ADMIN grants HSN access to a new user (Asha, STAFF)"
 curl -s -b $J3 -X POST $BASE/api/users -H 'content-type: application/json' \
-  -d '{"name":"Asha Kulkarni (HSN Approver)","email":"hsn.staff@shreeforge.example.com","role":"STAFF","password":"hsn123","canApproveHsn":true}' ; echo
+  -d '{"name":"Asha Kulkarni (HSN Approver)","email":"hsn.staff@shreeforge.example.com","role":"STAFF","password":"'"$HSN_PW"'","canApproveHsn":true}' ; echo
 
-login hsn.staff@shreeforge.example.com hsn123 $J4
+login hsn.staff@shreeforge.example.com "$HSN_PW" $J4
 
 echo "── 4) GRANTED STAFF approves → item gets the code"
 curl -s -b $J4 -X POST $BASE/api/hsn-approvals/1/approve; echo "  → approve done"

@@ -384,6 +384,7 @@ model QuotationLine {
   description String
   qty         Decimal
   rate        Decimal
+  gstRate     Decimal   @default(18)
   amount      Decimal   @default(0)
 
   @@index([quotationId])
@@ -844,11 +845,16 @@ model Payment {
   party       Party?              @relation(fields: [partyId], references: [id])
   invoiceId   Int?
   invoice     SalesInvoice?       @relation(fields: [invoiceId], references: [id])
+  vendorBillId Int?
+  vendorBill  VendorBill?         @relation(fields: [vendorBillId], references: [id])
   amount      Decimal
   mode        String // CASH | BANK | UPI | CHEQUE
   reference   String?
   notes       String?
+  createdAt   DateTime            @default(now())
   allocations PaymentAllocation[]
+
+  @@index([vendorBillId])
 }
 
 /// ERPNext-style allocation: one receipt spread across several invoices.
@@ -1648,6 +1654,7 @@ model VendorBill {
   notes      String?
   lines      VendorBillLine[]
   purchaseReturns PurchaseReturn[]
+  payments   Payment[]
 }
 
 model VendorBillLine {

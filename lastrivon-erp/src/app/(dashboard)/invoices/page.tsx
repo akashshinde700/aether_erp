@@ -3,7 +3,7 @@ import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
-import { invoiceOutstanding } from "@/lib/invoice";
+import { effectiveInvoiceStatus, invoiceOutstanding } from "@/lib/invoice";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +12,7 @@ export default async function InvoicesPage() {
   const rows = await prisma.salesInvoice.findMany({ orderBy: { id: "desc" }, include: { party: true } });
   const data = rows.map((i) => ({
     id: i.id, number: i.number, date: i.date, dueDate: i.dueDate, party: i.party.name,
-    total: Number(i.total), paid: Number(i.amountPaid), returned: Number(i.amountReturned), status: i.status,
+    total: Number(i.total), paid: Number(i.amountPaid), returned: Number(i.amountReturned), status: effectiveInvoiceStatus(i),
     due: invoiceOutstanding(i),
   }));
   return (

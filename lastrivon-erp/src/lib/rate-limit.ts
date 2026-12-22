@@ -66,3 +66,5 @@ export class RateLimiter {
 /** 20 attempts per 15 minutes per client IP, 10 per 15 minutes per account. */
 export const loginIpLimiter = new RateLimiter({ max: 20, windowMs: 15 * 60 * 1000 });
 export const loginEmailLimiter = new RateLimiter({ max: 10, windowMs: 15 * 60 * 1000 });
+/** Demo account listing is polled by the login screen; keep it off the login budget. */
+export const demoAccountsIpLimiter = new RateLimiter({ max: 60, windowMs: 15 * 60 * 1000 });

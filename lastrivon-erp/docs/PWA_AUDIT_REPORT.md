@@ -55,7 +55,7 @@ Manifest, icons, root-scope worker, explicit install prompt and browser-specific
 
 ### Changes
 
-- `src/lib/auth.ts` and `src/middleware.ts` now reject production startup when `JWT_SECRET` is absent or shorter than 32 bytes. Development retains a clearly local-only fallback.
+- `src/lib/auth.ts` and `src/proxy.ts` now reject production startup when `JWT_SECRET` is absent or shorter than 32 bytes. Development retains a clearly local-only fallback.
 - Login/logout cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
 - Middleware applies a fresh CSP nonce to rendered pages, plus `frame-ancestors 'none'`, `object-src 'none'`, same-origin form/action and worker policies. Production gets HSTS; APIs and authenticated HTML use `Cache-Control: private, no-store`.
 - Public PWA assets and `/offline` are available without authentication; protected ERP pages still redirect unauthenticated users to `/login`.
@@ -99,7 +99,7 @@ Manifest, icons, root-scope worker, explicit install prompt and browser-specific
 - `src/app/layout.tsx`, `src/app/globals.css`, `src/app/(dashboard)/layout.tsx`, `src/app/offline/page.tsx`, `src/app/login/page.tsx`
 - `src/components/PwaRuntime.tsx`, `src/components/Sidebar.tsx`, `src/components/TopBar.tsx`
 - `src/app/api/pwa/sw/route.ts`, `src/app/api/auth/login/route.ts`, `src/app/api/auth/logout/route.ts`
-- `src/lib/auth.ts`, `src/middleware.ts`
+- `src/lib/auth.ts`, `src/proxy.ts`
 - `public/manifest.webmanifest`, `public/sw.js`, `public/favicon.ico`, `src/app/favicon.ico`, `public/icons/*`
 - `tests/pwa.test.mjs`
 

@@ -8,19 +8,15 @@ import path from "node:path";
 
 const BASE = process.env.BASE_URL || "http://localhost:3000";
 
-// Seeded disposable accounts (prisma/seed.ts). Override with TEST_USERS JSON pairs.
-const USERS = JSON.parse(
-  process.env.TEST_USERS ||
-    JSON.stringify([
-      ["admin@shreeforge.example.com", "forge123"],
-      ["manager@shreeforge.example.com", "manager123"],
-      ["staff@shreeforge.example.com", "staff123"],
-      ["pe.rahul@shreeforge.example.com", "engineer123"],
-      ["dh.suresh@shreeforge.example.com", "dept123"],
-      ["op.ganesh@shreeforge.example.com", "operator123"],
-      ["vendor.s0001@shreeforge.example.com", "vendor123"],
-    ]),
-);
+// Credentials come from TEST_USERS JSON pairs [[email, password], …] — the
+// same contract as e2e/auth.mjs and e2e/sweep.mjs. Never hardcode passwords.
+const USERS = JSON.parse(process.env.TEST_USERS || "[]");
+if (
+  !Array.isArray(USERS) || USERS.length === 0 ||
+  USERS.some((u) => !Array.isArray(u) || u.length !== 2 || u.some((v) => typeof v !== "string" || !v))
+) {
+  throw new Error("Set TEST_USERS to JSON pairs of disposable email/password credentials.");
+}
 
 function routes(dir, prefix = "") {
   let out = [];
@@ -63,9 +59,9 @@ async function login(jar, email, password) {
   if (res.status !== 200) throw new Error(`login failed for ${email}: HTTP ${res.status}`);
 }
 
-async function sweepRole(email) {
+async function sweepRole(email, password) {
   const jar = new Map();
-  await login(jar, email, passwordFor(email));
+  await login(jar, email, password);
   const issues = [];
   let redirected = 0;
   let ok = 0;
@@ -92,23 +88,10 @@ async function sweepRole(email) {
   return { email, ok, redirected, notFound, issues };
 }
 
-function passwordFor(email) {
-  const defaults = {
-    "admin@shreeforge.example.com": "forge123",
-    "manager@shreeforge.example.com": "manager123",
-    "staff@shreeforge.example.com": "staff123",
-    "pe.rahul@shreeforge.example.com": "engineer123",
-    "dh.suresh@shreeforge.example.com": "dept123",
-    "op.ganesh@shreeforge.example.com": "operator123",
-    "vendor.s0001@shreeforge.example.com": "vendor123",
-  };
-  return defaults[email] || process.env.TEST_PASSWORD || "";
-}
-
 const results = [];
-for (const [email] of USERS) {
+for (const [email, password] of USERS) {
   process.stdout.write(`sweeping ${email} (${ALL.length} routes)... `);
-  const r = await sweepRole(email);
+  const r = await sweepRole(email, password);
   results.push(r);
   console.log(`ok=${r.ok} rbd=${r.redirected} nf=${r.notFound} issues=${r.issues.length}`);
 }

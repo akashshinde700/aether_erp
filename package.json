@@ -15,7 +15,11 @@
     "db:validate": "npm --prefix lastrivon-erp run db:validate",
     "db:generate": "npm --prefix lastrivon-erp run db:generate",
     "db:migrate": "npm --prefix lastrivon-erp run db:migrate",
-    "db:seed": "npm --prefix lastrivon-erp run db:seed"
+    "db:seed": "npm --prefix lastrivon-erp run db:seed",
+    "test:e2e": "npm --prefix lastrivon-erp run test:e2e",
+    "test:pages": "node lastrivon-erp/e2e/pages-http.mjs",
+    "test:sweep": "node lastrivon-erp/e2e/sweep.mjs",
+    "test:auth": "node lastrivon-erp/e2e/auth.mjs"
   },
   "engines": {
     "node": ">=22.5"
