@@ -41,3 +41,14 @@
 - **Financial & inventory integrity**: added GRN accrual clearing (`2110`) to prevent GRN + vendor-bill double counting, `1005` Cash in Hand, `5790` Round Off, expense tax splitting to `1305` Input GST, atomic journal/stock posting with rollback on `Response` errors, CSV formula-injection neutralization, and attachment MIME/magic-byte validation.
 - **Schema, migrations & seeds**: added 9 performance `@@index` entries and baseline SQLite migration (`prisma/migrations/20261217000000_init`); unified all 5 fragmented seed scripts into a single strictly typed `prisma/seed.ts` referencing `prisma/fixtures/uploads/` with zero hardcoded sandbox paths.
 - **Repo hygiene & Prisma pin**: removed unused root template, tracked `.env`, `db/custom.db`, unrestricted `Caddyfile`, duplicate `test-evidence/`, broken `repos/` gitlinks, and one-off Python patchers; added `.env.example`, `.github/workflows/ci.yml`, `docs/OPERATIONS.md`, and automated unit/contract/migration tests. Pinned Prisma `6.19.3` (see `docs/OPERATIONS.md` §7 regarding Prisma 7 native-addon advisories).
+
+## HR module removed (2026-12-21)
+
+- Migration `20261221000000_remove_hr` dropped `Employee` and `LeaveRequest`; the HR screens, approval inbox entries and seed rows were removed with them. Departments remain as an organisational master (assignment routing, department heads). The blueprint's HR/leave rows are out of scope. Seed notifications no longer link to `/leaves`.
+
+## Accepted limitations (2026-12-22 review)
+
+- **Report aggregation scalability**: `generalLedger`, the trial-balance/P&L pages and the GST reports aggregate posted journal lines in JS after fetching every matching row, and `listResource` list endpoints are unpaginated (SQLite pilot scale: thousands of rows). Acceptable for a single-node SQLite deployment; move to SQL `groupBy` / keyset pagination before multi-year or multi-tenant volumes.
+- **Invoice `OVERDUE` status** is refreshed on payment/return recalculation and by the notification reminder sweep; read paths (`/invoices`, invoice detail/print, `/api/invoices`) use `effectiveInvoiceStatus()` so a lapsed due date always displays as OVERDUE even between sweeps.
+- **Passwordless demo login** requires both `NEXT_PUBLIC_DEMO_LOGIN=true` and (in production builds) `ALLOW_DEMO_LOGIN=true`; it is IP rate-limited like `/api/auth/login` and logs a warning when active in a production build. Never enable it on a real deployment.
+- **Upload memory cap**: attachment uploads reject a `content-length` above 50 MB before multipart parsing and enforce the same total across files (10 MB per file, 100 per record).

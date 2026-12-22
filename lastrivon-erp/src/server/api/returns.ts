@@ -74,6 +74,12 @@ async function dispatchWarehouse(line: DispatchSourceLine, db: DbClient): Promis
   return id;
 }
 
+/**
+ * Resolve the warehouse a purchase return must move stock out of.
+ * Mirrors `dispatchWarehouse`: prefer the line's warehouse snapshot, else the
+ * single warehouse recorded by the original GRN stock-in movements, and write
+ * the resolved id back onto the GRN line so later returns stay deterministic.
+ */
 async function grnWarehouse(line: GrnSourceLine, db: DbClient): Promise<number> {
   if (line.warehouseId) return (await activeWarehouse(line.warehouseId, db)).id;
   const movements = await db.stockLedger.findMany({

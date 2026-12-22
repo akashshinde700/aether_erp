@@ -112,9 +112,12 @@ export async function postMovement(m: Movement, db: DbClient = prisma) {
   let running = Math.max(0, insertedBal);
   const updates: { id: number; balance: number }[] = [];
   for (const row of laterRows) {
+    const beforeRow = running;
     running = r3(running + Number(row.qtyIn) - Number(row.qtyOut));
     if (running < -0.0005) {
-      throw await insufficientError(m.itemId, r3(running - delta), qtyOut, db);
+      // Report the actual ledger row that went negative: its prior balance is
+      // the stock available to cover that row's outgoing quantity.
+      throw await insufficientError(m.itemId, r3(beforeRow), r3(Number(row.qtyOut)), db);
     }
     updates.push({ id: row.id, balance: Math.max(0, running) });
   }

@@ -53,9 +53,10 @@ export async function createDoc(
         const party = await tx.party.findUnique({ where: { id: partyId }, select: { id: true, type: true } });
         if (!party || party.type === "SUPPLIER") throw new HttpError("Select a customer for quotation", 400);
         const rates = await itemGstMap(parsed.map((l) => l.itemId), tx);
-        const taxLines = parsed.map((l) => ({
+        const lineGstRates = parsed.map((l) => resolveGstRate(l.rawGst, l.itemId, rates));
+        const taxLines = parsed.map((l, i) => ({
           amount: r2(l.qty * l.rate),
-          gstRate: resolveGstRate(l.rawGst, l.itemId, rates),
+          gstRate: lineGstRates[i],
         }));
         const t = await computeTotals(partyId, taxLines, discount, tx);
         const number = await nextNumber("QTN", tx);
@@ -74,11 +75,14 @@ export async function createDoc(
             total: t.total,
             notes: optionalStr(body.notes),
             lines: {
-              create: parsed.map((l) => ({
+              create: parsed.map((l, i) => ({
                 itemId: l.itemId,
                 description: l.description,
                 qty: r3(l.qty),
                 rate: r2(l.rate),
+                // Persist the rate this line was priced at; converting to a
+                // sales order must not re-derive a changed item-master rate.
+                gstRate: lineGstRates[i],
                 amount: r2(l.qty * l.rate),
               })),
             },
@@ -159,7 +163,7 @@ export async function createDoc(
       const jobcardId = posInt(body.jobcardId);
 
       const doc = await prisma.$transaction(async (tx) => {
-        const party = await tx.party.findUnique({ where: { id: partyId }, select: { id: true, type: true } });
+        const party = await tx.party.findUnique({ where: { id: partyId }, select: { id: true, type: true, creditDays: true } });
         if (!party || party.type === "SUPPLIER") throw new HttpError("Select a customer", 400);
         const transactionLink = await resolveInvoiceTransactionLink(tx, {
           transactionId,
@@ -215,11 +219,15 @@ export async function createDoc(
         const total = r2(t.total + roundOff);
         if (total < 0) throw new HttpError("Invoice total cannot be negative after round-off", 422);
         const number = await nextNumber("INV", tx);
+        // Default the due date from the customer's credit days when not supplied.
+        const explicitDue = optionalDate(body.dueDate);
+        const creditDays = party.creditDays && party.creditDays > 0 ? party.creditDays : 0;
+        const dueDate = explicitDue ?? (creditDays > 0 ? new Date(date.getTime() + creditDays * 86_400_000) : null);
         const created = await tx.salesInvoice.create({
           data: {
             number,
             date,
-            dueDate: optionalDate(body.dueDate),
+            dueDate,
             partyId,
             salesOrderId,
             transactionId: transactionLink?.transactionId ?? null,

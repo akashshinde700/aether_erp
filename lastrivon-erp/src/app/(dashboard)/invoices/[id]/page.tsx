@@ -15,7 +15,7 @@ import { isManager } from "@/lib/auth";
 import { BillToShiftPanel } from "@/components/BillToShiftPanel";
 import { findJobworkTransaction } from "@/server/api/jobworkTransactions";
 import Link from "next/link";
-import { invoiceCreditBalance, invoiceOutstanding, OPEN_INVOICE_STATUSES } from "@/lib/invoice";
+import { effectiveInvoiceStatus, invoiceCreditBalance, invoiceOutstanding, OPEN_INVOICE_STATUSES } from "@/lib/invoice";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +43,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
   });
   const outstanding = invoiceOutstanding(inv);
   const creditBalance = invoiceCreditBalance(inv);
+  const status = effectiveInvoiceStatus(inv);
 
   return (
     <div>
@@ -57,7 +58,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
                   confirm: `Issue ${inv.number}? A sales journal posts to the GL.` },
               ]} />
             )}
-            {canPay && OPEN_INVOICE_STATUSES.includes(inv.status) && outstanding > 0.01 && (
+            {canPay && OPEN_INVOICE_STATUSES.includes(status) && outstanding > 0.01 && (
               <MiniForm label="Record Payment" title={`Record payment — ${inv.number}`}
                 endpoint={`/api/invoices/${inv.id}/payments`}
                 fields={[
@@ -76,7 +77,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200 lg:col-span-2">
           <DetailGrid items={[
-            { label: "Status", value: <Badge status={inv.status} /> },
+            { label: "Status", value: <Badge status={status} /> },
             { label: "Invoice date", value: fmtDate(inv.date) },
             { label: "Due date", value: fmtDate(inv.dueDate) },
             { label: "From SO", value: <DocLink base="/sales-orders" doc={inv.salesOrder} /> },

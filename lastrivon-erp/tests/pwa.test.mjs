@@ -72,9 +72,12 @@ test("manifest declares standalone app and every icon resource exists at its adv
 
 test("public login and landing screens do not disclose demo passwords", async () => {
   const [login, landing, readme] = await Promise.all([read("src/app/login/page.tsx"), read("src/app/page.tsx"), read("README.md")]);
-  for (const source of [login, landing, readme]) {
+  const pagesHttp = await read("e2e/pages-http.mjs");
+  const flowPy = await readFile(new URL("../scripts/e2e_business_flow.py", root), "utf8");
+  for (const source of [login, landing, readme, pagesHttp, flowPy]) {
     assert.doesNotMatch(source, /forge123|manager123|staff123|engineer123|dept123|operator123/);
   }
+  assert.doesNotMatch(await read("../README.md"), /six-role|src\/middleware\.ts/);
 });
 
 test("worker precaches only the public shell and removes older Lastrivon cache versions", async () => {

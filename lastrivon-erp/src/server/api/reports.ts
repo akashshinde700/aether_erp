@@ -266,21 +266,56 @@ export async function gstr3b(req: NextRequest, user: SessionUser): Promise<Respo
     }
   }
 
-  const credit = r2(notes.reduce((s, n) => s + Number(n.amount), 0));
+  // Credit notes carry their own taxable value and GST split (subtotal/cgst/sgst/igst),
+  // which may be zero for legacy rows — derive that from amount when absent.
+  const noteTax = notes.reduce(
+    (acc, n) => {
+      const amount = r2(Number(n.amount));
+      const subtotal = r2(Number(n.subtotal));
+      const cgst = r2(Number(n.cgst));
+      const sgst = r2(Number(n.sgst));
+      const igst = r2(Number(n.igst));
+      const hasBreakdown = subtotal !== 0 || cgst !== 0 || sgst !== 0 || igst !== 0;
+      acc.txval = r2(acc.txval + (hasBreakdown ? subtotal : amount));
+      acc.cgst = r2(acc.cgst + (hasBreakdown ? cgst : 0));
+      acc.sgst = r2(acc.sgst + (hasBreakdown ? sgst : 0));
+      acc.igst = r2(acc.igst + (hasBreakdown ? igst : 0));
+      acc.total = r2(acc.total + amount);
+      if (!n.party.gstin && (n.party.stateCode ?? company.stateCode) !== company.stateCode) {
+        const pos = n.party.stateCode ?? company.stateCode;
+        const row = unreg.get(pos) ?? { pos, txval: 0, camt: 0, samt: 0, iamt: 0 };
+        row.txval = r2(row.txval - (hasBreakdown ? subtotal : amount));
+        row.iamt = r2(row.iamt - (hasBreakdown ? igst : 0));
+        row.camt = r2(row.camt - (hasBreakdown ? cgst : 0));
+        unreg.set(pos, row);
+      }
+      return acc;
+    },
+    { txval: 0, cgst: 0, sgst: 0, igst: 0, total: 0 },
+  );
+
   return ok({
     worksheet: {
       fp,
       gstin: company.gstin,
-      sup_details: { osup_det: { txval: r2(txval - credit), iamt, camt, samt } },
-      inter_sup: { unreg_details: [...unreg.values()] },
+      sup_details: {
+        osup_det: {
+          txval: r2(txval - noteTax.txval),
+          iamt: r2(iamt - noteTax.igst),
+          camt: r2(camt - noteTax.cgst),
+          samt: r2(samt - noteTax.sgst),
+        },
+      },
+      inter_sup: { unreg_details: [...unreg.values()].filter((row) => Object.values(row).some((v) => v !== row.pos)) },
       itc_elg: {
         itc_avl: [{ igst: 0, cgst: 0, sgst: 0 }, { igst: 0, cgst: 0, sgst: 0 }, { igst: 0, cgst: 0, sgst: 0 }],
         itc_net: { igst: 0, cgst: 0, sgst: 0 },
       },
-      note: "Draft worksheet only: only customer outward credit notes are netted. Input tax credit, tax adjustments on credit notes, reverse charge, interest, and prior-period adjustments must be verified by an accountant before filing.",
+      note: "Draft worksheet only: customer outward credit notes are netted using their stored taxable value and CGST/SGST/IGST split, and unregistered outward supplies are reduced by notes issued to unregistered buyers. Input tax credit, reverse charge, interest, and prior-period adjustments must be verified by an accountant before filing.",
     },
     period: fp,
-    creditNoteValue: credit,
+    creditNoteValue: noteTax.total,
+    creditNoteTax: { txval: noteTax.txval, cgst: noteTax.cgst, sgst: noteTax.sgst, igst: noteTax.igst },
   });
 }
 

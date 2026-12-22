@@ -14,7 +14,11 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "test:e2e": "node e2e/flow.mjs",
+    "test:pages": "node e2e/pages-http.mjs",
+    "test:sweep": "node e2e/sweep.mjs",
+    "test:auth": "node e2e/auth.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.8.1",

@@ -5,7 +5,7 @@ import { PrintBar } from "../../../PrintBar";
 import { rupeesInWords } from "@/lib/words";
 import { requirePageAccess } from "@/lib/scoping";
 import { findJobworkTransaction } from "@/server/api/jobworkTransactions";
-import { invoiceCreditBalance, invoiceOutstanding } from "@/lib/invoice";
+import { effectiveInvoiceStatus, invoiceCreditBalance, invoiceOutstanding } from "@/lib/invoice";
 
 export const dynamic = "force-dynamic";
 
@@ -61,7 +61,7 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
         <div className="rounded border border-slate-200 p-3">
           <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Place of Supply / Tax Mode</div>
           <div className="mt-1 text-sm text-slate-800">State code {inv.party.stateCode ?? "-"} · {statePair}</div>
-          <div className="text-[11px] text-slate-600">Status: {inv.status}</div>
+          <div className="text-[11px] text-slate-600">Status: {effectiveInvoiceStatus(inv)}</div>
         </div>
       </div>
 

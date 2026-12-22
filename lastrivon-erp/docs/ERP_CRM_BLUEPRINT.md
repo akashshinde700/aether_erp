@@ -11,8 +11,8 @@ Lastrivon already covers the manufacturing ERP core (verified against the shippe
 - **Inventory** — items, warehouses/bays, movement stock ledger, issue slips, customer material, HSN approvals
 - **Accounting** — double-entry journals, payments, expenses, GL/TB/P&L/party ledger/receivables aging, GST returns & exports, Tally XML
 - **Manufacturing** — BOMs, machines/processes, jobcards with operation tasks, production, projects register, QC, jobwork, scheduling
-- **HR & CRM (basic)** — employees, departments, leave approvals, **simple leads list** (status `NEW → CONTACTED → QUALIFIED → PROPOSAL → WON/LOST`)
-- **Platform** — 6-role RBAC, notifications, approvals inbox, global search, number series, CSV export, PWA
+- **HR & CRM (basic)** — departments + **simple leads list** (status `NEW → CONTACTED → QUALIFIED → PROPOSAL → WON/LOST`). The HR module (employees, leave requests/approvals) was removed in migration `20261221000000_remove_hr`; HR is out of scope for this ERP.
+- **Platform** — 7-role RBAC, notifications, approvals inbox, global search, number series, CSV export, PWA
 
 ## 2. Dolibarr comparison — what Dolibarr has that we lack
 
@@ -28,7 +28,7 @@ Lastrivon already covers the manufacturing ERP core (verified against the shippe
 | **Batches / Lots / Serials on stock** | Production batches only | **Partial** — raw material lots lack traceability to dispatch |
 | **Product variants** | One item = one SKU | **Gap** — low priority for custom manufacturing |
 | **Multi-currency** | INR only | **Gap only if exports grow** |
-| **Recruitment, timesheets, expense reports** | Leaves + employees | **Partial** — attendance/timesheet missing |
+| **Recruitment, timesheets, expense reports** | Not in scope (HR removed) | **Gap** — out of scope; expense register exists |
 | POS, memberships, donations, surveys, loan mgmt | — | **Not relevant** for this business; skip |
 
 ## 3. Phased blueprint
