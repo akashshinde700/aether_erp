@@ -146,7 +146,30 @@ it("rejects oversized attachment uploads before parsing and rolls back partial b
     assert.equal(single.status, 400);
     assert.match((await single.json() as { error: string }).error, /File too large/);
 
-    // 4. A magic-byte mismatch is rejected even with a .pdf extension and PDF mime.
+    // 4. The per-record cap (100 files) is enforced before any file is written.
+    const supplier2 = await prisma.party.create({ data: { code: "ATT-SUP2", name: "Att Supplier 2", type: "SUPPLIER" } });
+    const bill2 = await prisma.vendorBill.create({
+      data: { number: "VB-ATT-2", date: new Date("2026-12-01T00:00:00.000Z"), partyId: supplier2.id, status: "DRAFT", subtotal: 100, total: 100 },
+    });
+    const tinyPdf = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37]);
+    await prisma.attachment.createMany({
+      data: Array.from({ length: 100 }, (_, i) => ({
+        refType: "VENDOR_BILL", refId: bill2.id, filename: `existing-${i}.pdf`, storedName: `existing-${i}.pdf`,
+        mimeType: "application/pdf", size: tinyPdf.byteLength,
+      })),
+    });
+    const capForm = new FormData();
+    capForm.set("category", "GENERAL");
+    capForm.append("files", new File([tinyPdf], "overflow.pdf", { type: "application/pdf" }));
+    const capped = await uploadAttachments(
+      { headers: new Headers(), formData: async () => capForm } as unknown as NextRequest,
+      admin, "VENDOR_BILL", bill2.id,
+    );
+    assert.equal(capped.status, 400);
+    assert.match((await capped.json() as { error: string }).error, /Per-record attachment limit \(100\) exceeded/);
+    assert.equal(await prisma.attachment.count({ where: { refType: "VENDOR_BILL", refId: bill2.id } }), 100);
+
+    // 5. A magic-byte mismatch is rejected even with a .pdf extension and PDF mime.
     const fakeForm = new FormData();
     fakeForm.set("category", "GENERAL");
     fakeForm.append("files", new File([new Uint8Array([0x4d, 0x5a, 0x90, 0x00])], "fake.pdf", { type: "application/pdf" }));
@@ -294,6 +317,62 @@ it("auth routes rate-limit demo access, set cookie flags, log out and gate demo 
       void mutableEnv;
     }
   }
+});
+
+it("rate-limits /api/auth/login per IP and per account with a retry-after header", async () => {
+  await sharedDb();
+  const loginRoute = await import("../src/app/api/auth/login/route");
+  const { loginIpLimiter, loginEmailLimiter } = await import("../src/lib/rate-limit");
+
+  const attempt = (ip: string, email: string) =>
+    loginRoute.POST(new NextRequest("http://localhost/api/auth/login", {
+      method: "POST",
+      headers: { host: "localhost", origin: "http://localhost", "x-forwarded-for": ip, "content-type": "application/json" },
+      body: JSON.stringify({ email, password: "wrong-password" }),
+    }));
+
+  // Failed logins for one IP exhaust the shared 20-attempt budget.
+  const ip = "203.0.113.90";
+  loginIpLimiter.reset(ip);
+  const ipStatuses: number[] = [];
+  for (let i = 0; i < 21; i += 1) {
+    const res = await attempt(ip, `nobody-${i}@example.com`);
+    ipStatuses.push(res.status);
+    if (res.status === 429) {
+      assert.ok(Number(res.headers.get("retry-after")) > 0, "IP 429 carries retry-after");
+      break;
+    }
+  }
+  assert.equal(ipStatuses.filter((x) => x === 401).length, 20, "20 wrong-password attempts are evaluated");
+  assert.equal(ipStatuses[ipStatuses.length - 1], 429, "the 21st attempt from the same IP is limited");
+  loginIpLimiter.reset(ip);
+
+  // A single account gets its own 10-attempt budget across rotating IPs.
+  const email = "target@example.com";
+  loginEmailLimiter.reset(email);
+  const emailStatuses: number[] = [];
+  for (let i = 0; i < 11; i += 1) {
+    const ipForAttempt = `198.51.100.${i + 1}`;
+    loginIpLimiter.reset(ipForAttempt);
+    const res = await attempt(ipForAttempt, email);
+    emailStatuses.push(res.status);
+    loginIpLimiter.reset(ipForAttempt);
+    if (res.status === 429) {
+      assert.ok(Number(res.headers.get("retry-after")) > 0, "email 429 carries retry-after");
+      break;
+    }
+  }
+  assert.equal(emailStatuses.filter((x) => x === 401).length, 10);
+  assert.equal(emailStatuses[emailStatuses.length - 1], 429, "the 11th attempt for one account is limited");
+  loginEmailLimiter.reset(email);
+
+  // A cross-origin login request is refused before any credential check.
+  const cross = await loginRoute.POST(new NextRequest("http://localhost/api/auth/login", {
+    method: "POST",
+    headers: { host: "localhost", origin: "https://evil.example", "content-type": "application/json" },
+    body: JSON.stringify({ email, password: "x" }),
+  }));
+  assert.equal(cross.status, 403);
 });
 
 it("strips client forwarding headers at the raw Node request boundary", async () => {
