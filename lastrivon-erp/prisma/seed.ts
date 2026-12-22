@@ -717,7 +717,7 @@ async function main(): Promise<void> {
   async function createQuotation(date: string, customer: string, lines: [string, number, number][], status: DocStatus) {
     qtnSeq += 1;
     const number = `QTN-${YY}-${String(qtnSeq).padStart(5, "0")}`;
-    const ls = lines.map(([it, qty, rate]) => ({ itemId: itemIds[it], description: it, qty, rate, amount: r2(qty * rate) }));
+    const ls = lines.map(([it, qty, rate]) => ({ itemId: itemIds[it], description: it, qty, rate, gstRate: 18, amount: r2(qty * rate) }));
     const subtotal = r2(ls.reduce((s, l) => s + l.amount, 0));
     const t = gstSplit(subtotal, partyStateOf(customer));
     const row = await prisma.quotation.create({
@@ -1601,7 +1601,7 @@ async function main(): Promise<void> {
   await prisma.notification.createMany({
     data: [
       { userId: admin.id, type: "APPROVAL", title: `Purchase order PO-${YY}-00004 awaits approval`, body: "Sunrise Hardware & Fasteners", link: "/purchase-orders" },
-      { userId: admin.id, type: "APPROVAL", title: "Leave request from Sunil Pawar needs review", link: "/leaves" },
+      { userId: admin.id, type: "APPROVAL", title: "Purchase return PR-26-00001 needs review", link: "/purchase-returns" },
       { userId: admin.id, type: "INFO", title: "Two HSN approval tasks are overdue", link: "/hsn-approvals" },
       { userId: rahul.id, type: "ASSIGNMENT", title: "Gear blank hub subassembly delegated to Machining", link: "/my-projects" },
       { userId: suresh.id, type: "APPROVAL", title: "Hub bore operation task awaits review", body: "Ganesh submitted a gauge reading; review it from Department Work.", link: "/department" },

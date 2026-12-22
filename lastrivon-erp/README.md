@@ -43,7 +43,7 @@ npm run build        # production Next.js build
 - **Setup** — company profile, **number series** forward-set screen, users & HSN approval grants, departments, permission matrix view
 - **Dispatch lifecycle** — `DRAFT → DISPATCHED` (stock OUT + order/invoice coverage guards) `→ DELIVERED`; `CANCEL` restores stock and sales-order dispatched quantities
 - **Workflow approvals** — unified inbox (`/approvals`) for purchase orders and quality checks (gated to `ADMIN`/`MANAGER`)
-- **RBAC** — six-role static permission matrix (`src/lib/permissions.ts`: `ADMIN`, `MANAGER`, `STAFF`, `PROJECT_ENGINEER`, `DEPARTMENT_HEAD`, `OPERATOR`) enforced in `src/middleware.ts`, every RSC page via `requirePageAccess()`, and the API dispatcher via `authorizeRoute()`. Jobcards and attachments are row-scoped server-side.
+- **RBAC** — seven-role static permission matrix (`src/lib/permissions.ts`: `ADMIN`, `MANAGER`, `STAFF`, `PROJECT_ENGINEER`, `DEPARTMENT_HEAD`, `OPERATOR`, `VENDOR`) enforced in Next.js 16 `src/proxy.ts`, every RSC page via `requirePageAccess()`, and the API dispatcher via `authorizeRoute()`. Jobcards and attachments are row-scoped server-side.
 - **CRM** — leads pipeline with status progression (`NEW → CONTACTED → QUALIFIED → PROPOSAL → WON/LOST`). HR (employees/leave) removed by owner decision 2026-12-21
 - **Tools** — metal weight & price calculator
 

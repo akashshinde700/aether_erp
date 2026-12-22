@@ -35,7 +35,7 @@ Lastrivon ERP uses versioned Prisma migrations under `prisma/migrations/`.
 
 ## 3. Reverse proxy & TLS
 
-Terminate TLS at a reverse proxy (Caddy, Nginx, or Traefik) in front of `next start -H 127.0.0.1 -p 3000`. In production (`NODE_ENV=production`), session cookies carry `Secure` and `HttpOnly`, and `src/proxy.ts` (Next.js 16 proxy convention) adds a strict nonce-based CSP with `upgrade-insecure-requests`. State-changing API routes (`POST`, `PUT`, `DELETE`) also enforce same-origin CSRF verification (`Origin` and `Sec-Fetch-Site` via `checkSameOrigin` in `src/lib/api.ts`) against `APP_ORIGIN` / `Host` / `X-Forwarded-Host`.
+Terminate TLS at a reverse proxy (Caddy, Nginx, or Traefik) in front of `next start -H 127.0.0.1 -p 3000`. Session cookies are always `HttpOnly` and `SameSite=Lax`; the `Secure` flag is set only when the browser reached the app over HTTPS (`APP_ORIGIN=https://…`, an `https://` request URL, or `X-Forwarded-Proto: https` from the TLS-terminating proxy) — a plain-HTTP factory-LAN deployment keeps the cookie usable while still refusing to send it cross-site. In production (`NODE_ENV=production`), `src/proxy.ts` (Next.js 16 proxy convention) adds a strict nonce-based CSP with `upgrade-insecure-requests`. State-changing API routes (`POST`, `PUT`, `DELETE`) also enforce same-origin CSRF verification (`Origin` and `Sec-Fetch-Site` via `checkSameOrigin` in `src/lib/api.ts`) against `APP_ORIGIN` / `Host` / `X-Forwarded-Host`.
 
 Example minimal Caddy config (do **not** forward arbitrary query-controlled upstream ports such as `?XTransformPort`, as that creates an open proxy/SSRF vulnerability):
 

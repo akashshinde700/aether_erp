@@ -12,6 +12,7 @@ import {
 import {
   ALLOWED_REF_TYPES,
   MAX_PER_RECORD,
+  MAX_TOTAL_UPLOAD_MB,
   MAX_UPLOAD_MB,
   MIME_BY_EXT,
   assertAllowed,
@@ -134,6 +135,14 @@ export async function uploadAttachments(
     return bad(lockedJobcardMessage(access.lockedJobcard, "uploading"), 409);
   }
 
+  // Reject an obviously oversized body before buffering the whole multipart
+  // payload in memory (formData() has already consumed it by then).
+  const maxTotalBytes = MAX_TOTAL_UPLOAD_MB * 1024 * 1024;
+  const declaredLength = Number(req.headers.get("content-length") ?? "");
+  if (Number.isFinite(declaredLength) && declaredLength > maxTotalBytes) {
+    return bad(`Upload too large (max ${MAX_TOTAL_UPLOAD_MB} MB per request)`, 413);
+  }
+
   let form: FormData;
   try {
     form = await req.formData();
@@ -157,6 +166,12 @@ export async function uploadAttachments(
   const writtenFiles: string[] = [];
   const createdPublic: unknown[] = [];
   const maxBytes = MAX_UPLOAD_MB * 1024 * 1024;
+  // Content-Length can be absent (chunked); also enforce an actual total cap.
+  const declaredTotal = files.reduce((sum, f) => sum + f.size, 0);
+  if (declaredTotal > maxTotalBytes) {
+    return bad(`Upload too large (max ${MAX_TOTAL_UPLOAD_MB} MB per request)`, 413);
+  }
+  let totalBytes = 0;
   try {
     for (const f of files) {
       if (f.size > maxBytes) {
@@ -164,6 +179,10 @@ export async function uploadAttachments(
       }
       if (f.size === 0) throw new HttpError(`File is empty: ${f.name}`, 400);
       const bytes = new Uint8Array(await f.arrayBuffer());
+      totalBytes += bytes.byteLength;
+      if (totalBytes > maxTotalBytes) {
+        throw new HttpError(`Upload too large (max ${MAX_TOTAL_UPLOAD_MB} MB per request)`, 413);
+      }
       if (bytes.byteLength > maxBytes) {
         throw new HttpError(`File too large (max ${MAX_UPLOAD_MB} MB): ${f.name}`, 400);
       }

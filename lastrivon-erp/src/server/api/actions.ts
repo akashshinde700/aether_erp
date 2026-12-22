@@ -46,7 +46,6 @@ import {
   recalcInvoiceStatus,
   recalcVendorBillStatus,
   requireWarehouse,
-  resolveGstRate,
   sumQtyByItem,
   syncBackOrdersForDispatch,
 } from "./helpers";
@@ -177,15 +176,24 @@ export async function runAction(
         });
         if (claim.count !== 1) throw new HttpError("Quotation already converted", 409);
 
-        const convertLines = q.lines.filter((l): l is typeof l & { itemId: number } => Boolean(l.itemId));
-        if (!convertLines.length) throw new HttpError("Quotation has no linked items to convert", 422);
-        const rates = await itemGstMap(convertLines.map((l) => l.itemId), tx);
+        // A sales order line requires an Item master link; refuse rather than
+        // silently dropping free-text quotation lines from the converted order.
+        if (!q.lines.length) throw new HttpError("Quotation has no lines to convert", 422);
+        const missingItem = q.lines.find((l) => !l.itemId);
+        if (missingItem) {
+          throw new HttpError(
+            `Quotation line "${missingItem.description}" has no item linked; link an item before converting to a sales order`,
+            422,
+          );
+        }
+        const convertLines = q.lines.map((l) => ({ ...l, itemId: l.itemId as number }));
         const lines = convertLines.map((l) => ({
           itemId: l.itemId,
           description: l.description,
           qty: Number(l.qty),
           rate: Number(l.rate),
-          gstRate: resolveGstRate(undefined, l.itemId, rates),
+          // Use the GST rate stored on the quotation line, not the current item master.
+          gstRate: Number(l.gstRate),
           amount: Number(l.amount),
         }));
         const t = await computeTotals(
@@ -1410,6 +1418,7 @@ export async function runAction(
             date: payDate,
             direction: "PAYMENT",
             partyId: vb.partyId,
+            vendorBillId: vb.id,
             amount,
             mode,
             reference: optionalStr(body.reference),

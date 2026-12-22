@@ -24,6 +24,8 @@ export const MIME_BY_EXT: Record<string, string> = {
 };
 
 export const MAX_UPLOAD_MB = 10;
+/** Total payload cap for one multipart request (guards memory before parsing). */
+export const MAX_TOTAL_UPLOAD_MB = 50;
 export const MAX_PER_RECORD = 100;
 export const ALLOWED_REF_TYPES = new Set(["JOBCARD", "VENDOR_BILL", "INVOICE", "JOBWORK"]);
 

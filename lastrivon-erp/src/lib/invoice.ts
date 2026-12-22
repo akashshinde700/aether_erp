@@ -22,6 +22,20 @@ export function invoiceAgeDays(
   return Math.floor((asOf.getTime() - basis.getTime()) / 86400000);
 }
 
+/**
+ * Display/effective status: an open invoice whose due date has passed is
+ * OVERDUE even if no payment/return recalculated it yet (status is only
+ * persisted on payment/return events plus the reminder sweep).
+ */
+export function effectiveInvoiceStatus<S extends string>(
+  invoice: { status: S; dueDate?: Date | string | null },
+  asOf: Date = new Date(),
+): S | "OVERDUE" {
+  if (invoice.status !== "ISSUED" && invoice.status !== "PARTIALLY_PAID") return invoice.status;
+  if (!invoice.dueDate) return invoice.status;
+  return new Date(invoice.dueDate).getTime() < asOf.getTime() ? "OVERDUE" : invoice.status;
+}
+
 type InvoiceBalance = {
   total: number | string | { toString(): string };
   amountPaid: number | string | { toString(): string };
