@@ -4,12 +4,13 @@ import { HttpError, audit, dateOf, ok, optionalStr, posInt } from "@/lib/api";
 import { nextNumber } from "@/lib/numbering";
 import { computeTaxTotals } from "@/lib/tax";
 import { postMovement } from "@/lib/stock";
-import { autoJournalPurchaseReturn, autoJournalSalesReturn } from "@/lib/journal";
+import { ACC, autoJournalPurchaseReturn, autoJournalSalesReturn, autoJournalStockValue } from "@/lib/journal";
 import { RETURNABLE_INVOICE_STATUSES } from "@/lib/invoice";
 import { POSTED_VENDOR_BILL_STATUSES } from "@/lib/vendorBill";
-import { linesOf, r2, r3, recalcInvoiceStatus, recalcVendorBillStatus } from "./helpers";
+import { linesOf, r2, r3, recalcInvoiceStatus, recalcVendorBillStatus, requireWarehouse } from "./helpers";
 import { createNoteRecord } from "./notes";
 import { remainingQuantities } from "@/lib/returnSource";
+import { dcUnitCosts } from "./deliveryChallans";
 
 type RequestLine = {
   sourceLineId: number | null;
@@ -17,7 +18,7 @@ type RequestLine = {
   dispatchLineId: number | null;
   qty: number;
 };
-type InvoiceSourceLine = { id: number; itemId: number; qty: unknown; rate: unknown; gstRate: unknown };
+type InvoiceSourceLine = { id: number; itemId: number; qty: unknown; rate: unknown; gstRate: unknown; dispatchLineId?: number | null };
 type DispatchSourceLine = { id: number; challanId: number; itemId: number; qty: unknown; warehouseId: number | null };
 type GrnSourceLine = {
   id: number;
@@ -96,6 +97,89 @@ async function grnWarehouse(line: GrnSourceLine, db: DbClient): Promise<number> 
   return id;
 }
 
+/*
+ * Round 3 · B9b: goods delivered on delivery challans billed into an invoice (supply / sample
+ * challans, the kept part of approval challans) have no dispatch challan. A sales return of them
+ * takes its source from those challans, FIFO by challan and line, net of the invoice's earlier
+ * challan-sourced returns (return lines without a dispatch line), restocks into the challan's
+ * warehouse and reverses COGS at the challan's unit cost. Used only for items the invoice has no
+ * dispatch line for, so dispatch-sourced returns keep their rules unchanged.
+ */
+type BilledDcSource = { challanId: number; challanNumber: string; itemId: number; kept: number; warehouseId: number | null; unitCost: number };
+
+/** Lines of the delivery challans billed into the invoice (same set as lib/fulfilment billedChallanQtyByItem). */
+async function billedDcSources(invoiceId: number, db: DbClient): Promise<BilledDcSource[]> {
+  const challans = await db.deliveryChallan.findMany({
+    where: { invoiceId, status: { not: "CANCELLED" }, OR: [{ challanType: "NON_RETURNABLE" }, { purpose: "APPROVAL" }] },
+    orderBy: { id: "asc" },
+    select: {
+      id: true, number: true, challanType: true, warehouseId: true, costJournalId: true,
+      lines: { orderBy: { id: "asc" }, select: { itemId: true, qty: true, returnedQty: true } },
+    },
+  });
+  const out: BilledDcSource[] = [];
+  for (const dc of challans) {
+    const costs = await dcUnitCosts(db, dc);
+    for (const line of dc.lines) {
+      if (!line.itemId) continue;
+      const kept = Math.max(0, r3(Number(line.qty) - Number(line.returnedQty)));
+      if (kept <= 0) continue;
+      out.push({ challanId: dc.id, challanNumber: dc.number, itemId: line.itemId, kept, warehouseId: dc.warehouseId, unitCost: costs.get(line.itemId) ?? 0 });
+    }
+  }
+  return out;
+}
+
+/** FIFO: `qty` of `itemId` after `consumed` was taken by earlier returns; null when the challans hold too little. */
+function allocateBilledDc(sources: BilledDcSource[], itemId: number, consumed: number, qty: number): { source: BilledDcSource; qty: number }[] | null {
+  let skip = consumed;
+  let left = r3(qty);
+  const out: { source: BilledDcSource; qty: number }[] = [];
+  for (const source of sources) {
+    if (source.itemId !== itemId) continue;
+    let capacity = source.kept;
+    if (skip > 0) {
+      const used = Math.min(capacity, skip);
+      capacity = r3(capacity - used);
+      skip = r3(skip - used);
+    }
+    if (capacity <= 0.0005 || left <= 0.0005) continue;
+    const take = r3(Math.min(capacity, left));
+    out.push({ source, qty: take });
+    left = r3(left - take);
+  }
+  return left > 0.001 ? null : out;
+}
+
+function billedDcDelivered(sources: BilledDcSource[], itemId: number): number {
+  return r3(sources.filter((s) => s.itemId === itemId).reduce((sum, s) => sum + s.kept, 0));
+}
+
+async function dcWarehouse(source: BilledDcSource, db: DbClient): Promise<number> {
+  if (source.warehouseId) return (await activeWarehouse(source.warehouseId, db)).id;
+  return (await activeWarehouse((await requireWarehouse("WH-MAIN", db)).id, db)).id;
+}
+
+/** Challan-sourced (no dispatch line) return quantity per item over the given return lines. */
+function challanSourcedQty(lines: { itemId: number; qty: unknown; sourceDispatchLineId: number | null }[], items: Set<number>): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const line of lines) if (line.sourceDispatchLineId === null && items.has(line.itemId)) addQty(out, line.itemId, Number(line.qty));
+  return out;
+}
+
+/** The dispatch challans whose lines can be returned against an invoice: shipped against it or billed by it. */
+function invoiceDispatchWhere(invoice: { id: number; dispatchId?: number | null; lines: { dispatchLineId?: number | null }[] }) {
+  const lineIds = invoice.lines.map((line) => line.dispatchLineId).filter((id): id is number => typeof id === "number");
+  return {
+    status: { in: ["DISPATCHED" as const, "DELIVERED" as const] },
+    OR: [
+      { invoiceId: invoice.id },
+      ...(invoice.dispatchId ? [{ id: invoice.dispatchId }] : []),
+      ...(lineIds.length ? [{ lines: { some: { id: { in: lineIds } } } }] : []),
+    ],
+  };
+}
+
 export async function createSalesReturn(body: Record<string, unknown>, user: SessionUser): Promise<Response> {
   const invoiceId = posInt(body.invoiceId);
   if (!invoiceId) throw new HttpError("Invoice is required", 422);
@@ -111,8 +195,9 @@ export async function createSalesReturn(body: Record<string, unknown>, user: Ses
     if (!RETURNABLE_INVOICE_STATUSES.includes(invoice.status)) {
       throw new HttpError(`Cannot return against a ${invoice.status} invoice`, 409);
     }
+    // Round 3 · B9b: challans shipped against the invoice, plus the challan an invoice was raised from.
     const dispatches = await tx.dispatchChallan.findMany({
-      where: { invoiceId, status: { in: ["DISPATCHED", "DELIVERED"] } },
+      where: invoiceDispatchWhere(invoice),
       include: { lines: { orderBy: { id: "asc" } } },
       orderBy: { id: "asc" },
     });
@@ -122,7 +207,9 @@ export async function createSalesReturn(body: Record<string, unknown>, user: Ses
       include: { lines: true },
     });
 
-    const resolved = requests.map((request, index) => {
+    let dcSources: BilledDcSource[] | null = null;
+    const resolved: { request: RequestLine; invoiceLine: InvoiceSourceLine; dispatchLine: DispatchSourceLine | null }[] = [];
+    for (const [index, request] of requests.entries()) {
       const invoiceCandidates = request.sourceLineId
         ? invoice.lines.filter((line) => line.id === request.sourceLineId)
         : invoice.lines.filter((line) => line.itemId === request.itemId);
@@ -131,10 +218,22 @@ export async function createSalesReturn(body: Record<string, unknown>, user: Ses
       }
       const invoiceLine = invoiceCandidates[0];
       if (request.itemId && request.itemId !== invoiceLine.itemId) throw new HttpError(`Return line ${index + 1} item does not match its invoice line`, 422);
-      const dispatchCandidates = request.dispatchLineId
-        ? dispatchLines.filter((line) => line.id === request.dispatchLineId)
+      // An invoice line raised from a dispatch challan names its own dispatch line (and only that one).
+      if (invoiceLine.dispatchLineId && request.dispatchLineId && request.dispatchLineId !== invoiceLine.dispatchLineId) {
+        throw new HttpError(`Return line ${index + 1}: invoice line ${invoiceLine.id} billed dispatch line ${invoiceLine.dispatchLineId}, not ${request.dispatchLineId}`, 422);
+      }
+      const wantedDispatchLine = request.dispatchLineId ?? invoiceLine.dispatchLineId ?? null;
+      const dispatchCandidates = wantedDispatchLine
+        ? dispatchLines.filter((line) => line.id === wantedDispatchLine)
         : dispatchLines.filter((line) => line.itemId === invoiceLine.itemId);
       if (!dispatchCandidates.length) {
+        if (!wantedDispatchLine) {
+          dcSources ??= await billedDcSources(invoice.id, tx);
+          if (dcSources.some((source) => source.itemId === invoiceLine.itemId)) {
+            resolved.push({ request, invoiceLine, dispatchLine: null });
+            continue;
+          }
+        }
         throw new HttpError(`Item ${invoiceLine.itemId} has no dispatched source line on invoice ${invoice.number}; dispatch it before returning stock`, 409);
       }
       if (dispatchCandidates.length !== 1) {
@@ -142,10 +241,11 @@ export async function createSalesReturn(body: Record<string, unknown>, user: Ses
       }
       const dispatchLine = dispatchCandidates[0];
       if (dispatchLine.itemId !== invoiceLine.itemId) throw new HttpError(`Return line ${index + 1} dispatch item does not match its invoice line`, 422);
-      return { request, invoiceLine, dispatchLine };
-    });
+      resolved.push({ request, invoiceLine, dispatchLine });
+    }
 
     const relevantItems = new Set(resolved.map((line) => line.invoiceLine.itemId));
+    const dispatchItems = new Set(resolved.filter((line) => line.dispatchLine).map((line) => line.invoiceLine.itemId));
     const invoiceRemaining = remainingQuantities(
       invoice.lines,
       priorReturns.flatMap((ret) => ret.lines.map((line) => ({ itemId: line.itemId, qty: line.qty, sourceId: line.invoiceLineId }))),
@@ -155,7 +255,7 @@ export async function createSalesReturn(body: Record<string, unknown>, user: Ses
     const dispatchRemaining = remainingQuantities(
       dispatchLines,
       priorReturns.flatMap((ret) => ret.lines.map((line) => ({ itemId: line.itemId, qty: line.qty, sourceId: line.sourceDispatchLineId }))),
-      relevantItems,
+      dispatchItems,
       "Dispatch",
     );
 
@@ -164,6 +264,7 @@ export async function createSalesReturn(body: Record<string, unknown>, user: Ses
     const pairs = new Map<string, { invoiceLine: InvoiceSourceLine; dispatchLine: DispatchSourceLine; qty: number }>();
     for (const line of resolved) {
       addQty(requestedInvoice, line.invoiceLine.id, line.request.qty);
+      if (!line.dispatchLine) continue;
       addQty(requestedDispatch, line.dispatchLine.id, line.request.qty);
       const key = `${line.invoiceLine.id}:${line.dispatchLine.id}`;
       const pair = pairs.get(key) ?? { invoiceLine: line.invoiceLine, dispatchLine: line.dispatchLine, qty: 0 };
@@ -179,7 +280,7 @@ export async function createSalesReturn(body: Record<string, unknown>, user: Ses
       if (qty > remaining + 0.001) throw new HttpError(`Return exceeds dispatch line ${id}: remaining ${remaining}, requested ${qty}`, 422);
     }
 
-    const returnLines = [] as { itemId: number; invoiceLineId: number; sourceDispatchLineId: number; warehouseId: number; qty: number; rate: number; gstRate: number; amount: number }[];
+    const returnLines = [] as { itemId: number; invoiceLineId: number; sourceDispatchLineId: number | null; warehouseId: number; qty: number; rate: number; gstRate: number; amount: number }[];
     for (const pair of pairs.values()) {
       const warehouseId = await dispatchWarehouse(pair.dispatchLine, tx);
       const rate = r2(Number(pair.invoiceLine.rate));
@@ -197,6 +298,42 @@ export async function createSalesReturn(body: Record<string, unknown>, user: Ses
         gstRate,
         amount: r2(pair.qty * rate),
       });
+    }
+    // Round 3 · B9b: goods delivered on billed delivery challans, one return line per challan (FIFO).
+    const fromChallans = resolved.filter((line) => !line.dispatchLine);
+    if (fromChallans.length) {
+      const sources = dcSources ?? await billedDcSources(invoice.id, tx);
+      const challanItems = new Set(fromChallans.map((line) => line.invoiceLine.itemId));
+      const consumed = challanSourcedQty(priorReturns.flatMap((ret) => ret.lines), challanItems);
+      for (const line of fromChallans) {
+        const itemId = line.invoiceLine.itemId;
+        const before = consumed.get(itemId) ?? 0;
+        const chunks = allocateBilledDc(sources, itemId, before, line.request.qty);
+        if (!chunks) {
+          throw new HttpError(
+            `Return exceeds the goods delivered on the delivery challans billed in invoice ${invoice.number} for item ${itemId}: delivered ${billedDcDelivered(sources, itemId)}, already returned ${before}, requested ${line.request.qty}`,
+            422,
+          );
+        }
+        addQty(consumed, itemId, line.request.qty);
+        const rate = r2(Number(line.invoiceLine.rate));
+        const gstRate = Number(line.invoiceLine.gstRate);
+        if (!Number.isFinite(rate) || rate < 0 || !Number.isFinite(gstRate) || gstRate < 0) {
+          throw new HttpError(`Invoice line ${line.invoiceLine.id} has an invalid rate/GST snapshot`, 409);
+        }
+        for (const chunk of chunks) {
+          returnLines.push({
+            itemId,
+            invoiceLineId: line.invoiceLine.id,
+            sourceDispatchLineId: null,
+            warehouseId: await dcWarehouse(chunk.source, tx),
+            qty: chunk.qty,
+            rate,
+            gstRate,
+            amount: r2(chunk.qty * rate),
+          });
+        }
+      }
     }
 
     const priorGross = r2(priorReturns.reduce((sum, ret) => sum + Number(ret.subtotal), 0));
@@ -354,8 +491,9 @@ export async function processSalesReturn(id: number, user: SessionUser): Promise
     if (!RETURNABLE_INVOICE_STATUSES.includes(invoice.status)) {
       throw new HttpError(`Cannot process a return against a ${invoice.status} invoice`, 409);
     }
+    // Round 3 · B9b: challans shipped against the invoice, plus the challan an invoice was raised from.
     const dispatches = await tx.dispatchChallan.findMany({
-      where: { invoiceId: invoice.id, status: { in: ["DISPATCHED", "DELIVERED"] } },
+      where: invoiceDispatchWhere(invoice),
       include: { lines: { orderBy: { id: "asc" } } },
       orderBy: { id: "asc" },
     });
@@ -364,7 +502,35 @@ export async function processSalesReturn(id: number, user: SessionUser): Promise
       where: { invoiceId: invoice.id, id: { not: ret.id }, status: { not: "CANCELLED" } },
       include: { lines: true },
     });
+    // Round 3 · B9b: lines without a dispatch line restock goods of billed delivery challans when the
+    // invoice has no dispatch line for the item. The same FIFO as on create: earlier returns first.
+    const challanPlan = new Map<number, { source: BilledDcSource; qty: number }[]>();
+    const unlinked = ret.lines.filter((line) => !line.sourceDispatchLineId).sort((a, b) => a.id - b.id);
+    if (unlinked.length) {
+      const sources = await billedDcSources(invoice.id, tx);
+      const items = new Set(unlinked.map((line) => line.itemId));
+      const consumed = challanSourcedQty(priorReturns.filter((row) => row.id < ret.id).flatMap((row) => row.lines), items);
+      for (const line of unlinked) {
+        const fromChallan = Boolean(line.invoiceLineId)
+          && !dispatchLines.some((source) => source.itemId === line.itemId)
+          && sources.some((source) => source.itemId === line.itemId);
+        if (!fromChallan) {
+          throw new HttpError(`Sales return line ${line.id} lacks invoice/dispatch lineage; recreate it from the source lines`, 409);
+        }
+        const before = consumed.get(line.itemId) ?? 0;
+        const chunks = allocateBilledDc(sources, line.itemId, before, Number(line.qty));
+        if (!chunks) {
+          throw new HttpError(
+            `Processed returns would exceed the goods delivered on the delivery challans billed in invoice ${invoice.number} for item ${line.itemId}: delivered ${billedDcDelivered(sources, line.itemId)}, already returned ${before}, requested ${r3(Number(line.qty))}`,
+            422,
+          );
+        }
+        addQty(consumed, line.itemId, Number(line.qty));
+        challanPlan.set(line.id, chunks);
+      }
+    }
     const relevantItems = new Set(ret.lines.map((line) => line.itemId));
+    const dispatchItems = new Set(ret.lines.filter((line) => line.sourceDispatchLineId).map((line) => line.itemId));
     const invoiceRemaining = remainingQuantities(
       invoice.lines,
       priorReturns.flatMap((row) => row.lines.map((line) => ({ itemId: line.itemId, qty: line.qty, sourceId: line.invoiceLineId }))),
@@ -374,17 +540,17 @@ export async function processSalesReturn(id: number, user: SessionUser): Promise
     const dispatchRemaining = remainingQuantities(
       dispatchLines,
       priorReturns.flatMap((row) => row.lines.map((line) => ({ itemId: line.itemId, qty: line.qty, sourceId: line.sourceDispatchLineId }))),
-      relevantItems,
+      dispatchItems,
       "Dispatch",
     );
     const requestedInvoice = new Map<number, number>();
     const requestedDispatch = new Map<number, number>();
     for (const line of ret.lines) {
-      if (!line.invoiceLineId || !line.sourceDispatchLineId) {
+      if (!line.invoiceLineId || (!line.sourceDispatchLineId && !challanPlan.has(line.id))) {
         throw new HttpError(`Sales return line ${line.id} lacks invoice/dispatch lineage; recreate it from the source lines`, 409);
       }
       addQty(requestedInvoice, line.invoiceLineId, Number(line.qty));
-      addQty(requestedDispatch, line.sourceDispatchLineId, Number(line.qty));
+      if (line.sourceDispatchLineId) addQty(requestedDispatch, line.sourceDispatchLineId, Number(line.qty));
     }
     for (const [sourceId, qty] of requestedInvoice) {
       const remaining = invoiceRemaining.get(sourceId) ?? 0;
@@ -397,7 +563,29 @@ export async function processSalesReturn(id: number, user: SessionUser): Promise
     const claim = await tx.salesReturn.updateMany({ where: { id, status: { in: ["DRAFT", "APPROVED"] } }, data: { status: "PROCESSED" } });
     if (claim.count !== 1) throw new HttpError("Sales return already processed", 409);
 
+    let restockValue = 0;
     for (const line of ret.lines) {
+      const chunks = challanPlan.get(line.id);
+      if (line.invoiceLineId && !line.sourceDispatchLineId && chunks) {
+        // Round 3 · B9b: back into the delivery challan's store at the challan's unit cost.
+        const invoiceLine = await tx.salesInvoiceLine.findUnique({ where: { id: line.invoiceLineId } });
+        if (!invoiceLine || invoiceLine.invoiceId !== ret.invoiceId || invoiceLine.itemId !== line.itemId) {
+          throw new HttpError(`Sales return line ${line.id} no longer matches its invoice line`, 409);
+        }
+        const warehouseId = line.warehouseId ? (await activeWarehouse(line.warehouseId, tx)).id : await dcWarehouse(chunks[0].source, tx);
+        if (line.warehouseId !== warehouseId) await tx.salesReturnLine.update({ where: { id: line.id }, data: { warehouseId } });
+        await postMovement({
+          itemId: line.itemId,
+          warehouseId,
+          date: dateOf(ret.date),
+          refType: "SALES_RETURN",
+          refId: ret.id,
+          refNo: ret.number,
+          qtyIn: Number(line.qty),
+        }, tx);
+        restockValue = r2(restockValue + chunks.reduce((sum, chunk) => sum + chunk.qty * chunk.source.unitCost, 0));
+        continue;
+      }
       if (!line.invoiceLineId || !line.sourceDispatchLineId) {
         throw new HttpError(`Sales return line ${line.id} lacks invoice/dispatch lineage; recreate it from the source lines`, 409);
       }
@@ -408,7 +596,11 @@ export async function processSalesReturn(id: number, user: SessionUser): Promise
       if (!invoiceLine || invoiceLine.invoiceId !== ret.invoiceId || invoiceLine.itemId !== line.itemId) {
         throw new HttpError(`Sales return line ${line.id} no longer matches its invoice line`, 409);
       }
-      if (!dispatchLine || dispatchLine.challan.invoiceId !== ret.invoiceId || dispatchLine.itemId !== line.itemId || !["DISPATCHED", "DELIVERED"].includes(dispatchLine.challan.status)) {
+      // Round 3 · B9b: a challan an invoice was raised from (dispatchId / the line's dispatchLineId) counts too.
+      const billedBy = Boolean(dispatchLine && (dispatchLine.challan.invoiceId === ret.invoiceId
+        || invoice.dispatchId === dispatchLine.challanId
+        || invoice.lines.some((source) => source.dispatchLineId === dispatchLine.id)));
+      if (!dispatchLine || !billedBy || dispatchLine.itemId !== line.itemId || !["DISPATCHED", "DELIVERED"].includes(dispatchLine.challan.status)) {
         throw new HttpError(`Sales return line ${line.id} no longer matches a dispatched source line`, 409);
       }
       const warehouseId = line.warehouseId ?? await dispatchWarehouse(dispatchLine, tx);
@@ -422,7 +614,11 @@ export async function processSalesReturn(id: number, user: SessionUser): Promise
         refNo: ret.number,
         qtyIn: Number(line.qty),
       }, tx);
+      // Restocked goods leave COGS at the unit cost their dispatch relieved
+      // (legacy dispatches without a cost snapshot posted no COGS to reverse).
+      restockValue = r2(restockValue + Number(line.qty) * Number(dispatchLine.unitCost ?? 0));
     }
+    await autoJournalStockValue(dateOf(ret.date), `Sales return ${ret.number} restock (COGS reversal)`, restockValue, ACC.Cogs, tx);
     await autoJournalSalesReturn({
       number: ret.number,
       date: dateOf(ret.date),

@@ -110,11 +110,22 @@ it("GST report handlers net credit notes by tax split, keep unregistered supplie
     assert.equal(b2bItems.hsn, "732690");
     assert.equal(g1.filing.b2cs.length, 1, "unregistered inter-state supplies are grouped by POS and rate");
     assert.equal(g1.filing.b2cs[0].pos, 24);
-    assert.equal(g1.filing.b2cs[0].iamt, 90);
+    // B2CS is reported net of the credit note issued to the same unregistered buyer.
+    assert.equal(g1.filing.b2cs[0].txval, 500 - 100);
+    assert.equal(g1.filing.b2cs[0].iamt, 90 - 18);
     assert.equal(g1.filing.cdnr.length, 1, "only the registered-buyer credit note becomes CDNR");
     assert.equal(g1.filing.cdnr[0].nt_num, "CN-REP-1");
     assert.equal(g1.filing.cdnr[0].val, 236);
-    assert.deepEqual(g1.warnings, [], "no missing-HSN warnings for a coded item");
+    assert.deepEqual(g1.filing.cdnr[0].itms, [{ num: 1, itm_det: { rt: 18, txval: 200, camt: 18, samt: 18, iamt: 0, csamt: 0 } }]);
+    // HSN summary is net of notes; the unsourced note can only be netted under blank HSN.
+    const hsn18 = g1.filing.hsn.find((row: Json) => row.hsn === "732690" && row.rt === 18);
+    assert.equal(hsn18.txval, 1500 - 200);
+    assert.equal(hsn18.qty, 15, "value-only invoice notes do not change HSN quantity");
+    const blankHsn = g1.filing.hsn.find((row: Json) => row.hsn === "" && row.rt === 18);
+    assert.equal(blankHsn.txval, -100);
+    assert.deepEqual(g1.warnings, [
+      "CN-REP-2: no source invoice/return — netted in the HSN summary under blank HSN at the rate implied by its tax split",
+    ], "no missing-HSN warnings for a coded item");
     assert.equal(g1.filing.doc_issue.total, 2, "posted invoices only");
 
     // ── e-invoice JSON: line detail matches the stored invoice ──

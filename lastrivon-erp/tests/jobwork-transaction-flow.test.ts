@@ -31,6 +31,7 @@ it("linked inward/jobcard/outward/billing scenarios preserve parties, quantities
   const { prisma } = db;
   try {
     const { createMaster } = await import("../src/server/api/masters");
+    const { createParty } = await import("../src/server/api/parties");
     const { createDoc } = await import("../src/server/api/documents");
     const { createCustomerMaterial } = await import("../src/server/api/misc");
     const { runAction, runOperationStatus } = await import("../src/server/api/actions");
@@ -54,11 +55,11 @@ it("linked inward/jobcard/outward/billing scenarios preserve parties, quantities
       ["2220", "SGST", "LIABILITY"], ["2230", "IGST", "LIABILITY"], ["5790", "Round off", "EXPENSE"],
     ] as const) await prisma.account.create({ data: { code, name, type } });
 
-    const umesh = await prisma.party.create({ data: { code: "UMESH", name: "Umesh", type: "CUSTOMER", gstin: "27AAAAA0000A1Z5", stateCode: 27, addressLine: "Pune address" } });
+    const umesh = await prisma.party.create({ data: { code: "UMESH", name: "Umesh", type: "CUSTOMER", gstin: "27AAAAA0000A1Z2", stateCode: 27, addressLine: "Pune address" } });
     const akash = await prisma.party.create({ data: { code: "AKASH", name: "Akash", type: "CUSTOMER", gstin: "24BBBBB0000B1Z6", stateCode: 24, addressLine: "Ahmedabad address" } });
 
     // Party Master must continue to allow the same GSTIN at a different address.
-    const branchResult = ok(await call(createMaster("parties", {
+    const branchResult = ok(await call(createParty({
       code: "UMESH-BRANCH", name: "Umesh Branch", type: "CUSTOMER", gstin: umesh.gstin,
       stateCode: 27, addressLine: "Different branch address", city: "Mumbai",
     }, admin)));
@@ -107,6 +108,7 @@ it("linked inward/jobcard/outward/billing scenarios preserve parties, quantities
       const material = await prisma.productionMaterial.create({ data: { batchId, itemId: rawMaterial.id, qtyPlanned: quantity, warehouseId: rmWarehouse.id } });
       await postMovement({ itemId: rawMaterial.id, warehouseId: rmWarehouse.id, date, refType: "OPENING", qtyIn: quantity }, prisma);
       ok(await call(runAction("production", batchId, "complete", undefined, {
+        date,
         qtyProduced: quantity,
         consumed: { [material.id]: quantity },
         warehouses: { finished: fgWarehouse.id, [material.id]: rmWarehouse.id },

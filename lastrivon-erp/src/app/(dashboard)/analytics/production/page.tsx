@@ -1,6 +1,6 @@
 import { assignmentWhereForUser, jobcardWhereForUser, productionBatchWhereForUser, requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
-import { PageHeader, Card } from "@/components/ui";
+import { PageHeader, Card, LinkButton } from "@/components/ui";
 import { BarChart, StatTile } from "@/components/charts";
 import { DataTable } from "@/components/DataTable";
 import { fmtQty } from "@/lib/format";
@@ -69,7 +69,8 @@ export default async function ProductionAnalyticsPage() {
 
   return (
     <div>
-      <PageHeader title="Production Analytics" subtitle="Output vs plan, scrap, machine and department load — straight from batches and jobcards" />
+      <PageHeader title="Production Analytics" subtitle="Output vs plan, scrap, machine and department load — straight from batches and jobcards"
+        actions={<LinkButton href="/manufacturing" label="Manufacturing dashboard" variant="secondary" />} />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <StatTile label="Planned qty" value={fmtQty(totalPlanned)} sub={`${batches.length} batches`} />

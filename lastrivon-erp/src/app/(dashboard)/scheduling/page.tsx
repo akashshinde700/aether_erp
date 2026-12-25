@@ -73,7 +73,7 @@ export default async function SchedulingPage() {
     <div className="space-y-5">
       <PageHeader title="Scheduling" subtitle="Two-week jobcard board · today's batches · machine load (planned batches)" />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Stat icon={CalendarClock} label="Scheduled jobcards (2 weeks)" value={scheduled.length} />
         <Stat icon={Factory} label="Open production batches" value={batches.length} tone="amber" />
         <Stat icon={AlertTriangle} label="Overdue jobcards" value={overdue.length} tone="rose" />
@@ -117,7 +117,7 @@ export default async function SchedulingPage() {
         </div>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
           <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">Batches — open queue (today highlighted)</div>
           <div className="divide-y divide-slate-50">

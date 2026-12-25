@@ -72,7 +72,7 @@ export function Field({ label, children, hint, className }: { label: string; chi
 
 export function Card({ children, className, title, actions }: { children: React.ReactNode; className?: string; title?: string; actions?: React.ReactNode }) {
   return (
-    <div className={cn("rounded-xl bg-white shadow-sm ring-1 ring-slate-200", className)}>
+    <div className={cn("min-w-0 rounded-xl bg-white shadow-sm ring-1 ring-slate-200", className)}>
       {(title || actions) && (
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
           <h3 className="text-sm font-semibold text-slate-800">{title}</h3>

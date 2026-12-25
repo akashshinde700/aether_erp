@@ -1,11 +1,13 @@
 import type { NextRequest } from "next/server";
 import type { AssignmentStatus, Priority, Prisma } from "@prisma/client";
-import { prisma } from "@/lib/db";
+import { prisma, type DbClient } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
-import { HttpError, audit, bad, ok, optionalDate, posInt } from "@/lib/api";
+import { HttpError, audit, bad, ok, optionalDate, optionalStr, posInt } from "@/lib/api";
 import { notifyUsers } from "@/lib/notify";
-import { jobcardAccessError } from "@/lib/scoping";
+import { jobcardAccessError, jobcardWriteAccessError } from "@/lib/scoping";
 import { prioritySchema } from "@/lib/validation";
+import { ensureAttachmentPageCount } from "@/lib/attachments";
+import { formatPageRanges, pageChip } from "@/components/pdf/pageRanges";
 
 /** Attachment fields safe to return in API responses (never exposes `storedName`). */
 export const PUBLIC_ATTACHMENT_SELECT = {
@@ -16,6 +18,7 @@ export const PUBLIC_ATTACHMENT_SELECT = {
   filename: true,
   mimeType: true,
   size: true,
+  pageCount: true,
   uploadedById: true,
   createdAt: true,
 } as const;
@@ -53,15 +56,64 @@ function pagesOverlap(left: number[] | null, right: number[] | null): boolean {
 }
 
 type OverlapAssignment = {
+  id: number;
   pageNumbers: string | null;
   parentAssignmentId: number | null;
+  departmentId?: number | null;
   assignedTo: { name: string; role: string };
 };
 
-function isLeafAssignment(row: OverlapAssignment): boolean {
-  // A DH root coordinates its operator children; it is not a parallel leaf.
-  // Direct operator/staff assignments have no parent but are still leaves.
-  return row.parentAssignmentId !== null || row.assignedTo.role !== "DEPARTMENT_HEAD";
+/** Pages two grants share (null = whole document on either side). */
+function sharedPages(left: number[] | null, right: number[] | null): number[] | null {
+  if (!left) return right;
+  if (!right) return left;
+  return left.filter((page) => right.includes(page));
+}
+
+function overlapMessage(row: OverlapAssignment & { department?: { name: string } | null }, pages: number[] | null): string {
+  const shared = sharedPages(parsePagesJson(row.pageNumbers), pages);
+  const where = row.department?.name ? ` in ${row.department.name}` : "";
+  const what = shared && shared.length ? pageChip(shared) : "the whole PDF";
+  return `These pages (${what}) are already assigned to ${row.assignedTo.name}${where}. Choose a disjoint page range.`;
+}
+
+/**
+ * Validate a requested page list against the drawing's page count (lazy-backfilled).
+ * Unknown counts (unreadable / legacy files) skip the ceiling check.
+ */
+async function assertPagesWithinDocument(
+  attachment: { id: number; mimeType: string; storedName: string; pageCount: number | null },
+  pages: number[] | null,
+): Promise<void> {
+  if (!pages || !pages.length) return;
+  const count = await ensureAttachmentPageCount(attachment, prisma);
+  if (!count) return;
+  const beyond = pages.filter((page) => page > count);
+  if (beyond.length) {
+    throw new HttpError(
+      `This drawing has ${count} page${count === 1 ? "" : "s"}; ${beyond.length === 1 ? `page ${beyond[0]} does not exist` : `pages ${formatPageRanges(beyond)} do not exist`}`,
+      422,
+    );
+  }
+}
+
+function isLeafAssignment(row: OverlapAssignment, ancestors: ReadonlySet<number> = new Set()): boolean {
+  // A DH assignment coordinates its operator children; it is not a parallel leaf.
+  // Direct operator/staff/PE assignments have no parent but are still leaves,
+  // except for the chain the new row is being delegated from.
+  return row.assignedTo.role !== "DEPARTMENT_HEAD" && !ancestors.has(row.id);
+}
+
+/** The assignment ids a new delegated row descends from (its parent and upwards). */
+async function ancestorChain(tx: DbClient, parentId: number | null): Promise<Set<number>> {
+  const ids = new Set<number>();
+  let current = parentId;
+  while (current && !ids.has(current) && ids.size < 50) {
+    ids.add(current);
+    const row = await tx.assignment.findUnique({ where: { id: current }, select: { parentAssignmentId: true } });
+    current = row?.parentAssignmentId ?? null;
+  }
+  return ids;
 }
 
 export async function listAssignments(req: NextRequest, user: SessionUser): Promise<Response> {
@@ -124,6 +176,12 @@ export async function createAssignment(body: Record<string, unknown>, user: Sess
   if (!jc) return bad("Jobcard not found", 404);
   const denied = await jobcardAccessError(user, jc);
   if (denied) return denied;
+  // Handing a drawing down the chain is a jobcard write. Admin/Manager and the
+  // owning PE may start a chain; a DH or a non-owner PE may only pass on the
+  // pages of a live assignment they themselves received (checked below).
+  const writeDenied = jobcardWriteAccessError(user, jc);
+  const delegatingOwnWork = Boolean(writeDenied) && (user.role === "DEPARTMENT_HEAD" || user.role === "PROJECT_ENGINEER");
+  if (writeDenied && !delegatingOwnWork) return writeDenied;
   if (jc.status === "COMPLETED") return bad("Revert the job card before assigning or reopening work", 409);
   if (jc.status === "CANCELLED") return bad("Cannot assign or reopen work on a cancelled job card", 409);
 
@@ -154,6 +212,19 @@ export async function createAssignment(body: Record<string, unknown>, user: Sess
   }
   if (user.role === "PROJECT_ENGINEER") {
     if (assignee.role !== "DEPARTMENT_HEAD") return bad("Project Engineers may hand drawings only to a Department Head", 403);
+    if (delegatingOwnWork) {
+      const open = await prisma.assignment.findMany({
+        where: { attachmentId: att.id, assignedToId: user.id, status: { notIn: ["SUBMITTED", "COMPLETED", "CANCELLED"] } },
+        select: { id: true, pageNumbers: true },
+      });
+      const requestedParent = posInt(body.parentAssignmentId);
+      const parent = requestedParent ? open.find((row) => row.id === requestedParent) : open.length === 1 ? open[0] : undefined;
+      if (!parent) {
+        return bad("Only the project's own Project Engineer can assign this drawing; you may only pass on pages assigned to you", 403);
+      }
+      parentAssignmentId = parent.id;
+      parentAllowedPages = parsePagesJson(parent.pageNumbers);
+    }
   } else if (user.role === "DEPARTMENT_HEAD") {
     if (me?.departmentId == null) return bad("Your account is not assigned to a department", 403);
     if (assignee.departmentId !== me.departmentId) return bad("You can only assign work within your department", 403);
@@ -188,8 +259,9 @@ export async function createAssignment(body: Record<string, unknown>, user: Sess
   }
 
   if (parentAllowedPages && (!pages || pages.some((p) => !parentAllowedPages!.includes(p)))) {
-    return bad(`This source assignment covers pages ${parentAllowedPages.join(", ")}; choose only those pages to delegate`, 422);
+    return bad(`This source assignment covers pages ${formatPageRanges(parentAllowedPages)}; choose only those pages to delegate`, 422);
   }
+  await assertPagesWithinDocument(att, pages);
 
   const priority: Priority = prioritySchema.safeParse(body.priority).success
     ? (body.priority as Priority)
@@ -200,19 +272,24 @@ export async function createAssignment(body: Record<string, unknown>, user: Sess
   const row = await prisma.$transaction(async (tx) => {
     const existing = await tx.assignment.findMany({
       where: { attachmentId: att.id, status: { not: "CANCELLED" } },
-      select: { id: true, pageNumbers: true, parentAssignmentId: true, assignedTo: { select: { name: true, role: true } } },
+      select: {
+        id: true, pageNumbers: true, parentAssignmentId: true, departmentId: true,
+        assignedTo: { select: { name: true, role: true } }, department: { select: { name: true } },
+      },
     });
+    const ancestors = await ancestorChain(tx, parentAssignmentId);
+    // Page locks are per department (UTech parity): a page Machining already holds
+    // can still go to Fabrication, but never twice inside one department.
     const candidates = existing.filter((row) => {
-      if (parentAssignmentId) return isLeafAssignment(row);
+      if (row.departmentId !== departmentId) return false;
+      if (parentAssignmentId) return isLeafAssignment(row, ancestors);
       // Preserve root-to-root protection for a new DH coordination assignment.
       if (assignee.role === "DEPARTMENT_HEAD") return row.parentAssignmentId === null;
       // A direct operator/staff leaf must see both roots and delegated children.
       return true;
     });
     const overlap = candidates.find((row) => pagesOverlap(parsePagesJson(row.pageNumbers), pages));
-    if (overlap) {
-      throw new HttpError(`These pages (or the whole PDF) are already assigned to ${overlap.assignedTo.name}. Choose a disjoint page range.`, 409);
-    }
+    if (overlap) throw new HttpError(overlapMessage(overlap, pages), 409);
 
     if (parentAssignmentId) {
       const freshParent = await tx.assignment.findUnique({
@@ -241,6 +318,9 @@ export async function createAssignment(body: Record<string, unknown>, user: Sess
       },
       include: ASSIGNMENT_INCLUDE,
     });
+    await tx.assignmentEvent.create({
+      data: { assignmentId: created.id, actorId: user.id, action: "ASSIGN", toStatus: "ASSIGNED", remarks: `${pageChip(pages)}${instructions ? ` · ${instructions}` : ""}` },
+    });
     await audit(user.email, "ASSIGN", "Assignment", created.id, tx);
     return created;
   });
@@ -248,7 +328,7 @@ export async function createAssignment(body: Record<string, unknown>, user: Sess
   await notifyUsers([assignee.id], {
     type: "ASSIGNMENT",
     title: `Drawing assigned to you: ${att.filename}`,
-    body: `${instructions || ""}${pages ? ` Pages ${pages.join(", ")}.` : " Entire PDF."}`.trim(),
+    body: `${instructions || ""}${pages ? ` Pages ${formatPageRanges(pages)}.` : " Entire PDF."}`.trim(),
     link: att.refType === "JOBCARD" ? `/jobcards/${att.refId}` : "/my-work",
   });
   return ok({ id: row.id, assignment: row }, 201);
@@ -335,13 +415,19 @@ export async function assignmentSubmit(
     if (a.assignedToId !== user.id) throw new HttpError("This assignment is not assigned to you", 403);
     if (a.status !== "IN_PROGRESS") throw new HttpError(`Start the assignment before submitting it (current: ${a.status})`, 409);
 
-    if (a.parentAssignmentId === null && user.role === "DEPARTMENT_HEAD") {
-      const children = await tx.assignment.findMany({
-        where: { parentAssignmentId: id, status: { not: "CANCELLED" } },
-        select: { status: true, pageNumbers: true },
-      });
+    const children = await tx.assignment.findMany({
+      where: { parentAssignmentId: id, status: { not: "CANCELLED" } },
+      select: { status: true, pageNumbers: true },
+    });
+    // Anyone who passed work on (DH → operator, or an assigned PE → DH) submits
+    // only after every delegated child has been reviewed and approved.
+    const waitingChildren = children.filter((child) => child.status !== "COMPLETED");
+    if (user.role !== "DEPARTMENT_HEAD" && waitingChildren.length) {
+      throw new HttpError(`${waitingChildren.length} delegated task(s) are not approved yet`, 409);
+    }
+    if (user.role === "DEPARTMENT_HEAD") {
       if (!children.length) throw new HttpError("Delegate this work to at least one operator before submitting it", 409);
-      const waiting = children.filter((child) => child.status !== "COMPLETED");
+      const waiting = waitingChildren;
       if (waiting.length) throw new HttpError(`${waiting.length} operator task(s) are not approved yet`, 409);
       const required = parsePagesJson(a.pageNumbers);
       if (required) {
@@ -352,7 +438,7 @@ export async function assignmentSubmit(
           else for (const page of pages) covered.add(page);
         }
         const missing = required.filter((page) => !covered.has(page));
-        if (missing.length) throw new HttpError(`Pages ${missing.join(", ")} have not been delegated and approved`, 409);
+        if (missing.length) throw new HttpError(`${missing.length === 1 ? "Page" : "Pages"} ${formatPageRanges(missing)} ${missing.length === 1 ? "has" : "have"} not been delegated and approved yet`, 409);
       }
     }
 
@@ -495,8 +581,11 @@ export async function createDepartmentTasks(
   if (["SUBMITTED", "COMPLETED", "CANCELLED"].includes(parent.status)) return bad("Return the source assignment to rework before delegating more tasks", 409);
   const allowedPages = parsePagesJson(parent.pageNumbers);
   if (allowedPages && (!pages || pages.some((page) => !allowedPages.includes(page)))) {
-    return bad(`Choose only source pages: ${allowedPages.join(", ")}`, 422);
+    return bad(`Choose only source pages: ${formatPageRanges(allowedPages)}`, 422);
   }
+  const sourceAttachment = await prisma.attachment.findUnique({ where: { id: parent.attachmentId } });
+  if (!sourceAttachment) return bad("Drawing not found", 404);
+  await assertPagesWithinDocument(sourceAttachment, pages);
   const operators = await prisma.user.findMany({
     where: { id: { in: operatorIds }, isActive: true, departmentId: user.departmentId, role: { in: ["OPERATOR", "STAFF"] } },
     select: { id: true, name: true },
@@ -512,13 +601,17 @@ export async function createDepartmentTasks(
       throw new HttpError("The source assignment changed; refresh and try again", 409);
     }
     const rows = [];
+    const ancestors = await ancestorChain(tx, parent.id);
     for (const operatorId of operatorIds) {
       const existing = await tx.assignment.findMany({
-        where: { attachmentId: parent.attachmentId, status: { not: "CANCELLED" } },
-        select: { pageNumbers: true, parentAssignmentId: true, assignedTo: { select: { name: true, role: true } } },
+        where: { attachmentId: parent.attachmentId, status: { not: "CANCELLED" }, departmentId: user.departmentId },
+        select: {
+          id: true, pageNumbers: true, parentAssignmentId: true, departmentId: true,
+          assignedTo: { select: { name: true, role: true } }, department: { select: { name: true } },
+        },
       });
-      const overlap = existing.filter(isLeafAssignment).find((row) => pagesOverlap(parsePagesJson(row.pageNumbers), pages));
-      if (overlap) throw new HttpError(`Pages are already assigned to ${overlap.assignedTo.name}; choose a disjoint page range`, 409);
+      const overlap = existing.filter((row) => isLeafAssignment(row, ancestors)).find((row) => pagesOverlap(parsePagesJson(row.pageNumbers), pages));
+      if (overlap) throw new HttpError(overlapMessage(overlap, pages), 409);
       const row = await tx.assignment.create({
         data: {
           attachmentId: parent.attachmentId,
@@ -544,8 +637,133 @@ export async function createDepartmentTasks(
   await notifyUsers(operatorIds, {
     type: "ASSIGNMENT",
     title: "New department drawing task",
-    body: `${instructions ?? "Open My Work for instructions."}${pages ? ` Pages ${pages.join(", ")}.` : " Entire PDF."}`,
+    body: `${instructions ?? "Open My Work for instructions."}${pages ? ` Pages ${formatPageRanges(pages)}.` : " Entire PDF."}`,
     link: "/my-work",
   });
   return ok({ ids: created.map((row) => row.id), count: created.length }, 201);
+}
+
+/**
+ * A progress note on a drawing assignment (e.g. a start note, a measurement or a
+ * question for the reviewer). Recorded as an AssignmentEvent so it shows in the
+ * assignment history and the jobcard activity timeline.
+ */
+export async function addAssignmentNote(
+  user: SessionUser,
+  id: number,
+  body: Record<string, unknown>,
+): Promise<Response> {
+  const text = optionalStr(body.note ?? body.remarks ?? body.body);
+  if (!text) return bad("Write the note first", 422);
+  if (text.length > 2000) return bad("Notes are limited to 2,000 characters", 422);
+  const a = await prisma.assignment.findUnique({
+    where: { id },
+    include: { attachment: { select: { refType: true, refId: true, filename: true } } },
+  });
+  if (!a) return bad("Assignment not found", 404);
+  const chain = await ancestorChain(prisma, a.parentAssignmentId);
+  const chainUsers = chain.size
+    ? await prisma.assignment.findMany({ where: { id: { in: [...chain] } }, select: { assignedToId: true, assignedById: true } })
+    : [];
+  const jc = a.attachment.refType === "JOBCARD"
+    ? await prisma.jobcard.findUnique({ where: { id: a.attachment.refId }, select: { status: true, projectEngineerId: true } })
+    : null;
+  const allowed = user.role === "ADMIN" || user.role === "MANAGER"
+    || a.assignedToId === user.id || a.assignedById === user.id
+    || chainUsers.some((row) => row.assignedToId === user.id || row.assignedById === user.id)
+    || (jc?.projectEngineerId ?? null) === user.id;
+  if (!allowed) return bad("Only people on this assignment chain can add notes to it", 403);
+  if (jc?.status === "CANCELLED") return bad("This jobcard is cancelled", 409);
+  await prisma.assignmentEvent.create({
+    data: { assignmentId: id, actorId: user.id, action: "NOTE", fromStatus: a.status, toStatus: a.status, remarks: text },
+  });
+  await audit(user.email, "NOTE", "Assignment", id);
+  const recipients = [a.assignedToId, a.assignedById].filter((uid) => uid !== user.id);
+  await notifyUsers(recipients, {
+    type: "INFO",
+    title: `Note on ${a.attachment.filename} (${pageChip(parsePagesJson(a.pageNumbers))})`,
+    body: text.slice(0, 240),
+    link: a.attachment.refType === "JOBCARD" ? `/jobcards/${a.attachment.refId}` : "/my-work",
+  });
+  return ok({ id }, 201);
+}
+
+export type PickerHold = {
+  assignmentId: number;
+  departmentId: number | null;
+  pages: number[] | null;
+  holder: string;
+  holderRole: string;
+  status: string;
+  parentAssignmentId: number | null;
+};
+
+export type PickerUser = { id: number; name: string; role: string; departmentId: number | null; isHead: boolean };
+
+export type PickerSource = { id: number; pages: number[] | null; status: string; from: string; departmentId: number | null; chain: number[] };
+
+/** Rows the page picker needs to lock pages exactly like the server's overlap rule. */
+export async function pickerHolds(attachmentId: number): Promise<(PickerHold & { assignedToId: number; assignedById: number })[]> {
+  const rows = await prisma.assignment.findMany({
+    where: { attachmentId, status: { not: "CANCELLED" } },
+    orderBy: { id: "asc" },
+    select: {
+      id: true, departmentId: true, pageNumbers: true, status: true, parentAssignmentId: true, assignedToId: true, assignedById: true,
+      assignedTo: { select: { name: true, role: true } },
+    },
+  });
+  return rows.map((row) => ({
+    assignmentId: row.id,
+    departmentId: row.departmentId,
+    pages: parsePagesJson(row.pageNumbers),
+    holder: row.assignedTo.name,
+    holderRole: row.assignedTo.role,
+    status: row.status,
+    parentAssignmentId: row.parentAssignmentId,
+    assignedToId: row.assignedToId,
+    assignedById: row.assignedById,
+  }));
+}
+
+/** The caller's own open incoming assignments on a drawing (delegation sources), with their ancestor chains. */
+export async function pickerSources(user: SessionUser, attachmentId: number): Promise<PickerSource[]> {
+  const rows = await prisma.assignment.findMany({
+    where: { attachmentId, assignedToId: user.id, status: { notIn: ["SUBMITTED", "COMPLETED", "CANCELLED"] } },
+    orderBy: { id: "asc" },
+    select: { id: true, pageNumbers: true, status: true, departmentId: true, parentAssignmentId: true, assignedBy: { select: { name: true } } },
+  });
+  const out: PickerSource[] = [];
+  for (const row of rows) {
+    const chain = await ancestorChain(prisma, row.id);
+    out.push({ id: row.id, pages: parsePagesJson(row.pageNumbers), status: row.status, from: row.assignedBy.name, departmentId: row.departmentId, chain: [...chain] });
+  }
+  return out;
+}
+
+/** Users the caller may hand this drawing to, mirroring createAssignment's role rules. */
+export async function pickerEligibleUsers(user: SessionUser, delegating: boolean): Promise<PickerUser[]> {
+  let where: Prisma.UserWhereInput;
+  if (user.role === "ADMIN" || user.role === "MANAGER") {
+    where = { isActive: true, id: { not: user.id }, role: { notIn: ["ADMIN", "MANAGER", "VENDOR"] } };
+  } else if (user.role === "PROJECT_ENGINEER") {
+    where = { isActive: true, id: { not: user.id }, role: "DEPARTMENT_HEAD", departmentId: { not: null } };
+  } else if (user.role === "DEPARTMENT_HEAD" && delegating) {
+    const me = await prisma.user.findUnique({ where: { id: user.id }, select: { departmentId: true } });
+    if (!me?.departmentId) return [];
+    where = { isActive: true, id: { not: user.id }, role: { in: ["OPERATOR", "STAFF"] }, departmentId: me.departmentId };
+  } else {
+    return [];
+  }
+  const users = await prisma.user.findMany({
+    where,
+    orderBy: [{ role: "asc" }, { name: "asc" }],
+    select: { id: true, name: true, role: true, departmentId: true, department: { select: { headUserId: true } } },
+  });
+  return users
+    .map((row) => ({
+      id: row.id, name: row.name, role: row.role, departmentId: row.departmentId,
+      isHead: row.role === "DEPARTMENT_HEAD" || row.department?.headUserId === row.id,
+    }))
+    // Department heads first inside each department, then operators, then the rest.
+    .sort((a, b) => Number(b.isHead) - Number(a.isHead) || a.name.localeCompare(b.name));
 }

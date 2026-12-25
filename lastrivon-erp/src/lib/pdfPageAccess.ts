@@ -1,6 +1,20 @@
 import { PDFDocument } from "pdf-lib";
 import { HttpError } from "./api";
 
+/**
+ * Page count of a PDF, or null when the bytes are not a readable PDF. Encryption is
+ * ignored here because only the page tree is read (no content is extracted).
+ */
+export async function countPdfPages(source: Uint8Array): Promise<number | null> {
+  try {
+    const document = await PDFDocument.load(source, { ignoreEncryption: true, updateMetadata: false });
+    const count = document.getPageCount();
+    return Number.isSafeInteger(count) && count > 0 ? count : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Null means the whole document. Malformed or empty ranges fail closed. */
 export function parseAssignedPages(raw: string | null): number[] | null {
   if (raw === null) return null;

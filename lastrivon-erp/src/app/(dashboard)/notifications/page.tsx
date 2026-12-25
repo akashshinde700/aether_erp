@@ -1,5 +1,6 @@
 import { fmtDateTime } from "@/lib/format";
 import { requirePageAccess } from "@/lib/scoping";
+import { canOpen } from "@/lib/actionCenter";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
 import { NotificationsList } from "./NotificationsList";
@@ -14,9 +15,10 @@ export default async function NotificationsPage() {
     orderBy: { createdAt: "desc" },
     take: 100,
   });
+  // A link the role can't open (a project notice to an operator) would only send it home: the list stands in.
   const data = rows.map((n) => ({
     id: n.id, type: n.type, title: n.title, body: n.body ?? "",
-    link: n.link ?? "/notifications", isRead: n.isRead,
+    link: n.link && canOpen(user.role, n.link) ? n.link : "/notifications", isRead: n.isRead,
     createdAt: fmtDateTime(n.createdAt),
   }));
   const unread = data.filter((d) => !d.isRead).length;

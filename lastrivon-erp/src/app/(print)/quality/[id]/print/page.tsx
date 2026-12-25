@@ -1,9 +1,13 @@
+import { fmtDate } from "@/lib/format";
 import { posInt } from "@/lib/api";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { PrintBar } from "../../../PrintBar";
 import { requirePageAccess } from "@/lib/scoping";
-import { qualityAccessError } from "@/server/api/qualitySource";
+import { inspectionView, qcAccessError } from "@/server/api/qualityTemplates";
+import { InspectionReport } from "@/components/quality/InspectionReport";
+import { GatePrintSummary } from "@/components/quality/GatePrintSummary";
+import { isGateCheck } from "@/lib/qcGate/meta";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +21,21 @@ export default async function QualityCertificatePage({ params }: { params: Promi
     prisma.company.findFirst(),
   ]);
   if (!q) notFound();
-  if (await qualityAccessError(user, q)) notFound();
+  if (await qcAccessError(user, q)) notFound();
+  // Round 3: QC-gate checks also print their stage, quantities, disposition and sign-off.
+  const gate = isGateCheck(q);
+  const decidedBy = gate && q.decidedById ? (await prisma.user.findUnique({ where: { id: q.decidedById }, select: { name: true } }))?.name ?? null : null;
+  // Template-driven inspections print the full inspection report (plan, every reading, result, signatures).
+  if (q.templateId) {
+    const view = await inspectionView(q.id, user);
+    return (
+      <div className="bg-white p-8 print:p-0" style={{ fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" }}>
+        <PrintBar backHref={`/quality/${q.id}`} />
+        <InspectionReport view={view} company={company} />
+        {gate && <GatePrintSummary qc={q} decidedBy={decidedBy} />}
+      </div>
+    );
+  }
   const overall = q.result === "PASS" ? "PASSED" : q.result === "FAIL" ? "REJECTED" : "PENDING";
 
   return (
@@ -36,7 +54,7 @@ export default async function QualityCertificatePage({ params }: { params: Promi
           <div className="text-lg font-bold text-slate-900">QUALITY CERTIFICATE</div>
           <div className="mt-1 text-[11px] text-slate-600">
             <div><b>Certificate No.:</b> {q.number}</div>
-            <div><b>Date:</b> {new Date(q.date).toLocaleDateString("en-IN")}</div>
+            <div><b>Date:</b> {fmtDate(q.date)}</div>
           </div>
         </div>
       </div>
@@ -46,6 +64,7 @@ export default async function QualityCertificatePage({ params }: { params: Promi
         <div><span className="text-slate-500">Inspector</span><br /><b>{q.inspector ?? "—"}</b></div>
         <div><span className="text-slate-500">Overall result</span><br /><b className={q.result === "FAIL" ? "text-rose-700" : q.result === "PASS" ? "text-emerald-700" : ""}>{overall}</b></div>
       </div>
+      {gate && <GatePrintSummary qc={q} decidedBy={decidedBy} />}
 
       <table className="mt-5 w-full border-collapse text-[12px]">
         <thead>
@@ -74,7 +93,7 @@ export default async function QualityCertificatePage({ params }: { params: Promi
       </table>
 
       {q.remarks && (
-        <div className="mt-4 text-[12px]"><span className="text-slate-500">Remarks: </span>{q.remarks}</div>
+        <div className="mt-4 whitespace-pre-line text-[12px]"><span className="text-slate-500">Remarks: </span>{q.remarks}</div>
       )}
 
       <div className="mt-16 flex justify-between text-[11px] text-slate-600">

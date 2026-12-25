@@ -31,6 +31,14 @@ button, input, select, textarea {
   font: inherit;
 }
 
+/* The dashboard scroll area is the containing block of every absolutely positioned box that has no positioned
+   ancestor of its own (an sr-only label, legend, caption or checkbox). Anchored to the initial containing block
+   instead, such a box below the fold made the whole document scroll on desktop, outside main's own scroller.
+   No z-index, so no stacking context: the shell's fixed bars and dialogs keep their order. */
+.dashboard-main {
+  position: relative;
+}
+
 button, a, input, select, textarea, [tabindex]:not([tabindex="-1"]) {
   -webkit-tap-highlight-color: transparent;
 }

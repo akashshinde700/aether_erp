@@ -10,6 +10,7 @@ const baseSecurityHeaders = [
 
 const nextConfig: NextConfig = {
   cacheComponents: false,
+  poweredByHeader: false,
   // Only the explicit local clean-capture runtime disables Next's development
   // tooling badge. Normal development and production behavior is unchanged.
   ...(process.env.INDEPENDENT_CLEAN_CAPTURE === "YES" ? { devIndicators: false as const } : {}),

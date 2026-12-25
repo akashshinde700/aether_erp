@@ -2,14 +2,15 @@ import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { can } from "@/lib/permissions";
 import { PageHeader } from "@/components/ui";
-import { stockByItem } from "@/lib/stock";
-import { SuggestionsTable, SuggestionRow } from "./SuggestionsTable";
+import { purchaseSuggestionRows } from "@/server/api/reports";
+import { SuggestionsTable } from "./SuggestionsTable";
 
 export const dynamic = "force-dynamic";
 
-/** UTech PurchaseSuggestionsPage parity: every stocked item at or below its
- *  min-stock level, with the last purchase rate and vendor, ready to raise
- *  one draft PO per vendor. */
+/** UTech PurchaseSuggestionsPage parity: every stocked item whose projected stock (available to
+ *  promise less open material-requirement shortages) is at or below its min-stock level, with the
+ *  last purchase rate and vendor, ready to raise one draft PO per vendor. The rows come from
+ *  purchaseSuggestionRows, the same source as GET /purchase-suggestions. */
 export default async function PurchaseSuggestionsPage() {
   const me = await requirePageAccess("purchase-orders");
   if (!can(me.role, "purchase-orders", "read")) {
@@ -20,47 +21,17 @@ export default async function PurchaseSuggestionsPage() {
       </div>
     );
   }
-  const [items, stock, lastLines] = await Promise.all([
-    prisma.item.findMany({
-      where: { isActive: true, type: { in: ["RAW_MATERIAL", "SEMI_FINISHED", "CONSUMABLE"] } },
-      include: { uom: true },
-      orderBy: { code: "asc" },
-    }),
-    stockByItem(),
-    prisma.purchaseOrderLine.findMany({
-      where: { po: { status: { not: "CANCELLED" } } },
-      include: { po: { include: { party: true } } },
-      orderBy: [{ po: { date: "desc" } }, { id: "desc" }],
-    }),
-  ]);
-  const lastByItem = new Map<number, (typeof lastLines)[number]>();
-  for (const l of lastLines) if (!lastByItem.has(l.itemId)) lastByItem.set(l.itemId, l);
-
-  const rows: SuggestionRow[] = items
-    .filter((i) => Number(i.minStock ?? 0) > 0 && (stock[i.id] ?? 0) <= Number(i.minStock) + 0.001)
-    .map((i) => {
-      const last = lastByItem.get(i.id);
-      const stockQty = stock[i.id] ?? 0;
-      return {
-        itemId: i.id,
-        code: i.code,
-        name: i.name,
-        uom: i.uom?.code ?? "-",
-        stock: stockQty,
-        minStock: Number(i.minStock),
-        suggestedQty: Math.round(Math.max(Number(i.minStock) * 2 - stockQty, 1) * 1000) / 1000,
-        lastRate: last ? Number(last.rate) : null,
-        vendorId: last?.po?.partyId ?? null,
-        vendorName: last?.po?.party?.name ?? null,
-        lastPoNo: last?.po?.number ?? null,
-      };
-    });
+  const rows = await purchaseSuggestionRows(prisma);
   const canWrite = can(me.role, "purchase-orders", "write");
 
   return (
     <div>
-      <PageHeader title="Purchase Suggestions" subtitle="Items at or below their minimum stock, with the last purchase rate and vendor — tick and raise one draft PO per vendor" />
+      <PageHeader title="Purchase Suggestions" subtitle="Items whose projected stock is at or below their minimum, with the last purchase rate and vendor — tick and raise one draft PO per vendor" />
       <SuggestionsTable rows={rows} canWrite={canWrite} />
+      <p className="mt-3 text-xs text-slate-500">
+        Available = nettable stock less held and reserved quantities. Projected = available less the unreserved shortage of open material requirements that have no indent yet.
+        Suggested qty = 2 × minimum − projected (at least 1). An item with no minimum is listed only when its projected stock falls below zero.
+      </p>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button, Input, Select, Textarea, Field, PageHeader } from "./ui";
 import { fmtMoney } from "../lib/format";
 import { Plus, Trash2 } from "lucide-react";
+import { SearchSelect, toSearchOptions, type SearchSelectOption } from "./SearchSelect";
 
 export type ItemOpt = {
   id: number; code: string; name: string;
@@ -96,8 +97,32 @@ export function DocForm({
     return m;
   }, [items]);
 
+  // Type-ahead options (the submitted values are unchanged: the option value as a string).
+  const headerOptions = useMemo(
+    () => Object.fromEntries(headers.map((f) => [f.key, toSearchOptions(f.opts)])) as Record<string, SearchSelectOption[]>,
+    [headers],
+  );
+  const colOptions = useMemo(
+    () => Object.fromEntries(lineCols.map((c) => [c.key, toSearchOptions(c.opts)])) as Record<string, SearchSelectOption[]>,
+    [lineCols],
+  );
+  const itemOptions = useMemo<SearchSelectOption[]>(() => (items ?? []).map((it) => {
+    const rate = usePurchaseRate ? it.purchaseRate : it.saleRate;
+    const sub = [rate != null && rate !== 0 ? fmtMoney(rate) : null, it.gstRate != null ? `GST ${it.gstRate}%` : null].filter(Boolean).join(" · ");
+    return { value: it.id, label: `${it.code} · ${it.name}`, sub: sub || undefined };
+  }), [items, usePurchaseRate]);
+
   const qtyKey = lineCols.find((c) => /qty/i.test(c.key))?.key ?? "qty";
   const rateKey = lineCols.find((c) => /rate/i.test(c.key) && c.kind === "number")?.key;
+  // Journals have Debit/Credit columns instead of qty × rate: show Dr/Cr totals and the difference.
+  const isJournal = lineCols.some((c) => c.key === "debit") && lineCols.some((c) => c.key === "credit");
+  const journalTotals = useMemo(() => {
+    if (!isJournal) return null;
+    const dr = lines.reduce((sum, l) => sum + (Number(l.debit ?? 0) || 0), 0);
+    const cr = lines.reduce((sum, l) => sum + (Number(l.credit ?? 0) || 0), 0);
+    const round = (n: number) => Math.round(n * 100) / 100;
+    return { dr: round(dr), cr: round(cr), diff: round(dr - cr) };
+  }, [isJournal, lines]);
 
   const totals = useMemo(() => {
     const subtotal = lines.reduce((s, l) => {
@@ -186,9 +211,12 @@ export function DocForm({
           {headers.map((f) => (
             <Field key={f.key} label={f.label} className={f.wide ? "sm:col-span-2" : ""}
               hint={f.hint ?? (f.key === "partyId" && partyState != null ? `GST state ${String(partyState).padStart(2, "0")} ${partyState === companyState ? "(intra-state: CGST+SGST)" : "(inter-state: IGST)"}` : undefined)}>
-              {f.type === "select" ? (
+              {f.type === "select" && wantsSearch(f.key, f.opts) ? (
+                <SearchSelect value={hv[f.key]} required={f.required} label={f.label} placeholder="Select…"
+                  options={headerOptions[f.key]} onChange={(v) => setHv((s) => ({ ...s, [f.key]: v }))} />
+              ) : f.type === "select" ? (
                 <Select value={hv[f.key]} required={f.required} onChange={(e) => setHv((s) => ({ ...s, [f.key]: e.target.value }))}>
-                  <option value="">Select…</option>
+                  {!hasBlankOption(f.opts) && <option value="">Select…</option>}
                   {f.opts?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </Select>
               ) : f.type === "textarea" ? (
@@ -216,15 +244,16 @@ export function DocForm({
                   {lineCols.map((c) => (
                     <td key={c.key} className="px-2 py-1.5">
                       {c.kind === "item" ? (
-                        <Select value={l[c.key]} onChange={(e) => setLine(i, c.key, e.target.value)} className="!py-1 min-w-44">
-                          <option value="">Select item…</option>
-                          {(items ?? []).map((it) => (
-                            <option key={it.id} value={it.id}>{it.code} · {it.name}</option>
-                          ))}
-                        </Select>
-                      ) : c.kind === "select" || c.kind === "account" ? (
+                        <SearchSelect value={l[c.key]} onChange={(v) => setLine(i, c.key, v)} className="!py-1 min-w-44"
+                          options={itemOptions} placeholder="Select item…" clearable={false}
+                          label={c.label} aria-label={`${c.label}, line ${i + 1}`} />
+                      ) : (c.kind === "account" || (c.kind === "select" && wantsSearch(c.key, c.opts))) ? (
+                        <SearchSelect value={l[c.key]} onChange={(v) => setLine(i, c.key, v)} className="!py-1 min-w-36"
+                          options={colOptions[c.key]} placeholder="Select…" clearable={false}
+                          label={c.label} aria-label={`${c.label}, line ${i + 1}`} />
+                      ) : c.kind === "select" ? (
                         <Select value={l[c.key]} onChange={(e) => setLine(i, c.key, e.target.value)} className="!py-1 min-w-36">
-                          <option value="">Select…</option>
+                          {!hasBlankOption(c.opts) && <option value="">Select…</option>}
                           {c.opts?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                         </Select>
                       ) : (
@@ -255,7 +284,17 @@ export function DocForm({
           <Plus className="h-3.5 w-3.5" /> Add line
         </Button>
 
-        {/* Totals preview */}
+        {/* Totals preview: Dr/Cr for journals, money only when lines carry a rate. */}
+        {journalTotals && (
+          <div className="mt-4 ml-auto w-full max-w-xs space-y-1 text-sm">
+            <Row label="Debit total" value={fmtMoney(journalTotals.dr)} />
+            <Row label="Credit total" value={fmtMoney(journalTotals.cr)} />
+            <div className={`flex justify-between border-t border-slate-200 pt-1.5 text-base font-bold ${journalTotals.diff === 0 ? "text-emerald-700" : "text-rose-700"}`}>
+              <span>Difference</span><span className="tabular-nums">{fmtMoney(Math.abs(journalTotals.diff))}{journalTotals.diff === 0 ? " · balanced" : journalTotals.diff > 0 ? " Dr" : " Cr"}</span>
+            </div>
+          </div>
+        )}
+        {!journalTotals && rateKey && (
         <div className="mt-4 ml-auto w-full max-w-xs space-y-1 text-sm">
           <Row label="Subtotal" value={fmtMoney(totals.subtotal)} />
           {taxMode === "gst" && parties && (
@@ -269,9 +308,21 @@ export function DocForm({
             <span>Total</span><span>{fmtMoney(Math.round(totals.total * 100) / 100)}</span>
           </div>
         </div>
+        )}
       </div>
     </form>
   );
+}
+
+/** Entity pickers (party, item, account…) and long lists get the type-ahead select. */
+const SEARCHABLE_KEY = /(party|customer|supplier|vendor|item|account)/i;
+function wantsSearch(key: string, opts?: Option[]): boolean {
+  return (SEARCHABLE_KEY.test(key) && /Id$/.test(key)) || (opts?.length ?? 0) > 8;
+}
+
+/** Callers often include their own "— none —" option with value ""; don't add a second blank. */
+function hasBlankOption(opts?: Option[]): boolean {
+  return Boolean(opts?.some((o) => String(o.value) === ""));
 }
 
 function Row({ label, value }: { label: string; value: string }) {

@@ -4,6 +4,8 @@
 import { randomUUID } from "crypto";
 import { mkdir, readFile, unlink, writeFile } from "fs/promises";
 import path from "path";
+import type { DbClient } from "./db";
+import { countPdfPages } from "./pdfPageAccess";
 
 export const UPLOAD_DIR = path.join(process.cwd(), "uploads");
 
@@ -27,7 +29,13 @@ export const MAX_UPLOAD_MB = 10;
 /** Total payload cap for one multipart request (guards memory before parsing). */
 export const MAX_TOTAL_UPLOAD_MB = 50;
 export const MAX_PER_RECORD = 100;
-export const ALLOWED_REF_TYPES = new Set(["JOBCARD", "VENDOR_BILL", "INVOICE", "JOBWORK"]);
+export const ALLOWED_REF_TYPES = new Set([
+  "JOBCARD", "VENDOR_BILL", "INVOICE", "JOBWORK",
+  // Simple record attachments: module permission + the record must exist (server/api/attachments.ts).
+  "PARTY", "DELIVERY_CHALLAN", "REQUISITION", "BOM", "LEAD", "DEAL",
+  // Work output files an operator attaches when submitting a drawing assignment.
+  "ASSIGNMENT",
+]);
 
 export function extOf(filename: string): string {
   return path.extname(filename || "").toLowerCase();
@@ -131,4 +139,33 @@ export function attachmentCsp(mimeType: string, download: boolean): string {
     return "default-src 'none'; object-src 'self'; frame-ancestors 'self'";
   }
   return "default-src 'none'; img-src 'self'; sandbox; frame-ancestors 'self'";
+}
+
+/**
+ * Cached PDF page count for an attachment, backfilled lazily when the column is
+ * still null (rows uploaded before page counting existed). Returns null for
+ * non-PDFs and for files that are missing or unreadable: callers then skip the
+ * page-range ceiling check instead of blocking the work (fail open; downloads
+ * still refuse unreadable PDFs on their own).
+ */
+export async function ensureAttachmentPageCount(
+  attachment: { id: number; mimeType: string; storedName: string; pageCount: number | null },
+  db: DbClient,
+): Promise<number | null> {
+  if (attachment.pageCount && attachment.pageCount > 0) return attachment.pageCount;
+  if (attachment.mimeType !== "application/pdf") {
+    // Images are one "page" for assignment purposes (see extractAssignedPages).
+    return attachment.mimeType.startsWith("image/") ? 1 : null;
+  }
+  let bytes: Uint8Array;
+  try {
+    bytes = await readStored(attachment.storedName);
+  } catch {
+    return null;
+  }
+  const count = await countPdfPages(bytes);
+  if (count) {
+    await db.attachment.update({ where: { id: attachment.id }, data: { pageCount: count } }).catch(() => {});
+  }
+  return count;
 }

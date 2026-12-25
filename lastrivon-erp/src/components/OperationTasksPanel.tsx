@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Badge, Button, Field, Select, Textarea } from "./ui";
 import { fmtDate } from "@/lib/format";
+import { operationRef } from "@/lib/opSequence";
+import { OperationEntryPanel } from "./jobcard/OperationEntryPanel";
 
 export type OperationTaskRow = {
   id: number;
@@ -19,6 +21,8 @@ export type OperationTaskRow = {
   operation: {
     id: number;
     processName: string;
+    /** Round 3 · B7: shows the operation ref (OPERATION_TASK_INCLUDE selects it). */
+    sequence?: number;
     status: string;
     instructions: string | null;
     departmentId: number | null;
@@ -31,9 +35,15 @@ export type OperationTaskRow = {
 
 export type OperationUser = { id: number; name: string; role: string; departmentId?: number | null; department?: { id: number; name: string } | null };
 
-/** Individual operator start/submit plus independent reviewer approve/rework. */
-export function OperationTasksPanel({ tasks, viewerId, canReview = false, showJobcard = false }: {
+/**
+ * Individual operator start/submit plus independent reviewer approve/rework. `openJobcardIds`
+ * (from openableJobcardIds) limits the jobcard links to cards the viewer can open; others show as text.
+ */
+export function OperationTasksPanel({ tasks, viewerId, canReview = false, showJobcard = false, logOutput = true, openJobcardIds }: {
   tasks: OperationTaskRow[]; viewerId: number; canReview?: boolean; showJobcard?: boolean;
+  /** Round 3 · B7: "Log output" on the viewer's own running tasks (off where the page shows it per operation). */
+  logOutput?: boolean;
+  openJobcardIds?: number[];
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState<number | null>(null);
@@ -69,12 +79,15 @@ export function OperationTasksPanel({ tasks, viewerId, canReview = false, showJo
               <div className="min-w-52 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-semibold text-slate-800">{task.operation.processName}</span>
+                  {typeof task.operation.sequence === "number" && <span className="font-mono text-[10px] text-slate-400">{operationRef(task.operation.jobcard.number, task.operation.sequence)}</span>}
                   <Badge status={task.status} />
                   {task.revision > 1 && <span className="text-[11px] text-slate-400">revision {task.revision}</span>}
                 </div>
                 <div className="mt-0.5 text-xs text-slate-500">
                   {task.user.name} · {task.operation.department?.name ?? "No department"}
-                  {showJobcard && <> · <Link className="font-medium text-indigo-700 hover:underline" href={`/jobcards/${task.operation.jobcardId}`}>{task.operation.jobcard.number} — {task.operation.jobcard.itemDescription}</Link></>}
+                  {showJobcard && <> · {!openJobcardIds || openJobcardIds.includes(task.operation.jobcardId)
+                    ? <Link className="font-medium text-indigo-700 hover:underline" href={`/jobcards/${task.operation.jobcardId}`}>{task.operation.jobcard.number} — {task.operation.jobcard.itemDescription}</Link>
+                    : <span className="font-medium text-slate-700">{task.operation.jobcard.number} — {task.operation.jobcard.itemDescription}</span>}</>}
                 </div>
                 {task.instructions && <p className="mt-1 text-xs text-slate-500">{task.instructions}</p>}
                 {task.submissionRemarks && <p className="mt-1 text-xs text-emerald-700">Submitted: {task.submissionRemarks}</p>}
@@ -94,6 +107,7 @@ export function OperationTasksPanel({ tasks, viewerId, canReview = false, showJo
                 placeholder={task.status === "IN_PROGRESS" ? "Required: work completed / measurements" : "Optional approval note; required for rework"}
                 className="w-full rounded-md border-0 px-3 py-2 text-xs ring-1 ring-slate-200 focus:ring-indigo-500" />
             )}
+            {logOutput && own && !closed && task.status === "IN_PROGRESS" && <OperationEntryPanel operationId={task.operation.id} />}
             {historyFor === task.id && !!task.events?.length && <div className="rounded-md bg-slate-50 p-2 text-[11px] text-slate-600">
               {task.events.map((event) => <div key={event.id} className="flex flex-wrap gap-2 border-b border-slate-100 py-1 last:border-0"><strong>{event.action}</strong><span>{event.actor.name}</span><span>{fmtDate(event.createdAt)}</span><span className="flex-1">{event.remarks}</span><Badge status={event.toStatus} /></div>)}
             </div>}

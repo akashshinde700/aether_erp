@@ -14,7 +14,9 @@ export function VendorRejectionDispositionForm({ rejectionId, number, remaining,
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  if (readOnly || remaining <= 0) return null;
+  if (readOnly) return null;
+  // The refresh after the last disposition brings remaining to 0: keep its confirmation, drop the form.
+  if (remaining <= 0) return message ? <p className="text-xs text-emerald-700">{message}</p> : null;
 
   async function dispose() {
     setBusy(true); setError(""); setMessage("");
@@ -24,7 +26,7 @@ export function VendorRejectionDispositionForm({ rejectionId, number, remaining,
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Disposition failed");
-      setMessage(type === "REWORK" ? `Linked rework order #${data.reworkWorkOrderId} created; issue and GRN it separately.` : type === "RETURN" ? "Return challan recorded in quarantine history; no available-stock movement posted." : "Scrap disposition recorded; no available-stock movement posted.");
+      setMessage(type === "REWORK" ? `Linked rework order ${data.reworkWorkOrderNumber ?? "#" + data.reworkWorkOrderId} created and marked sent to the supplier (no stock issued); it comes back through the supplier's delivery and a GRN.` : type === "RETURN" ? "Return challan recorded in quarantine history; no available-stock movement posted." : "Scrap disposition recorded; no available-stock movement posted.");
       setReason(""); router.refresh();
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Request failed"); }
     finally { setBusy(false); }

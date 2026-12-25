@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Input, Textarea } from "./ui";
 import { todayISO } from "@/lib/format";
+import { hasQtyLeftToIssue, VWO_QTY_EPS } from "@/lib/vendorWorkOrderState";
 
 export type VendorActionLine = {
   id: number;
@@ -28,7 +29,11 @@ export function VendorWorkOrderActions({ mode, workOrderId, status, lines, wareh
 }) {
   const router = useRouter();
   const [quantities, setQuantities] = useState<Record<number, string>>({});
-  const [warehouseId, setWarehouseId] = useState("");
+  // Lines still to issue that an earlier partial issue fixed to one warehouse on offer: start the source there.
+  const [warehouseId, setWarehouseId] = useState(() => {
+    const fixedSources = [...new Set(lines.filter((line) => line.qtyOrdered - line.qtySent > VWO_QTY_EPS && line.warehouseId).map((line) => line.warehouseId))];
+    return mode === "internal" && fixedSources.length === 1 && warehouses.some((warehouse) => warehouse.id === fixedSources[0]) ? String(fixedSources[0]) : "";
+  });
   const [date, setDate] = useState(todayISO());
   const [vehicleNo, setVehicleNo] = useState("");
   const [notes, setNotes] = useState("");
@@ -36,10 +41,14 @@ export function VendorWorkOrderActions({ mode, workOrderId, status, lines, wareh
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const internal = mode === "internal";
-  const canIssue = internal && ["DRAFT", "ISSUED", "IN_PROGRESS"].includes(status);
+  // A fully sent order (e.g. a REWORK order, born sent) has nothing to issue: no dead form that answers 422.
+  const canIssue = internal && ["DRAFT", "ISSUED", "IN_PROGRESS"].includes(status) && hasQtyLeftToIssue(lines);
   const canDeliver = !internal && ["ISSUED", "IN_PROGRESS"].includes(status);
   const canSubmit = !internal && ["ISSUED", "IN_PROGRESS"].includes(status) && lines.some((line) => line.qtyDelivered > 0);
   if (!canIssue && !canDeliver && !canSubmit) return null;
+  // The empty choice issues from WH-MAIN (as the server does), so a line fixed elsewhere is locked under it too.
+  const mainId = warehouses.find((warehouse) => warehouse.code === "WH-MAIN")?.id ?? null;
+  const sourceId = warehouseId ? Number(warehouseId) : mainId;
 
   async function submit() {
     setBusy(true); setError(""); setMessage("");
@@ -86,8 +95,8 @@ export function VendorWorkOrderActions({ mode, workOrderId, status, lines, wareh
         <div className="grid gap-2 sm:grid-cols-2">
           {lines.map((line) => {
             const maximum = internal ? Math.max(0, line.qtyOrdered - line.qtySent) : Math.max(0, line.qtySent - line.qtyUsed - line.qtyDelivered);
-            const fixedWarehouse = Boolean(internal && line.warehouseId && warehouseId && Number(warehouseId) !== line.warehouseId);
-            return <Field key={line.id} label={`${line.itemCode} · ${line.description}`} hint={internal ? `Issue balance ${maximum}; sent ${line.qtySent}/${line.qtyOrdered}${fixedWarehouse ? " · line fixed to another warehouse" : ""}` : `Return balance ${maximum}; used ${line.qtyUsed}, accepted ${line.qtyReceived}, rejected ${line.qtyRejected}`}>
+            const fixedWarehouse = Boolean(internal && line.warehouseId && sourceId && sourceId !== line.warehouseId);
+            return <Field key={line.id} label={`${line.itemCode} · ${line.description}`} hint={internal ? `Issue balance ${maximum}; sent ${line.qtySent}/${line.qtyOrdered}${fixedWarehouse ? ` · line fixed to ${warehouses.find((warehouse) => warehouse.id === line.warehouseId)?.code ?? "another warehouse"}` : ""}` : `Return balance ${maximum}; used ${line.qtyUsed}, accepted ${line.qtyReceived}, rejected ${line.qtyRejected}`}>
               <Input aria-label={`${internal ? "Issue" : "Delivery"} quantity for ${line.itemCode}`} type="number" min="0" max={maximum} step="any" value={quantities[line.id] ?? ""} onChange={(event) => setQuantities((current) => ({ ...current, [line.id]: event.target.value }))} placeholder={`Max ${maximum}`} disabled={maximum <= 0 || fixedWarehouse} />
             </Field>;
           })}

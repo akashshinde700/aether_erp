@@ -1,11 +1,14 @@
 import { DocForm } from "@/components/DocForm";
 import { requirePageAccess } from "@/lib/scoping";
+import { StartInspectionPanel } from "@/components/quality/StartInspectionPanel";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewQualityCheckPage() {
-  await requirePageAccess("quality", "write");
+export default async function NewQualityCheckPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const user = await requirePageAccess("quality", "write");
   return (
+    <div>
+    <StartInspectionPanel user={user} searchParams={await searchParams} />
     <DocForm title="New Quality Check" subtitle="Record measured parameters; finalise the result from the detail page"
       endpoint="/api/quality" successBase="/quality" back="/quality" taxMode="plain"
       headers={[
@@ -24,5 +27,6 @@ export default async function NewQualityCheckPage() {
       ]}
       lineInit={{ parameter: "", expected: "", actual: "", result: "PASS" }}
     />
+    </div>
   );
 }

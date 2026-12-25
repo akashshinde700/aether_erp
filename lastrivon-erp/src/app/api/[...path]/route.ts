@@ -3,6 +3,7 @@ import { bad, checkSameOrigin, guard, isRecord, ok, posInt } from "@/lib/api";
 import { explodeBom } from "@/lib/bom";
 import { createVendorDelivery, createVendorWorkOrder, listVendorRejections, listVendorWorkOrders } from "@/server/api/vendorFlow";
 import { authorizeRoute } from "@/server/api/rbac";
+import { API_EXTENSIONS } from "@/server/api/ext";
 import {
   eInvoiceJson,
   generalLedger,
@@ -17,6 +18,8 @@ import {
 import { deleteAttachment, downloadAttachment, listAttachments, uploadAttachments } from "@/server/api/attachments";
 import { createAssignment, createDepartmentTasks, listAssignments } from "@/server/api/assignments";
 import { createMaster, listResource, updateMaster } from "@/server/api/masters";
+import { createParty, updateParty } from "@/server/api/parties";
+import { createCrm, crmAction, listCrm, updateCrm } from "@/server/api/crm";
 import { createDoc } from "@/server/api/documents";
 import { createJobworkTransaction, getJobworkTransaction, listJobworkTransactions, runJobworkTransactionAction } from "@/server/api/jobworkTransactions";
 import { runAction, runOperationStatus } from "@/server/api/actions";
@@ -44,6 +47,10 @@ export async function GET(req: NextRequest, { params }: RouteContext): Promise<R
   return guard(async (user) => {
     const denied = authorizeRoute("GET", path, user);
     if (denied) return denied;
+    for (const ext of API_EXTENSIONS) {
+      const res = await ext.get?.(req, path, user);
+      if (res) return res;
+    }
     const [a, b, c, d] = path;
     if (a === "reports") {
       if (b === "general-ledger") return generalLedger(req, user);
@@ -86,6 +93,8 @@ export async function GET(req: NextRequest, { params }: RouteContext): Promise<R
     }
     if (a === "jobwork-transactions" && !b) return listJobworkTransactions(user);
     if (a && !b) {
+      const crm = await listCrm(a);
+      if (crm) return crm;
       const res = await listResource(a, user);
       if (res) return res;
     }
@@ -101,6 +110,10 @@ export async function POST(req: NextRequest, { params }: RouteContext): Promise<
   return guard(async (user) => {
     const denied = authorizeRoute("POST", path, user);
     if (denied) return denied;
+    for (const ext of API_EXTENSIONS) {
+      const res = await ext.postRaw?.(req, path, user);
+      if (res) return res;
+    }
 
     // Multipart attachment upload must not be parsed as JSON
     if (a === "attachments" && b && b !== "file" && c && !d) {
@@ -119,6 +132,10 @@ export async function POST(req: NextRequest, { params }: RouteContext): Promise<
     }
 
     const body = await readJsonBody(req);
+    for (const ext of API_EXTENSIONS) {
+      const res = await ext.post?.(req, path, body, user);
+      if (res) return res;
+    }
     if (a === "reports" && b === "tally-sync") return pushToTally(req, body, user);
 
     // 5-segment operation status/assignment: /jobcards/:id/operations/:opId/:action
@@ -141,6 +158,9 @@ export async function POST(req: NextRequest, { params }: RouteContext): Promise<
       if (a === "customer-material") return createCustomerMaterial(body, user);
       if (a === "issue-slips") return createIssueSlip(body, user);
       if (a === "credit-notes") return createCreditDebitNote(body, user);
+      if (a === "parties") return createParty(body, user);
+      const crmRes = await createCrm(a, body, user);
+      if (crmRes) return crmRes;
       const masterRes = await createMaster(a, body, user);
       if (masterRes) return masterRes;
       return createDoc(a, body, user);
@@ -150,6 +170,10 @@ export async function POST(req: NextRequest, { params }: RouteContext): Promise<
       const id = posInt(b);
       if (!id) return bad("Invalid record id");
       if (a === "jobwork-transactions" && !d) return runJobworkTransactionAction(id, c, body, user);
+      if (!d) {
+        const crmRes = await crmAction(a, id, c, body, user);
+        if (crmRes) return crmRes;
+      }
       return runAction(a, id, c, d, body, user);
     }
     return bad(`Unknown action: /${path.join("/")}`, 404);
@@ -164,8 +188,15 @@ export async function PUT(req: NextRequest, { params }: RouteContext): Promise<R
     const denied = authorizeRoute("PUT", path, user);
     if (denied) return denied;
     const body = await readJsonBody(req);
+    for (const ext of API_EXTENSIONS) {
+      const res = await ext.put?.(req, path, body, user);
+      if (res) return res;
+    }
     const [a, b] = path;
     if (!a || !b) return bad(`Unknown update: /${path.join("/")}`, 404);
+    if (a === "parties") return updateParty(b, body, user);
+    const crmRes = await updateCrm(a, b, body, user);
+    if (crmRes) return crmRes;
     return updateMaster(a, b, body, user);
   });
 }
@@ -177,6 +208,10 @@ export async function DELETE(req: NextRequest, { params }: RouteContext): Promis
   return guard(async (user) => {
     const denied = authorizeRoute("DELETE", path, user);
     if (denied) return denied;
+    for (const ext of API_EXTENSIONS) {
+      const res = await ext.del?.(req, path, user);
+      if (res) return res;
+    }
     const [a, b, c] = path;
     if (a === "attachments" && b === "file" && c) {
       const id = posInt(c);

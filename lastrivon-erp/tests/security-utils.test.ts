@@ -231,6 +231,26 @@ describe("zod validation, checklist, errorResponse & cn", () => {
       });
       assert.equal(checkSameOrigin(nullOrigin)?.status, 403);
 
+      // TLS tunnel that forwards Host but omits X-Forwarded-Proto
+      const tunnel = new Request("http://abc-3005.devtunnels.ms/api/invoices", {
+        method: "POST",
+        headers: { host: "abc-3005.devtunnels.ms", origin: "https://abc-3005.devtunnels.ms" },
+      });
+      assert.equal(checkSameOrigin(tunnel), null);
+      const tunnelEvil = new Request("http://abc-3005.devtunnels.ms/api/invoices", {
+        method: "POST",
+        headers: { host: "abc-3005.devtunnels.ms", origin: "https://evil-3005.devtunnels.ms" },
+      });
+      assert.equal(checkSameOrigin(tunnelEvil)?.status, 403);
+
+      process.env.APP_ORIGIN = "http://192.168.1.98:3005, https://erp.example.org";
+      const listed = new Request("http://localhost:3005/api/invoices", {
+        method: "POST",
+        headers: { host: "localhost:3005", origin: "https://erp.example.org" },
+      });
+      assert.equal(checkSameOrigin(listed), null);
+      delete process.env.APP_ORIGIN;
+
       const fwd = new Request("http://127.0.0.1:3000/api/invoices", {
         method: "POST",
         headers: {
@@ -249,7 +269,14 @@ describe("zod validation, checklist, errorResponse & cn", () => {
           origin: "https://erp.example.com",
         },
       });
-      assert.equal(checkSameOrigin(fwdProtoMismatch)?.status, 403);
+      // Next's own server always sets X-Forwarded-Proto: http behind a TLS tunnel, so the
+      // scheme alone is not trusted; same host is accepted, other hosts are not.
+      assert.equal(checkSameOrigin(fwdProtoMismatch), null);
+      const fwdOtherHost = new Request("http://127.0.0.1:3000/api/invoices", {
+        method: "POST",
+        headers: { "x-forwarded-host": "erp.example.com", "x-forwarded-proto": "http", origin: "https://erp.example.com.evil.io" },
+      });
+      assert.equal(checkSameOrigin(fwdOtherHost)?.status, 403);
 
       process.env.APP_ORIGIN = "https://portal.example.com";
       const appOriginOk = new Request("http://127.0.0.1:3000/api/invoices", {

@@ -80,6 +80,22 @@ it("quality sources are resolved and row-scoped on create, result and list", asy
     assert.equal(completedQc.result, "PASS");
     assert.equal(completedQc.lines[0].result, "PASS");
     assert.equal(completedQc.lines[0].actual, "10.01 mm");
+
+    // A vendor work-order GRN check stores the work order's jobcard too; its result can still be recorded,
+    // and that jobcard still scopes operators.
+    const vendor = await prisma.party.create({ data: { code: "S-QC-1", name: "QC Platers", type: "SUPPLIER" } });
+    const vwo = await prisma.vendorWorkOrder.create({ data: { number: "VWO-QC-1", date, partyId: vendor.id, jobcardId: ownCard.id } });
+    const grn = await prisma.gRN.create({ data: { number: "GRN-QC-VWO", date, partyId: vendor.id, vendorWorkOrderId: vwo.id } });
+    const grnCreated = ok(await call(createDoc("quality", { date, refType: "GRN", grnId: grn.id, lines }, op1)));
+    const grnQc = await prisma.qualityCheck.findUniqueOrThrow({ where: { id: Number(grnCreated.id) }, include: { lines: true } });
+    assert.deepEqual([grnQc.refType, grnQc.grnId, grnQc.jobcardId], ["GRN", grn.id, ownCard.id]);
+    assert.equal(await qualityAccessError(admin, grnQc), null);
+    assert.equal(await qualityAccessError(op1, grnQc), null);
+    assert.equal((await qualityAccessError(op2, grnQc))?.status, 403);
+    const grnResult = { result: "FAIL", lineResults: { [grnQc.lines[0].id]: { result: "FAIL", actual: "10.2 mm" } } };
+    rejected(await call(runAction("quality", grnQc.id, "result", undefined, grnResult, op2)), 403);
+    ok(await call(runAction("quality", grnQc.id, "result", undefined, grnResult, op1)));
+    assert.equal((await prisma.qualityCheck.findUniqueOrThrow({ where: { id: grnQc.id } })).result, "FAIL");
   } finally {
     await db.cleanup();
   }

@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
       // explicit select: never fetch passwordHash for a passwordless demo login
       select: {
         id: true, email: true, name: true, role: true, isActive: true,
-        canApproveHsn: true, departmentId: true, partyId: true,
+        canApproveHsn: true, departmentId: true, partyId: true, sessionVersion: true,
       },
     });
     if (!user || !user.isActive || !isRoleName(user.role)) {
@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
     const token = await signSession({
       id: user.id, email: user.email, name: user.name, role: user.role,
       canApproveHsn: user.canApproveHsn, departmentId: user.departmentId, partyId: user.partyId,
+      sessionVersion: user.sessionVersion,
     });
     await prisma.auditLog.create({
       data: { userEmail: user.email, action: "DEMO_LOGIN", entity: "User", entityId: user.id },

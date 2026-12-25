@@ -11,7 +11,12 @@ export type BomExplosionData = {
 };
 
 /** Interactive recursive BOM view; the same server explosion feeds production planning. */
-export function BomExplosion({ bomId, initialData }: { bomId: number; initialData: BomExplosionData }) {
+export function BomExplosion({ bomId, initialData, canPlan = true }: {
+  bomId: number;
+  initialData: BomExplosionData;
+  /** Offer "Plan production" (false for BOMs that are not approved for use, or without production access). */
+  canPlan?: boolean;
+}) {
   const [quantity, setQuantity] = useState("1");
   const [data, setData] = useState(initialData);
   const [busy, setBusy] = useState(false);
@@ -40,13 +45,13 @@ export function BomExplosion({ bomId, initialData }: { bomId: number; initialDat
   }
 
   return (
-    <section className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+    <section className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200 print:hidden">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-slate-900">Recursive BOM explosion</h2>
-          <p className="mt-1 text-xs text-slate-500">Assemblies stay visible in the tree; only leaf materials become production consumption lines.</p>
+          <p className="mt-1 text-xs text-slate-500">Assemblies stay visible in the tree; only leaf materials become production consumption lines. Quantities include each line&apos;s scrap allowance and are in the item&apos;s stock unit.</p>
         </div>
-        <LinkButton href={`/production/new?bomId=${bomId}&qty=${encodeURIComponent(planQuantity)}`} label="Plan production" variant="secondary" />
+        {canPlan && <LinkButton href={`/production/new?bomId=${bomId}&qty=${encodeURIComponent(planQuantity)}`} label="Plan production" variant="secondary" />}
       </div>
       <form onSubmit={explode} className="mt-4 flex flex-wrap items-end gap-3 rounded-lg bg-slate-50 p-3">
         <Field label="Finished quantity" className="w-44">
@@ -68,13 +73,15 @@ export function BomExplosion({ bomId, initialData }: { bomId: number; initialDat
           <h3 className="border-b border-slate-100 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Leaf materials to consume</h3>
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 text-slate-500">
-              <tr><th className="px-3 py-2">Item</th><th className="px-3 py-2 text-right">Required</th><th className="px-3 py-2">BOM path</th></tr>
+              <tr><th className="px-3 py-2">Item</th><th className="px-3 py-2 text-right">Net</th><th className="px-3 py-2 text-right">Scrap</th><th className="px-3 py-2 text-right">Required</th><th className="px-3 py-2">BOM path</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {data.leaves.map((leaf, index) => (
                 <tr key={`${leaf.bomItemId}-${leaf.bomPath}-${index}`} className="align-top">
                   <td className="px-3 py-2"><div className="font-semibold text-slate-800">{leaf.itemCode}</div><div className="text-slate-500">{leaf.itemName}</div></td>
-                  <td className="whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums text-indigo-700">{fmtQty(leaf.qtyPlanned)}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-slate-600">{fmtQty(leaf.qtyNet ?? leaf.qtyPlanned)}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-slate-500">{leaf.scrapPct ? `${fmtQty(leaf.scrapPct)}%` : "—"}</td>
+                  <td className="whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums text-indigo-700">{fmtQty(leaf.qtyPlanned)}{leaf.uom ? <span className="ml-1 text-[10px] font-normal text-slate-400">{leaf.uom}</span> : null}</td>
                   <td className="max-w-72 px-3 py-2 text-[11px] leading-5 text-slate-500">{leaf.bomPath}</td>
                 </tr>
               ))}
@@ -97,7 +104,7 @@ function BomTreeNode({ node, root = false }: { node: BomExplosionNode; root?: bo
         <span className="font-semibold text-slate-800">{node.itemCode}</span>
         <span className="text-slate-500">{node.itemName}</span>
         <span className="ml-auto whitespace-nowrap text-xs tabular-nums text-slate-600">
-          {fmtQty(node.requiredQty)} required · {fmtQty(node.qtyPerUnit)}/parent
+          {fmtQty(node.requiredQty)}{node.uom ? ` ${node.uom}` : ""} required · {fmtQty(node.qtyPerUnit)}/parent{node.scrapPct ? ` · incl. ${fmtQty(node.scrapPct)}% scrap` : ""}
         </span>
       </div>
       <div className="px-2 pb-1 text-[10px] text-slate-400">{assembly ? node.code : "Purchased / direct material"}</div>

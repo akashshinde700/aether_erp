@@ -10,7 +10,17 @@ export type SuggestionRow = {
   code: string;
   name: string;
   uom: string;
+  /** On hand in every warehouse. */
   stock: number;
+  held: number;
+  reserved: number;
+  /** Available to promise: nettable stock − held − reserved. */
+  available: number;
+  /** Unreserved shortage of open material requirements with no indent yet. */
+  mrShort: number;
+  mrNumbers: string[];
+  /** available − mrShort: the number the suggestion is based on. */
+  projected: number;
   minStock: number;
   suggestedQty: number;
   lastRate: number | null;
@@ -45,12 +55,19 @@ export function SuggestionsTable({ rows, canWrite }: { rows: SuggestionRow[]; ca
 
   async function createPos() {
     setBusy(true); setError(""); setDone(""); setCreatedPos([]);
-    try {
-      const createable = byVendor.filter((g) => g.vendorId);
-      const skipped = byVendor.filter((g) => !g.vendorId);
-      if (!createable.length) throw new Error("Pick items with a purchase history first — items without a last vendor need one set on the PO");
-      const created: { id: number; label: string }[] = [];
-      for (const g of createable) {
+    const createable = byVendor.filter((g) => g.vendorId);
+    const skipped = byVendor.filter((g) => !g.vendorId);
+    if (!createable.length) {
+      setError("Pick items with a purchase history first — items without a last vendor need one set on the PO");
+      setBusy(false);
+      return;
+    }
+    const created: { id: number; label: string }[] = [];
+    const createdItemIds: number[] = [];
+    let failure: { vendor: string; message: string } | null = null;
+    // POs are created one vendor at a time; a later failure must not hide the POs already created.
+    for (const g of createable) {
+      try {
         const res = await fetch("/api/purchase-orders", {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -58,23 +75,34 @@ export function SuggestionsTable({ rows, canWrite }: { rows: SuggestionRow[]; ca
             partyId: g.vendorId,
             date: todayISO(),
             notes: "Auto-created from purchase suggestions",
-            lines: g.lines.map((r) => ({ itemId: r.itemId, qty: r.suggestedQty, rate: r.lastRate ?? 0 })),
+            lines: g.lines.map((r) => ({ itemId: r.itemId, description: r.name, qty: r.suggestedQty, rate: r.lastRate ?? 0 })),
           }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || "PO creation failed");
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         created.push({ id: Number(data.id), label: `${g.vendorName} · ${g.lines.length} line(s)` });
+        createdItemIds.push(...g.lines.map((l) => l.itemId));
+      } catch (e) {
+        failure = { vendor: g.vendorName, message: e instanceof Error ? e.message : "Request failed" };
+        break;
       }
-      setChecked({});
-      const skippedNote = skipped.length ? ` Skipped (no last vendor): ${skipped.flatMap((s) => s.lines.map((l) => l.code)).join(", ")}.` : "";
-      setCreatedPos(created);
-      setDone(`Draft PO${created.length > 1 ? "s" : ""} created — open to review and submit.${skippedNote}`);
-      router.refresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Request failed");
-    } finally {
-      setBusy(false);
     }
+    // Un-tick only what became a PO, so the failed vendor's lines stay selected for a retry.
+    setChecked((state) => {
+      const next = { ...state };
+      for (const id of createdItemIds) delete next[id];
+      return next;
+    });
+    setCreatedPos(created);
+    const skippedNote = skipped.length ? ` Skipped (no last vendor): ${skipped.flatMap((s) => s.lines.map((l) => l.code)).join(", ")}.` : "";
+    if (failure) {
+      setError(`Created ${created.length} PO${created.length === 1 ? "" : "s"}, failed on vendor ${failure.vendor}: ${failure.message}. Its lines are still selected — fix and retry.`);
+    }
+    if (created.length) {
+      setDone(`Draft PO${created.length > 1 ? "s" : ""} created — open to review and submit.${failure ? "" : skippedNote}`);
+      router.refresh();
+    }
+    setBusy(false);
   }
 
   return (
@@ -104,6 +132,10 @@ export function SuggestionsTable({ rows, canWrite }: { rows: SuggestionRow[]; ca
               {canWrite && <th className="px-3 py-2 text-left w-8" />}
               <th className="px-3 py-2 text-left">Item</th>
               <th className="px-3 py-2 text-right">Stock</th>
+              <th className="px-3 py-2 text-right">Reserved</th>
+              <th className="px-3 py-2 text-right">Available</th>
+              <th className="px-3 py-2 text-right">MR short</th>
+              <th className="px-3 py-2 text-right">Projected</th>
               <th className="px-3 py-2 text-right">Min</th>
               <th className="px-3 py-2 text-right">Suggested qty</th>
               <th className="px-3 py-2 text-right">Last rate</th>
@@ -122,7 +154,17 @@ export function SuggestionsTable({ rows, canWrite }: { rows: SuggestionRow[]; ca
                   <a href={`/items/${r.itemId}`} className="font-medium text-indigo-700 hover:underline">{r.code}</a>
                   <span className="block text-xs text-slate-500">{r.name}</span>
                 </td>
-                <td className="px-3 py-2 text-right text-sm tabular-nums text-rose-600 font-medium">{qty(r.stock)} {r.uom}</td>
+                <td className="px-3 py-2 text-right text-sm tabular-nums">{qty(r.stock)} {r.uom}</td>
+                <td className="px-3 py-2 text-right text-sm tabular-nums text-slate-500">
+                  {r.reserved > 0 ? qty(r.reserved) : "—"}
+                  {r.held > 0 && <span className="block text-[11px] text-amber-600">{qty(r.held)} held</span>}
+                </td>
+                <td className="px-3 py-2 text-right text-sm tabular-nums">{qty(r.available)}</td>
+                <td className="px-3 py-2 text-right text-sm tabular-nums text-slate-500">
+                  {r.mrShort > 0 ? qty(r.mrShort) : "—"}
+                  {r.mrNumbers.length > 0 && <span className="block text-[11px] text-slate-400">{r.mrNumbers.join(", ")}</span>}
+                </td>
+                <td className="px-3 py-2 text-right text-sm tabular-nums text-rose-600 font-medium">{qty(r.projected)}</td>
                 <td className="px-3 py-2 text-right text-sm tabular-nums text-slate-500">{qty(r.minStock)}</td>
                 <td className="px-3 py-2 text-right text-sm font-semibold tabular-nums text-indigo-700">{qty(r.suggestedQty)}</td>
                 <td className="px-3 py-2 text-right text-sm tabular-nums">{money(r.lastRate)}</td>
@@ -130,7 +172,7 @@ export function SuggestionsTable({ rows, canWrite }: { rows: SuggestionRow[]; ca
               </tr>
             ))}
             {rows.length === 0 && (
-              <tr><td colSpan={canWrite ? 7 : 6} className="px-3 py-8 text-center text-sm text-slate-400">Nothing to reorder — every stocked item is above its minimum level.</td></tr>
+              <tr><td colSpan={canWrite ? 11 : 10} className="px-3 py-8 text-center text-sm text-slate-400">Nothing to reorder — every stocked item is projected above its minimum level.</td></tr>
             )}
           </tbody>
         </table>

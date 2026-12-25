@@ -16,25 +16,40 @@ export type MiniField = {
   hint?: string;
 };
 
+function initialValues(fields: MiniField[]): Record<string, string | number> {
+  const v: Record<string, string | number> = {};
+  for (const f of fields) {
+    const dateDefault = f.type === "date" && f.required ? todayISO() : undefined;
+    v[f.key] = f.defaultValue ?? dateDefault ?? (f.type === "select" ? (f.required ? f.opts?.[0]?.value ?? "" : f.opts?.[0]?.value === "" ? "" : f.opts?.[0]?.value ?? "") : "");
+  }
+  return v;
+}
+
 /** Button that opens a small dialog, collects fields, submits via native form validation, and refreshes. */
 export function MiniForm({
-  label, endpoint, fields, title, submitLabel = "Save", variant = "primary", method = "POST",
+  label, endpoint, fields, title, submitLabel = "Save", variant = "primary", method = "POST", size = "md",
 }: {
   label: string; endpoint: string; fields: MiniField[]; title?: string;
-  submitLabel?: string; variant?: "primary" | "secondary" | "success"; method?: "POST" | "PUT";
+  submitLabel?: string; variant?: "primary" | "secondary" | "success"; method?: "POST" | "PUT"; size?: "sm" | "md";
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [values, setValues] = useState<Record<string, string | number>>(() => {
-    const v: Record<string, string | number> = {};
-    for (const f of fields) {
-      const dateDefault = f.type === "date" && f.required ? todayISO() : undefined;
-      v[f.key] = f.defaultValue ?? dateDefault ?? (f.type === "select" ? (f.required ? f.opts?.[0]?.value ?? "" : f.opts?.[0]?.value === "" ? "" : f.opts?.[0]?.value ?? "") : "");
-    }
-    return v;
-  });
+  const [values, setValues] = useState<Record<string, string | number>>(() => initialValues(fields));
+  // Untouched forms re-seed from the latest `fields` when opened (edit dialogs get fresh defaults after refresh).
+  const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  function change(key: string, value: string) {
+    setDirty(true);
+    setValues((s) => ({ ...s, [key]: value }));
+  }
+
+  function openForm() {
+    if (!dirty) setValues(initialValues(fields));
+    setError("");
+    setOpen(true);
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -48,6 +63,9 @@ export function MiniForm({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Action failed");
+      // Reset so the next "New …" starts blank instead of re-posting the previous values.
+      setValues(initialValues(fields));
+      setDirty(false);
       setOpen(false);
       router.refresh();
     } catch (err) {
@@ -59,7 +77,7 @@ export function MiniForm({
 
   return (
     <>
-      <Button variant={variant} onClick={() => setOpen(true)}>{label}</Button>
+      <Button variant={variant} size={size} onClick={openForm}>{label}</Button>
       {open && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
@@ -75,7 +93,7 @@ export function MiniForm({
                     <Select
                       value={values[f.key]}
                       required={f.required}
-                      onChange={(e) => setValues((s) => ({ ...s, [f.key]: e.target.value }))}
+                      onChange={(e) => change(f.key, e.target.value)}
                     >
                       {f.opts?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                     </Select>
@@ -87,7 +105,7 @@ export function MiniForm({
                       autoComplete={f.type === "password" ? "new-password" : undefined}
                       value={values[f.key]}
                       required={f.required}
-                      onChange={(e) => setValues((s) => ({ ...s, [f.key]: e.target.value }))}
+                      onChange={(e) => change(f.key, e.target.value)}
                     />
                   )}
                 </Field>

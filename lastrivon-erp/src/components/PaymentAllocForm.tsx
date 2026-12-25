@@ -9,9 +9,11 @@ import Link from "next/link";
 export type OutInv = {
   id: number; number: string; party: string; partyId: number;
   total: number; paid: number; returned: number;
+  /** Net invoice-linked credit notes minus debit notes. */
+  credited?: number;
 };
 
-const outstandingFor = (invoice: OutInv) => Math.max(0, +(invoice.total - invoice.paid - invoice.returned).toFixed(2));
+const outstandingFor = (invoice: OutInv) => Math.max(0, +(invoice.total - invoice.paid - invoice.returned - (invoice.credited ?? 0)).toFixed(2));
 
 /** ERPNext Payment Entry: one receipt spread across many invoices with
  *  per-invoice allocated amounts and live outstanding maths. */
@@ -108,7 +110,7 @@ export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; pa
                 <tr key={i.id} className="hover:bg-slate-50/60">
                   <td className="px-4 py-2.5"><Link href={`/invoices/${i.id}`} className="font-medium text-indigo-700 hover:underline">{i.number}</Link></td>
                   <td className="px-4 py-2.5 text-right tabular-nums text-slate-500">₹{i.total.toLocaleString("en-IN")}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-slate-500">₹{i.paid.toLocaleString("en-IN")}{i.returned > 0 && <div className="text-[10px] text-slate-400">returned ₹{i.returned.toLocaleString("en-IN")}</div>}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums text-slate-500">₹{i.paid.toLocaleString("en-IN")}{i.returned > 0 && <div className="text-[10px] text-slate-400">returned ₹{i.returned.toLocaleString("en-IN")}</div>}{(i.credited ?? 0) !== 0 && <div className="text-[10px] text-slate-400">credit/debit notes ₹{(i.credited ?? 0).toLocaleString("en-IN")}</div>}</td>
                   <td className="px-4 py-2.5 text-right tabular-nums font-semibold">₹{outstanding.toLocaleString("en-IN")}</td>
                   <td className="px-4 py-2.5 text-right">
                     <input type="number" step="any" value={amounts[i.id] ?? ""} placeholder="0"

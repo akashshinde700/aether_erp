@@ -1,7 +1,9 @@
-import { invoiceAgeDays, invoiceOutstanding } from "./invoice";
+import { invoiceOutstanding } from "./invoice";
+import { AGING_BUCKETS, agingOf, buildAging, type AgingBucket, type AgingTotals } from "./aging";
 
-export const RECEIVABLES_AGING_BUCKETS = ["0-30", "31-60", "61-90", "90+"] as const;
-export type ReceivablesAgingBucket = (typeof RECEIVABLES_AGING_BUCKETS)[number];
+/** The shared aging buckets (lib/aging.ts): receivables and payables use the same ones. */
+export const RECEIVABLES_AGING_BUCKETS = AGING_BUCKETS;
+export type ReceivablesAgingBucket = AgingBucket;
 
 export type ReceivablesAgingInvoice = {
   id: number;
@@ -11,7 +13,9 @@ export type ReceivablesAgingInvoice = {
   total: number | string | { toString(): string };
   amountPaid: number | string | { toString(): string };
   amountReturned: number | string | { toString(): string };
+  amountCredited?: number | string | { toString(): string } | null;
   party: { name: string };
+  partyId?: number | null;
 };
 
 export type ReceivablesAgingRow = {
@@ -26,28 +30,30 @@ export type ReceivablesAgingRow = {
   outstanding: number;
   age: number;
   bucket: ReceivablesAgingBucket;
+  /** Due after the as-of day (still counted in the "0-30" bucket). */
+  notDue: boolean;
 };
 
-export type ReceivablesAgingPartyRow = { party: string; total: number } & Record<ReceivablesAgingBucket, number>;
+export type ReceivablesAgingPartyRow = { party: string; total: number; notDue: number } & Record<ReceivablesAgingBucket, number>;
 
-const r2 = (value: number) => Math.round(value * 100) / 100;
-const emptyBuckets = (): Record<ReceivablesAgingBucket, number> => ({ "0-30": 0, "31-60": 0, "61-90": 0, "90+": 0 });
-
-/** Single due-date/net-return aging definition for HTML, JSON and CSV consumers. */
+/**
+ * Single due-date/net-return aging definition for HTML, JSON and CSV consumers (invoices only; the
+ * ledger-reconciled report with openings and advances is loadLedgerAging in lib/aging.ts).
+ * Ages are whole IST days from the due date (invoice-date fallback) to `asOf`.
+ */
 export function buildReceivablesAging(
   invoices: ReceivablesAgingInvoice[],
   asOf: Date = new Date(),
 ): {
   rows: ReceivablesAgingRow[];
   byParty: ReceivablesAgingPartyRow[];
-  totals: Record<ReceivablesAgingBucket, number>;
+  totals: AgingTotals;
   grand: number;
 } {
   const rows = invoices.flatMap((invoice): ReceivablesAgingRow[] => {
     const outstanding = invoiceOutstanding(invoice);
     if (outstanding <= 0.005) return [];
-    const age = invoiceAgeDays(invoice, asOf);
-    const bucket: ReceivablesAgingBucket = age <= 30 ? "0-30" : age <= 60 ? "31-60" : age <= 90 ? "61-90" : "90+";
+    const { age, bucket, notDue } = agingOf(invoice.dueDate ?? invoice.date, asOf);
     return [{
       id: invoice.id,
       number: invoice.number,
@@ -60,22 +66,19 @@ export function buildReceivablesAging(
       outstanding,
       age,
       bucket,
+      notDue,
     }];
   }).sort((a, b) => b.age - a.age || a.id - b.id);
 
-  const partyMaps = new Map<string, Record<ReceivablesAgingBucket, number>>();
-  const totals = emptyBuckets();
-  for (const row of rows) {
-    const party = partyMaps.get(row.party) ?? emptyBuckets();
-    party[row.bucket] = r2(party[row.bucket] + row.outstanding);
-    totals[row.bucket] = r2(totals[row.bucket] + row.outstanding);
-    partyMaps.set(row.party, party);
-  }
-  const byParty = [...partyMaps.entries()].map(([party, cells]): ReceivablesAgingPartyRow => ({
-    party,
-    ...cells,
-    total: r2(Object.values(cells).reduce((sum, value) => sum + value, 0)),
-  })).sort((a, b) => b.total - a.total || a.party.localeCompare(b.party));
-
-  return { rows, byParty, totals, grand: r2(Object.values(totals).reduce((sum, value) => sum + value, 0)) };
+  const agg = buildAging(rows.map((row) => ({ party: row.party, outstanding: row.outstanding, bucket: row.bucket, notDue: row.notDue })));
+  const byParty: ReceivablesAgingPartyRow[] = agg.byParty.map((p) => ({
+    party: p.party,
+    "0-30": p["0-30"],
+    "31-60": p["31-60"],
+    "61-90": p["61-90"],
+    "90+": p["90+"],
+    notDue: p.notDue,
+    total: p.total,
+  }));
+  return { rows, byParty, totals: agg.totals, grand: agg.grand };
 }

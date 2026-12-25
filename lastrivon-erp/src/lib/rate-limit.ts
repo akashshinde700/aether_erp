@@ -63,8 +63,24 @@ export class RateLimiter {
   }
 }
 
-/** 20 attempts per 15 minutes per client IP, 10 per 15 minutes per account. */
-export const loginIpLimiter = new RateLimiter({ max: 20, windowMs: 15 * 60 * 1000 });
+/**
+ * Sign-in budgets (15-minute windows, failed attempts only — successes are refunded/reset):
+ * - `loginEmailLimiter`: 10 per (client IP, account). Keyed by IP as well, so a single
+ *   attacker cannot lock a colleague out of their account from somewhere else.
+ * - `loginIpLimiter`: a coarse 100 per client IP. Generous because a whole shop floor
+ *   (or every user of a port-forward/tunnel) can share one address; one bad actor
+ *   should not exhaust it with a handful of guesses.
+ * - `loginAccountLimiter`: 50 per account across all IPs — a ceiling on distributed
+ *   guessing that is far above anything a single (ip, account) pair may reach.
+ */
+export const loginIpLimiter = new RateLimiter({ max: 100, windowMs: 15 * 60 * 1000 });
 export const loginEmailLimiter = new RateLimiter({ max: 10, windowMs: 15 * 60 * 1000 });
+export const loginAccountLimiter = new RateLimiter({ max: 50, windowMs: 15 * 60 * 1000 });
+
+/** Key for the per-(client IP, account) login limiter. */
+export function loginAttemptKey(ip: string, email: string): string {
+  return `${ip}\n${email.trim().toLowerCase()}`;
+}
+
 /** Demo account listing is polled by the login screen; keep it off the login budget. */
 export const demoAccountsIpLimiter = new RateLimiter({ max: 60, windowMs: 15 * 60 * 1000 });

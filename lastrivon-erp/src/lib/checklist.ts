@@ -56,6 +56,36 @@ export function computeProgress(jc: {
   return WORK_STATUS_PROGRESS[jc.workStatus ?? "NOT_STARTED"] ?? 0;
 }
 
+export type WorkProgress = {
+  percent: number;
+  /** What the percentage is based on, for the "how is this calculated" hint. */
+  basis: "completed" | "work" | "checklist" | "status";
+  done: number;
+  total: number;
+};
+
+/**
+ * UTech-style progress that also counts drawing work: operations (SKIPPED
+ * excluded) plus the leaf drawing assignments (CANCELLED excluded) — a leaf is
+ * an assignment nobody delegated further, i.e. the actual hands-on work. Falls
+ * back to the 6-item checklist, then to workStatus, like computeProgress.
+ */
+export function computeWorkProgress(
+  jc: { status: string; workStatus: string | null; checklist: string | null; operations?: { status: string }[] },
+  leafAssignments: { status: string }[] = [],
+): WorkProgress {
+  const ops = (jc.operations ?? []).filter((op) => op.status !== "SKIPPED");
+  const work = leafAssignments.filter((a) => a.status !== "CANCELLED");
+  const total = ops.length + work.length;
+  const done = ops.filter((op) => op.status === "COMPLETED").length + work.filter((a) => a.status === "COMPLETED").length;
+  if (jc.status === "COMPLETED") return { percent: 100, basis: "completed", done: total, total };
+  if (total) return { percent: Math.round((done / total) * 100), basis: "work", done, total };
+  const checklist = effectiveChecklist(jc.checklist);
+  const checked = checklist.filter((i) => i.done).length;
+  if (checked > 0) return { percent: Math.round((checked / checklist.length) * 100), basis: "checklist", done: checked, total: checklist.length };
+  return { percent: WORK_STATUS_PROGRESS[jc.workStatus ?? "NOT_STARTED"] ?? 0, basis: "status", done: 0, total: 0 };
+}
+
 /** Rejects a payload whose key-set does not exactly match the fixed checklist. */
 export function validateChecklistPayload(arr: unknown): arr is ChecklistItem[] {
   if (!Array.isArray(arr) || arr.length !== CHECKLIST_KEYS.length) return false;

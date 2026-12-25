@@ -1,10 +1,13 @@
 import { prisma, type DbClient } from "./db";
 import { HttpError } from "./api";
+import { assertBooksOpen } from "./controls";
 
 /**
  * Single door to the StockLedger.
  * - Accepts an optional transaction client `db` so multi-line mutations are atomic.
  * - Rejects negative, NaN, or zero-delta quantities.
+ * - Refuses a movement dated (IST day) inside locked books: 409 "Books are locked up to
+ *   DD-MM-YYYY" (round 3, Company.booksLockedUntil; a no-op while the books are open).
  * - Recomputes and validates running balances chronologically if a backdated
  *   entry is inserted so balances never drift or drop below zero.
  */
@@ -21,6 +24,15 @@ export type Movement = {
 };
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
+
+/**
+ * Round 3 · B10: the books lock of postMovement. Every Prisma client and transaction client has the
+ * Company model; a hand-made ledger stub without it (unit tests) has no books lock to check.
+ */
+async function assertMovementDayOpen(date: Date, db: DbClient): Promise<void> {
+  if ((db as { company?: unknown }).company === undefined) return;
+  await assertBooksOpen(date, db);
+}
 
 export async function currentBalance(
   itemId: number,
@@ -60,6 +72,8 @@ export async function postMovement(m: Movement, db: DbClient = prisma) {
   if (qtyIn > 0 && qtyOut > 0) {
     throw new HttpError("A stock movement cannot post qtyIn and qtyOut together; use separate rows", 400);
   }
+  // Round 3 · B10: no stock row may land on a day inside locked books.
+  await assertMovementDayOpen(m.date, db);
   const delta = r3(qtyIn - qtyOut);
 
   const latest = await db.stockLedger.findFirst({

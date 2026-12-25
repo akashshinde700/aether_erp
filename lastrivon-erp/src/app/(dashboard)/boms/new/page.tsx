@@ -1,27 +1,50 @@
-import { requirePageAccess } from "@/lib/scoping";
+import { posInt } from "@/lib/api";
 import { prisma } from "@/lib/db";
-import { DocForm } from "@/components/DocForm";
+import { requirePageAccess } from "@/lib/scoping";
+import { can } from "@/lib/permissions";
+import { OPEN_PROJECT_STATUSES } from "@/lib/pm";
+import { bomFormOptions } from "@/server/api/boms";
+import { BomForm } from "@/components/bom/BomForm";
 
 export const dynamic = "force-dynamic";
 
-export default async function NewBomPage() {
-  await requirePageAccess("boms", "write");
-  const items = await prisma.item.findMany({ orderBy: { code: "asc" } });
-  const itemOpts = items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }));
+/**
+ * New BOM. `?itemId=` pre-selects the finished item (e.g. from an item page or a planner link);
+ * `?projectId=` starts a PROJECT BOM for that open project (the editor resolves sub-BOM hints there).
+ * A closed, completed or cancelled project (or one the viewer may not see) is ignored: the BOM starts
+ * as a standard BOM.
+ */
+export default async function NewBomPage({ searchParams }: { searchParams: Promise<{ itemId?: string; projectId?: string }> }) {
+  const user = await requirePageAccess("boms", "write");
+  const params = await searchParams;
+  const wantedProject = posInt(params.projectId);
+  const openProject = wantedProject && can(user.role, "pm", "read")
+    ? await prisma.project.findFirst({
+        where: { id: wantedProject, status: { in: [...OPEN_PROJECT_STATUSES] }, closedAt: null },
+        select: { id: true },
+      })
+    : null;
+  const options = await bomFormOptions(user, openProject ? { projectId: openProject.id } : {});
+  const project = openProject ? options.projects.find((p) => p.id === openProject.id) : undefined;
+  const itemId = posInt(params.itemId);
+  const preset = itemId ? options.items.find((i) => i.id === itemId) : undefined;
+  const projectId = project?.id ?? null;
+  const initial = preset
+    ? {
+        code: "", name: preset.name, finishedItemId: preset.id, bomType: "MANUFACTURE" as const,
+        // The active-BOM hint is resolved in the project's partition when a project is preset.
+        isActive: !(preset.activeBom && (preset.activeBom.projectId ?? null) === projectId),
+        notes: "", lines: [], projectId,
+      }
+    : projectId
+      ? { code: "", name: "", finishedItemId: null, bomType: "MANUFACTURE" as const, isActive: true, notes: "", lines: [], projectId }
+      : undefined;
   return (
-    <DocForm title="New BOM" subtitle="Pick the finished item and list its components"
-      endpoint="/api/boms" successBase="/boms" back="/boms" taxMode="plain" items={itemOpts}
-      headers={[
-        { key: "code", label: "BOM code", type: "text", placeholder: "BOM-FL-DN50", required: true },
-        { key: "name", label: "Name", type: "text", placeholder: "Flange DN50 SS304", required: true },
-        { key: "finishedItemId", label: "Finished item", type: "select", required: true, opts: items.map((i) => ({ value: i.id, label: `${i.code} · ${i.name}` })) },
-        { key: "notes", label: "Notes", type: "textarea", wide: true },
-      ]}
-      lineCols={[
-        { key: "itemId", label: "Component item", kind: "item" },
-        { key: "qty", label: "Qty per unit", kind: "number" },
-      ]}
-      lineInit={{ itemId: "", qty: "" }}
+    <BomForm
+      mode="create"
+      options={options}
+      backHref="/boms"
+      initial={initial}
     />
   );
 }

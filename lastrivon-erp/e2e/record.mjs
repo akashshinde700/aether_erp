@@ -66,7 +66,7 @@ const timeline = [];
 const mark = (id, module, title) => timeline.push({ id, module, title, at: (Date.now() - t0) / 1000 });
 
 mark("intro", "Intro", "Lastrivon ERP");
-await card("Lastrivon ERP", "Purchase · Store · Production · Sales · Accounts · HR", dur("intro") + 0.8);
+await card("Lastrivon ERP", "CRM · Purchase · Store · Production · Quality · Sales · Accounts", dur("intro") + 0.8);
 
 let failed = 0;
 for (const s of steps) {

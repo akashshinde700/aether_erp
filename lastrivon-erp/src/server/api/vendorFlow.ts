@@ -8,6 +8,7 @@ import { jobcardAccessError } from "@/lib/scoping";
 import { notifyRoles, notifyUsers } from "@/lib/notify";
 import { requireWarehouse, r2, r3 } from "./helpers";
 import { isJobworkLineComplete } from "@/lib/jobworkQuantities";
+import { businessDay } from "@/lib/format";
 
 export const VWO_INCLUDE = {
   party: { select: { id: true, code: true, name: true } },
@@ -21,6 +22,52 @@ export const VWO_INCLUDE = {
   deliveries: { include: { lines: true, grn: { select: { id: true, number: true, status: true } } }, orderBy: { id: "desc" } },
   grns: { select: { id: true, number: true, status: true }, orderBy: { id: "desc" } },
 } as const;
+
+type VendorWorkOrderRow = Prisma.VendorWorkOrderGetPayload<{ include: typeof VWO_INCLUDE }>;
+
+/** A shallow copy of a row without the named keys (the vendor-safe readers leave internal fields out). */
+function withoutKeys<T extends object, K extends keyof T>(value: T, keys: readonly K[]): Omit<T, K> {
+  const skip = new Set<PropertyKey>(keys);
+  return Object.fromEntries(Object.entries(value).filter(([key]) => !skip.has(key))) as Omit<T, K>;
+}
+
+/**
+ * What a VENDOR login reads of a vendor work order: the order with its lines, quantities, deliveries,
+ * jobwork balances, GRN numbers, its own instructions and the drawing file (attachment id + filename).
+ * The internal routing is left out: department, the drawing assignment (its id and instructions) and
+ * the jobcard's project engineer, and the stock warehouse of lines and jobwork challans. Internal roles
+ * keep the full VWO_INCLUDE row.
+ */
+export function toVendorWorkOrder(row: VendorWorkOrderRow) {
+  return {
+    id: row.id,
+    number: row.number,
+    date: row.date,
+    partyId: row.partyId,
+    jobcardId: row.jobcardId,
+    poId: row.poId,
+    parentWorkOrderId: row.parentWorkOrderId,
+    status: row.status,
+    instructions: row.instructions,
+    expectedReturnDate: row.expectedReturnDate,
+    drawingRef: row.drawingRef,
+    submittedAt: row.submittedAt,
+    completedAt: row.completedAt,
+    notes: row.notes,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    party: row.party,
+    jobcard: row.jobcard ? { id: row.jobcard.id, number: row.jobcard.number, itemDescription: row.jobcard.itemDescription } : null,
+    assignment: row.assignment ? { attachment: row.assignment.attachment } : null,
+    po: row.po,
+    parentWorkOrder: row.parentWorkOrder,
+    // The source warehouse is company stock routing: the vendor reads quantities, not where they came from.
+    lines: row.lines.map((line) => withoutKeys(line, ["warehouse", "warehouseId"])),
+    jobworkChallans: row.jobworkChallans.map((challan) => withoutKeys(challan, ["warehouseId"])),
+    deliveries: row.deliveries,
+    grns: row.grns,
+  };
+}
 
 export async function requireVendorParty(user: SessionUser, db: DbClient = prisma): Promise<number> {
   if (user.role !== "VENDOR") throw new HttpError("This action is only for a vendor portal user", 403);
@@ -46,7 +93,8 @@ export async function vendorWorkOrderWhereForUser(user: SessionUser): Promise<Pr
 
 export async function listVendorWorkOrders(user: SessionUser): Promise<Response> {
   const where = await vendorWorkOrderWhereForUser(user);
-  return ok(await prisma.vendorWorkOrder.findMany({ where, include: VWO_INCLUDE, orderBy: { updatedAt: "desc" } }));
+  const rows = await prisma.vendorWorkOrder.findMany({ where, include: VWO_INCLUDE, orderBy: { updatedAt: "desc" } });
+  return ok(user.role === "VENDOR" ? rows.map(toVendorWorkOrder) : rows);
 }
 
 export async function createVendorWorkOrder(body: Record<string, unknown>, user: SessionUser): Promise<Response> {
@@ -197,16 +245,24 @@ export async function issueVendorWorkOrder(id: number, body: Record<string, unkn
     if (!allowed) throw new HttpError("This work order is outside your department/project scope", 403);
     if (!["DRAFT", "ISSUED", "IN_PROGRESS"].includes(vwo.status)) throw new HttpError(`Cannot issue a ${vwo.status} work order`, 409);
     const warehouseId = posInt(body.warehouseId);
+    // No source picked: lines already fixed (by an earlier partial issue) to one warehouse issue from it;
+    // otherwise WH-MAIN, as before.
+    const fixedIds = [...new Set(requested.map((request) => vwo.lines.find((row) => row.id === request.lineId)?.warehouseId).filter((fixed): fixed is number => Boolean(fixed)))];
     const warehouse = warehouseId
       ? await tx.warehouse.findFirst({ where: { id: warehouseId, isActive: true } })
-      : await requireWarehouse("WH-MAIN", tx);
+      : fixedIds.length === 1
+        ? await tx.warehouse.findFirst({ where: { id: fixedIds[0], isActive: true } })
+        : await requireWarehouse("WH-MAIN", tx);
     if (!warehouse) throw new HttpError("Select an active source warehouse", 422);
 
     for (const request of requested) {
       const line = vwo.lines.find((row) => row.id === request.lineId);
       if (!line) throw new HttpError("Issue line does not belong to this work order", 422);
       if (!line.itemId) throw new HttpError(`Line ${line.id} needs a catalog item before stock can be issued`, 422);
-      if (line.warehouseId && line.warehouseId !== warehouse.id) throw new HttpError(`Line ${line.id} is fixed to warehouse #${line.warehouseId}`, 422);
+      if (line.warehouseId && line.warehouseId !== warehouse.id) {
+        const fixed = await tx.warehouse.findUnique({ where: { id: line.warehouseId }, select: { code: true } });
+        throw new HttpError(`Line ${line.id} is fixed to warehouse ${fixed?.code ?? `#${line.warehouseId}`}: pick it as the source warehouse`, 422);
+      }
       const remaining = r3(Number(line.qtyOrdered) - Number(line.qtySent));
       if (request.qty > remaining + 0.0005) throw new HttpError(`Issue exceeds remaining quantity ${remaining} on line ${line.id}`, 422);
     }
@@ -315,7 +371,10 @@ export async function createVendorDelivery(body: Record<string, unknown>, user: 
     }
 
     const deliveryNumber = await nextNumber("VDC", tx);
-    const date = dateOf(body.date);
+    // Only a VENDOR reaches this path. The supplier must not choose the delivery
+    // challan / auto-GRN posting date (backdating into a closed or filed GST
+    // period); the company's business day is used and body.date is ignored.
+    const date = businessDay();
     const delivery = await tx.vendorDeliveryChallan.create({
       data: {
         number: deliveryNumber,
@@ -392,6 +451,40 @@ export const VENDOR_REJECTION_INCLUDE = {
   dispositions: { include: { deliveryChallan: { select: { id: true, number: true } }, reworkWorkOrder: { select: { id: true, number: true, status: true } } }, orderBy: { createdAt: "desc" } },
 } as const;
 
+type VendorRejectionRow = Prisma.VendorRejectionGetPayload<{ include: typeof VENDOR_REJECTION_INCLUDE }>;
+
+/**
+ * What a VENDOR login reads of a rejection on its delivery: the rejection, item, quantities, reason,
+ * the company's dispositions, its work-order line and the GRN number. Left out: the GRN line's internal
+ * receipt fields, the work order's routing (department, project engineer, assignment users) and the
+ * stock warehouse of the rejection and of its work-order line.
+ */
+export function toVendorRejection(row: VendorRejectionRow) {
+  const { workOrder, ...workOrderLine } = row.workOrderLine;
+  return {
+    id: row.id,
+    number: row.number,
+    grnLineId: row.grnLineId,
+    workOrderLineId: row.workOrderLineId,
+    itemId: row.itemId,
+    partyId: row.partyId,
+    qty: row.qty,
+    qtyResolved: row.qtyResolved,
+    status: row.status,
+    reason: row.reason,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+    item: row.item,
+    party: row.party,
+    grnLine: { grn: row.grnLine.grn },
+    workOrderLine: { ...withoutKeys(workOrderLine, ["warehouseId"]), workOrder: { id: workOrder.id, number: workOrder.number } },
+    dispositions: row.dispositions,
+  };
+}
+
+/** A rejection row as the rejection pages render it (an internal row is one too, with more fields, e.g. the warehouse). */
+export type VendorRejectionView = ReturnType<typeof toVendorRejection> & { warehouse?: { code: string } | null };
+
 export async function vendorRejectionWhereForUser(user: SessionUser): Promise<Prisma.VendorRejectionWhereInput> {
   if (user.role === "VENDOR") return { partyId: await requireVendorParty(user) };
   if (user.role === "DEPARTMENT_HEAD") return { workOrderLine: { workOrder: { departmentId: user.departmentId ?? -1 } } };
@@ -401,7 +494,8 @@ export async function vendorRejectionWhereForUser(user: SessionUser): Promise<Pr
 
 export async function listVendorRejections(user: SessionUser): Promise<Response> {
   const where = await vendorRejectionWhereForUser(user);
-  return ok(await prisma.vendorRejection.findMany({ where, include: VENDOR_REJECTION_INCLUDE, orderBy: { createdAt: "desc" } }));
+  const rows = await prisma.vendorRejection.findMany({ where, include: VENDOR_REJECTION_INCLUDE, orderBy: { createdAt: "desc" } });
+  return ok(user.role === "VENDOR" ? rows.map(toVendorRejection) : rows);
 }
 
 export async function refreshVendorWorkOrderStatus(tx: DbClient, workOrderId: number): Promise<void> {
@@ -457,27 +551,71 @@ export async function disposeVendorRejection(id: number, body: Record<string, un
     if (reservation.count !== 1) throw new HttpError("Rejection changed before disposition; refresh and retry", 409);
     let deliveryId: number | null = null;
     let reworkWorkOrderId: number | null = null;
+    let reworkWorkOrderNumber: string | null = null;
 
     if (type === "REWORK") {
+      // The rejected pieces themselves go back to the vendor for rework. They never
+      // entered available stock, so the rework order is born already "sent" for the
+      // rejected quantity: a TO_VENDOR challan without any JOBWORK_OUT movement. It
+      // cannot be issued again (remaining = ordered − sent = 0), which previously
+      // forced a second stock-out of good material.
+      if (!line.itemId) throw new HttpError("The rejected work-order line has no catalog item to rework", 422);
+      const warehouseId = line.warehouseId ?? rejection.warehouseId;
+      if (!warehouseId) throw new HttpError("The rejected work-order line has no return warehouse", 409);
+      const date = dateOf(body.date);
       const number = await nextNumber("VWO", tx);
       const rework = await tx.vendorWorkOrder.create({
         data: {
           number,
-          date: dateOf(body.date),
+          date,
           partyId: vwo.partyId,
           jobcardId: vwo.jobcardId,
           assignmentId: vwo.assignmentId,
           departmentId: vwo.departmentId,
           poId: vwo.poId,
           parentWorkOrderId: vwo.id,
-          status: "DRAFT",
+          status: "ISSUED",
           instructions: `Rework rejection ${rejection.number}: ${reason}`,
           expectedReturnDate: vwo.expectedReturnDate,
           drawingRef: line.drawingNumber ?? vwo.drawingRef,
-          lines: { create: { itemId: line.itemId, description: line.description, drawingNumber: line.drawingNumber, partNumber: line.partNumber, uom: line.uom, qtyOrdered: qty, rate: line.rate, gstRate: line.gstRate, poLineId: line.poLineId, notes: `Rework of ${rejection.number}` } },
+          lines: { create: { itemId: line.itemId, description: line.description, drawingNumber: line.drawingNumber, partNumber: line.partNumber, uom: line.uom, qtyOrdered: qty, qtySent: qty, warehouseId, rate: line.rate, gstRate: line.gstRate, poLineId: line.poLineId, notes: `Rework of ${rejection.number}` } },
+        },
+        include: { lines: true },
+      });
+      const reworkLine = rework.lines[0];
+      // Jobwork tracking row so the vendor's return GRN can be reconciled against it.
+      const jwNumber = await nextNumber("JW", tx);
+      const jobwork = await tx.jobworkChallan.create({
+        data: {
+          number: jwNumber,
+          date,
+          partyId: vwo.partyId,
+          warehouseId,
+          vendorWorkOrderId: rework.id,
+          status: "ISSUED",
+          expectedReturnDate: vwo.expectedReturnDate,
+          drawingRef: rework.drawingRef,
+          notes: `Rejected pieces of ${rejection.number} sent back for rework (no stock issued)`,
+          lines: { create: { itemId: line.itemId, qtySent: qty, rate: line.rate, vendorWorkOrderLineId: reworkLine.id } },
         },
       });
+      const deliveryNumber = await nextNumber("VDC", tx);
+      const delivery = await tx.vendorDeliveryChallan.create({
+        data: {
+          number: deliveryNumber,
+          date,
+          workOrderId: rework.id,
+          partyId: vwo.partyId,
+          jobworkChallanId: jobwork.id,
+          direction: "TO_VENDOR",
+          status: "SENT",
+          notes: `Rejected material sent for rework ${rejection.number}: ${reason}`,
+          lines: { create: { workOrderLineId: reworkLine.id, itemId: line.itemId, qty, notes: reason } },
+        },
+      });
+      deliveryId = delivery.id;
       reworkWorkOrderId = rework.id;
+      reworkWorkOrderNumber = rework.number;
     } else if (type === "RETURN") {
       const number = await nextNumber("VDC", tx);
       const delivery = await tx.vendorDeliveryChallan.create({
@@ -513,7 +651,7 @@ export async function disposeVendorRejection(id: number, body: Record<string, un
     });
     await refreshVendorWorkOrderStatus(tx, vwo.id);
     await audit(user.email, `DISPOSE_${type}`, "VendorRejection", id, tx);
-    return { dispositionId: disposition.id, deliveryId, reworkWorkOrderId };
+    return { dispositionId: disposition.id, deliveryId, reworkWorkOrderId, reworkWorkOrderNumber };
   });
   return ok({ id, ...result });
 }

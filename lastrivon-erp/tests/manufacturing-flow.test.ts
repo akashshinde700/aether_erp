@@ -143,9 +143,15 @@ function rejected(result: CallResult, status = 409): void {
   }
   const consumed = Object.fromEntries(planned.materials.map((material) => [String(material.id), Number(material.qtyPlanned)]));
   const warehouses = Object.fromEntries(planned.materials.map((material) => [String(material.id), rm.id]));
+  const completionDate = new Date("2026-12-19T00:00:00.000Z");
   ok(await call(runAction("production", productionId, "complete", undefined, {
-    qtyProduced: 1, qtyRejected: 1, consumed, warehouses: { ...warehouses, finished: fg.id },
+    qtyProduced: 1, qtyRejected: 1, consumed, warehouses: { ...warehouses, finished: fg.id }, date: completionDate,
   }, admin)));
+  // Stock posts on the completion date (not the planning date) and the date is stored.
+  assert.equal((await prisma.productionBatch.findUniqueOrThrow({ where: { id: productionId } })).completedAt?.toISOString(), completionDate.toISOString());
+  const productionRows = await prisma.stockLedger.findMany({ where: { refId: productionId, refType: { in: ["PRODUCTION_IN", "PRODUCTION_CONSUME"] } } });
+  assert.ok(productionRows.length > 0 && productionRows.every((row) => row.date.toISOString() === completionDate.toISOString()));
+  assert.equal(await prisma.journalEntry.count(), 0, "Production consumption/output is value-neutral inside Stock (no journal)");
   assert.equal(await currentBalance(finished.id, fg.id, prisma), 1, "Rejected output must not enter finished stock");
   assert.equal(await currentBalance(raw.id, rm.id, prisma), 94);
   assert.equal(await currentBalance(direct.id, rm.id, prisma), 96);
@@ -162,6 +168,9 @@ function rejected(result: CallResult, status = 409): void {
     warehouses: { ...Object.fromEntries(reworkPlanned.materials.map((material) => [String(material.id), rm.id])), finished: fg.id },
   }, admin)));
   assert.equal(await currentBalance(finished.id, fg.id, prisma), 2);
+  const { businessDay } = await import("../src/lib/format");
+  assert.equal((await prisma.productionBatch.findUniqueOrThrow({ where: { id: productionReworkId } })).completedAt?.toISOString(), businessDay().toISOString(),
+    "Without a date, completion posts on today's IST business day");
 
   const attachment = await prisma.attachment.create({
     data: { refType: "JOBCARD", refId: jobcard.id, filename: "assembly.pdf", storedName: "assembly-test.pdf", mimeType: "application/pdf", size: 100 },
@@ -313,8 +322,21 @@ function rejected(result: CallResult, status = 409): void {
   const stockBeforeReturn = await currentBalance(part.id, main.id, prisma);
   ok(await call(runAction("vendor-rejections", rejection1.id, "dispose", undefined, { type: "RETURN", qty: 1, reason: "Return defective piece", date }, admin)));
   assert.equal(await currentBalance(part.id, main.id, prisma), stockBeforeReturn, "Rejected return must not post stock-out");
+  const stockBeforeRework = await currentBalance(part.id, main.id, prisma);
   const reworkVwoResult = ok(await call(runAction("vendor-rejections", rejection1.id, "dispose", undefined, { type: "REWORK", qty: 1, reason: "Rework remaining defective piece", date }, admin)));
   const vendorReworkId = Number(reworkVwoResult.reworkWorkOrderId);
+  // The rejected piece itself goes back for rework: no good stock is issued again.
+  assert.equal(await currentBalance(part.id, main.id, prisma), stockBeforeRework, "Rework disposition must not post a JOBWORK_OUT of good stock");
+  const reworkOrder = await prisma.vendorWorkOrder.findUniqueOrThrow({ where: { id: vendorReworkId }, include: { lines: true, deliveries: { include: { lines: true } }, jobworkChallans: true } });
+  assert.equal(reworkOrder.status, "ISSUED");
+  assert.equal(reworkOrder.parentWorkOrderId, vwoId);
+  assert.equal(Number(reworkOrder.lines[0].qtySent), 1, "Rework line is pre-sent with the rejected quantity");
+  assert.equal(reworkOrder.lines[0].warehouseId, main.id);
+  assert.equal(reworkOrder.deliveries.length, 1);
+  assert.equal(reworkOrder.deliveries[0].direction, "TO_VENDOR");
+  assert.equal(Number(reworkOrder.deliveries[0].lines[0].qty), 1);
+  assert.equal(Number(reworkVwoResult.deliveryId), reworkOrder.deliveries[0].id);
+  assert.equal(await prisma.stockLedger.count({ where: { refType: "JOBWORK_OUT", refId: { in: reworkOrder.jobworkChallans.map((jw) => jw.id) } } }), 0);
   assert.equal((await prisma.vendorRejection.findUniqueOrThrow({ where: { id: rejection1.id } })).status, "RESOLVED");
   const returnedJobworkLine = await prisma.jobworkLine.findFirstOrThrow({ where: { vendorWorkOrderLineId: vwoLine.id, qtyReturned: { gt: 0 } } });
   assert.equal(Number(returnedJobworkLine.qtyReturned), 1, "Returned quantity is tracked as a rejected subset");
@@ -335,11 +357,13 @@ function rejected(result: CallResult, status = 409): void {
 
   // Close the linked vendor rework too; the jobcard gate includes it.
   const vendorReworkLine = await prisma.vendorWorkOrderLine.findFirstOrThrow({ where: { workOrderId: vendorReworkId } });
-  ok(await call(issueVendorWorkOrder(vendorReworkId, { warehouseId: main.id, date, lines: [{ workOrderLineId: vendorReworkLine.id, qty: 1 }] }, admin)));
+  rejected(await call(issueVendorWorkOrder(vendorReworkId, { warehouseId: main.id, date, lines: [{ workOrderLineId: vendorReworkLine.id, qty: 1 }] }, admin)), 422);
+  const stockBeforeReworkReturn = await currentBalance(part.id, main.id, prisma);
   const vendorReworkDelivery = ok(await call(createVendorDelivery({ workOrderId: vendorReworkId, date, lines: [{ workOrderLineId: vendorReworkLine.id, qty: 1 }] }, vendorA)), 201);
   const reworkGrn = await prisma.gRN.findUniqueOrThrow({ where: { id: Number(vendorReworkDelivery.grnId) }, include: { lines: true } });
   ok(await call(runAction("grn", reworkGrn.id, "accept", undefined, { accepted: { [String(reworkGrn.lines[0].id)]: 1 } }, admin)));
   assert.equal((await prisma.vendorWorkOrder.findUniqueOrThrow({ where: { id: vendorReworkId } })).status, "COMPLETED");
+  assert.equal(await currentBalance(part.id, main.id, prisma), stockBeforeReworkReturn + 1, "Only the reworked good piece enters stock");
 
   const vendorAList = await (await listVendorWorkOrders(vendorA)).json() as { partyId: number }[];
   const vendorBList = await (await listVendorWorkOrders(vendorB)).json() as { partyId: number }[];

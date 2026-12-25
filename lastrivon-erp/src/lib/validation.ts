@@ -39,7 +39,7 @@ export const updateUserSchema = z.object({
 
 export const partyTypeSchema = z.enum(["CUSTOMER", "SUPPLIER", "BOTH"]);
 export const itemTypeSchema = z.enum(["RAW_MATERIAL", "SEMI_FINISHED", "FINISHED", "CONSUMABLE", "SERVICE"]);
-export const leadStatusSchema = z.enum(["NEW", "CONTACTED", "QUALIFIED", "PROPOSAL", "WON", "LOST"]);
+export const leadStatusSchema = z.enum(["NOT_CONTACTED", "CONTACTED", "CONTACT_IN_FUTURE", "PRE_QUALIFIED", "QUALIFIED", "NOT_QUALIFIED", "CONVERTED", "LOST"]);
 export const paymentModeSchema = z.enum(["CASH", "BANK", "UPI", "CHEQUE"]);
 export const expenseCategorySchema = z.enum(["Material", "Travel", "Salary", "Utility", "Office", "Tax", "Other"]);
 export const prioritySchema = z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]);

@@ -1,8 +1,46 @@
-import type { NoteKind } from "@prisma/client";
+import type { NoteKind, PartyType } from "@prisma/client";
 import { prisma, type DbClient } from "@/lib/db";
 import { HttpError } from "@/lib/api";
 import { nextNumber } from "@/lib/numbering";
+import { businessDay } from "@/lib/format";
 import { ACC, postJournal, type JLine } from "@/lib/journal";
+import { recalcInvoiceStatus } from "./helpers";
+
+export type NoteSide = "CUSTOMER" | "SUPPLIER";
+const CUSTOMER_SIDE_REFS = ["INVOICE", "SALES_RETURN"];
+const SUPPLIER_SIDE_REFS = ["VENDOR_BILL", "PURCHASE_RETURN", "JOBWORK", "GRN"];
+
+/**
+ * Ledger side of a note. Structured references decide it (an invoice note is
+ * always a receivable adjustment even for a BOTH party; a vendor-bill/jobwork
+ * note is always payable). OTHER notes use an explicit side, or the party type
+ * when it is unambiguous; a BOTH party must say which ledger it adjusts.
+ */
+export function resolveNoteSide(refType: string, partyType: PartyType, explicit?: string | null): NoteSide {
+  const requested = explicit ? String(explicit).toUpperCase() : null;
+  if (requested && requested !== "CUSTOMER" && requested !== "SUPPLIER") {
+    throw new HttpError("Note side must be CUSTOMER or SUPPLIER", 422);
+  }
+  const derived: NoteSide | null = CUSTOMER_SIDE_REFS.includes(refType)
+    ? "CUSTOMER"
+    : SUPPLIER_SIDE_REFS.includes(refType)
+      ? "SUPPLIER"
+      : null;
+  if (derived) {
+    if (requested && requested !== derived) {
+      throw new HttpError(`A ${refType} note always adjusts the ${derived.toLowerCase()} ledger`, 422);
+    }
+    return derived;
+  }
+  if (requested) {
+    if (partyType !== "BOTH" && requested !== partyType) {
+      throw new HttpError(`A ${partyType.toLowerCase()} party cannot take a ${requested.toLowerCase()}-side note`, 422);
+    }
+    return requested as NoteSide;
+  }
+  if (partyType === "CUSTOMER" || partyType === "SUPPLIER") return partyType;
+  throw new HttpError("This party is both customer and supplier: choose the note side (CUSTOMER or SUPPLIER)", 422);
+}
 
 const r2 = (value: number) => Math.round(value * 100) / 100;
 const r3 = (value: number) => Math.round(value * 1000) / 1000;
@@ -25,6 +63,8 @@ type NoteInput = {
   roundOff?: number;
   salesReturnId?: number | null;
   purchaseReturnId?: number | null;
+  /** Explicit ledger side; required for OTHER notes to a BOTH party. */
+  side?: string | null;
   /** Return processing already posted its specialized journal. */
   postJournal?: boolean;
 };
@@ -152,9 +192,17 @@ async function resolveReference(input: NoteInput, db: DbClient): Promise<{
     if (source.partyId !== input.partyId) throw new HttpError("Note party does not match the invoice", 422);
     if (["DRAFT", "CANCELLED"].includes(source.status)) throw new HttpError("Notes require a posted invoice", 409);
     if (input.refNo && input.refNo !== source.number) throw new HttpError("Reference number does not match the selected invoice", 422);
-    const priorNotes = await db.creditDebitNote.aggregate({ where: { refType: "INVOICE", refId, status: { not: "CANCELLED" } }, _sum: { amount: true } });
-    const alreadyAdjusted = r2(Number(priorNotes._sum.amount ?? 0) + source.salesReturns.reduce((sum, row) => sum + Number(row.total), 0));
-    if (input.amount > r2(Number(source.total) - alreadyAdjusted) + 0.01) {
+    // Debit notes raise the receivable; credit notes and returns reduce it. Only a
+    // credit note can exceed what is left to adjust.
+    const priorNotes = await db.creditDebitNote.groupBy({
+      by: ["kind"],
+      where: { refType: "INVOICE", refId, status: { not: "CANCELLED" } },
+      _sum: { amount: true },
+    });
+    const priorCredit = Number(priorNotes.find((row) => row.kind === "CREDIT")?._sum.amount ?? 0);
+    const priorDebit = Number(priorNotes.find((row) => row.kind === "DEBIT")?._sum.amount ?? 0);
+    const alreadyAdjusted = r2(priorCredit - priorDebit + source.salesReturns.reduce((sum, row) => sum + Number(row.total), 0));
+    if (input.kind === "CREDIT" && input.amount > r2(Number(source.total) - alreadyAdjusted) + 0.01) {
       throw new HttpError(`Note exceeds the invoice's unadjusted value (${r2(Number(source.total) - alreadyAdjusted).toFixed(2)})`, 422);
     }
     const hasTaxInput = [input.subtotal, input.cgst, input.sgst, input.igst, input.roundOff].some((value) => value !== undefined);
@@ -164,7 +212,7 @@ async function resolveReference(input: NoteInput, db: DbClient): Promise<{
   if (input.refType === "VENDOR_BILL") {
     const source = await db.vendorBill.findUnique({
       where: { id: refId },
-      include: { purchaseReturns: { where: { status: "PROCESSED" }, select: { total: true } } },
+      include: { purchaseReturns: { where: { status: "PROCESSED", billedNet: false }, select: { total: true } } },
     });
     if (!source) throw new HttpError("Vendor bill reference not found", 404);
     if (source.partyId !== input.partyId) throw new HttpError("Note party does not match the vendor bill", 422);
@@ -248,9 +296,11 @@ export async function createNoteRecord(input: NoteInput, db: DbClient = prisma):
   const amount = r2(input.amount);
   if (!Number.isFinite(amount) || amount <= 0) throw new HttpError("Note amount must be positive", 422);
   const normalized: NoteInput = { ...input, amount };
+  const side = resolveNoteSide(input.refType, party.type, input.side);
   const resolved = await resolveReference(normalized, db);
   const number = await nextNumber(input.kind === "CREDIT" ? "CN" : "DN", db);
-  const date = input.date ?? new Date();
+  // Date-only document: the caller's date, else today's IST business day.
+  const date = input.date ?? businessDay();
   await db.creditDebitNote.create({
     data: {
       number,
@@ -268,6 +318,7 @@ export async function createNoteRecord(input: NoteInput, db: DbClient = prisma):
       igst: resolved.tax.igst,
       roundOff: resolved.tax.roundOff,
       reason: input.reason ?? null,
+      side,
       status: "POSTED",
       salesReturnId: resolved.salesReturnId ?? input.salesReturnId ?? null,
       purchaseReturnId: resolved.purchaseReturnId ?? input.purchaseReturnId ?? null,
@@ -277,9 +328,11 @@ export async function createNoteRecord(input: NoteInput, db: DbClient = prisma):
     await postJournal(
       date,
       `${input.kind === "CREDIT" ? "Credit" : "Debit"} note ${number} (${input.refType}${resolved.refNo ? " " + resolved.refNo : ""})`,
-      noteJournalLines(input.kind, party.type !== "CUSTOMER", amount, resolved.tax),
+      noteJournalLines(input.kind, side === "SUPPLIER", amount, resolved.tax),
       db,
     );
   }
+  // Invoice-linked notes change what the customer owes (outstanding/status).
+  if (input.refType === "INVOICE" && input.refId) await recalcInvoiceStatus(input.refId, db);
   return number;
 }

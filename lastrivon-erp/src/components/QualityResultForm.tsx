@@ -23,6 +23,8 @@ export function QualityResultForm({ qcId, lines }: { qcId: number; lines: Qualit
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    // A recorded result cannot be edited afterwards, so ask once before committing it.
+    if (!window.confirm(`Record this check as ${overall}? The result cannot be changed afterwards.`)) return;
     setBusy(true); setError(""); setMessage("");
     try {
       const response = await fetch(`/api/quality/${qcId}/result`, {

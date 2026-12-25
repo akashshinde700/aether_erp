@@ -185,9 +185,10 @@ describe("API document helpers", () => {
   });
 
   it("recalculates invoice status across payments, returns and overdue balances", async () => {
-    let updated: { amountPaid: number; amountReturned: number; status: string } | null = null;
-    const makeDb = (total: number, paid: number, dueDate: Date, returned = 0) =>
+    let updated: { amountPaid: number; amountReturned: number; amountCredited: number; status: string } | null = null;
+    const makeDb = (total: number, paid: number, dueDate: Date, returned = 0, notes: { kind: string; amount: number }[] = []) =>
       ({
+        creditDebitNote: { findMany: async () => notes },
         salesInvoice: {
           findUnique: async () => ({
             total,
@@ -198,7 +199,7 @@ describe("API document helpers", () => {
             payments: paid > 0 ? [{ amount: paid }] : [],
             salesReturns: returned > 0 ? [{ total: returned }] : [],
           }),
-          updateMany: async ({ data }: { data: { amountPaid: number; amountReturned: number; status: string } }) => {
+          updateMany: async ({ data }: { data: { amountPaid: number; amountReturned: number; amountCredited: number; status: string } }) => {
             updated = data;
             return { count: 1 };
           },
@@ -206,21 +207,34 @@ describe("API document helpers", () => {
       }) as unknown as DbClient;
 
     await recalcInvoiceStatus(1, makeDb(100, 100, new Date(Date.now() + 86_400_000)));
-    assert.deepEqual(updated, { amountPaid: 100, amountReturned: 0, status: "PAID" });
+    assert.deepEqual(updated, { amountPaid: 100, amountReturned: 0, amountCredited: 0, status: "PAID" });
 
     await recalcInvoiceStatus(1, makeDb(100, 40, new Date(Date.now() + 86_400_000)));
-    assert.deepEqual(updated, { amountPaid: 40, amountReturned: 0, status: "PARTIALLY_PAID" });
+    assert.deepEqual(updated, { amountPaid: 40, amountReturned: 0, amountCredited: 0, status: "PARTIALLY_PAID" });
 
     await recalcInvoiceStatus(1, makeDb(100, 0, new Date(Date.now() - 86_400_000)));
-    assert.deepEqual(updated, { amountPaid: 0, amountReturned: 0, status: "OVERDUE" });
+    assert.deepEqual(updated, { amountPaid: 0, amountReturned: 0, amountCredited: 0, status: "OVERDUE" });
 
     await recalcInvoiceStatus(1, makeDb(100, 0, new Date(Date.now() + 86_400_000), 40));
-    assert.deepEqual(updated, { amountPaid: 0, amountReturned: 40, status: "PARTIALLY_RETURNED" });
+    assert.deepEqual(updated, { amountPaid: 0, amountReturned: 40, amountCredited: 0, status: "PARTIALLY_RETURNED" });
 
     await recalcInvoiceStatus(1, makeDb(100, 60, new Date(Date.now() + 86_400_000), 40));
-    assert.deepEqual(updated, { amountPaid: 60, amountReturned: 40, status: "PAID" });
+    assert.deepEqual(updated, { amountPaid: 60, amountReturned: 40, amountCredited: 0, status: "PAID" });
 
     await recalcInvoiceStatus(1, makeDb(100, 100, new Date(Date.now() + 86_400_000), 100));
-    assert.deepEqual(updated, { amountPaid: 100, amountReturned: 100, status: "RETURNED" });
+    assert.deepEqual(updated, { amountPaid: 100, amountReturned: 100, amountCredited: 0, status: "RETURNED" });
+
+    // Invoice-linked credit notes (net of debit notes) reduce what must be paid.
+    await recalcInvoiceStatus(1, makeDb(100, 70, new Date(Date.now() + 86_400_000), 0, [{ kind: "CREDIT", amount: 40 }, { kind: "DEBIT", amount: 10 }]));
+    assert.deepEqual(updated, { amountPaid: 70, amountReturned: 0, amountCredited: 30, status: "PAID" });
+    await recalcInvoiceStatus(1, makeDb(100, 50, new Date(Date.now() + 86_400_000), 0, [{ kind: "CREDIT", amount: 40 }, { kind: "DEBIT", amount: 10 }]));
+    assert.deepEqual(updated, { amountPaid: 50, amountReturned: 0, amountCredited: 30, status: "PARTIALLY_PAID" });
+
+    // Due today (IST business day) is not overdue yet; due yesterday is.
+    const { businessDay } = await import("../src/lib/format");
+    await recalcInvoiceStatus(1, makeDb(100, 0, businessDay()));
+    assert.deepEqual(updated, { amountPaid: 0, amountReturned: 0, amountCredited: 0, status: "ISSUED" });
+    await recalcInvoiceStatus(1, makeDb(100, 0, new Date(businessDay().getTime() - 86_400_000)));
+    assert.deepEqual(updated, { amountPaid: 0, amountReturned: 0, amountCredited: 0, status: "OVERDUE" });
   });
 });

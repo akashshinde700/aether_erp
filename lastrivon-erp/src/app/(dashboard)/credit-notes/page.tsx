@@ -28,15 +28,35 @@ export default async function CreditNotesPage() {
             endpoint="/api/credit-notes"
             fields={[
               { key: "kind", label: "Kind", type: "select", opts: [{ value: "CREDIT", label: "Credit note" }, { value: "DEBIT", label: "Debit note" }] },
-              { key: "partyId", label: "Party", type: "select", required: true, opts: parties.map((p) => ({ value: p.id, label: p.name })) },
+              { key: "partyId", label: "Party", type: "select", required: true, opts: parties.map((p) => ({ value: p.id, label: `${p.name}${p.type === "BOTH" ? " (customer & supplier)" : ""}` })) },
+              {
+                key: "side", label: "Ledger side", type: "select", hint: "Required when the party is both customer and supplier",
+                opts: [{ value: "", label: "By party type" }, { value: "CUSTOMER", label: "Customer (receivable)" }, { value: "SUPPLIER", label: "Supplier (payable)" }],
+              },
+              { key: "date", label: "Note date", type: "date", required: true },
               { key: "qty", label: "Qty involved", type: "number", defaultValue: 0 },
               { key: "amount", label: "Amount (₹)", type: "number", required: true },
-              { key: "refNo", label: "Reference no.", type: "text" },
+              {
+                key: "refType", label: "Against (reference type)", type: "select", defaultValue: "OTHER",
+                hint: "What this note adjusts — stored with the note and shown in the Against column",
+                opts: [
+                  { value: "INVOICE", label: "Sales invoice" },
+                  { value: "SALES_RETURN", label: "Sales return" },
+                  { value: "VENDOR_BILL", label: "Vendor bill" },
+                  { value: "PURCHASE_RETURN", label: "Purchase return" },
+                  { value: "GRN", label: "Goods receipt (GRN)" },
+                  { value: "JOBWORK", label: "Jobwork" },
+                  { value: "OTHER", label: "Other / manual adjustment" },
+                ],
+              },
+              { key: "refNo", label: "Reference no.", type: "text", hint: "Document number, e.g. INV-0012" },
+              { key: "refId", label: "Reference record ID (optional)", type: "number", hint: "Internal ID of the referenced document, if known" },
               { key: "reason", label: "Reason", type: "text" },
             ]}
             submitLabel="Post note + journal" />
         ) : undefined} />
       <DataTable rows={data} searchKeys={["number", "party", "refNo", "reason"]} exportName="credit-debit-notes"
+        emptyText="No notes yet — record a jobwork return with rejections and one is raised automatically."
         columns={[
           { key: "number", label: "Note", type: "docnum" },
           { key: "kind", label: "Kind", type: "badge" },
@@ -49,11 +69,6 @@ export default async function CreditNotesPage() {
           { key: "reason", label: "Reason" },
           { key: "status", label: "Status", type: "status" },
         ]} />
-      {data.length === 0 && (
-        <div className="mt-4 rounded-lg bg-white p-8 text-center text-sm text-slate-400 ring-1 ring-slate-200">
-          No notes yet — record a jobwork return with rejections and one is raised automatically.
-        </div>
-      )}
     </div>
   );
 }

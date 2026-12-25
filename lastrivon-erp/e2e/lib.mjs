@@ -3,8 +3,27 @@ import { expect } from "@playwright/test";
 
 export const BASE = process.env.BASE_URL || "http://localhost:3100";
 
-/** Hook for the video recorder: called before each step with a short caption. */
-export const hooks = { step: async () => {}, pause: async () => {} };
+/**
+ * Hooks for the video recorder (no-ops in tests):
+ *   before(kind, label, locator, value) runs just before a field is filled, an option chosen or a button
+ *   clicked, so the recorder can wait for the narration to reach it; pause() runs right after.
+ *   navigate(page, path) may perform a visible navigation and return true. typing > 0 types text key by key.
+ */
+export const hooks = { step: async () => {}, pause: async () => {}, before: async () => {}, navigate: null, typing: 0, idle: 5000 };
+
+const TYPEABLE = new Set(["", "text", "search", "email", "tel", "number", "url", "password", "textarea"]);
+async function typeInto(c, value) {
+  const v = String(value);
+  if (hooks.typing && v.length <= 90) {
+    const kind = await c.evaluate((el) => (el.tagName === "TEXTAREA" ? "textarea" : el.getAttribute("type") ?? "")).catch(() => "x");
+    if (TYPEABLE.has(kind)) {
+      await c.fill("");
+      await c.pressSequentially(v, { delay: hooks.typing });
+      return;
+    }
+  }
+  await c.fill(v);
+}
 
 /** A form control by its visible label (DocForm/EntityForm wrap inputs in <label><span>Label</span>…). */
 export function control(page, label) {
@@ -22,12 +41,13 @@ export function escape(s) {
 export async function fill(page, label, value) {
   const c = control(page, label);
   await c.scrollIntoViewIfNeeded();
-  await c.fill(String(value));
+  await hooks.before("fill", label, c, value);
+  await typeInto(c, value);
   await hooks.pause("type");
 }
 
 /** Pick the first <option> whose text contains `text` (case-insensitive). */
-export async function choose(target, text) {
+export async function choose(target, text, label = null) {
   const value = await target.evaluate((el, t) => {
     const o = [...el.options].find((x) => x.textContent.toLowerCase().includes(t.toLowerCase()) && x.value !== "");
     return o ? o.value : null;
@@ -37,12 +57,13 @@ export async function choose(target, text) {
     throw new Error(`No option containing "${text}". Options: ${opts.slice(0, 400)}`);
   }
   await target.scrollIntoViewIfNeeded();
+  await hooks.before("choose", label, target, text);
   await target.selectOption(value);
   await hooks.pause("type");
 }
 
 export async function select(page, label, text) {
-  await choose(control(page, label), text);
+  await choose(control(page, label), text, label);
 }
 
 /** Line-item row i of the DocForm table. */
@@ -60,7 +81,8 @@ export async function line(page, i, item, values = []) {
   const inputs = r.locator("input:not([readonly])");
   for (let k = 0; k < values.length; k++) {
     if (values[k] === undefined || values[k] === null) continue;
-    await inputs.nth(k).fill(String(values[k]));
+    await hooks.before("fill", null, inputs.nth(k), values[k]);
+    await typeInto(inputs.nth(k), values[k]);
     await hooks.pause("type");
   }
 }
@@ -68,14 +90,16 @@ export async function line(page, i, item, values = []) {
 /** Submit a create form and return the new record id from the detail URL. */
 export async function save(page, button = /^(create|save)/i) {
   const before = page.url();
-  await page.getByRole("button", { name: button }).last().click();
+  const btn = page.getByRole("button", { name: button }).last();
+  await hooks.before("click", null, btn);
+  await btn.click();
   const err = page.locator("main .bg-rose-50").first();
   const result = await Promise.race([
     page.waitForURL((u) => u.toString() !== before, { timeout: 20000 }).then(() => "ok"),
     err.waitFor({ state: "visible", timeout: 20000 }).then(() => "error"),
   ]);
   if (result === "error") throw new Error(`Save failed on ${before}: ${await err.innerText()}`);
-  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: hooks.idle }).catch(() => {});
   const m = /\/(\d+)(?:$|[/?#])/.exec(new URL(page.url()).pathname + "/");
   return m ? Number(m[1]) : null;
 }
@@ -84,6 +108,7 @@ export async function save(page, button = /^(create|save)/i) {
 export async function act(page, name) {
   const btn = page.getByRole("button", { name, exact: true });
   await btn.scrollIntoViewIfNeeded();
+  await hooks.before("click", name, btn);
   await hooks.pause("look");
   const [resp] = await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/") && ["POST", "PUT"].includes(r.request().method()), { timeout: 20000 }),
@@ -93,7 +118,7 @@ export async function act(page, name) {
     const body = await resp.json().catch(() => ({}));
     throw new Error(`Action "${name}" -> HTTP ${resp.status()}: ${body.error || ""}`);
   }
-  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: hooks.idle }).catch(() => {});
   await page.waitForTimeout(400); // router.refresh() re-renders the server component
 }
 
@@ -113,8 +138,9 @@ export async function expectStatus(page, re) {
 }
 
 export async function go(page, path) {
+  if (hooks.navigate && (await hooks.navigate(page, path))) return;
   await page.goto(BASE + path);
-  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: hooks.idle }).catch(() => {});
 }
 
 /** Text of the status badge/fields on a detail page. */
@@ -129,14 +155,20 @@ export function autoConfirm(page) {
 
 export async function login(page, email, password) {
   await page.goto(BASE + "/login");
-  await page.locator("input[type=email]").fill(email);
-  await page.locator("input[type=password]").fill(password);
+  const emailBox = page.locator("input[type=email]");
+  await hooks.before("fill", "Email", emailBox, email);
+  await typeInto(emailBox, email);
+  const pwBox = page.locator("input[type=password]");
+  await hooks.before("fill", "Password", pwBox);
+  await typeInto(pwBox, password);
   await hooks.pause("type");
+  const submit = page.locator("button[type=submit]");
+  await hooks.before("click", "Sign in", submit);
   await Promise.all([
     page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 20000 }),
-    page.locator("button[type=submit]").click(),
+    submit.click(),
   ]);
-  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: hooks.idle }).catch(() => {});
 }
 
 export async function logout(page) {
@@ -145,7 +177,9 @@ export async function logout(page) {
 
 /** Open a MiniForm dialog by its button, fill { label: value } (select options matched by text), submit. */
 export async function mini(page, button, values) {
-  await page.getByRole("button", { name: button, exact: true }).first().click();
+  const opener = page.getByRole("button", { name: button, exact: true }).first();
+  await hooks.before("click", button, opener);
+  await opener.click();
   const form = page.locator("div.fixed form").last();
   await form.waitFor();
   for (const [label, v] of Object.entries(values)) {
@@ -154,17 +188,26 @@ export async function mini(page, button, values) {
       .filter({ has: page.locator("span", { hasText: new RegExp(`^\\s*${escape(label)}\\s*\\*?\\s*$`) }) })
       .locator("input, select, textarea")
       .first();
-    if ((await c.evaluate((el) => el.tagName)) === "SELECT") await choose(c, v);
-    else { await c.fill(String(v)); await hooks.pause("type"); }
+    if ((await c.evaluate((el) => el.tagName)) === "SELECT") await choose(c, v, label);
+    else { await hooks.before("fill", label, c, v); await typeInto(c, v); await hooks.pause("type"); }
   }
+  const submit = form.locator("button[type=submit]").last();
+  await hooks.before("click", null, submit);
   const [resp] = await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/") && ["POST", "PUT", "PATCH"].includes(r.request().method()), { timeout: 20000 }),
-    form.locator("button[type=submit]").last().click(),
+    submit.click(),
   ]);
   if (!resp.ok()) {
     const body = await resp.json().catch(() => ({}));
     throw new Error(`"${button}" -> HTTP ${resp.status()}: ${body.error || ""}`);
   }
   await form.waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
-  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+  await page.waitForLoadState("networkidle", { timeout: hooks.idle }).catch(() => {});
+}
+
+/** Click a button or link, letting the recorder time it to the narration first. */
+export async function click(target, label = null) {
+  await target.scrollIntoViewIfNeeded().catch(() => {});
+  await hooks.before("click", label, target);
+  await target.click();
 }

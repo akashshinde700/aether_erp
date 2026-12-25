@@ -14,7 +14,19 @@ try {
     const context = await browser.newContext();
     const page = await context.newPage();
     const errors = [];
+    // Console errors and same-origin HTTP >= 400 answers fail the check as well (a /login fetch answering 404 shows up
+    // only there), except while the admin part is offline on purpose: the service worker then answers 503 for every
+    // asset it has not cached and for the navigation fallback. page.request probes fire no page events.
+    let offline = false;
     page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (msg) => {
+      if (msg.type() === "error" && !offline) errors.push(`console: ${msg.text()}`);
+    });
+    page.on("response", (res) => {
+      if (offline || res.status() < 400) return;
+      const url = new URL(res.url());
+      if (url.origin === new URL(BASE).origin) errors.push(`HTTP ${res.status()} ${url.pathname}`);
+    });
     try {
       await page.goto(`${BASE}/login`);
       await page.locator('input[type="email"]').fill(email);
@@ -36,10 +48,12 @@ try {
         await page.goto(`${BASE}/home`);
         await page.evaluate(() => navigator.serviceWorker.ready);
         await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15000 });
+        offline = true;
         await page.context().setOffline(true);
         await page.goto(`${BASE}/home`);
         await expect(page.locator("body")).toContainText(/You’re offline|offline/i);
         await page.context().setOffline(false);
+        offline = false;
         await page.goto(`${BASE}/users`);
         // Scope to the FIRST table (the users grid); /users also renders the
         // HSN-grant panel as a second table, which must not be counted here.
@@ -49,7 +63,9 @@ try {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto(`${BASE}/home`);
         await page.getByRole("button", { name: "Open navigation" }).click();
-        await page.getByRole("button", { name: "Selling" }).click();
+        // Group toggles are labelled from NAV_GROUPS in src/lib/nav.ts ("Sales" holds Quotations);
+        // exact so pin buttons such as "Pin Sales Orders" never match.
+        await page.getByRole("button", { name: "Sales", exact: true }).click();
         await expect(page.getByRole("link", { name: "Quotations" })).toBeVisible();
         await page.keyboard.press("Escape");
         await page.setViewportSize({ width: 1440, height: 900 });

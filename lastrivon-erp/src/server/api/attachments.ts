@@ -7,9 +7,11 @@ import { HttpError, audit, bad, errorResponse, ok } from "@/lib/api";
 import {
   departmentAttachmentAccessError,
   jobcardAccessError,
+  jobcardWriteAccessError,
   operatorAttachmentAccessError,
 } from "@/lib/scoping";
 import {
+  ensureAttachmentPageCount,
   ALLOWED_REF_TYPES,
   MAX_PER_RECORD,
   MAX_TOTAL_UPLOAD_MB,
@@ -24,8 +26,17 @@ import {
   saveUpload,
 } from "@/lib/attachments";
 import { attachmentCategorySchema } from "@/lib/validation";
-import { PUBLIC_ATTACHMENT_SELECT, ASSIGNMENT_INCLUDE } from "./assignments";
-import { extractAssignedPages, mergeAssignedPages, parseAssignedPages } from "@/lib/pdfPageAccess";
+import {
+  PUBLIC_ATTACHMENT_SELECT,
+  ASSIGNMENT_INCLUDE,
+  pickerEligibleUsers,
+  pickerHolds,
+  pickerSources,
+  type PickerHold,
+} from "./assignments";
+import { countPdfPages, extractAssignedPages, mergeAssignedPages, parseAssignedPages } from "@/lib/pdfPageAccess";
+import { formatPageRanges } from "@/components/pdf/pageRanges";
+import { requireVendorParty } from "./vendorFlow";
 
 async function checkAttachmentRefAccess(
   user: SessionUser,
@@ -48,8 +59,11 @@ async function checkAttachmentRefAccess(
     if (!jc) return { denied: bad("Jobcard not found", 404) };
     const denied = await jobcardAccessError(user, jc);
     if (denied) return { denied };
-    if (mode === "write" && !["ADMIN", "MANAGER", "PROJECT_ENGINEER"].includes(user.role)) {
-      return { denied: bad("Only Admin, Manager or the Project Engineer can modify project drawings", 403) };
+    if (mode === "write") {
+      const writeDenied = jobcardWriteAccessError(user, jc);
+      if (writeDenied) {
+        return { denied: bad("Only Admin, Manager, Staff or the project's own Project Engineer can modify project drawings", 403) };
+      }
     }
     return {
       denied: null,
@@ -83,10 +97,89 @@ async function checkAttachmentRefAccess(
     if (!jw) return { denied: bad("Jobwork challan not found", 404) };
     return { denied: null };
   }
+  if (refType === "ASSIGNMENT") return checkAssignmentOutputAccess(user, refId, mode);
+  const simple = SIMPLE_REF_TYPES[refType];
+  if (simple) {
+    if (!can(user.role, simple.module, mode)) {
+      return { denied: bad(`Your role (${user.role}) cannot access ${simple.label} attachments`, 403) };
+    }
+    if (!(await simple.exists(refId))) return { denied: bad(`${simple.label[0].toUpperCase()}${simple.label.slice(1)} not found`, 404) };
+    return { denied: null };
+  }
   return { denied: bad("Invalid refType") };
 }
 
-async function pagesAllowedForDownload(
+const OPEN_FOR_OUTPUT = ["ASSIGNED", "IN_PROGRESS", "REOPENED"];
+
+/**
+ * Work-output files on a drawing assignment (refType ASSIGNMENT, refId = assignment id).
+ * Read: the assignee, everyone up the delegation chain (who assigned it and the people
+ * above them), the jobcard's Project Engineer, Admin and Manager.
+ * Write (upload/delete): the assignee while the assignment is still open, Admin, Manager.
+ */
+async function checkAssignmentOutputAccess(
+  user: SessionUser,
+  assignmentId: number,
+  mode: "read" | "write",
+): Promise<{ denied: Response | null; lockedJobcard?: "COMPLETED" | "CANCELLED" }> {
+  if (!can(user.role, "jobcardFlow", mode)) {
+    return { denied: bad(`Your role (${user.role}) cannot access assignment files`, 403) };
+  }
+  const assignment = await prisma.assignment.findUnique({
+    where: { id: assignmentId },
+    select: {
+      id: true, status: true, assignedToId: true, assignedById: true, parentAssignmentId: true,
+      attachment: { select: { refType: true, refId: true } },
+    },
+  });
+  if (!assignment) return { denied: bad("Assignment not found", 404) };
+  const chain = new Set<number>([assignment.assignedById]);
+  let parentId = assignment.parentAssignmentId;
+  const seen = new Set<number>();
+  while (parentId && !seen.has(parentId) && seen.size < 50) {
+    seen.add(parentId);
+    const parent = await prisma.assignment.findUnique({
+      where: { id: parentId },
+      select: { assignedToId: true, assignedById: true, parentAssignmentId: true },
+    });
+    if (!parent) break;
+    chain.add(parent.assignedToId);
+    chain.add(parent.assignedById);
+    parentId = parent.parentAssignmentId;
+  }
+  const jobcard = assignment.attachment.refType === "JOBCARD"
+    ? await prisma.jobcard.findUnique({ where: { id: assignment.attachment.refId }, select: { status: true, projectEngineerId: true } })
+    : null;
+  const manager = user.role === "ADMIN" || user.role === "MANAGER";
+  const assignee = assignment.assignedToId === user.id;
+  const canRead = manager || assignee || chain.has(user.id) || (jobcard?.projectEngineerId ?? null) === user.id;
+  if (!canRead) {
+    return { denied: bad("Only the assignee, the people who delegated this work, the project engineer or a manager can open these files", 403) };
+  }
+  if (mode === "write" && !manager && !(assignee && OPEN_FOR_OUTPUT.includes(assignment.status))) {
+    return { denied: bad("Only the assignee can attach or remove output files, and only while the assignment is open", 403) };
+  }
+  return {
+    denied: null,
+    lockedJobcard: jobcard?.status === "COMPLETED" || jobcard?.status === "CANCELLED" ? jobcard.status : undefined,
+  };
+}
+
+/** Record attachments guarded only by the module permission and the record's existence. */
+const SIMPLE_REF_TYPES: Record<string, { module: string; label: string; exists: (id: number) => Promise<boolean> }> = {
+  PARTY: { module: "parties", label: "party", exists: async (id) => !!(await prisma.party.findUnique({ where: { id }, select: { id: true } })) },
+  DELIVERY_CHALLAN: { module: "delivery-challans", label: "delivery challan", exists: async (id) => !!(await prisma.deliveryChallan.findUnique({ where: { id }, select: { id: true } })) },
+  REQUISITION: { module: "requisitions", label: "requisition", exists: async (id) => !!(await prisma.purchaseRequisition.findUnique({ where: { id }, select: { id: true } })) },
+  BOM: { module: "boms", label: "BOM", exists: async (id) => !!(await prisma.bom.findUnique({ where: { id }, select: { id: true } })) },
+  LEAD: { module: "crm", label: "lead", exists: async (id) => !!(await prisma.lead.findUnique({ where: { id }, select: { id: true } })) },
+  DEAL: { module: "crm", label: "deal", exists: async (id) => !!(await prisma.deal.findUnique({ where: { id }, select: { id: true } })) },
+};
+
+/**
+ * The original page numbers the caller's download of a jobcard drawing contains, or
+ * null for the whole file. Throws a 403 HttpError when no active grant allows it.
+ */
+export async function pagesAllowedForDownload(
   user: SessionUser,
   attachmentId: number,
   access: { jobcardAssignedOperatorId?: number | null; jobcardProjectEngineerId?: number | null },
@@ -131,15 +224,21 @@ export async function uploadAttachments(
   if (!refId || refId <= 0) return bad("Invalid record id");
   const access = await checkAttachmentRefAccess(user, refType, refId, "write");
   if (access.denied) return access.denied;
-  if (refType === "JOBCARD" && access.lockedJobcard) {
+  if ((refType === "JOBCARD" || refType === "ASSIGNMENT") && access.lockedJobcard) {
     return bad(lockedJobcardMessage(access.lockedJobcard, "uploading"), 409);
   }
 
   // Reject an obviously oversized body before buffering the whole multipart
   // payload in memory (formData() has already consumed it by then).
+  // A missing/garbled Content-Length (chunked upload) would let formData() buffer
+  // an unbounded body before any cap applies, so require a declared length.
   const maxTotalBytes = MAX_TOTAL_UPLOAD_MB * 1024 * 1024;
-  const declaredLength = Number(req.headers.get("content-length") ?? "");
-  if (Number.isFinite(declaredLength) && declaredLength > maxTotalBytes) {
+  const rawLength = req.headers.get("content-length")?.trim() ?? "";
+  if (!/^\d+$/.test(rawLength)) {
+    return bad("Content-Length header is required for uploads", 411);
+  }
+  const declaredLength = Number(rawLength);
+  if (!Number.isSafeInteger(declaredLength) || declaredLength > maxTotalBytes) {
     return bad(`Upload too large (max ${MAX_TOTAL_UPLOAD_MB} MB per request)`, 413);
   }
 
@@ -192,6 +291,8 @@ export async function uploadAttachments(
       } catch (err) {
         throw new HttpError(err instanceof Error ? err.message : "File type not allowed", 400);
       }
+      // Cache the page count for the visual page picker (null for images / unreadable PDFs).
+      const pageCount = isPdfFilename(f.name) ? await countPdfPages(bytes) : null;
       const stored = await saveUpload(f.name, f.type, bytes);
       // Track immediately so a subsequent DB insert failure never leaves an orphan file on disk.
       writtenFiles.push(stored.storedName);
@@ -204,6 +305,7 @@ export async function uploadAttachments(
           storedName: stored.storedName,
           mimeType: stored.mimeType,
           size: stored.size,
+          pageCount,
           uploadedById: user.id,
         },
         select: PUBLIC_ATTACHMENT_SELECT,
@@ -223,6 +325,10 @@ export async function uploadAttachments(
 
   await audit(user.email, "UPLOAD", `Attachment:${refType}`, refId);
   return ok(createdPublic, 201);
+}
+
+function isPdfFilename(filename: string): boolean {
+  return extOf(filename) === ".pdf";
 }
 
 export async function listAttachments(user: SessionUser, refType: string, refId: number): Promise<Response> {
@@ -262,10 +368,53 @@ export async function listAttachments(user: SessionUser, refType: string, refId:
   return ok(items);
 }
 
+/**
+ * Supplier portal: a VENDOR may read (never list, upload or delete) only a jobcard
+ * drawing linked to a live vendor work order of their own party, filtered to the
+ * pages of the linked drawing assignment(s). The party is re-read from the DB.
+ */
+async function downloadVendorDrawing(
+  user: SessionUser,
+  a: { id: number; refType: string; storedName: string; filename: string },
+  req: NextRequest,
+): Promise<Response> {
+  const partyId = await requireVendorParty(user);
+  if (a.refType !== "JOBCARD") return bad("This file is not shared with your supplier account", 403);
+  const grants = await prisma.assignment.findMany({
+    where: {
+      attachmentId: a.id,
+      status: { not: "CANCELLED" },
+      vendorWorkOrders: { some: { partyId, status: { not: "CANCELLED" } } },
+    },
+    select: { pageNumbers: true },
+  });
+  if (!grants.length) return bad("This drawing is not linked to a work order of your supplier party", 403);
+
+  let bytes: Uint8Array;
+  try {
+    bytes = await readStored(a.storedName);
+  } catch {
+    return bad("File missing on disk", 404);
+  }
+  const mimeType = MIME_BY_EXT[extOf(a.storedName)] || "application/octet-stream";
+  let downloadName = safeDownloadName(a.filename);
+  const pages = mergeAssignedPages(grants.map((grant) => parseAssignedPages(grant.pageNumbers)));
+  const filtered = await extractAssignedPages(bytes, mimeType, pages);
+  bytes = filtered.bytes;
+  if (filtered.suffix) {
+    const extension = extOf(downloadName);
+    downloadName = `${downloadName.slice(0, downloadName.length - extension.length)}${filtered.suffix}${extension}`;
+  }
+  await audit(user.email, "VENDOR_DOWNLOAD", "Attachment", a.id);
+  return fileResponse(bytes, mimeType, downloadName, req);
+}
+
 export async function downloadAttachment(user: SessionUser, id: number, req: NextRequest): Promise<Response> {
   if (!id || id <= 0) return bad("Invalid attachment id");
   const a = await prisma.attachment.findUnique({ where: { id } });
   if (!a) return bad("Attachment not found", 404);
+
+  if (user.role === "VENDOR") return downloadVendorDrawing(user, a, req);
 
   const access = await checkAttachmentRefAccess(user, a.refType, a.refId, "read");
   if (access.denied) return access.denied;
@@ -287,16 +436,31 @@ export async function downloadAttachment(user: SessionUser, id: number, req: Nex
 
   const mimeType = MIME_BY_EXT[extOf(a.storedName)] || "application/octet-stream";
   let downloadName = safeDownloadName(a.filename);
+  let servedPages: number[] | null = null;
   if (a.refType === "JOBCARD") {
     const pages = await pagesAllowedForDownload(user, id, access);
     const filtered = await extractAssignedPages(bytes, mimeType, pages);
     bytes = filtered.bytes;
     if (filtered.suffix) {
+      servedPages = pages;
       const extension = extOf(downloadName);
       downloadName = `${downloadName.slice(0, downloadName.length - extension.length)}${filtered.suffix}${extension}`;
     }
   }
 
+  return fileResponse(bytes, mimeType, downloadName, req, servedPages);
+}
+
+function fileResponse(
+  bytes: Uint8Array,
+  mimeType: string,
+  downloadName: string,
+  req: NextRequest,
+  servedPages: number[] | null = null,
+): Response {
+  // A page-filtered PDF renumbers its pages 1..n; tell the page picker which
+  // original pages those are ("3-5,9"). Omitted when it would bloat the header.
+  const pageMap = servedPages ? formatPageRanges(servedPages).replace(/–/g, "-").replace(/\s+/g, "") : "";
   const isDownload = Boolean(req.nextUrl.searchParams.get("dl"));
   const disposition = isDownload ? "attachment" : "inline";
 
@@ -310,6 +474,7 @@ export async function downloadAttachment(user: SessionUser, id: number, req: Nex
       "x-content-type-options": "nosniff",
       "x-frame-options": isDownload ? "DENY" : "SAMEORIGIN",
       "content-security-policy": attachmentCsp(mimeType, isDownload),
+      ...(pageMap && pageMap.length <= 2000 ? { "x-pdf-pages": pageMap } : {}),
     },
   });
 }
@@ -321,6 +486,9 @@ export async function deleteAttachment(user: SessionUser, id: number): Promise<R
 
   const access = await checkAttachmentRefAccess(user, a.refType, a.refId, "write");
   if (access.denied) return access.denied;
+  if (a.refType === "ASSIGNMENT" && access.lockedJobcard) {
+    return bad(lockedJobcardMessage(access.lockedJobcard, "deleting"), 409);
+  }
   if (a.refType === "JOBCARD") {
     if (access.lockedJobcard) {
       return bad(lockedJobcardMessage(access.lockedJobcard, "deleting"), 409);
@@ -346,4 +514,91 @@ export async function deleteAttachment(user: SessionUser, id: number): Promise<R
   });
   await removeStored(a.storedName);
   return ok({ ok: true });
+}
+
+/**
+ * Everything the visual page picker needs for one drawing, computed with the same
+ * rules the server applies on submit: who the caller may assign to (per department),
+ * which pages each department already holds (and who holds them), the caller's own
+ * delegation sources, and which original pages the caller's download contains.
+ */
+export async function drawingAssignContext(user: SessionUser, attachmentId: number): Promise<Response> {
+  if (!attachmentId || attachmentId <= 0) return bad("Invalid attachment id");
+  const att = await prisma.attachment.findUnique({ where: { id: attachmentId } });
+  if (!att) return bad("Drawing not found", 404);
+  if (att.refType !== "JOBCARD") return bad("Only jobcard drawings can be assigned", 400);
+  const access = await checkAttachmentRefAccess(user, "JOBCARD", att.refId, "read");
+  if (access.denied) return access.denied;
+  const departmentDenied = await departmentAttachmentAccessError(user, att.id);
+  if (departmentDenied) return departmentDenied;
+  const operatorDenied = await operatorAttachmentAccessError(user, att.id, { assignedOperatorId: access.jobcardAssignedOperatorId ?? null });
+  if (operatorDenied) return operatorDenied;
+  const ownerEngineer = user.role === "PROJECT_ENGINEER"
+    && (access.jobcardProjectEngineerId === user.id || access.jobcardAssignedOperatorId === user.id);
+  if (user.role === "PROJECT_ENGINEER" && !ownerEngineer) {
+    const own = await prisma.assignment.count({ where: { attachmentId: att.id, assignedToId: user.id, status: { not: "CANCELLED" } } });
+    if (!own) return bad("This drawing is not shared with you", 403);
+  }
+
+  const pageCount = await ensureAttachmentPageCount(att, prisma);
+  let viewerPages: number[] | null = [];
+  try {
+    viewerPages = await pagesAllowedForDownload(user, att.id, access);
+  } catch (error) {
+    if (!(error instanceof HttpError)) throw error;
+  }
+
+  const manager = user.role === "ADMIN" || user.role === "MANAGER";
+  const projectOwner = user.role === "PROJECT_ENGINEER" && access.jobcardProjectEngineerId === user.id;
+  const sources = !manager && !projectOwner && (user.role === "DEPARTMENT_HEAD" || user.role === "PROJECT_ENGINEER")
+    ? await pickerSources(user, att.id)
+    : [];
+  let mode: "assign" | "delegate" | "none" = "none";
+  let reason = "";
+  if (access.lockedJobcard) {
+    reason = access.lockedJobcard === "COMPLETED"
+      ? "This jobcard is completed. Revert it before assigning more work."
+      : "This jobcard is cancelled.";
+  } else if (manager || projectOwner) {
+    mode = "assign";
+  } else if (user.role === "DEPARTMENT_HEAD" || user.role === "PROJECT_ENGINEER") {
+    mode = sources.length ? "delegate" : "none";
+    if (!sources.length) reason = "You have no open incoming assignment on this drawing to delegate from.";
+  } else {
+    reason = "Your role cannot assign drawings.";
+  }
+
+  let myDepartmentId: number | null = null;
+  if (user.role === "DEPARTMENT_HEAD") {
+    myDepartmentId = user.departmentId
+      ?? (await prisma.user.findUnique({ where: { id: user.id }, select: { departmentId: true } }))?.departmentId
+      ?? null;
+  }
+  const [users, departments, rawHolds] = await Promise.all([
+    mode === "none" ? Promise.resolve([]) : pickerEligibleUsers(user, mode === "delegate"),
+    prisma.department.findMany({
+      where: { isActive: true, ...(user.role === "DEPARTMENT_HEAD" ? { id: myDepartmentId ?? -1 } : {}) },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true, code: true, headUserId: true },
+    }),
+    pickerHolds(att.id),
+  ]);
+  const holds: PickerHold[] = rawHolds
+    .filter((row) => user.role !== "DEPARTMENT_HEAD" || row.departmentId === myDepartmentId)
+    .map(({ assignedToId, assignedById, ...row }) => {
+      const visible = manager || projectOwner || user.role === "STAFF" || user.role === "DEPARTMENT_HEAD"
+        || assignedToId === user.id || assignedById === user.id;
+      return visible ? row : { ...row, holder: "another assignee" };
+    });
+
+  return ok({
+    attachment: { id: att.id, filename: att.filename, mimeType: att.mimeType, pageCount, jobcardId: att.refId },
+    viewerPages,
+    mode,
+    reason,
+    sources,
+    users,
+    departments,
+    holds,
+  });
 }

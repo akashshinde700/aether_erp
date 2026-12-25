@@ -1,5 +1,6 @@
 "use client";
 
+import { fmtDate } from "@/lib/format";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Field, Input, Select } from "./ui";
@@ -147,7 +148,7 @@ export function BillToShiftPanel({
                     <td className="py-3 pr-3 font-medium text-slate-800">{shift.fromParty.name}</td>
                     <td className="py-3 pr-3 font-medium text-indigo-700">{shift.toParty.name}</td>
                     <td className="max-w-xs py-3 pr-3 text-slate-600">{shift.reason}{shift.cancellationReason ? ` · Cancel: ${shift.cancellationReason}` : ""}</td>
-                    <td className="py-3 pr-3 text-slate-600">{new Date(shift.createdAt).toLocaleDateString("en-IN")}<br /><span className="text-slate-400">{shift.requestedBy?.name ?? "Unknown user"}{shift.confirmedBy ? ` · confirmed by ${shift.confirmedBy.name}` : ""}</span></td>
+                    <td className="py-3 pr-3 text-slate-600">{fmtDate(shift.createdAt)}<br /><span className="text-slate-400">{shift.requestedBy?.name ?? "Unknown user"}{shift.confirmedBy ? ` · confirmed by ${shift.confirmedBy.name}` : ""}</span></td>
                     <td className="py-3 pr-3"><Badge status={shift.status} /></td>
                     <td className="py-3">
                       {shift.status === "PENDING" && canConfirm && <Button variant="primary" disabled={Boolean(busy)} onClick={() => void confirmShift(shift.id)}>Confirm Shift</Button>}

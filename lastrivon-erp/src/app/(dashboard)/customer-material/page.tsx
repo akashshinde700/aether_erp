@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton, Card } from "@/components/ui";
-import { requirePageAccess } from "@/lib/scoping";
+import { customerMaterialWhereForUser, jobworkTransactionWhereForUser, requirePageAccess } from "@/lib/scoping";
 import { can } from "@/lib/permissions";
 import { JOBWORK_TRANSACTION_INCLUDE, withTransactionPending } from "@/server/api/jobworkTransactions";
 
@@ -11,8 +11,11 @@ export const dynamic = "force-dynamic";
 export default async function CustomerMaterialPage() {
   const user = await requirePageAccess("customer-material");
   const canWrite = can(user.role, "customer-material", "write");
+  // PE / DH rows are limited to the jobcards they can access (same as the API list).
+  const [moveWhere, transactionWhere] = await Promise.all([customerMaterialWhereForUser(user), jobworkTransactionWhereForUser(user)]);
   const [moves, parties, transactions] = await Promise.all([
     prisma.customerMaterialMovement.findMany({
+      where: moveWhere,
       orderBy: { date: "desc" },
       include: {
         party: true, jobcard: true, inwardMovement: true, item: true,
@@ -20,7 +23,7 @@ export default async function CustomerMaterialPage() {
       },
     }),
     prisma.party.findMany({ where: { type: { in: ["CUSTOMER", "BOTH"] } }, orderBy: { name: "asc" } }),
-    prisma.jobworkTransaction.findMany({ orderBy: { date: "desc" }, include: JOBWORK_TRANSACTION_INCLUDE }),
+    prisma.jobworkTransaction.findMany({ where: transactionWhere, orderBy: { date: "desc" }, include: JOBWORK_TRANSACTION_INCLUDE }),
   ]);
 
   // Legacy balances remain backwards compatible. Linked rows are shown in the

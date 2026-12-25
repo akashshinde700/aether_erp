@@ -35,3 +35,6 @@ tool-results/
 
 # Local-only training runtime: disposable DB copies, cookies, credentials and captures
 /training-video/runtime/
+
+# Deploy credentials (server passwords, host keys) -- never commit
+deploy_config*.json

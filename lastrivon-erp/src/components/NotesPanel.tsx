@@ -4,7 +4,7 @@ import { fmtDateTime } from "@/lib/format";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "./ui";
-import { MessageSquare, Wrench } from "lucide-react";
+import { Layers, MessageSquare, RotateCcw, Wrench } from "lucide-react";
 
 export type NoteT = {
   id: number;
@@ -43,16 +43,21 @@ export function NotesPanel({ jobcardId, notes }: { jobcardId: number; notes: Not
 
   return (
     <div className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-      <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">Activity & notes</div>
+      <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">Notes &amp; work updates</div>
       <div className="divide-y divide-slate-50">
         {notes.length === 0 && <p className="px-4 py-5 text-sm text-slate-400">No notes yet.</p>}
         {notes.map((n) => (
           <div key={n.id} className="px-4 py-2.5">
             <div className="flex items-center gap-2 text-xs text-slate-400">
-              {n.kind === "WORK_UPDATE" ? <Wrench className="h-3 w-3 text-indigo-400" /> : <MessageSquare className="h-3 w-3 text-slate-400" />}
+              {n.kind === "WORK_UPDATE" ? <Wrench className="h-3 w-3 text-indigo-400" />
+                : n.kind === "REVERT" ? <RotateCcw className="h-3 w-3 text-rose-500" />
+                : n.kind === "BOM" ? <Layers className="h-3 w-3 text-indigo-500" />
+                : <MessageSquare className="h-3 w-3 text-slate-400" />}
               <span className="font-medium text-slate-600">{n.author?.name ?? "system"}</span>
               <span>· {fmtDateTime(n.createdAt)}</span>
               {n.kind === "WORK_UPDATE" && <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-600">work update</span>}
+              {n.kind === "REVERT" && <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-medium text-rose-700">reverted</span>}
+              {n.kind === "BOM" && <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-indigo-700">BOM</span>}
             </div>
             <p className="mt-1 text-sm text-slate-700">{n.body}</p>
           </div>

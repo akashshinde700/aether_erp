@@ -34,6 +34,26 @@ it("maps every API resource module to a real module in the permission matrix", a
   assert.deepEqual(missing, [], `RESOURCE_MODULE references unknown modules: ${JSON.stringify(missing)}`);
 });
 
+it("declares GET /reports/<name> only: the bare /reports is no route (the router serves no list there)", async () => {
+  await sharedDb();
+  const { authorizeRoute, resolveRoutePermission } = await import("../src/server/api/rbac");
+  assert.deepEqual(resolveRoutePermission("GET", ["reports"]), { kind: "unknown" });
+  assert.equal(authorizeRoute("GET", ["reports"], admin)?.status, 404, "an undeclared route answers 404 before any handler");
+  const reportsRead = { kind: "module", module: "reports", action: "read" };
+  // built-in reports (route.ts) and the ones the extensions serve (financeReports, apMatch, dispatchBilling)
+  for (const name of ["general-ledger", "gstr-1", "gstr-3b", "receivables-aging", "tally-masters", "tally-vouchers", "cash-book", "three-way-match", "dispatch-unbilled"]) {
+    assert.deepEqual(resolveRoutePermission("GET", ["reports", name]), reportsRead, `GET /reports/${name}`);
+  }
+  assert.deepEqual(resolveRoutePermission("GET", ["reports", "purchase-suggestions"]), { kind: "module", module: "purchase-orders", action: "read" });
+  assert.equal(resolveRoutePermission("GET", ["reports", "no-such-report"]).kind, "unknown");
+  // the stock statement is served under /stock-reports, not /reports
+  assert.deepEqual(resolveRoutePermission("GET", ["stock-reports", "statement"]), reportsRead);
+  assert.equal(resolveRoutePermission("GET", ["reports", "stock-statement"]).kind, "unknown");
+  // other bare list routes are unchanged
+  assert.deepEqual(resolveRoutePermission("GET", ["parties"]), { kind: "module", module: "parties", action: "read" });
+  assert.deepEqual(resolveRoutePermission("POST", ["reports"]), { kind: "unknown" });
+});
+
 it("scopes jobwork transactions to jobcards the OPERATOR / PROJECT_ENGINEER / DEPARTMENT_HEAD can access", async () => {
   const db = await sharedDb();
   const { prisma } = db;
@@ -115,6 +135,20 @@ it("rejects oversized attachment uploads before parsing and rolls back partial b
     assert.equal(huge.status, 413, `unexpected: ${huge.status} ${await huge.clone().text()}`);
     assert.equal(parsed, false, "oversized body is rejected before multipart parsing");
 
+    // 1b. A missing or non-numeric Content-Length (chunked upload) is refused with
+    //     411 before formData() can buffer an unbounded body.
+    for (const headers of [new Headers(), new Headers({ "content-length": "abc" }), new Headers({ "content-length": "-5" })]) {
+      parsed = false;
+      const chunked = await uploadAttachments({
+        headers,
+        formData: async () => { parsed = true; throw new Error("formData must not be called"); },
+      } as unknown as NextRequest, admin, "INVOICE", inv.id);
+      assert.equal(chunked.status, 411, `unexpected: ${chunked.status} ${await chunked.clone().text()}`);
+      assert.equal(parsed, false, "length-less body is rejected before multipart parsing");
+    }
+    // A small declared length that understates the real body still hits the actual caps below.
+    const declared = () => new Headers({ "content-length": "1024" });
+
     // 2. A multi-file batch whose total exceeds the per-request cap is refused.
     const bigFile = (name: string, bytes: Uint8Array<ArrayBuffer>) => new File([bytes], name, { type: "application/pdf" });
     const pdfHeader = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]); // %PDF-
@@ -126,7 +160,7 @@ it("rejects oversized attachment uploads before parsing and rolls back partial b
     const form = new FormData();
     form.set("category", "GENERAL");
     for (const f of files) form.append("files", f);
-    const batchRequest = { headers: new Headers(), formData: async () => form } as unknown as NextRequest;
+    const batchRequest = { headers: declared(), formData: async () => form } as unknown as NextRequest;
     const batch = await uploadAttachments(batchRequest, admin, "INVOICE", inv.id);
     assert.equal(batch.status, 413);
     assert.equal(await prisma.attachment.count({ where: { refType: "INVOICE", refId: inv.id } }), 0,
@@ -140,7 +174,7 @@ it("rejects oversized attachment uploads before parsing and rolls back partial b
     singleForm.set("category", "GENERAL");
     singleForm.append("files", new File([overFile], "too-big.pdf", { type: "application/pdf" }));
     const single = await uploadAttachments(
-      { headers: new Headers(), formData: async () => singleForm } as unknown as NextRequest,
+      { headers: declared(), formData: async () => singleForm } as unknown as NextRequest,
       admin, "INVOICE", inv.id,
     );
     assert.equal(single.status, 400);
@@ -162,7 +196,7 @@ it("rejects oversized attachment uploads before parsing and rolls back partial b
     capForm.set("category", "GENERAL");
     capForm.append("files", new File([tinyPdf], "overflow.pdf", { type: "application/pdf" }));
     const capped = await uploadAttachments(
-      { headers: new Headers(), formData: async () => capForm } as unknown as NextRequest,
+      { headers: declared(), formData: async () => capForm } as unknown as NextRequest,
       admin, "VENDOR_BILL", bill2.id,
     );
     assert.equal(capped.status, 400);
@@ -174,7 +208,7 @@ it("rejects oversized attachment uploads before parsing and rolls back partial b
     fakeForm.set("category", "GENERAL");
     fakeForm.append("files", new File([new Uint8Array([0x4d, 0x5a, 0x90, 0x00])], "fake.pdf", { type: "application/pdf" }));
     const fake = await uploadAttachments(
-      { headers: new Headers(), formData: async () => fakeForm } as unknown as NextRequest,
+      { headers: declared(), formData: async () => fakeForm } as unknown as NextRequest,
       admin, "INVOICE", inv.id,
     );
     assert.equal(fake.status, 400);
@@ -266,8 +300,10 @@ it("auth routes rate-limit demo access, set cookie flags, log out and gate demo 
       // ── demo-login is IP rate limited even though it is passwordless ──
       const limiterIp = "203.0.113.77";
       loginIpLimiter.reset(limiterIp);
+      // Use up most of the (coarse, 100-attempt) IP budget directly, then let demo-login exhaust it.
+      for (let i = 0; i < 95; i += 1) loginIpLimiter.check(limiterIp);
       let lastStatus = 0;
-      for (let i = 0; i < 25; i += 1) {
+      for (let i = 0; i < 10; i += 1) {
         const res = await demoLogin.POST(new NextRequest("http://localhost/api/auth/demo-login", {
           method: "POST",
           headers: { host: "localhost", origin: "http://localhost", "x-forwarded-for": limiterIp },
@@ -319,52 +355,83 @@ it("auth routes rate-limit demo access, set cookie flags, log out and gate demo 
   }
 });
 
-it("rate-limits /api/auth/login per IP and per account with a retry-after header", async () => {
-  await sharedDb();
+it("rate-limits /api/auth/login per (IP, account), per account and coarsely per IP with retry-after", async () => {
+  const db = await sharedDb();
   const loginRoute = await import("../src/app/api/auth/login/route");
-  const { loginIpLimiter, loginEmailLimiter } = await import("../src/lib/rate-limit");
+  const { loginIpLimiter, loginEmailLimiter, loginAccountLimiter, loginAttemptKey } = await import("../src/lib/rate-limit");
 
-  const attempt = (ip: string, email: string) =>
+  const attempt = (ip: string, email: string, password = "wrong-password") =>
     loginRoute.POST(new NextRequest("http://localhost/api/auth/login", {
       method: "POST",
       headers: { host: "localhost", origin: "http://localhost", "x-forwarded-for": ip, "content-type": "application/json" },
-      body: JSON.stringify({ email, password: "wrong-password" }),
+      body: JSON.stringify({ email, password }),
     }));
 
-  // Failed logins for one IP exhaust the shared 20-attempt budget.
+  // 1. One (IP, account) pair gets 10 failed attempts; the 11th is limited with retry-after.
   const ip = "203.0.113.90";
-  loginIpLimiter.reset(ip);
-  const ipStatuses: number[] = [];
-  for (let i = 0; i < 21; i += 1) {
-    const res = await attempt(ip, `nobody-${i}@example.com`);
-    ipStatuses.push(res.status);
-    if (res.status === 429) {
-      assert.ok(Number(res.headers.get("retry-after")) > 0, "IP 429 carries retry-after");
-      break;
-    }
-  }
-  assert.equal(ipStatuses.filter((x) => x === 401).length, 20, "20 wrong-password attempts are evaluated");
-  assert.equal(ipStatuses[ipStatuses.length - 1], 429, "the 21st attempt from the same IP is limited");
-  loginIpLimiter.reset(ip);
-
-  // A single account gets its own 10-attempt budget across rotating IPs.
   const email = "target@example.com";
-  loginEmailLimiter.reset(email);
-  const emailStatuses: number[] = [];
+  loginIpLimiter.reset(ip);
+  const pairStatuses: number[] = [];
   for (let i = 0; i < 11; i += 1) {
-    const ipForAttempt = `198.51.100.${i + 1}`;
-    loginIpLimiter.reset(ipForAttempt);
-    const res = await attempt(ipForAttempt, email);
-    emailStatuses.push(res.status);
-    loginIpLimiter.reset(ipForAttempt);
+    const res = await attempt(ip, email);
+    pairStatuses.push(res.status);
     if (res.status === 429) {
-      assert.ok(Number(res.headers.get("retry-after")) > 0, "email 429 carries retry-after");
+      assert.ok(Number(res.headers.get("retry-after")) > 0, "429 carries retry-after");
       break;
     }
   }
-  assert.equal(emailStatuses.filter((x) => x === 401).length, 10);
-  assert.equal(emailStatuses[emailStatuses.length - 1], 429, "the 11th attempt for one account is limited");
-  loginEmailLimiter.reset(email);
+  assert.equal(pairStatuses.filter((x) => x === 401).length, 10, "10 wrong-password attempts are evaluated");
+  assert.equal(pairStatuses[pairStatuses.length - 1], 429, "the 11th attempt for this (IP, account) is limited");
+
+  // 2. The same attacker cannot lock the account (or anyone else) out for other clients:
+  //    a different IP still reaches the credential check, as does another account on the same IP.
+  const otherIp = "198.51.100.7";
+  loginIpLimiter.reset(otherIp);
+  assert.equal((await attempt(otherIp, email)).status, 401, "a victim on another IP is not locked out");
+  assert.equal((await attempt(ip, "colleague@example.com")).status, 401, "other accounts behind the same IP are not locked out");
+  loginEmailLimiter.reset(loginAttemptKey(ip, email));
+  loginEmailLimiter.reset(loginAttemptKey(otherIp, email));
+  loginEmailLimiter.reset(loginAttemptKey(ip, "colleague@example.com"));
+  loginAccountLimiter.reset(email);
+  loginAccountLimiter.reset("colleague@example.com");
+
+  // 3. A coarse per-IP ceiling (100) still applies across accounts.
+  const floodIp = "203.0.113.91";
+  loginIpLimiter.reset(floodIp);
+  for (let i = 0; i < 100; i += 1) assert.equal(loginIpLimiter.check(floodIp).allowed, true);
+  const flooded = await attempt(floodIp, "anyone@example.com");
+  assert.equal(flooded.status, 429);
+  assert.ok(Number(flooded.headers.get("retry-after")) > 0);
+  loginIpLimiter.reset(floodIp);
+
+  // 4. A distributed guesser rotating IPs hits the cross-IP account ceiling (50).
+  const spread = "spread@example.com";
+  loginAccountLimiter.reset(spread);
+  for (let i = 0; i < 50; i += 1) loginAccountLimiter.check(spread);
+  const spreadIp = "198.51.100.50";
+  loginIpLimiter.reset(spreadIp);
+  const spreadRes = await attempt(spreadIp, spread);
+  assert.equal(spreadRes.status, 429);
+  assert.equal(loginEmailLimiter.check(loginAttemptKey(spreadIp, spread)).remaining, 9,
+    "an attempt refused by the account ceiling is refunded to the (IP, account) budget");
+  loginAccountLimiter.reset(spread);
+  loginEmailLimiter.reset(loginAttemptKey(spreadIp, spread));
+
+  // 5. A successful sign-in resets its (IP, account) and account budgets and refunds the IP budget.
+  const bcrypt = (await import("bcryptjs")).default;
+  const okEmail = "rate-ok@example.com";
+  await db.prisma.user.create({ data: { email: okEmail, name: "Rate OK", role: "STAFF", passwordHash: await bcrypt.hash("right-password", 4) } });
+  const okIp = "203.0.113.92";
+  loginIpLimiter.reset(okIp);
+  for (let i = 0; i < 3; i += 1) assert.equal((await attempt(okIp, okEmail)).status, 401);
+  assert.equal((await attempt(okIp, okEmail, "right-password")).status, 200);
+  assert.equal(loginEmailLimiter.check(loginAttemptKey(okIp, okEmail)).remaining, 9, "pair budget reset on success");
+  assert.equal(loginIpLimiter.check(okIp).remaining, 100 - 4, "only the 3 failures (plus this probe) count against the IP");
+  loginIpLimiter.reset(okIp);
+  loginEmailLimiter.reset(loginAttemptKey(okIp, okEmail));
+  loginIpLimiter.reset(ip);
+  loginIpLimiter.reset(otherIp);
+  loginIpLimiter.reset(spreadIp);
 
   // A cross-origin login request is refused before any credential check.
   const cross = await loginRoute.POST(new NextRequest("http://localhost/api/auth/login", {

@@ -33,6 +33,16 @@ function routes(dir, prefix = "") {
 const ALL = [...new Set(routes("src/app"))]
   .sort()
   .map((r) => r.replace(/\[[^\]]+\]/g, "1"));
+// Hub and module pages that must stay in the sweep. Routes are discovered from src/app, so this
+// only fails fast when one of them is no longer discovered (moved folder, renamed page file).
+const REQUIRED_ROUTES = [
+  "/crm", "/crm/leads", "/crm/deals", "/crm/contacts", "/crm/tasks",
+  "/purchase", "/sales", "/inventory", "/manufacturing", "/accounting",
+  "/delivery-challans", "/delivery-challans/new", "/requisitions", "/requisitions/new", "/processes",
+  "/my-work", "/department", "/boms/new", "/items", "/parties",
+];
+const missingRoutes = REQUIRED_ROUTES.filter((r) => !ALL.includes(r));
+if (missingRoutes.length) throw new Error(`route discovery no longer finds: ${missingRoutes.join(", ")}`);
 const ERROR_MARKER = /internal server error|application error|unhandled runtime|something went wrong|digest:|is not a valid path/i;
 
 function cookieHeader(res, jar) {

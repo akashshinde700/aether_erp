@@ -3,6 +3,7 @@
 import { chromium } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 const BASE = process.env.BASE_URL || "http://localhost:3100";
 // Supply TEST_USERS as JSON: [[email,password], ...]. Never bake demo credentials into source.
 const USERS = JSON.parse(process.env.TEST_USERS || "[]");
@@ -20,8 +21,26 @@ function routes(dir, prefix = "") {
   }
   return out;
 }
-const ALL = [...new Set(routes("src/app"))].sort().map(r => r.replace(/\[[^\]]+\]/g, "1"));
+export const ALL = [...new Set(routes("src/app"))].sort().map(r => r.replace(/\[[^\]]+\]/g, "1"));
+// Hub and module pages that must stay in the sweep. Routes are discovered from src/app, so this
+// only fails fast when one of them is no longer discovered (moved folder, renamed page file).
+export const REQUIRED_ROUTES = [
+  "/crm", "/crm/leads", "/crm/deals", "/crm/contacts", "/crm/tasks",
+  "/purchase", "/sales", "/inventory", "/manufacturing", "/accounting",
+  "/delivery-challans", "/delivery-challans/new", "/requisitions", "/requisitions/new", "/processes",
+  "/my-work", "/department", "/boms/new", "/items", "/parties",
+  // round 2: planning and buying, traceability and quality, shop floor, sales documents, finance, service, projects
+  "/mrp", "/rfqs", "/vendor-prices", "/lots", "/lots/trace", "/quality-templates",
+  "/routings", "/work-centers", "/capacity", "/shifts", "/downtime", "/downtime/logs", "/oee",
+  "/proforma-invoices", "/eway-bills", "/advances", "/tds", "/service-calls", "/pm",
+];
+const missingRoutes = REQUIRED_ROUTES.filter((r) => !ALL.includes(r));
+if (missingRoutes.length) throw new Error(`route discovery no longer finds: ${missingRoutes.join(", ")}`);
 const BAD = /application error|unhandled runtime|something went wrong|internal server error|this page could not be found/i;
+// A route that opens record id 1 (/items/1, /rfqs/1/compare, /eway-bills/1/edit, ...) may answer 404
+// when that record is missing or no longer editable, so its 404 is not an issue (pages-http.mjs
+// accepts it too). Every other route must not 404.
+export const recordRoute = (url) => /\/1(\/|$)/.test(url);
 
 export async function login(page, email, pw) {
   await page.goto(BASE + "/login");
@@ -50,7 +69,7 @@ async function sweep(browser, email, pw) {
       const bad = BAD.exec(body);
       const landed = new URL(page.url()).pathname;
       if (st >= 500 || bad) issues.push([url, "page " + st, bad?.[0] || ""]);
-      else if (st === 404 && !url.endsWith("/1")) issues.push([url, "page 404", ""]);
+      else if (st === 404 && !recordRoute(url)) issues.push([url, "page 404", ""]);
       if (landed !== url && url !== "/" && url !== "/login") denied.push(url);
     } catch (e) { issues.push([url, "nav", e.message.split("\n")[0].slice(0, 120)]); }
   }
@@ -58,7 +77,9 @@ async function sweep(browser, email, pw) {
   return { email, issues, denied };
 }
 
-if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, "/")}`) {
+// Same entry check as flow.mjs: a hand-built "file:///" + argv[1] never matched on Linux or macOS,
+// where the sweep then exited 0 without visiting a page.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args: ["--no-sandbox"] } : {});
   const anon = await browser.newPage();
   const r = await anon.goto(BASE + "/home");

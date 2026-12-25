@@ -1,9 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { todayISO } from "@/lib/format";
 import { useRouter } from "next/navigation";
 import { Button, Input, Select, Textarea, Field, PageHeader } from "./ui";
+import { SearchSelect, toSearchOptions, type SearchSelectOption } from "./SearchSelect";
+
+/** Selects with more options than this get type-ahead search. */
+const SEARCH_MIN_OPTIONS = 8;
 
 export type FormField = {
   key: string;
@@ -42,6 +46,12 @@ export function EntityForm({
 
   function set(k: string, val: string | number) { setValues((s) => ({ ...s, [k]: val })); }
 
+  const searchOptions = useMemo(() => {
+    const m: Record<string, SearchSelectOption[]> = {};
+    for (const f of fields) if (f.type === "select" && (f.opts?.length ?? 0) > SEARCH_MIN_OPTIONS) m[f.key] = toSearchOptions(f.opts);
+    return m;
+  }, [fields]);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setError("");
@@ -74,7 +84,14 @@ export function EntityForm({
       <div className="grid grid-cols-1 gap-x-5 gap-y-4 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-3">
         {fields.map((f) => (
           <Field key={f.key} label={f.label} hint={f.hint} className={f.col === 2 ? "sm:col-span-2" : ""}>
-            {f.type === "select" ? (
+            {f.type === "select" && searchOptions[f.key] ? (
+              // Same value semantics as the plain <select>: no blank is added; a caller's own ""
+              // option stays a normal choice (and enables the × clear button).
+              <SearchSelect value={values[f.key]} required={f.required} label={f.label}
+                options={searchOptions[f.key]} allowEmpty={false}
+                clearable={searchOptions[f.key].some((o) => String(o.value) === "")}
+                onChange={(v) => set(f.key, v)} />
+            ) : f.type === "select" ? (
               <Select value={values[f.key]} required={f.required} onChange={(e) => set(f.key, e.target.value)}>
                 {f.opts?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </Select>

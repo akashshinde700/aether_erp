@@ -71,6 +71,20 @@ export async function jobcardWhereForUser(
   return {};
 }
 
+/**
+ * The jobcards among `ids` the user can open (/jobcards/<id> enforces the same rule through
+ * jobcardAccessError), so a board links only those and shows the rest as plain text.
+ */
+export async function openableJobcardIds(user: SessionUser, ids: number[], db: DbClient = prisma): Promise<number[]> {
+  const unique = [...new Set(ids)];
+  if (!unique.length || !can(user.role, "jobcards", "read")) return [];
+  const rows = await db.jobcard.findMany({
+    where: { AND: [await jobcardWhereForUser(user, db), { id: { in: unique } }] },
+    select: { id: true },
+  });
+  return rows.map((r) => r.id);
+}
+
 export async function jobcardAccessError(
   user: SessionUser,
   jc: { id: number; assignedOperatorId: number | null; projectEngineerId: number | null },
@@ -103,6 +117,25 @@ export async function jobcardAccessError(
     if (!count) return bad("This project has no drawing assignment in your department", 403);
   }
   return null;
+}
+
+/**
+ * Write gate for a single jobcard (status changes, completion, drawing upload/delete,
+ * drawing hand-off). Read scope (`jobcardAccessError`) is wider: a Department Head,
+ * operator or an assigned (non-owner) Project Engineer may see the card but must
+ * not change it. Only Admin, Manager, Staff and the owning Project Engineer may.
+ */
+export function jobcardWriteAccessError(
+  user: SessionUser,
+  jc: { projectEngineerId: number | null },
+): Response | null {
+  if (user.role === "ADMIN" || user.role === "MANAGER" || user.role === "STAFF") return null;
+  if (user.role === "PROJECT_ENGINEER") {
+    return jc.projectEngineerId === user.id
+      ? null
+      : bad("Only the project's own Project Engineer can change this jobcard", 403);
+  }
+  return bad("Your role cannot change this jobcard", 403);
 }
 
 export async function departmentAttachmentAccessError(
@@ -191,6 +224,35 @@ export async function issueSlipWhereForUser(
   if (!isJobcardScopedRole(user.role)) return {};
   const jobcardScope = await jobcardWhereForUser(user, db);
   return { jobcard: { is: jobcardScope } };
+}
+
+/**
+ * Customer-material ledger rows inherit the scope of the jobcard they are linked to
+ * directly, as that jobcard's inward movement, or through a jobwork transaction.
+ * Unlinked (legacy) rows are visible only to unscoped roles.
+ */
+export async function customerMaterialWhereForUser(
+  user: SessionUser,
+  db: DbClient = prisma,
+): Promise<Prisma.CustomerMaterialMovementWhereInput> {
+  if (!isJobcardScopedRole(user.role)) return {};
+  const scope = await jobcardWhereForUser(user, db);
+  return {
+    OR: [
+      { jobcard: { is: scope } },
+      { jobcardsAsInward: { some: scope } },
+      { transaction: { is: { jobcards: { some: scope } } } },
+    ],
+  };
+}
+
+/** Jobwork transactions visible to a jobcard-scoped role (same rule as listJobworkTransactions). */
+export async function jobworkTransactionWhereForUser(
+  user: SessionUser,
+  db: DbClient = prisma,
+): Promise<Prisma.JobworkTransactionWhereInput> {
+  if (!isJobcardScopedRole(user.role)) return {};
+  return { jobcards: { some: await jobcardWhereForUser(user, db) } };
 }
 
 /** DB-fresh HSN approver check (also rejects deactivated accounts). */

@@ -25,6 +25,7 @@ import {
   productionBatchWhereForUser,
 } from "../src/lib/scoping";
 import { noteRefTypeSchema } from "../src/lib/validation";
+import { navForRole } from "../src/lib/nav";
 import { authorizeRoute, resolveRoutePermission } from "../src/server/api/rbac";
 import { PUBLIC_ATTACHMENT_SELECT } from "../src/server/api/assignments";
 
@@ -126,7 +127,8 @@ describe("API route RBAC (deny-by-default)", () => {
     assert.equal(authorizeRoute("PUT", ["numbering", "INV-26"], manager)?.status, 403);
     assert.equal(authorizeRoute("PUT", ["company", "1"], admin), null);
 
-    assert.equal(authorizeRoute("POST", ["purchase-orders", "1", "approve"], staff)?.status, 403);
+    // Round 3 · B1: PO approval is the APPROVE_PO grant, checked in the handler (tests/purchase-controls.test.ts).
+    assert.equal(authorizeRoute("POST", ["purchase-orders", "1", "approve"], staff), null);
     assert.equal(authorizeRoute("POST", ["purchase-orders", "1", "approve"], manager), null);
     assert.equal(authorizeRoute("POST", ["reports", "tally-sync"], staff)?.status, 403);
     assert.equal(authorizeRoute("POST", ["reports", "tally-sync"], manager), null);
@@ -306,13 +308,61 @@ describe("static security contracts across pages", () => {
 
   it("uses specific analytics grants for dashboard finance and navigation", () => {
     const home = fs.readFileSync(path.join(appRoot, "(dashboard)", "home", "page.tsx"), "utf8");
+    const nav = fs.readFileSync(path.join(srcRoot, "lib", "nav.ts"), "utf8");
     const sidebar = fs.readFileSync(path.join(srcRoot, "components", "Sidebar.tsx"), "utf8");
-    assert.ok(home.includes('const showFinance = can(role, "analytics-sales", "read")'));
-    for (const analyticsModule of ["sales", "inventory", "production"]) {
-      assert.ok(sidebar.includes(`href: "/analytics/${analyticsModule}"`));
-      assert.ok(sidebar.includes(`area: "analytics-${analyticsModule}"`));
+    /** One top-level declaration: from its head to the next column-0 declaration or doc comment. */
+    const declaration = (src: string, head: string) => {
+      const start = src.indexOf(head);
+      assert.ok(start >= 0, `home/page.tsx must declare ${head}`);
+      const rest = src.slice(start + head.length);
+      const end = rest.search(/\n(?:export |async function |function |const |\/\*\*)/);
+      return head + (end < 0 ? rest : rest.slice(0, end));
+    };
+
+    // Dashboard: the finance overview (OfficeHome: to receive / to pay / cash / bank) is only reached
+    // through the analytics-sales grant; every other role gets FloorHome, which carries no finance.
+    const entry = declaration(home, "export default async function DashboardPage(");
+    assert.ok(
+      entry.includes('if (can(user.role, "analytics-sales", "read")) return <OfficeHome user={user} />'),
+      "the dashboard must gate OfficeHome on analytics-sales read",
+    );
+    assert.equal(home.split("<OfficeHome").length - 1, 1, "OfficeHome may only be rendered behind the analytics-sales gate");
+    const office = declaration(home, "async function OfficeHome(");
+    const floor = declaration(home, "async function FloorHome(");
+    assert.ok(office.includes("loadOfficeHome(") && office.includes("money.toReceive"), "OfficeHome carries the finance KPIs");
+    for (const marker of ["loadOfficeHome(", "money.", '"To receive"', '"To pay"', '"Cash in hand"', '"Bank balance"']) {
+      assert.equal(floor.includes(marker), false, `FloorHome (roles without analytics-sales) must not show finance: ${marker}`);
     }
-    assert.equal(sidebar.includes('area: "analytics"'), false, "generic analytics access must not expose every analytics link");
+
+    // Navigation (NAV_GROUPS in src/lib/nav.ts, rendered by the sidebar): every analytics link has its
+    // own grant and no link uses the generic "analytics" area.
+    for (const analyticsModule of ["sales", "inventory", "production"]) {
+      assert.match(
+        nav,
+        new RegExp(`\\{[^{}]*href:\\s*"/analytics/${analyticsModule}"[^{}]*area:\\s*"analytics-${analyticsModule}"[^{}]*\\}`),
+        `nav link /analytics/${analyticsModule} must use area "analytics-${analyticsModule}"`,
+      );
+    }
+    assert.equal(/area:\s*"analytics"/.test(nav), false, "generic analytics access must not expose every analytics link");
+    assert.equal(/area:\s*"analytics"/.test(sidebar), false, "the sidebar must not add a generic analytics link");
+    assert.ok(sidebar.includes("navForRole("), "the sidebar renders the role-filtered NAV_GROUPS");
+
+    // Behaviour: roles with generic analytics but not analytics-sales exist (Project Engineer, Department
+    // Head), and every role sees an analytics link exactly when it holds that link's specific grant.
+    assert.ok(
+      ROLES.some((role) => can(role, "analytics", "read") && !can(role, "analytics-sales", "read")),
+      "some role reads generic analytics without analytics-sales",
+    );
+    for (const role of ROLES) {
+      const hrefs = new Set(navForRole(role).flatMap((group) => group.items.map((item) => item.href)));
+      for (const analyticsModule of ["sales", "inventory", "production"]) {
+        assert.equal(
+          hrefs.has(`/analytics/${analyticsModule}`),
+          can(role, `analytics-${analyticsModule}`, "read"),
+          `${role}: the /analytics/${analyticsModule} link must follow analytics-${analyticsModule}`,
+        );
+      }
+    }
   });
 
   it("gates DocActions on every dashboard [id] page with an explicit permission helper", () => {

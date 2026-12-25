@@ -1,49 +1,267 @@
 import { posInt } from "@/lib/api";
 import { requirePageAccess } from "@/lib/scoping";
-import { isManager } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
+import { openableHrefs } from "@/lib/openableLinks";
 import { notFound } from "next/navigation";
-import { PageHeader, Badge } from "@/components/ui";
+import { PageHeader, Badge, LinkButton } from "@/components/ui";
 import { DetailGrid, LineTable, TotalsBox } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
-import { DocLinks } from "@/components/DocLink";
-import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
+import { StatusStepper } from "@/components/dc/StatusStepper";
+import { AuditHistory } from "@/components/AuditHistory";
+import { fmtMoney, fmtDate, fmtDateTime, fmtQty } from "@/lib/format";
+import { ADVANCE_PO_STATUSES, ADVANCE_STATUS_LABELS, advanceBalance } from "@/lib/advances";
+import { checkGrant } from "@/lib/grants";
+import { getControls } from "@/lib/controls";
+import { poAcceptsReceipts } from "@/server/api/grnFlow";
+import { PO_CANCELLABLE_STATUSES, PO_SHORT_CLOSABLE_STATUSES, pendingReceipts } from "@/server/api/purchaseFlow";
+import { PoCloseActions } from "../../purchase/pending-receipts/PoCloseActions";
+import { PoRejectButton } from "./PoRejectButton";
+import { poLineReceipt, purchaseOrderTrail, type TrailDoc } from "./_trail";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
+
+const linkCls = "text-indigo-700 hover:underline";
+
+const PO_STEPS = [
+  { key: "DRAFT", label: "Draft" },
+  { key: "PENDING_APPROVAL", label: "Pending approval" },
+  { key: "APPROVED", label: "Approved" },
+  { key: "PARTIALLY_RECEIVED", label: "Partly received" },
+  { key: "RECEIVED", label: "Received" },
+];
+const PO_TERMINAL: Record<string, string> = { REJECTED: "Rejected", CANCELLED: "Cancelled", SHORT_CLOSED: "Short-closed" };
+
+/** One step of the REQ → RFQ → PO → GRN → VB trail; with `linkable`, only the documents in it link. */
+function TrailStep({ label, docs, base, allowed, linkable, empty }: {
+  label: string; docs: TrailDoc[]; base: string; allowed: boolean; linkable?: ReadonlySet<string>; empty: string;
+}) {
+  return (
+    <li className="min-w-0">
+      <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{label}</div>
+      {docs.length === 0 ? <div className="text-xs text-slate-400">{empty}</div> : (
+        <ul className="mt-0.5 flex flex-wrap gap-1.5">
+          {docs.map((d) => (
+            <li key={d.id} className="flex items-center gap-1 text-sm">
+              {allowed && (!linkable || linkable.has(`${base}/${d.id}`))
+                ? <Link href={`${base}/${d.id}`} className={linkCls}>{d.number}</Link>
+                : <span>{d.number}</span>}
+              <Badge status={d.status} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
 
 export default async function PurchaseOrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePageAccess("purchase-orders");
   const canWrite = can(user.role, "purchase-orders", "write");
-  const canApprove = isManager(user);
   const { id } = await params;
   const recordId = posInt(id);
   if (!recordId) notFound();
-  const o = await prisma.purchaseOrder.findUnique({ where: { id: recordId }, include: { party: true, lines: { include: { item: true } }, grns: true } });
+  const o = await prisma.purchaseOrder.findUnique({
+    where: { id: recordId },
+    include: {
+      party: true,
+      project: { select: { id: true, code: true, name: true } },
+      lines: {
+        orderBy: { id: "asc" },
+        include: { item: true, requisitionLine: { select: { requisition: { select: { id: true, number: true } } } } },
+      },
+    },
+  });
   if (!o) notFound();
+
+  const openForReceipt = PO_SHORT_CLOSABLE_STATUSES.includes(o.status);
+  // The RFQ step is shown only to roles that can read RFQs: for anyone else "No RFQ" would be a guess.
+  const canRfq = can(user.role, "rfqs");
+  const [trail, pending, controls, grant, grantForAmount, people] = await Promise.all([
+    purchaseOrderTrail(prisma, o.id, { withRfq: canRfq }),
+    openForReceipt ? pendingReceipts(prisma, { poId: o.id }) : Promise.resolve(null),
+    getControls(prisma),
+    // Fresh grant checks (never the session): Reject / Short-close need the grant, Approve also the amount.
+    checkGrant(user, "APPROVE_PO", prisma),
+    o.status === "PENDING_APPROVAL" ? checkGrant(user, "APPROVE_PO", prisma, { amount: Number(o.total) }) : Promise.resolve(null),
+    prisma.user.findMany({
+      where: { id: { in: [o.createdById, o.approvedById].filter((v): v is number => typeof v === "number") } },
+      select: { id: true, name: true },
+    }),
+  ]);
+  const nameOf = (uid: number | null) => (uid ? people.find((p) => p.id === uid)?.name ?? `User #${uid}` : null);
+  // Indents link only inside the viewer's requisition row scope (a project engineer opens their own).
+  const linkable = await openableHrefs(user, [
+    ...trail.requisitions.map((r) => `/requisitions/${r.id}`),
+    ...o.lines.map((l) => (l.requisitionLine?.requisition ? `/requisitions/${l.requisitionLine.requisition.id}` : null)),
+  ]);
+
+  const pendingByLine = new Map((pending?.rows ?? []).map((r) => [r.poLineId, r]));
+  const receipts = o.lines.map((l) => ({ line: l, r: poLineReceipt(l, pendingByLine.get(l.id), openForReceipt) }));
+  const sum = (pick: (r: (typeof receipts)[number]["r"]) => number) => receipts.reduce((s, x) => s + pick(x.r), 0);
+  const totalReceived = sum((r) => r.received);
+  const totalOpen = sum((r) => r.open);
+  const totalOnPendingGrn = sum((r) => r.onPendingGrn);
+  const hasPendingGrn = trail.grns.some((g) => g.status === "PENDING");
+  const hasLiveGrn = trail.grns.some((g) => g.status === "PENDING" || g.status === "ACCEPTED");
+
+  // Approve: APPROVE_PO within the limit, and not the maker under maker-checker (the server re-checks both).
+  const awaiting = o.status === "PENDING_APPROVAL";
+  const makerBlocked = controls.poMakerChecker && o.createdById === user.id && user.role !== "ADMIN";
+  const canApprove = awaiting && !!grantForAmount?.ok && !makerBlocked;
+  const canReject = awaiting && grant.ok;
+  let approvalNote = "";
+  if (awaiting && grant.ok && !canApprove) {
+    approvalNote = makerBlocked
+      ? "You raised this order: another approver must approve it (maker-checker)."
+      : `${fmtMoney(Number(o.total))} exceeds your approval limit${grantForAmount?.limit != null ? ` of ${fmtMoney(grantForAmount.limit)}` : ""}: a higher approver must approve it.`;
+  }
+
+  const canCancel = canWrite && PO_CANCELLABLE_STATUSES.includes(o.status) && totalReceived <= 0 && !hasLiveGrn;
+  const canShortClose = canWrite && grant.ok && PO_SHORT_CLOSABLE_STATUSES.includes(o.status)
+    && totalReceived > 0 && totalOpen > 0 && !hasPendingGrn;
+  const tolerancePct = Number(o.receiptTolerancePct);
+  const canReceive = can(user.role, "grn", "write") && poAcceptsReceipts(o.status, tolerancePct);
+
+  // Party advances paid against this PO (module "advances").
+  const canAdvances = can(user.role, "advances");
+  const canPayAdvance = can(user.role, "advances", "write") && ADVANCE_PO_STATUSES.includes(o.status);
+  const advances = canAdvances
+    ? await prisma.partyAdvance.findMany({
+      where: { purchaseOrderId: o.id },
+      orderBy: [{ date: "asc" }, { id: "asc" }],
+      select: { id: true, number: true, date: true, amount: true, adjustedAmount: true, refundedAmount: true, status: true },
+    })
+    : [];
+  const liveAdvances = advances.filter((a) => a.status !== "CANCELLED");
+
+  const closedAt = o.status === "CANCELLED" ? o.cancelledAt : o.status === "SHORT_CLOSED" ? o.shortClosedAt : null;
+  const terminal = PO_TERMINAL[o.status]
+    ? { label: PO_TERMINAL[o.status], note: closedAt ? fmtDate(closedAt) : undefined }
+    : null;
+  const approvedBy = nameOf(o.approvedById);
+  const raisedBy = nameOf(o.createdById);
+  const closeItems = [
+    ...(o.status === "REJECTED" ? [{ label: "Reject reason", value: o.rejectReason || "No reason recorded" }] : []),
+    ...(o.cancelReason ? [{ label: "Cancel reason", value: `${o.cancelReason}${o.cancelledAt ? ` (${fmtDate(o.cancelledAt)})` : ""}` }] : []),
+    ...(o.shortCloseReason ? [{ label: "Short-close reason", value: `${o.shortCloseReason}${o.shortClosedAt ? ` (${fmtDate(o.shortClosedAt)})` : ""}` }] : []),
+  ];
+
   return (
     <div>
       <PageHeader title={`Purchase Order ${o.number}`} subtitle={`Supplier: ${o.party.name}`}
-        actions={<DocActions backHref="/purchase-orders" actions={[
-          { label: "Submit for approval", endpoint: `/api/purchase-orders/${o.id}/submit`, hidden: !canWrite || o.status !== "DRAFT" },
-          { label: "Approve", endpoint: `/api/purchase-orders/${o.id}/approve`, variant: "success", hidden: !canApprove || o.status !== "PENDING_APPROVAL", confirm: `Approve ${o.number}?` },
-          { label: "Reject", endpoint: `/api/purchase-orders/${o.id}/reject`, variant: "danger", hidden: !canApprove || o.status !== "PENDING_APPROVAL", confirm: `Reject ${o.number}?` },
-        ]} />} />
+        actions={<div className="flex flex-wrap items-center justify-end gap-2">
+          {canReceive && <LinkButton href={`/grn/new?poId=${o.id}`} label="Receive (GRN)" />}
+          {canPayAdvance && <LinkButton href={`/advances/new?direction=PAID&partyId=${o.partyId}&purchaseOrderId=${o.id}`} label="Pay advance" variant="secondary" />}
+          {canReject && <PoRejectButton poId={o.id} number={o.number} />}
+          <PoCloseActions poId={o.id} number={o.number} canShortClose={canShortClose} canCancel={canCancel} openQty={fmtQty(totalOpen)} />
+          <DocActions backHref="/purchase-orders" actions={[
+            { label: "Submit for approval", endpoint: `/api/purchase-orders/${o.id}/submit`, hidden: !canWrite || o.status !== "DRAFT" },
+            { label: "Approve", endpoint: `/api/purchase-orders/${o.id}/approve`, variant: "success", hidden: !canApprove, confirm: `Approve ${o.number}?` },
+          ]} />
+        </div>} />
+      <div className="mb-3 overflow-x-auto">
+        <StatusStepper steps={PO_STEPS} current={o.status} terminal={terminal} />
+      </div>
+      {approvalNote && (
+        <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 ring-1 ring-amber-200">{approvalNote}</p>
+      )}
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <DetailGrid items={[
-          { label: "Status", value: <Badge status={o.status} /> },
+          { label: "Status", value: <Badge status={o.status} label={PO_TERMINAL[o.status]} /> },
           { label: "Date", value: fmtDate(o.date) },
           { label: "Expected", value: fmtDate(o.expectedDate) },
-          { label: "GRNs", value: <DocLinks base="/grn" docs={o.grns} /> },
-          { label: "Approved at", value: fmtDate(o.approvedAt) },
           { label: "GSTIN", value: o.party.gstin ?? "-" },
+          { label: "Raised by", value: raisedBy ?? "-" },
+          { label: "Approved by", value: approvedBy ? `${approvedBy}${o.approvedAt ? ` · ${fmtDateTime(o.approvedAt)}` : ""}` : (o.approvedAt ? fmtDateTime(o.approvedAt) : "-") },
+          { label: "Project", value: o.project
+            ? (can(user.role, "pm") ? <Link href={`/pm/projects/${o.project.id}`} className={linkCls}>{o.project.code} · {o.project.name}</Link> : `${o.project.code} · ${o.project.name}`)
+            : "-" },
+          { label: "Receipt tolerance", value: tolerancePct > 0 ? `${tolerancePct}% over the ordered qty` : "None (exact qty)" },
+          ...closeItems,
         ]} />
+
+        <section className="mt-5 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200" aria-label="Document trail">
+          <h3 className="mb-2 text-sm font-semibold text-slate-800">Document trail</h3>
+          <ol className={`grid gap-3 sm:grid-cols-2 ${canRfq ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
+            <TrailStep label="Requisition" docs={trail.requisitions} base="/requisitions" allowed={can(user.role, "requisitions")} linkable={linkable} empty="Raised directly" />
+            {canRfq && (
+              <li className="min-w-0">
+                <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">RFQ</div>
+                {trail.rfq
+                  ? <Link href={`/rfqs/${trail.rfq.id}/compare`} className={`text-sm ${linkCls}`}>From RFQ {trail.rfq.number}</Link>
+                  : <div className="text-xs text-slate-400">No RFQ</div>}
+              </li>
+            )}
+            <li className="min-w-0">
+              <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Purchase order</div>
+              <div className="text-sm font-medium text-slate-800">{o.number}</div>
+            </li>
+            <TrailStep label="Goods receipts" docs={trail.grns} base="/grn" allowed={can(user.role, "grn")}
+              empty={canReceive ? "Nothing received yet" : "None"} />
+            <TrailStep label="Vendor bills" docs={trail.bills} base="/vendor-bills" allowed={can(user.role, "vendor-bills")} empty="Not billed yet" />
+          </ol>
+        </section>
+
         <div className="mt-5">
-          <LineTable columns={[{ label: "Item" }, { label: "Description" }, { label: "Qty" }, { label: "Received" }, { label: "Rate" }, { label: "Amount" }]}
-            rows={o.lines.map((l) => ({ key: l.id, cells: [l.itemId ? (l.item?.code ?? `#${l.itemId}`) : "-", l.description, fmtQty(Number(l.qty)), fmtQty(Number(l.qtyReceived)), fmtMoney(Number(l.rate)), fmtMoney(Number(l.amount))] }))} />
+          <LineTable columns={[
+            { label: "Item" }, { label: "Description" }, { label: "Ordered" }, { label: "Received" }, { label: "On pending GRN" },
+            { label: "Short-closed" }, { label: "To arrive" }, { label: "Rate" }, { label: "Amount" },
+          ]}
+            rows={receipts.map(({ line: l, r }) => ({ key: l.id, cells: [
+              l.itemId ? (l.item?.code ?? `#${l.itemId}`) : "-",
+              <span key="d">
+                {l.description}
+                {l.requisitionLine?.requisition && (
+                  <span className="block text-[11px] text-slate-500">
+                    Indent{" "}
+                    {linkable.has(`/requisitions/${l.requisitionLine.requisition.id}`)
+                      ? <Link href={`/requisitions/${l.requisitionLine.requisition.id}`} className={linkCls}>{l.requisitionLine.requisition.number}</Link>
+                      : l.requisitionLine.requisition.number}
+                  </span>
+                )}
+              </span>,
+              fmtQty(r.ordered),
+              fmtQty(r.received),
+              r.onPendingGrn > 0 ? fmtQty(r.onPendingGrn) : "-",
+              r.shortClosed > 0 ? fmtQty(r.shortClosed) : "-",
+              <span key="t" className={r.overdue && r.toArrive > 0 ? "font-medium text-rose-700" : undefined}>
+                {fmtQty(r.toArrive)}
+                {r.overdue && r.toArrive > 0 && r.daysLate ? <span className="block text-[11px]">{r.daysLate} day{r.daysLate === 1 ? "" : "s"} late</span> : null}
+              </span>,
+              fmtMoney(Number(l.rate)),
+              fmtMoney(Number(l.amount)),
+            ] }))} />
+          {openForReceipt && (
+            <p className="mt-2 text-xs text-slate-500">
+              Open {fmtQty(totalOpen)} · on pending GRN {fmtQty(totalOnPendingGrn)} · to arrive {fmtQty(sum((r) => r.toArrive))}
+              {pending ? ` · pending value ${fmtMoney(pending.rows.reduce((s, x) => s + x.pendingValue, 0))} before GST` : ""}
+            </p>
+          )}
           <TotalsBox subtotal={Number(o.subtotal)} total={Number(o.total)} extra={[{ label: "GST", value: fmtMoney(Number(o.gstTotal)) }]} />
         </div>
       </div>
+      {advances.length > 0 && (
+        <div className="mt-4 rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-800">Advances paid against this order</h3>
+            <span className="text-xs text-slate-500">
+              {fmtMoney(liveAdvances.reduce((s, a) => s + Number(a.amount) - Number(a.refundedAmount), 0))} paid ·{" "}
+              {fmtMoney(liveAdvances.reduce((s, a) => s + advanceBalance(a), 0))} not yet adjusted against bills
+            </span>
+          </div>
+          <LineTable columns={[{ label: "Advance" }, { label: "Date" }, { label: "Amount" }, { label: "Unadjusted" }, { label: "Status" }]}
+            rows={advances.map((a) => ({ key: a.id, cells: [
+              <Link key="n" href={`/advances/${a.id}`} className={linkCls}>{a.number}</Link>,
+              fmtDate(a.date),
+              fmtMoney(Number(a.amount)),
+              fmtMoney(a.status === "CANCELLED" ? 0 : advanceBalance(a)),
+              <Badge key="s" status={a.status} label={ADVANCE_STATUS_LABELS[a.status]} />,
+            ] }))} />
+        </div>
+      )}
+      <AuditHistory entity="PurchaseOrder" id={o.id} className="mt-4" />
     </div>
   );
 }

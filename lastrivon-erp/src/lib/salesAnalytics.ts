@@ -1,3 +1,15 @@
+import { effectiveInvoiceStatus, invoiceOutstanding } from "./invoice";
+
+type OverdueCandidate = Parameters<typeof invoiceOutstanding>[0] & Parameters<typeof effectiveInvoiceStatus>[0];
+
+/**
+ * Invoices for the "Overdue" tile: effective status OVERDUE (open and past a due
+ * date — not merely old, not due today) with an unpaid balance.
+ */
+export function overdueInvoices<T extends OverdueCandidate>(invoices: T[], now: Date = new Date()): T[] {
+  return invoices.filter((inv) => effectiveInvoiceStatus(inv, now) === "OVERDUE" && invoiceOutstanding(inv) > 0.01);
+}
+
 export type SalesRevenueInvoice = {
   date: Date | string;
   total: unknown;

@@ -1,11 +1,12 @@
 import { requirePageAccess } from "@/lib/scoping";
+import { leadStatusLabel } from "@/lib/crm";
 import { prisma } from "@/lib/db";
-import { PageHeader, Card, Badge } from "@/components/ui";
+import { PageHeader, Card, Badge, LinkButton } from "@/components/ui";
 import { BarChart, StatTile } from "@/components/charts";
 import { DataTable } from "@/components/DataTable";
 import { fmtMoney } from "@/lib/format";
-import { invoiceAgeDays, invoiceOutstanding, POSTED_INVOICE_STATUSES } from "@/lib/invoice";
-import { monthlyNetRevenue } from "@/lib/salesAnalytics";
+import { invoiceOutstanding, POSTED_INVOICE_STATUSES } from "@/lib/invoice";
+import { monthlyNetRevenue, overdueInvoices } from "@/lib/salesAnalytics";
 
 export const dynamic = "force-dynamic";
 
@@ -51,23 +52,26 @@ export default async function SalesAnalyticsPage() {
 
   const revenue = invoices.reduce((sum, inv) => sum + Number(inv.total) - Number(inv.amountReturned), 0);
   const outstanding = invoices.reduce((sum, inv) => sum + invoiceOutstanding(inv), 0);
-  const overdue = invoices.filter((inv) => invoiceAgeDays(inv, now) > 0 && invoiceOutstanding(inv) > 0.01);
+  // Only invoices whose effective status is OVERDUE (not merely old, not due today).
+  const overdue = overdueInvoices(invoices, now);
   const overdueValue = overdue.reduce((sum, inv) => sum + invoiceOutstanding(inv), 0);
   const avgInvoice = invoices.length ? revenue / invoices.length : 0;
-  const wonLeads = await prisma.lead.count({ where: { status: "WON" } });
-  const lostLeads = await prisma.lead.count({ where: { status: "LOST" } });
-  const winRate = wonLeads + lostLeads > 0 ? Math.round((wonLeads / (wonLeads + lostLeads)) * 100) : 0;
+  // Win rate is measured on closed CRM deals (won vs lost, including lost to a competitor).
+  const wonDeals = await prisma.deal.count({ where: { stage: "WON" } });
+  const lostDeals = await prisma.deal.count({ where: { stage: { in: ["LOST", "LOST_TO_COMPETITION"] } } });
+  const winRate = wonDeals + lostDeals > 0 ? Math.round((wonDeals / (wonDeals + lostDeals)) * 100) : 0;
 
   return (
     <div>
-      <PageHeader title="Sales Analytics" subtitle="GST-inclusive revenue net of processed returns · product value is pre-GST taxable value net of prorated discounts/returns" />
+      <PageHeader title="Sales Analytics" subtitle="GST-inclusive revenue net of processed returns · product value is pre-GST taxable value net of prorated discounts/returns"
+        actions={<LinkButton href="/sales" label="Sales dashboard" variant="secondary" />} />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <StatTile label="Net invoiced revenue" value={fmtMoney(revenue)} tone="indigo" sub={`${invoices.length} posted invoices, less returns`} />
         <StatTile label="Outstanding" value={fmtMoney(outstanding)} tone="amber" sub="not yet collected" />
         <StatTile label="Overdue" value={fmtMoney(overdueValue)} tone="rose" sub={`${overdue.length} invoices past due`} />
         <StatTile label="Avg net invoice" value={fmtMoney(avgInvoice)} sub="net revenue / posted invoices" />
-        <StatTile label="Lead win rate" value={`${winRate}%`} tone="emerald" sub={`${wonLeads} won / ${lostLeads} lost`} />
+        <StatTile label="Deal win rate" value={`${winRate}%`} tone="emerald" sub={`${wonDeals} won / ${lostDeals} lost`} />
       </div>
 
       <Card title="Monthly revenue — last 12 months" className="mt-6">
@@ -93,10 +97,10 @@ export default async function SalesAnalyticsPage() {
       </div>
 
       <div className="mt-6 rounded-lg bg-white p-4 ring-1 ring-slate-200">
-        <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">Pipeline snapshot</div>
+        <div className="text-xs font-semibold uppercase tracking-wide text-slate-400">Leads by status</div>
         <div className="mt-2 flex flex-wrap gap-2">
           {(await prisma.lead.groupBy({ by: ["status"], _count: { _all: true } })).map((g) => (
-            <Badge key={g.status} status={g.status} label={`${g.status.replace("_", " ")} · ${g._count._all}`} />
+            <Badge key={g.status} status={g.status} label={`${leadStatusLabel(g.status)} · ${g._count._all}`} />
           ))}
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/format";
 import { posInt } from "@/lib/api";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -49,7 +50,7 @@ export default async function JobcardPrintPage({ params }: { params: Promise<{ i
           </div>
           <div className="text-right text-[12px]">
             <div className="text-lg font-bold text-slate-900">{jc.number}</div>
-            <div className="text-slate-600">{new Date(jc.date).toLocaleDateString("en-IN")}</div>
+            <div className="text-slate-600">{fmtDate(jc.date)}</div>
             <div className="text-slate-600">Priority: <b>{jc.priority}</b> · Status: <b>{jc.status}</b></div>
           </div>
         </div>
@@ -84,7 +85,7 @@ export default async function JobcardPrintPage({ params }: { params: Promise<{ i
           <tr>
             <td className="border border-slate-300 bg-slate-50 px-2 py-1.5 font-semibold">Start / End</td>
             <td className="border border-slate-300 px-2 py-1.5">
-              {jc.startDate ? new Date(jc.startDate).toLocaleDateString("en-IN") : "-"} → {jc.endDate ? new Date(jc.endDate).toLocaleDateString("en-IN") : "-"}
+              {jc.startDate ? fmtDate(jc.startDate) : "-"} → {jc.endDate ? fmtDate(jc.endDate) : "-"}
             </td>
             <td className="border border-slate-300 bg-slate-50 px-2 py-1.5 font-semibold">Work status</td>
             <td className="border border-slate-300 px-2 py-1.5">{jc.workStatus}</td>
@@ -156,7 +157,7 @@ export default async function JobcardPrintPage({ params }: { params: Promise<{ i
           <div className="mt-1 border border-slate-300 text-[11px]">
             {jc.notes.map((n) => (
               <div key={n.id} className="border-b border-slate-200 px-2 py-1 last:border-0">
-                <span className="text-slate-500">{new Date(n.createdAt).toLocaleDateString("en-IN")} · {n.author?.name ?? "system"} · {n.kind}</span><br />
+                <span className="text-slate-500">{fmtDate(n.createdAt)} · {n.author?.name ?? "system"} · {n.kind}</span><br />
                 {n.body}
               </div>
             ))}

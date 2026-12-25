@@ -1,25 +1,25 @@
-import type { ItemType, LeadStatus, PartyType, Prisma } from "@prisma/client";
+import type { ItemType, Prisma } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
 import { isAdmin } from "@/lib/auth";
 import { audit, bad, HttpError, num, ok, optionalStr, posInt } from "@/lib/api";
 import { notifyUsers } from "@/lib/notify";
-import { hsnApproverGate, hsnApproverIds, issueSlipWhereForUser, jobcardWhereForUser, productionBatchWhereForUser } from "@/lib/scoping";
+import { customerMaterialWhereForUser, hsnApproverGate, hsnApproverIds, issueSlipWhereForUser, jobcardWhereForUser, productionBatchWhereForUser } from "@/lib/scoping";
 import {
   createUserSchema,
   hsnCodeSchema,
   itemTypeSchema,
-  leadStatusSchema,
   parseBody,
   parseBool,
-  partyTypeSchema,
   updateUserSchema,
 } from "@/lib/validation";
 import { r2, r3, stringFields } from "./helpers";
 import { OPERATION_TASK_INCLUDE } from "./operationTasks";
 import { qualityWhereForUser } from "./qualitySource";
 import { effectiveInvoiceStatus } from "@/lib/invoice";
+import { updateCompanyAudited } from "./masterAudit";
+import { createMachine, updateMachine } from "./machinesMaster";
 
 export async function listResource(resource: string, user: SessionUser): Promise<Response | null> {
   switch (resource) {
@@ -31,8 +31,6 @@ export async function listResource(resource: string, user: SessionUser): Promise
       return ok(await prisma.warehouse.findMany({ orderBy: { code: "asc" } }));
     case "accounts":
       return ok(await prisma.account.findMany({ orderBy: { code: "asc" } }));
-    case "leads":
-      return ok(await prisma.lead.findMany({ orderBy: { createdAt: "desc" } }));
     case "users":
       return ok(
         await prisma.user.findMany({
@@ -142,8 +140,10 @@ export async function listResource(resource: string, user: SessionUser): Promise
       return ok(await prisma.machine.findMany({ orderBy: { code: "asc" }, include: { department: true } }));
     case "processes":
       return ok(await prisma.process.findMany({ orderBy: { code: "asc" } }));
-    case "customer-material":
-      return ok(await prisma.customerMaterialMovement.findMany({ orderBy: { date: "desc" }, include: { party: true, jobcard: true } }));
+    case "customer-material": {
+      const where = await customerMaterialWhereForUser(user);
+      return ok(await prisma.customerMaterialMovement.findMany({ where, orderBy: { date: "desc" }, include: { party: true, jobcard: true } }));
+    }
     case "vendor-bills":
       return ok(await prisma.vendorBill.findMany({ orderBy: { id: "desc" }, include: { party: true, grn: true } }));
     case "back-orders":
@@ -169,39 +169,13 @@ export async function listResource(resource: string, user: SessionUser): Promise
   }
 }
 
+/** GST state code implied by a GSTIN: its first two digits (format 99XXXXXXXXXXXXX). */
 export async function createMaster(
   resource: string,
   body: Record<string, unknown>,
   user: SessionUser,
 ): Promise<Response | null> {
   switch (resource) {
-    case "parties": {
-      const name = optionalStr(body.name);
-      if (!name) return bad("Party name is required");
-      const typeParsed = partyTypeSchema.safeParse(body.type ?? "CUSTOMER");
-      if (!typeParsed.success) return bad("Invalid party type");
-      const type: PartyType = typeParsed.data;
-      const code = optionalStr(body.code) || `P-${Date.now().toString().slice(-6)}`;
-      const extra = stringFields(body, ["email", "phone", "gstin", "addressLine", "city", "pincode", "msebNo"]);
-      const creditLimit = body.creditLimit !== undefined && body.creditLimit !== "" ? r2(num(body.creditLimit)) : 0;
-      const creditDays = body.creditDays !== undefined && body.creditDays !== "" ? Math.trunc(num(body.creditDays)) : 0;
-      if (creditLimit < 0) return bad("Credit limit cannot be negative", 422);
-      if (creditDays < 0) return bad("Credit days cannot be negative", 422);
-      const row = await prisma.party.create({
-        data: {
-          code,
-          name,
-          type,
-          ...extra,
-          stateCode: body.stateCode !== undefined && body.stateCode !== "" ? posInt(body.stateCode) : null,
-          creditLimit,
-          creditDays,
-        },
-      });
-      await audit(user.email, "CREATE", "Party", row.id);
-      return ok({ id: row.id });
-    }
-
     case "items": {
       const name = optionalStr(body.name);
       if (!name) return bad("Item name is required");
@@ -302,26 +276,6 @@ export async function createMaster(
       return ok({ id: row.id });
     }
 
-    case "leads": {
-      const name = optionalStr(body.name);
-      if (!name) return bad("Lead name is required");
-      const statusParsed = leadStatusSchema.safeParse(body.status ?? "NEW");
-      if (!statusParsed.success) return bad("Invalid lead status");
-      const status: LeadStatus = statusParsed.data;
-      const value = body.value !== undefined && body.value !== "" ? r2(num(body.value)) : null;
-      if (value !== null && value < 0) return bad("Lead value cannot be negative", 422);
-      const row = await prisma.lead.create({
-        data: {
-          name,
-          status,
-          ...stringFields(body, ["company", "email", "phone", "source", "notes"]),
-          value,
-        },
-      });
-      await audit(user.email, "CREATE", "Lead", row.id);
-      return ok({ id: row.id });
-    }
-
     case "departments": {
       if (!isAdmin(user)) return bad("Only Admin can create departments", 403);
       const name = optionalStr(body.name);
@@ -334,34 +288,27 @@ export async function createMaster(
           return bad("Department head must be an active Department Head, Manager or Admin", 422);
         }
       }
-      const row = await prisma.department.create({
-        data: {
-          code,
-          name,
-          description: optionalStr(body.description),
-          headUserId,
-        },
+      const row = await prisma.$transaction(async (tx) => {
+        const created = await tx.department.create({
+          data: {
+            code,
+            name,
+            description: optionalStr(body.description),
+            headUserId,
+          },
+        });
+        // Link the head into the department too: department-head row scoping reads User.departmentId,
+        // so a head without it would see no people/jobcards of the department they run.
+        if (headUserId) await tx.user.update({ where: { id: headUserId }, data: { departmentId: created.id } });
+        await audit(user.email, "CREATE", "Department", created.id, tx);
+        return created;
       });
-      await audit(user.email, "CREATE", "Department", row.id);
       return ok({ id: row.id });
     }
 
-    case "machines": {
-      const name = optionalStr(body.name);
-      if (!name) return bad("Machine name is required");
-      const code = optionalStr(body.code) || `MC-${Date.now().toString().slice(-5)}`;
-      const row = await prisma.machine.create({
-        data: {
-          code,
-          name,
-          departmentId: posInt(body.departmentId),
-          status: "ACTIVE",
-          notes: optionalStr(body.notes),
-        },
-      });
-      await audit(user.email, "CREATE", "Machine", row.id);
-      return ok({ id: row.id });
-    }
+    case "machines":
+      // Round 3 · C7: master fields, work centre and validation live in machinesMaster.ts.
+      return createMachine(body, user);
 
     case "processes": {
       const name = optionalStr(body.name);
@@ -426,37 +373,8 @@ export async function updateMaster(
         if (!sc) return bad("Invalid GST state code");
         data.stateCode = sc;
       }
-      await prisma.company.update({ where: { id: cid }, data });
-      await audit(user.email, "UPDATE", "Company", cid);
+      await updateCompanyAudited(cid, data, user);
       return ok({ id: cid });
-    }
-
-    case "parties": {
-      const id = posInt(rawKey);
-      if (!id) return bad("Invalid party id");
-      const data: Prisma.PartyUpdateInput = {
-        ...stringFields(body, ["name", "email", "phone", "gstin", "addressLine", "city", "pincode", "msebNo"]),
-      };
-      if (body.type !== undefined) {
-        const tp = partyTypeSchema.safeParse(body.type);
-        if (!tp.success) return bad("Invalid party type");
-        data.type = tp.data;
-      }
-      if (body.isActive !== undefined) data.isActive = parseBool(body.isActive);
-      if (body.stateCode !== undefined && body.stateCode !== "") data.stateCode = posInt(body.stateCode);
-      if (body.creditLimit !== undefined && body.creditLimit !== "") {
-        const creditLimit = r2(num(body.creditLimit));
-        if (creditLimit < 0) return bad("Credit limit cannot be negative", 422);
-        data.creditLimit = creditLimit;
-      }
-      if (body.creditDays !== undefined && body.creditDays !== "") {
-        const creditDays = Math.trunc(num(body.creditDays));
-        if (creditDays < 0) return bad("Credit days cannot be negative", 422);
-        data.creditDays = creditDays;
-      }
-      await prisma.party.update({ where: { id }, data });
-      await audit(user.email, "UPDATE", "Party", id);
-      return ok({ id });
     }
 
     case "users": {
@@ -501,6 +419,8 @@ export async function updateMaster(
       }
       if (parsed.canApproveHsn !== undefined) udata.canApproveHsn = parseBool(parsed.canApproveHsn);
       if (parsed.password !== undefined) udata.passwordHash = await bcrypt.hash(parsed.password, 10);
+      // Revoke every outstanding session on a password change/reset or deactivation.
+      if (parsed.password !== undefined || udata.isActive === false) udata.sessionVersion = { increment: 1 };
       await prisma.user.update({ where: { id }, data: udata });
       await audit(user.email, "UPDATE", "User", id);
       return ok({ id });
@@ -637,20 +557,6 @@ export async function updateMaster(
       return ok({ id });
     }
 
-    case "leads": {
-      const id = posInt(rawKey);
-      if (!id) return bad("Invalid lead id");
-      const data: Prisma.LeadUpdateInput = stringFields(body, ["name", "company", "email", "phone", "source", "notes"]);
-      if (body.status !== undefined) {
-        const sp = leadStatusSchema.safeParse(body.status);
-        if (!sp.success) return bad("Invalid lead status");
-        data.status = sp.data;
-      }
-      await prisma.lead.update({ where: { id }, data });
-      await audit(user.email, "UPDATE", "Lead", id);
-      return ok({ id });
-    }
-
     case "numbering": {
       if (!isAdmin(user)) return bad("Only Admin can change number series", 403);
       const key = String(rawKey);
@@ -664,6 +570,10 @@ export async function updateMaster(
       await audit(user.email, "UPDATE", "NumberSequence");
       return ok({ key });
     }
+
+    case "machines":
+      // Round 3 · C7: PUT /machines/:id (route rule declared in ext/machinesMaster.ts).
+      return updateMachine(rawKey, body, user);
 
     default:
       return bad(`Unknown update: /${resource}/${rawKey}`, 404);

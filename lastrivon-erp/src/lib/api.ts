@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { ZodError } from "zod";
 import { prisma, type DbClient } from "./db";
 import { businessDay } from "./format";
+import { auditDetailsText } from "./auditTrail";
 import type { SessionUser } from "./auth";
 
 export class HttpError extends Error {
@@ -61,14 +62,44 @@ export async function guard(fn: (user: SessionUser) => Promise<Response>): Promi
   }
 }
 
+export { AUDIT_DETAILS_MAX } from "./auditTrail";
+
+/**
+ * Optional sixth argument of audit() (round 3).
+ * - `userId`: the acting user. Stored only when that User row exists (else null), so a stale or
+ *   synthetic session user can never fail the audited transaction on the foreign key.
+ * - `details`: any JSON-serialisable value (diffFields() output, reasons, amounts). Stored as JSON
+ *   text, at most AUDIT_DETAILS_MAX characters; longer payloads become
+ *   `{"truncated":true,"length":n,"preview":"..."}` (see auditDetailsText in lib/auditTrail.ts).
+ * - `ip`: the client address (clientIpFromHeaders in lib/client-ip.ts), clipped to 64 characters.
+ */
+export type AuditExtra = {
+  userId?: number | null;
+  details?: unknown;
+  ip?: string | null;
+};
+
 export async function audit(
   userEmail: string,
   action: string,
   entity: string,
   entityId?: number,
   db: DbClient = prisma,
+  extra?: AuditExtra,
 ): Promise<void> {
-  await db.auditLog.create({ data: { userEmail, action, entity, entityId } });
+  const data: Prisma.AuditLogUncheckedCreateInput = { userEmail, action, entity, entityId };
+  if (extra) {
+    const uid = extra.userId;
+    if (typeof uid === "number" && Number.isSafeInteger(uid) && uid > 0) {
+      const u = await db.user.findUnique({ where: { id: uid }, select: { id: true } });
+      data.userId = u ? u.id : null;
+    }
+    const details = auditDetailsText(extra.details);
+    if (details !== null) data.details = details;
+    const ip = typeof extra.ip === "string" ? extra.ip.trim() : "";
+    if (ip) data.ip = ip.slice(0, 64);
+  }
+  await db.auditLog.create({ data });
 }
 
 export function num(v: unknown): number {
@@ -136,10 +167,11 @@ export function checkSameOrigin(req: Request): Response | null {
   }
 
   const allowed = new Set<string>();
-  const configured = process.env.APP_ORIGIN?.trim();
-  if (configured) {
+  // APP_ORIGIN may list several origins, comma-separated (e.g. LAN URL + a forwarded tunnel URL).
+  for (const configured of (process.env.APP_ORIGIN ?? "").split(",")) {
+    if (!configured.trim()) continue;
     try {
-      allowed.add(new URL(configured).origin);
+      allowed.add(new URL(configured.trim()).origin);
     } catch {
       /* ignore malformed APP_ORIGIN */
     }
@@ -153,12 +185,21 @@ export function checkSameOrigin(req: Request): Response | null {
     const proto = fwdProto === "http" || fwdProto === "https" ? fwdProto : reqUrl.protocol.replace(":", "");
     if (host && (proto === "http" || proto === "https")) {
       allowed.add(new URL(`${proto}://${host}`).origin);
+      // TLS-terminating tunnels/port forwarders (VS Code, ngrok, cloudflared) reach `next start`
+      // over plain http, and Next's own server then sets X-Forwarded-Proto: http, so the scheme
+      // cannot be trusted here. An Origin on the request's own host is same-site either way,
+      // so accept both schemes for that host; other hosts are still rejected.
+      allowed.add(new URL(`${proto === "http" ? "https" : "http"}://${host}`).origin);
     }
   } catch {
     /* ignore malformed URL/Host */
   }
 
   if (!allowed.has(origin)) {
+    console.warn(
+      `[csrf] rejected Origin ${origin}; host=${req.headers.get("host")} x-forwarded-host=${req.headers.get("x-forwarded-host")} ` +
+        `x-forwarded-proto=${req.headers.get("x-forwarded-proto")} — set APP_ORIGIN to the public URL if this is your proxy`,
+    );
     return bad("Cross-site request rejected", 403);
   }
   return null;

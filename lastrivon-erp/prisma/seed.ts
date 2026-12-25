@@ -14,7 +14,6 @@ import {
   AttachmentCategory,
   ItemType,
   JobcardStatus,
-  LeadStatus,
   PartyType,
   Priority,
   PurchaseStatus,
@@ -36,6 +35,7 @@ import {
 } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { prisma } from "../src/lib/db";
+import { seedModules } from "./seeds";
 const COMPANY_STATE = 27;
 const YY = "26";
 const D = (s: string) => new Date(s);
@@ -86,10 +86,92 @@ async function wipeAll(): Promise<void> {
   await prisma.account.updateMany({ data: { parentId: null } });
   await prisma.vendorWorkOrder.updateMany({ data: { parentWorkOrderId: null } });
   await prisma.productionBatch.updateMany({ data: { reworkOfBatchId: null } });
+  await prisma.projectTask.updateMany({ data: { dependsOnId: null } });
+  // Round 3 self-references (revision / reversal chains) and links into the round-3 tables.
+  await prisma.quotation.updateMany({ data: { supersedesId: null } });
+  await prisma.bom.updateMany({ data: { supersedesId: null } });
+  await prisma.journalEntry.updateMany({ data: { reversalOfId: null } });
+  await prisma.issueSlip.updateMany({ data: { materialRequirementId: null } });
+  await prisma.purchaseRequisition.updateMany({ data: { materialRequirementId: null } });
+
+  // Round 3 (operation entries, stock transfers, reservations, material requirements, grants):
+  // children first. They point at items and warehouses (restrict), so they go before every
+  // round-2 and core table.
+  await prisma.jobcardOperationEntry.deleteMany();
+  await prisma.stockTransferLine.deleteMany();
+  await prisma.stockTransfer.deleteMany();
+  await prisma.stockReservation.deleteMany();
+  await prisma.materialRequirementLine.deleteMany();
+  await prisma.materialRequirement.deleteMany();
+  await prisma.userGrant.deleteMany();
+
+  // Round 2 (projects, service, e-way bills, TDS, advances, proforma, MRP, RFQs, quality,
+  // lots, OEE, routing): children first. These tables only point at core tables (or at each
+  // other), and core rows that point back at them (jobcards, expenses, machines, jobcard
+  // operations, quality checks) are set to null, so they go before every core table.
+  await prisma.timesheet.deleteMany();
+  await prisma.projectMember.deleteMany();
+  await prisma.projectTask.deleteMany();
+  await prisma.projectPhase.deleteMany();
+  await prisma.project.deleteMany();
+  await prisma.serviceSparePart.deleteMany();
+  await prisma.serviceVisit.deleteMany();
+  await prisma.serviceCall.deleteMany();
+  await prisma.serviceContract.deleteMany();
+  await prisma.ewayBillVehicleUpdate.deleteMany();
+  await prisma.ewayBillItem.deleteMany();
+  await prisma.ewayBill.deleteMany();
+  await prisma.tdsReceivable.deleteMany();
+  await prisma.tdsDeduction.deleteMany();
+  await prisma.tdsChallan.deleteMany();
+  await prisma.tdsSection.deleteMany();
+  await prisma.advanceRefund.deleteMany();
+  await prisma.advanceAdjustment.deleteMany();
+  await prisma.partyAdvance.deleteMany();
+  await prisma.proformaInvoiceLine.deleteMany();
+  await prisma.proformaInvoice.deleteMany();
+  await prisma.mrpLine.deleteMany();
+  await prisma.mrpDemand.deleteMany();
+  await prisma.mrpRun.deleteMany();
+  await prisma.mrpForecast.deleteMany();
+  await prisma.supplierQuoteLine.deleteMany();
+  await prisma.supplierQuote.deleteMany();
+  await prisma.rfqSupplier.deleteMany();
+  await prisma.rfqLine.deleteMany();
+  await prisma.rfq.deleteMany();
+  await prisma.itemVendor.deleteMany();
+  await prisma.qualityMeasurement.deleteMany();
+  await prisma.qualityNcr.deleteMany();
+  await prisma.lotGenealogy.deleteMany();
+  await prisma.lotMovement.deleteMany();
+  await prisma.serialNumber.deleteMany();
+  await prisma.inventoryLot.deleteMany();
+  await prisma.qualityParameter.deleteMany();
+  await prisma.qualityTemplate.deleteMany();
+  await prisma.machineLog.deleteMany();
+  await prisma.machineDowntime.deleteMany();
+  await prisma.holiday.deleteMany();
+  await prisma.shift.deleteMany();
+  await prisma.routingOperation.deleteMany();
+  await prisma.workCenter.deleteMany();
+  // Jobwork transactions point at parties (restrict); rows that point at them are set to null.
+  await prisma.billToShift.deleteMany();
+  await prisma.jobworkTransaction.deleteMany();
 
   // Strict child -> parent order, including every new manufacturing/vendor FK.
   await prisma.auditLog.deleteMany();
   await prisma.notification.deleteMany();
+  // CRM, delivery challans and requisitions reference parties, items, orders and users.
+  await prisma.crmActivity.deleteMany();
+  await prisma.crmTask.deleteMany();
+  await prisma.deal.deleteMany();
+  await prisma.contact.deleteMany();
+  await prisma.deliveryChallanReturnLine.deleteMany();
+  await prisma.deliveryChallanReturn.deleteMany();
+  await prisma.deliveryChallanLine.deleteMany();
+  await prisma.deliveryChallan.deleteMany();
+  await prisma.purchaseRequisitionLine.deleteMany();
+  await prisma.purchaseRequisition.deleteMany();
   await prisma.assignmentEvent.deleteMany();
   await prisma.jobcardOperationTaskEvent.deleteMany();
   await prisma.vendorRejectionDisposition.deleteMany();
@@ -240,7 +322,7 @@ async function main(): Promise<void> {
   await prisma.company.create({
     data: {
       name: "ShreeForge Industries",
-      gstin: "27ABCDE1234F1Z5",
+      gstin: "27ABCDE1234F1Z0",
       stateCode: COMPANY_STATE,
       addressLine: "Plot 42, MIDC Bhosari",
       city: "Pune",
@@ -295,7 +377,7 @@ async function main(): Promise<void> {
     ["1000", "Assets", AccountType.ASSET, null, true],
     ["1005", "Cash in Hand", AccountType.ASSET, "1000", false],
     ["1100", "Sundry Debtors", AccountType.ASSET, "1000", false],
-    ["1200", "Bank — HDFC A/C 5021", AccountType.ASSET, "1000", false],
+    ["1200", "Bank — Deccan Demo Bank A/C 4455", AccountType.ASSET, "1000", false],
     ["1300", "Stock in Hand", AccountType.ASSET, "1000", false],
     ["1305", "Input GST Credit", AccountType.ASSET, "1000", false],
     ["2000", "Liabilities", AccountType.LIABILITY, null, true],
@@ -306,10 +388,13 @@ async function main(): Promise<void> {
     ["2230", "Output IGST Payable", AccountType.LIABILITY, "2000", false],
     ["3000", "Equity", AccountType.EQUITY, null, true],
     ["3100", "Share Capital", AccountType.EQUITY, "3000", false],
+    ["3200", "Opening Balance Equity", AccountType.EQUITY, "3000", false],
     ["4000", "Income", AccountType.INCOME, null, true],
     ["4100", "Sales — Forged Goods", AccountType.INCOME, "4000", false],
     ["4200", "Jobwork Income", AccountType.INCOME, "4000", false],
     ["5000", "Expenses", AccountType.EXPENSE, null, true],
+    ["5050", "Cost of Goods Sold", AccountType.EXPENSE, "5000", false],
+    ["5060", "Inventory Adjustment", AccountType.EXPENSE, "5000", false],
     ["5100", "Purchases — Raw Material", AccountType.EXPENSE, "5000", false],
     ["5110", "Jobwork Charges", AccountType.EXPENSE, "5000", false],
     ["5200", "Salaries & Wages", AccountType.EXPENSE, "5000", false],
@@ -387,30 +472,30 @@ async function main(): Promise<void> {
     "S-0004": "041287654321",
   };
   const parties: [string, string, PartyType, number, string, string][] = [
-    ["C-0001", "Precision Auto Components Pvt Ltd", PartyType.CUSTOMER, 27, "27AAFCP9876K1Z2", "Pune"],
-    ["C-0002", "Kirloskar Hydraulics Ltd", PartyType.CUSTOMER, 27, "27AAACK5555M1Z7", "Pune"],
-    ["C-0003", "Bharat Forge Equipment", PartyType.CUSTOMER, 27, "27AABCB1429P1ZQ", "Pune"],
-    ["C-0004", "Gujarat Forge Works LLP", PartyType.CUSTOMER, 24, "24AAHFG1234R1ZK", "Ahmedabad"],
-    ["C-0005", "Vikrant Pumps & Valves", PartyType.CUSTOMER, 27, "27AADCV2233L1Z9", "Pimpri"],
-    ["C-0006", "Karnataka Machine Tools", PartyType.CUSTOMER, 29, "29AAGCK7788N1ZT", "Bangalore"],
-    ["C-0007", "Siddhi Steel Traders", PartyType.CUSTOMER, 27, "27AAHPS4455Q1Z3", "Pune"],
-    ["C-0008", "Anand Marine Engineering", PartyType.CUSTOMER, 27, "27AACFA3355G1ZL", "Chakan"],
+    ["C-0001", "Precision Auto Components Pvt Ltd", PartyType.CUSTOMER, 27, "27AAFCP9876K1ZJ", "Pune"],
+    ["C-0002", "Koyna Hydraulics Ltd", PartyType.CUSTOMER, 27, "27AAACK5555M1Z5", "Pune"],
+    ["C-0003", "Bavdhan Forge Equipment", PartyType.CUSTOMER, 27, "27AABCB1429P1ZI", "Pune"],
+    ["C-0004", "Gujarat Forge Works LLP", PartyType.CUSTOMER, 24, "24AAHFG1234R1Z8", "Ahmedabad"],
+    ["C-0005", "Vikrant Pumps & Valves", PartyType.CUSTOMER, 27, "27AADCV2233L1Z8", "Pimpri"],
+    ["C-0006", "Karnataka Machine Tools", PartyType.CUSTOMER, 29, "29AAGCK7788N1ZE", "Bangalore"],
+    ["C-0007", "Siddhi Steel Traders", PartyType.CUSTOMER, 27, "27AAHPS4455Q1ZU", "Pune"],
+    ["C-0008", "Anand Marine Engineering", PartyType.CUSTOMER, 27, "27AACFA3355G1ZQ", "Chakan"],
     ["C-0009", "Rajkot Engineering Works", PartyType.CUSTOMER, 24, "24AAECR9911J1Z6", "Rajkot"],
-    ["C-0010", "Shakti Gearboxes India", PartyType.CUSTOMER, 27, "27AABCS1122D1ZY", "Nashik"],
-    ["C-0011", "Deccan Thermal Systems", PartyType.CUSTOMER, 27, "27AAFCD7789E1ZW", "Pune"],
-    ["C-0012", "Mumbai Port Fabricators", PartyType.CUSTOMER, 27, "27AAFCM5566B1ZP", "Mumbai"],
-    ["C-0013", "Tamil Nadu Agro Machinery", PartyType.CUSTOMER, 33, "33AAECA2244T1ZR", "Coimbatore"],
-    ["C-0014", "Nagpur Foundry Cluster", PartyType.CUSTOMER, 27, "27AACFN8890H1ZV", "Nagpur"],
-    ["C-0015", "Hyderabad Pumps Co", PartyType.CUSTOMER, 36, "36AAGCH6677S1ZB", "Hyderabad"],
-    ["C-0016", "Aurangabad Auto Ancillaries", PartyType.CUSTOMER, 27, "27AAJCA9988F1ZM", "Aurangabad"],
-    ["S-0001", "Mahavir Metals & Alloys", PartyType.SUPPLIER, 27, "27AAQCM3311J1ZU", "Pune"],
-    ["S-0002", "Jindal Steel Distribution", PartyType.SUPPLIER, 27, "27AAACJ7788K1ZN", "Pune"],
-    ["S-0003", "Shah Alloys Rajkot", PartyType.SUPPLIER, 24, "24AAACS4456F1ZG", "Rajkot"],
-    ["S-0004", "Venkateswara Steels", PartyType.SUPPLIER, 27, "27AAFCV1234C1ZK", "Chakan"],
-    ["S-0005", "Kamdhenu Ispat Ltd", PartyType.SUPPLIER, 27, "27AAKCK5678L1ZP", "Pune"],
-    ["S-0006", "Sunrise Hardware & Fasteners", PartyType.SUPPLIER, 27, "27AABSS9012E1ZQ", "Pimpri"],
+    ["C-0010", "Shakti Gearboxes India", PartyType.CUSTOMER, 27, "27AABCS1122D1Z0", "Nashik"],
+    ["C-0011", "Deccan Thermal Systems", PartyType.CUSTOMER, 27, "27AAFCD7789E1Z8", "Pune"],
+    ["C-0012", "Mumbai Port Fabricators", PartyType.CUSTOMER, 27, "27AAFCM5566B1ZI", "Mumbai"],
+    ["C-0013", "Tamil Nadu Agro Machinery", PartyType.CUSTOMER, 33, "33AAECA2244T1ZG", "Coimbatore"],
+    ["C-0014", "Nagpur Foundry Cluster", PartyType.CUSTOMER, 27, "27AACFN8890H1ZT", "Nagpur"],
+    ["C-0015", "Hyderabad Pumps Co", PartyType.CUSTOMER, 36, "36AAGCH6677S1ZI", "Hyderabad"],
+    ["C-0016", "Aurangabad Auto Ancillaries", PartyType.CUSTOMER, 27, "27AAJCA9988F1Z0", "Aurangabad"],
+    ["S-0001", "Mahavir Metals & Alloys", PartyType.SUPPLIER, 27, "27AAQCM3311J1ZB", "Pune"],
+    ["S-0002", "Jejuri Steel Distribution", PartyType.SUPPLIER, 27, "27AAACJ7788K1ZV", "Pune"],
+    ["S-0003", "Sorath Alloys Rajkot", PartyType.SUPPLIER, 24, "24AAACS4456F1ZK", "Rajkot"],
+    ["S-0004", "Venkateswara Steels", PartyType.SUPPLIER, 27, "27AAFCV1234C1ZQ", "Chakan"],
+    ["S-0005", "Kundalika Ispat Ltd", PartyType.SUPPLIER, 27, "27AAKCK5678L1ZP", "Pune"],
+    ["S-0006", "Sunrise Hardware & Fasteners", PartyType.SUPPLIER, 27, "27AABSS9012E1ZO", "Pimpri"],
     ["S-0007", "Bhagwati Lubricants", PartyType.SUPPLIER, 27, "27AAHBB6677C1ZL", "Pune"],
-    ["S-0008", "Precision Tool Room Services", PartyType.SUPPLIER, 27, "27AAFCT6789D1ZR", "Pune"],
+    ["S-0008", "Precision Tool Room Services", PartyType.SUPPLIER, 27, "27AAFCT6789D1ZW", "Pune"],
   ];
   const partyStateOf = (code: string) => parties.find((p) => p[0] === code)![3];
   for (const [code, name, type, stateCode, gstin, city] of parties) {
@@ -1158,16 +1243,26 @@ async function main(): Promise<void> {
   ]);
 
   /* ── drawing PDF fixtures + attachments + assignment chain (with parentAssignmentId) ── */
+  // The PDFs named in prisma/fixtures/uploads/pdf_manifest.json are copied into <app root>/uploads,
+  // resolved from this file (no env var overrides it). That is the app's UPLOAD_DIR
+  // (process.cwd()/uploads in src/lib/attachments.ts) when the app runs from its root; on the
+  // server <app>/uploads is a symlink to the persistent uploads directory.
   const fixturesDir = path.resolve(__dirname, "fixtures", "uploads");
   const uploadsDir = path.resolve(__dirname, "..", "uploads");
   const manifestPath = path.join(fixturesDir, "pdf_manifest.json");
-  if (fs.existsSync(manifestPath)) {
+  let drawingsWarning: string | null = null;
+  if (!fs.existsSync(manifestPath)) {
+    // Not fatal (the rest of the demo data still loads), but never silent.
+    drawingsWarning = `WARNING: drawing fixtures missing: ${manifestPath} not found. 0 drawing attachments and 0 drawing assignments were created; no PDFs were copied to ${uploadsDir}.`;
+    console.warn(drawingsWarning);
+  } else {
     fs.mkdirSync(uploadsDir, { recursive: true });
     const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as ManifestEntry[];
     for (const entry of manifest) {
       const src = path.join(fixturesDir, entry.storedName);
       const dst = path.join(uploadsDir, entry.storedName);
       if (fs.existsSync(src)) fs.copyFileSync(src, dst);
+      else console.warn(`WARNING: drawing fixture ${src} not found; the ${entry.filename} attachment will have no file.`);
     }
     const attach = async (filename: string, refId: number, category: AttachmentCategory, createdAt: Date) => {
       const m = manifest.find((x) => x.filename === filename);
@@ -1181,6 +1276,8 @@ async function main(): Promise<void> {
           storedName: m.storedName,
           mimeType: "application/pdf",
           size: m.size,
+          // The manifest's page count, so no page view has to count (and write) it later.
+          pageCount: m.pages,
           uploadedById: rahul.id,
           createdAt,
         },
@@ -1582,21 +1679,7 @@ async function main(): Promise<void> {
   }
 
   /* ── CRM & notifications ── */
-  const leads: [string, string, string, LeadStatus, number, string][] = [
-    ["Sanjay Mehta", "Mumbai Port Fabricators", "WEBSITE", LeadStatus.NEW, 850000, "Wants DN80 flanges Q1"],
-    ["Dr. Ashwin Rao", "Karnataka Machine Tools", "REFERRAL", LeadStatus.CONTACTED, 1200000, "Gear blank trial order"],
-    ["Pratik Shah", "Gujarat Forge Works", "EXHIBITION", LeadStatus.QUALIFIED, 2400000, "Annual flange contract"],
-    ["Nilesh Kulkarni", "Deccan Thermal Systems", "WEBSITE", LeadStatus.PROPOSAL, 560000, "Pipe spools + machining"],
-    ["Rekha Iyer", "Tamil Nadu Agro Machinery", "COLD_CALL", LeadStatus.NEW, 430000, "Shaft enquiries"],
-    ["Amit Verma", "Hyderabad Pumps Co", "REFERRAL", LeadStatus.CONTACTED, 980000, "Stud bolt kits quarterly"],
-    ["Vikas Chaudhari", "Aurangabad Auto Ancillaries", "EXHIBITION", LeadStatus.QUALIFIED, 1750000, "Forged blanks trial"],
-    ["Sameer Joshi", "Shakti Gearboxes India", "WEBSITE", LeadStatus.PROPOSAL, 2100000, "Gear blank framework"],
-    ["Farhan Ali", "Rajkot Engineering Works", "COLD_CALL", LeadStatus.LOST, 300000, "Chose local vendor on price"],
-    ["Girish Nair", "Precision Auto Components", "REFERRAL", LeadStatus.WON, 1450000, "Repeat customer — converted"],
-  ];
-  for (const [name, company, source, status, value, notes] of leads) {
-    await prisma.lead.create({ data: { name, company, source, status, value, notes, email: `${name.split(" ")[0].toLowerCase()}@example.com` } });
-  }
+  // Leads, deals, contacts and CRM tasks are seeded by prisma/seeds/crm.ts.
 
   await prisma.notification.createMany({
     data: [
@@ -1643,6 +1726,17 @@ async function main(): Promise<void> {
     await prisma.numberSequence.create({ data: { key, current } });
   }
 
+  // move() above keeps running balances in posting order, but documents are posted out of date
+  // order (a GRN dated 18 Oct before a production batch dated 7 Oct), so restate them in ledger
+  // order before the module seeds post through lib/stock postMovement, and again after them.
+  await rebalanceStockLedger();
+
+  /* ── module seeds (prisma/seeds/*): masters extras, process master, BOM extras, CRM, requisitions, delivery challans ── */
+  const users = Object.fromEntries((await prisma.user.findMany({ select: { id: true, email: true } })).map((u) => [u.email, u.id]));
+  const deptIds = Object.fromEntries((await prisma.department.findMany({ select: { id: true, code: true } })).map((d) => [d.code, d.id]));
+  const moduleCounts = await seedModules({ prisma, YY, D, daysAgo, users, partyIds, itemIds, whIds, deptIds });
+  await rebalanceStockLedger();
+
   await prisma.auditLog.create({
     data: { userEmail: admin.email, action: "SEED", entity: "Database", entityId: null },
   });
@@ -1657,12 +1751,40 @@ async function main(): Promise<void> {
     jobcards: await prisma.jobcard.count(),
     invoices: await prisma.salesInvoice.count(),
     journals: await prisma.journalEntry.count(),
-    attachments: await prisma.attachment.count(),
-    assignments: await prisma.assignment.count(),
     operationTasks: await prisma.jobcardOperationAssignee.count(),
     vendorWorkOrders: await prisma.vendorWorkOrder.count(),
     vendorRejections: await prisma.vendorRejection.count(),
+    ...moduleCounts,
+    // Last, so they survive a log that keeps only the tail of the output.
+    attachments: await prisma.attachment.count(),
+    assignments: await prisma.assignment.count(),
   });
+  if (drawingsWarning) console.warn(drawingsWarning);
+}
+
+/**
+ * Restates every StockLedger.balance as the running balance in ledger order (date, then id) per
+ * item and warehouse: the order lib/stock postMovement keeps for live postings and currentBalance
+ * reads, so the stock ledger report and later backdated postings start from consistent rows.
+ * Fails the seed if any item would dip below zero on some day.
+ */
+async function rebalanceStockLedger(): Promise<void> {
+  const rows = await prisma.stockLedger.findMany({
+    orderBy: [{ itemId: "asc" }, { warehouseId: "asc" }, { date: "asc" }, { id: "asc" }],
+    select: { id: true, itemId: true, warehouseId: true, refNo: true, qtyIn: true, qtyOut: true, balance: true },
+  });
+  const running = new Map<string, number>();
+  for (const row of rows) {
+    const key = `${row.itemId}:${row.warehouseId}`;
+    const bal = r3((running.get(key) ?? 0) + Number(row.qtyIn) - Number(row.qtyOut));
+    if (bal < -0.0005) {
+      throw new Error(`Seed stock goes negative in date order for ${key} (${row.refNo ?? row.id}): ${bal}`);
+    }
+    running.set(key, bal);
+    if (Math.abs(Number(row.balance) - bal) > 0.0005) {
+      await prisma.stockLedger.update({ where: { id: row.id }, data: { balance: bal } });
+    }
+  }
 }
 
 main()

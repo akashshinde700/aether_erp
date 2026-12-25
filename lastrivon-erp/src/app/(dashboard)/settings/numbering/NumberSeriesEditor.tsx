@@ -12,14 +12,15 @@ export function NumberSeriesEditor({ rows, canEdit }: { rows: Row[]; canEdit: bo
     setMsg("");
     const res = await fetch(`/api/numbering/${encodeURIComponent(row.key)}`, {
       method: "PUT", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ current: next }),
+      // The API stores the last number drawn; the next document draws current + 1.
+      body: JSON.stringify({ current: next - 1 }),
     }).catch(() => null);
     if (!res || !res.ok) {
       const data = res ? await res.json().catch(() => ({})) : {};
       setMsg(data.error || "Could not update the series");
       return;
     }
-    setItems((xs) => xs.map((x) => (x.key === row.key ? { ...x, current: next } : x)));
+    setItems((xs) => xs.map((x) => (x.key === row.key ? { ...x, current: next - 1 } : x)));
     setMsg(`${row.key} next number set to ${next}`);
   }
 
@@ -31,7 +32,7 @@ export function NumberSeriesEditor({ rows, canEdit }: { rows: Row[]; canEdit: bo
           <thead>
             <tr className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
               <th className="px-3 py-2 text-left">Series</th>
-              <th className="px-3 py-2 text-left">Next draw</th>
+              <th className="px-3 py-2 text-left">Last used</th>
               <th className="px-3 py-2 text-left">Next number looks like</th>
               {canEdit && <th className="px-3 py-2 text-left">Set next</th>}
             </tr>
@@ -44,10 +45,10 @@ export function NumberSeriesEditor({ rows, canEdit }: { rows: Row[]; canEdit: bo
               <tr key={r.key}>
                 <td className="px-3 py-2 text-sm font-medium text-slate-800">{r.key}</td>
                 <td className="px-3 py-2 text-sm tabular-nums text-slate-700">{r.current}</td>
-                <td className="px-3 py-2 text-sm text-indigo-700">{r.key}-{String(r.current).padStart(5, "0")}</td>
+                <td className="px-3 py-2 text-sm text-indigo-700">{r.key}-{String(r.current + 1).padStart(5, "0")}</td>
                 {canEdit && (
                   <td className="px-3 py-2">
-                    <SetNext onSet={(next) => save(r, next)} current={r.current} />
+                    <SetNext onSet={(next) => save(r, next)} min={r.current + 1} />
                   </td>
                 )}
               </tr>
@@ -59,13 +60,13 @@ export function NumberSeriesEditor({ rows, canEdit }: { rows: Row[]; canEdit: bo
   );
 }
 
-function SetNext({ current, onSet }: { current: number; onSet: (n: number) => void }) {
+function SetNext({ min, onSet }: { min: number; onSet: (n: number) => void }) {
   const [v, setV] = useState("");
   return (
     <div className="flex items-center gap-2">
-      <input value={v} onChange={(e) => setV(e.target.value)} type="number" min={current}
-        placeholder={String(current)} className="w-24 rounded-md px-2 py-1 text-xs ring-1 ring-slate-200 focus:outline-none focus:ring-indigo-400" />
-      <button onClick={() => { const n = Number(v); if (n >= current) onSet(n); }}
+      <input value={v} onChange={(e) => setV(e.target.value)} type="number" min={min}
+        placeholder={String(min)} aria-label="Set next number" className="w-24 rounded-md px-2 py-1 text-xs ring-1 ring-slate-200 focus:outline-none focus:ring-indigo-400" />
+      <button onClick={() => { const n = Number(v); if (Number.isSafeInteger(n) && n >= min) onSet(n); }}
         className="rounded bg-white px-2 py-1 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">Save</button>
     </div>
   );

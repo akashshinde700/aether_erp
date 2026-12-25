@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
-import { isHttpsRequest, sameSiteRedirect } from "@/lib/http-security";
+import { canonicalHostRedirect, isHttpsRequest, sameSiteRedirect } from "@/lib/http-security";
 import { can, isRoleName, moduleForPath, requiresWriteForPath } from "@/lib/permissions";
 
 const SESSION_COOKIE = "lastrivon_session";
@@ -63,6 +63,9 @@ function continueWithSecurityPolicy(req: NextRequest, clearCookie = false): Next
 }
 
 export async function proxy(req: NextRequest) {
+  const canonical = canonicalHostRedirect(req);
+  if (canonical) return canonical;
+
   const token = req.cookies.get(SESSION_COOKIE)?.value;
   let valid = false;
   let role: string | null = null;
@@ -82,7 +85,7 @@ export async function proxy(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
   const expired = searchParams.get("expired") === "1";
 
-  if (pathname === "/offline" || pathname === "/sw.js" || pathname === "/manifest.webmanifest") {
+  if (pathname === "/offline" || pathname === "/sw.js" || pathname === "/manifest.webmanifest" || pathname === "/robots.txt") {
     return continueWithSecurityPolicy(req);
   }
   if (pathname === "/" || pathname === "/login") {
@@ -111,5 +114,7 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
+  // Pages only (static assets excluded). Keep /api out: Next buffers the body of every request the
+  // proxy matches, up to proxyClientMaxBodySize, before the route's own auth and upload-size checks run.
   matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|svg|ico|webp)).*)"],
 };

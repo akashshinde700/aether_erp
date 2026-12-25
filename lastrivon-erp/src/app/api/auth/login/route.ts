@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkSameOrigin } from "@/lib/api";
 import { login, signSession, SESSION_COOKIE, SESSION_MAX_AGE_SECONDS } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { loginEmailLimiter, loginIpLimiter } from "@/lib/rate-limit";
+import { loginAccountLimiter, loginAttemptKey, loginEmailLimiter, loginIpLimiter } from "@/lib/rate-limit";
 import { isHttpsRequest } from "@/lib/http-security";
 import { loginSchema } from "@/lib/validation";
 import { clientIpFromHeaders } from "@/lib/client-ip";
@@ -28,11 +28,20 @@ export async function POST(req: NextRequest) {
     const { email, password } = parsed.data;
     const normalizedEmail = email.toLowerCase();
 
-    const emailCheck = loginEmailLimiter.check(normalizedEmail);
+    const attemptKey = loginAttemptKey(ip, normalizedEmail);
+    const emailCheck = loginEmailLimiter.check(attemptKey);
     if (!emailCheck.allowed) {
       return NextResponse.json(
         { error: "Too many sign-in attempts for this account. Please wait and try again." },
         { status: 429, headers: { "retry-after": String(emailCheck.retryAfterSec) } },
+      );
+    }
+    const accountCheck = loginAccountLimiter.check(normalizedEmail);
+    if (!accountCheck.allowed) {
+      loginEmailLimiter.refund(attemptKey);
+      return NextResponse.json(
+        { error: "Too many sign-in attempts for this account. Please wait and try again." },
+        { status: 429, headers: { "retry-after": String(accountCheck.retryAfterSec) } },
       );
     }
 
@@ -41,7 +50,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
-    loginEmailLimiter.reset(normalizedEmail);
+    loginEmailLimiter.reset(attemptKey);
+    loginAccountLimiter.reset(normalizedEmail);
     // Only failed attempts count against the IP: a whole factory often shares one NAT address,
     // and 20 successful logins at shift start must not lock everyone else out.
     loginIpLimiter.refund(ip);

@@ -18,6 +18,6 @@ export default async function VendorWorkOrderDetailPage({ params }: { params: Pr
   const warehouses = await prisma.warehouse.findMany({ where: { isActive: true }, select: { id: true, code: true, name: true }, orderBy: { code: "asc" } });
   return <div className="space-y-5">
     <PageHeader title={`Vendor Work Order ${order.number}`} subtitle="Quantities and stock movements are posted by the server in scoped transactions" actions={<LinkButton href="/vendor-work-orders" label="Back to VWO list" variant="secondary" />} />
-    <VendorWorkOrderCard order={order} mode="internal" warehouses={warehouses} />
+    <VendorWorkOrderCard order={order} mode="internal" role={user.role} warehouses={warehouses} />
   </div>;
 }

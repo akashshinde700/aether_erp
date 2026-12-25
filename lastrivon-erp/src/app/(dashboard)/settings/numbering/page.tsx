@@ -11,7 +11,7 @@ export default async function NumberSeriesPage() {
   const rows = await prisma.numberSequence.findMany({ orderBy: { key: "asc" } });
   const data = rows.map((r) => ({
     key: r.key, current: r.current,
-    sample: `${r.key}-${String(r.current).padStart(5, "0")}`,
+    sample: `${r.key}-${String(r.current + 1).padStart(5, "0")}`,
   }));
   return (
     <div>

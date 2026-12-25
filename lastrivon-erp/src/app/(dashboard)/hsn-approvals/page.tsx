@@ -34,7 +34,7 @@ export default async function HsnApprovalsPage() {
   return (
     <div>
       <PageHeader title="HSN Approvals" subtitle="Items whose HSN code was not known at creation — authorized users may propose the code from the dropdown, and only the Admin or a user granted HSN approval access (Users screen) can approve it onto the item. The reminder notification fires one week after the item was created, then weekly until closed" />
-      <HsnApprovalsTable rows={rows} canDecide={canDecide} canSubmit={canSubmit} />
+      <HsnApprovalsTable rows={rows} canDecide={canDecide} canSubmit={canSubmit} now={new Date().toISOString()} />
     </div>
   );
 }

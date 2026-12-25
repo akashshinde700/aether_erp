@@ -1,3 +1,4 @@
+import { fmtDate } from "@/lib/format";
 import { posInt } from "@/lib/api";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -15,11 +16,27 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
   const recordId = posInt(id);
   if (!recordId) notFound();
   const [inv, company] = await Promise.all([
-    prisma.salesInvoice.findUnique({ where: { id: recordId }, include: { party: true, lines: { include: { item: true } } } }),
+    prisma.salesInvoice.findUnique({
+      where: { id: recordId },
+      include: {
+        party: true,
+        lines: { include: { item: true } },
+        salesperson: { select: { name: true } },
+        salesOrder: { select: { number: true, customerPoNo: true, customerPoDate: true, salesperson: { select: { name: true } } } },
+      },
+    }),
     prisma.company.findFirst(),
   ]);
   if (!inv) notFound();
   const transaction = inv.transactionId ? await findJobworkTransaction(inv.transactionId) : null;
+
+  // Customer PO: the invoice's own reference first, else the sales order's (its date only belongs to that PO).
+  const so = inv.salesOrder;
+  const customerPoNo = inv.customerPoNo?.trim() || so?.customerPoNo?.trim() || null;
+  const customerPoDate = so?.customerPoDate && so.customerPoNo?.trim() === customerPoNo ? so.customerPoDate : null;
+  const salespersonName = inv.salesperson?.name ?? so?.salesperson?.name ?? null;
+  // Bank block (Settings → Bank details): printed only once an account number or a UPI ID is set.
+  const bank = company && (company.bankAccountNo || company.upiId) ? company : null;
 
   const statePair = company && inv.party.stateCode === company.stateCode ? "CGST + SGST" : "IGST";
   const money = (n: unknown) => Number(n ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -41,8 +58,11 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
           <div className="text-lg font-bold text-slate-900">TAX INVOICE</div>
           <div className="mt-1 text-[11px] text-slate-600">
             <div><b>Invoice No.:</b> {inv.number}</div>
-            <div><b>Date:</b> {new Date(inv.date).toLocaleDateString("en-IN")}</div>
-            {inv.dueDate ? <div><b>Due:</b> {new Date(inv.dueDate).toLocaleDateString("en-IN")}</div> : null}
+            <div><b>Date:</b> {fmtDate(inv.date)}</div>
+            {inv.dueDate ? <div><b>Due:</b> {fmtDate(inv.dueDate)}</div> : null}
+            {customerPoNo ? <div><b>Customer PO:</b> {customerPoNo}{customerPoDate ? ` dt. ${fmtDate(customerPoDate)}` : ""}</div> : null}
+            {so ? <div><b>Sales order:</b> {so.number}</div> : null}
+            {salespersonName ? <div><b>Salesperson:</b> {salespersonName}</div> : null}
           </div>
         </div>
       </div>
@@ -132,7 +152,19 @@ export default async function InvoicePrintPage({ params }: { params: Promise<{ i
       </div>
 
       <div className="mt-16 flex justify-between text-[11px]">
-        <div className="text-slate-500">Bank transfer / cheque payable to {company?.name ?? "the company"}<br />UPI accepted · subject to realization</div>
+        {bank ? (
+          <div className="max-w-xs rounded border border-slate-300 p-2 leading-4 text-slate-700" data-testid="invoice-bank-block">
+            <div className="font-semibold text-slate-900">Bank details for payment</div>
+            <div>Account name: {bank.name}</div>
+            {bank.bankName ? <div>Bank: {bank.bankName}{bank.bankBranch ? `, ${bank.bankBranch}` : ""}</div> : null}
+            {bank.bankAccountNo ? <div>A/c no.: <span className="tabular-nums">{bank.bankAccountNo}</span></div> : null}
+            {bank.bankIfsc ? <div>IFSC: {bank.bankIfsc}</div> : null}
+            {bank.upiId ? <div>UPI: {bank.upiId}</div> : null}
+            <div className="mt-1 text-[10px] text-slate-500">Please quote invoice no. {inv.number} with the payment · subject to realization</div>
+          </div>
+        ) : (
+          <div className="text-slate-500">Bank transfer / cheque payable to {company?.name ?? "the company"}<br />UPI accepted · subject to realization</div>
+        )}
         <div className="text-center">
           <div className="mb-10">For <b>{company?.name ?? "the company"}</b></div>
           <div className="border-t border-slate-400 pt-1">Authorised signatory</div>

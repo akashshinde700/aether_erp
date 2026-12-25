@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Input, Field } from "@/components/ui";
 import { Anvil, ChevronDown, ChevronRight } from "lucide-react";
+import { loadDemoAccounts, type DemoAccount } from "./_demoAccounts";
 
 /** Demo / training sign-in helper. The account list comes from the server
  *  (/api/auth/demo-accounts) and contains no passwords; each row signs in via
  *  /api/auth/demo-login. Both endpoints exist only when the server enables
- *  NEXT_PUBLIC_DEMO_LOGIN=true. */
-type DemoAccount = { email: string; name: string; role: string };
-
+ *  NEXT_PUBLIC_DEMO_LOGIN=true, and a build without that flag never requests
+ *  the list (see ./_demoAccounts). */
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -21,10 +21,10 @@ export default function LoginPage() {
   const [showDemo, setShowDemo] = useState(false);
 
   useEffect(() => {
-    fetch("/api/auth/demo-accounts")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => setDemo(data && Array.isArray(data.accounts) && data.accounts.length ? data.accounts : null))
-      .catch(() => setDemo(null));
+    // Resolves to null at once, without a request, when the build has demo login off.
+    let live = true;
+    void loadDemoAccounts().then((accounts) => { if (live) setDemo(accounts); });
+    return () => { live = false; };
   }, []);
 
   async function signIn(withEmail: string, withPassword: string) {
@@ -83,7 +83,7 @@ export default function LoginPage() {
         <form onSubmit={(e) => { e.preventDefault(); signIn(email, password); }} className="rounded-xl bg-white p-6 shadow-xl">
           <Field label="Email">
             <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com" />
+              placeholder="you@example.com" />
           </Field>
           <div className="mt-3">
             <Field label="Password">

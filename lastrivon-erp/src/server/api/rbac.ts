@@ -1,6 +1,7 @@
 import type { SessionUser } from "@/lib/auth";
 import { can, type RoleName } from "@/lib/permissions";
 import { bad } from "@/lib/api";
+import { API_EXTENSIONS } from "@/server/api/ext";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE";
 
@@ -16,7 +17,13 @@ export const RESOURCE_MODULE: Record<string, string> = {
   items: "items",
   warehouses: "warehouses",
   accounts: "accounts",
-  leads: "leads",
+  leads: "crm",
+  deals: "crm",
+  contacts: "crm",
+  "crm-tasks": "crm",
+  "crm-activities": "crm",
+  "delivery-challans": "delivery-challans",
+  requisitions: "requisitions",
   users: "users",
   departments: "departments",
   company: "settings",
@@ -64,6 +71,12 @@ export function resolveRoutePermission(method: HttpMethod, segments: string[]): 
   const [a, b, c, d, e] = segments;
   if (!a) return { kind: "unknown" };
 
+  // Self-contained API modules declare the permission for the routes they serve.
+  for (const ext of API_EXTENSIONS) {
+    const declared = ext.permission?.(method, segments);
+    if (declared) return declared;
+  }
+
   if (method === "GET") {
     if (a === "reports" && b) {
       if (b === "purchase-suggestions") return { kind: "module", module: "purchase-orders", action: "read" };
@@ -89,7 +102,8 @@ export function resolveRoutePermission(method: HttpMethod, segments: string[]): 
     if (a === "boms" && b && c === "explosion" && !d) {
       return { kind: "module", module: "boms", action: "read" };
     }
-    if (!b && RESOURCE_MODULE[a]) {
+    // Bare list routes. /reports has no list of its own: only /reports/<name> above is served.
+    if (!b && a !== "reports" && RESOURCE_MODULE[a]) {
       return { kind: "module", module: RESOURCE_MODULE[a], action: "read" };
     }
     if (a === "jobwork-transactions" && b && !c) {
@@ -197,7 +211,25 @@ export function resolveRoutePermission(method: HttpMethod, segments: string[]): 
         case "issue-slips/consume":
           return { kind: "module", module: "issue-slips", action: "write" };
         case "leads/status":
-          return { kind: "module", module: "leads", action: "write" };
+        case "leads/convert":
+        case "deals/stage":
+        case "crm-tasks/status":
+          return { kind: "module", module: "crm", action: "write" };
+        case "delivery-challans/issue":
+        case "delivery-challans/return":
+        case "delivery-challans/close":
+        case "delivery-challans/cancel":
+          return { kind: "module", module: "delivery-challans", action: "write" };
+        case "delivery-challans/invoice":
+          return { kind: "module", module: "invoices", action: "write" };
+        case "requisitions/submit":
+        case "requisitions/cancel":
+          return { kind: "module", module: "requisitions", action: "write" };
+        case "requisitions/approve":
+        case "requisitions/reject":
+          return { kind: "roles", roles: ["ADMIN", "MANAGER"], label: "approve or reject purchase requisitions" };
+        case "requisitions/convert":
+          return { kind: "module", module: "purchase-orders", action: "write" };
         case "assignments/start":
         case "assignments/complete":
         case "assignments/reopen":
@@ -245,8 +277,11 @@ export function resolveRoutePermission(method: HttpMethod, segments: string[]): 
     if (a === "users") return { kind: "roles", roles: ["ADMIN"], label: "edit users" };
     if (a === "numbering") return { kind: "roles", roles: ["ADMIN"], label: "change number series" };
     if (a === "back-orders") return { kind: "roles", roles: ["ADMIN", "MANAGER"], label: "edit back orders" };
-    if (a === "parties" || a === "items" || a === "leads") {
+    if (a === "parties" || a === "items" || a === "boms") {
       return { kind: "module", module: a, action: "write" };
+    }
+    if (a === "leads" || a === "deals" || a === "contacts" || a === "crm-tasks") {
+      return { kind: "module", module: "crm", action: "write" };
     }
     return { kind: "unknown" };
   }

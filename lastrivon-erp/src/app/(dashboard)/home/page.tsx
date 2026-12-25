@@ -1,249 +1,318 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/db";
-import { can } from "@/lib/permissions";
-import { jobcardWhereForUser, requirePageAccess } from "@/lib/scoping";
-import { stockByItem } from "@/lib/stock";
-import { invoiceAgeDays, invoiceOutstanding, POSTED_INVOICE_STATUSES } from "@/lib/invoice";
-import { monthlyNetRevenue } from "@/lib/salesAnalytics";
-import { fmtMoney, fmtDate } from "@/lib/format";
+import {
+  ArrowDownLeft, ArrowUpRight, Banknote, Landmark, ReceiptText, ShoppingCart, ClipboardList, PackageCheck,
+  Wrench, AlertTriangle, FileText, Truck, Boxes, Factory, Users, Package, ClipboardCheck, Hourglass, Wallet,
+  CreditCard, NotebookPen, Activity, HardHat, Send, Building2, ShieldCheck, Calculator, CalendarClock, Hash,
+  FileWarning, ListRestart, PackageSearch, Layers, Handshake, BarChart3, TrendingUp, ListChecks, UserCheck,
+} from "lucide-react";
+import type { SessionUser } from "@/lib/auth";
+import { can, canCreateJobcard } from "@/lib/permissions";
+import { requirePageAccess } from "@/lib/scoping";
+import { fmtDate, fmtDateTime } from "@/lib/format";
+import { posInt } from "@/lib/api";
 import { Badge } from "@/components/ui";
 import {
-  ReceiptText, Users, Truck, Wrench, HardHat, AlertTriangle, ClipboardCheck, Zap, Activity,
-  ArrowRight, Package, ShoppingCart,
-} from "lucide-react";
+  AttentionList, DashHeader, KpiCard, KpiGrid, MiniList, Panel, QuickLinks, fmtInr0, fmtInrCompact, only,
+  type AttentionItem, type MiniItem, type QuickLink,
+} from "@/components/dash";
+import { SERIES, TrendChart } from "@/components/charts";
+import type { LedgerAccount } from "@/lib/dashboards/common";
+import { loadFloorHome, loadOfficeHome } from "@/lib/dashboards/home";
+import { approvalsHref } from "@/components/approvals/meta";
+import { daysFromToday } from "@/lib/dashboards/period";
 
 export const dynamic = "force-dynamic";
 
-type Tone = "indigo" | "emerald" | "amber" | "rose";
-
-function Kpi({ label, value, icon, tone = "indigo" }: { label: string; value: string | number; icon: ReactNode; tone?: Tone }) {
-  const tones: Record<Tone, string> = {
-    indigo: "bg-indigo-50 text-indigo-600",
-    emerald: "bg-emerald-50 text-emerald-600",
-    amber: "bg-amber-50 text-amber-600",
-    rose: "bg-rose-50 text-rose-600",
-  };
-  return (
-    <div className="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-      <div>
-        <div className="text-xs font-medium text-slate-500">{label}</div>
-        <div className="mt-1 text-2xl font-bold text-slate-900">{value}</div>
-      </div>
-      <div className={`flex h-11 w-11 items-center justify-center rounded-lg ${tones[tone]}`}>{icon}</div>
-    </div>
-  );
-}
+const ic = "h-4 w-4";
 
 export default async function DashboardPage() {
   const user = await requirePageAccess("dashboard");
   if (user.role === "VENDOR") redirect("/vendor-portal");
+  // Office roles (sales analytics access) get the ERP overview; floor roles their own work.
+  if (can(user.role, "analytics-sales", "read")) return <OfficeHome user={user} />;
+  return <FloorHome user={user} />;
+}
+
+/** Module dashboards the caller may open (discoverability: one click instead of hunting the menu). */
+function dashboardLinks(role: string): QuickLink[] {
+  return only<QuickLink>([
+    can(role, "invoices", "read") && { href: "/sales", label: "Sales dashboard", icon: <ReceiptText className={ic} /> },
+    can(role, "purchase-orders", "read") && { href: "/purchase", label: "Purchase dashboard", icon: <ShoppingCart className={ic} /> },
+    can(role, "stock", "read") && { href: "/inventory", label: "Inventory dashboard", icon: <Boxes className={ic} /> },
+    can(role, "analytics-production", "read") && { href: "/manufacturing", label: "Manufacturing dashboard", icon: <Factory className={ic} /> },
+    can(role, "reports", "read") && { href: "/accounting", label: "Accounts dashboard", icon: <Landmark className={ic} /> },
+    can(role, "crm", "read") && { href: "/crm", label: "CRM dashboard", icon: <Handshake className={ic} /> },
+  ]);
+}
+
+function ledgerHref(rows: LedgerAccount[], canReports: boolean): string | undefined {
+  if (!canReports) return undefined;
+  // Only a real account id goes into the ledger link; anything else falls back to the trial balance.
+  const accountId = rows.length === 1 ? posInt(rows[0].id) : null;
+  return accountId ? `/reports/general-ledger?accountId=${accountId}` : "/reports/trial-balance";
+}
+
+function changeSub(now: number, prev: number, what: string): string {
+  if (prev <= 0) return now > 0 ? `${what} · no sales last month` : what;
+  const delta = Math.round(((now - prev) / prev) * 100);
+  return `${what} · ${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta)}% vs last month`;
+}
+
+async function OfficeHome({ user }: { user: SessionUser }) {
   const role = user.role;
-  const showFinance = can(role, "analytics-sales", "read");
-  const showParties = can(role, "parties", "read");
-  const showApprovals = can(role, "approvals", "read");
-  const showItems = can(role, "items", "read");
-  const showSalesOrders = can(role, "sales-orders", "read");
-  const showAllAudit = role === "ADMIN" || role === "MANAGER";
-  const today = new Date();
+  const d = await loadOfficeHome(user);
+  const { money, kpi, attention: a, see } = d;
+  const canReports = can(role, "reports", "read");
 
-  const jcScope = await jobcardWhereForUser(user);
+  const attention = only<AttentionItem>([
+    see.invoices && { title: "Overdue invoices", sub: a.overdueInvoices ? `${fmtInrCompact(a.overdueValue)} past the due date` : "All invoices within terms", count: a.overdueInvoices, icon: <FileWarning className={ic} />, tone: "red", href: "/invoices" },
+    see.bills && { title: "Vendor bills overdue", sub: a.billsOverdue ? `${fmtInrCompact(a.billsOverdueValue)} to pay` : "No bills past due", count: a.billsOverdue, icon: <CreditCard className={ic} />, tone: "orange", href: "/vendor-bills" },
+    // The inbox has a purchase-order tab only for PO approvers (APPROVE_PO): they get the count that tab
+    // lists (within their limit, not their own under maker-checker); everyone else the filtered list.
+    see.po && (d.approvals.canApprovePos
+      ? { title: "POs awaiting your approval", sub: "Purchase orders you can sign off now", count: d.approvals.poCount, icon: <ShoppingCart className={ic} />, tone: "amber", href: approvalsHref("PURCHASE_ORDER") }
+      : { title: "POs pending approval", sub: "Purchase orders waiting for an approver's sign-off", count: a.poPending, icon: <ShoppingCart className={ic} />, tone: "amber", href: "/purchase-orders?status=PENDING_APPROVAL" }),
+    // Each count opens the list it was taken from: the indent approver's review tab, GRNs still in QC,
+    // open jobcards past their end date.
+    see.req && { title: "Requisitions pending approval", sub: "Indents raised by departments", count: a.reqPending, icon: <ClipboardList className={ic} />, tone: "amber", href: "/requisitions?tab=pending" },
+    see.grn && { title: "GRNs pending QC", sub: "Goods received, not yet accepted", count: a.grnPending, icon: <PackageCheck className={ic} />, tone: "blue", href: "/grn?status=PENDING" },
+    see.hsn && { title: "HSN codes pending", sub: `${a.hsnPending} awaiting a code · ${a.hsnSubmitted} awaiting approval`, count: a.hsnPending + a.hsnSubmitted, icon: <Hash className={ic} />, tone: "violet", href: "/hsn-approvals" },
+    see.jobcards && { title: "Overdue jobcards", sub: "Open jobcards past their end date", count: a.jcOverdue, icon: <Wrench className={ic} />, tone: "red", href: "/jobcards?due=OVERDUE" },
+    see.backOrders && { title: "Open back orders", sub: "Short-shipped order lines to fulfil", count: a.backOrders, icon: <ListRestart className={ic} />, tone: "orange", href: "/back-orders" },
+    see.dc && { title: "Returnable challans overdue", sub: "Material out past its expected return date", count: a.dcOverdue, icon: <Truck className={ic} />, tone: "pink", href: "/delivery-challans" },
+  ]);
 
-  const [company, invoices, parties, items, pos, salesOrders, jobcards, auditLogs, stockMap, myOpenCards, myDrawings] =
-    await Promise.all([
-      prisma.company.findFirst({ select: { name: true } }),
-      // finance data only for roles allowed to see it (exclude DRAFT and CANCELLED)
-      showFinance ? prisma.salesInvoice.findMany({
-        where: { status: { in: POSTED_INVOICE_STATUSES } },
-        include: { party: { select: { name: true } }, salesReturns: { select: { date: true, total: true, status: true } } },
-        orderBy: { date: "desc" },
-      }) : Promise.resolve([]),
-      showParties ? prisma.party.findMany({ select: { type: true } }) : Promise.resolve([]),
-      showItems ? prisma.item.findMany({ select: { id: true, code: true, name: true, minStock: true } }) : Promise.resolve([]),
-      showApprovals ? prisma.purchaseOrder.findMany({ where: { status: "PENDING_APPROVAL" }, include: { party: true }, orderBy: { date: "desc" } }) : Promise.resolve([]),
-      showSalesOrders ? prisma.salesOrder.findMany({ where: { status: "DRAFT" } }) : Promise.resolve([]),
-      prisma.jobcard.findMany({ where: { AND: [jcScope, { status: "IN_PROGRESS" }] }, orderBy: { date: "desc" } }),
-      // Scope recent activity to caller unless Admin/Manager
-      prisma.auditLog.findMany({
-        where: showAllAudit ? undefined : { userEmail: user.email },
-        orderBy: { createdAt: "desc" },
-        take: 8,
-      }),
-      showItems ? stockByItem() : Promise.resolve({} as Record<number, number>),
-      // operator/PE floor KPIs
-      prisma.jobcard.count({
-        where: { AND: [jcScope, { status: { in: ["DRAFT", "IN_PROGRESS", "ON_HOLD"] } }] },
-      }),
-      prisma.assignment.count({ where: { assignedToId: user.id, status: { notIn: ["COMPLETED", "CANCELLED"] } } }),
-    ]);
-
-  const salesThisMonth = monthlyNetRevenue(invoices, 1, today)[0].value;
-  const openInvoices = invoices.filter((invoice) => invoiceOutstanding(invoice) > 0.01);
-  const openValue = openInvoices.reduce((sum, invoice) => sum + invoiceOutstanding(invoice), 0);
-  const customers = parties.filter((p) => p.type === "CUSTOMER" || p.type === "BOTH").length;
-  const suppliers = parties.filter((p) => p.type === "SUPPLIER" || p.type === "BOTH").length;
-
-  const overdue = openInvoices
-    .filter((invoice) => invoiceAgeDays(invoice, today) > 0)
-    .map((invoice) => ({ ...invoice, days: invoiceAgeDays(invoice, today) }));
-
-  const lowStock = items
-    .map((it) => ({ ...it, stock: stockMap[it.id] ?? 0 }))
-    .filter((it) => Number(it.minStock) > 0 && it.stock <= Number(it.minStock));
-
-  // Labels promise the action they perform: "Create/New" links open the create
-  // form (write permission), view links open the list/report (read permission).
-  const QUICK = [
-    { href: "/invoices/new", label: "Create Invoice", icon: ReceiptText, area: "invoices", need: "write" as const },
-    { href: "/parties/new", label: "New Customer", icon: Users, area: "parties", need: "write" as const },
-    { href: "/purchase-orders/new", label: "New Purchase Order", icon: ShoppingCart, area: "purchase-orders", need: "write" as const },
-    { href: "/sales-orders/new", label: "Create Sales Order", icon: ClipboardCheck, area: "sales-orders", need: "write" as const },
-    { href: "/jobcards/new", label: "New Jobcard", icon: Wrench, area: "jobcards", need: "write" as const },
-    { href: "/tools/metal-calculator", label: "Metal Calculator", icon: Zap, area: "tools", need: "read" as const },
-    { href: "/reports/general-ledger", label: "View Reports", icon: Activity, area: "reports", need: "read" as const },
+  const approvals: MiniItem[] = [
+    ...d.approvals.pos.map((po): MiniItem => ({
+      key: `po-${po.id}`, href: po.link, icon: <ShoppingCart className={ic} />,
+      title: `${po.number}${po.party ? ` · ${po.party}` : ""}`, sub: `Purchase order · waiting since ${fmtDate(po.requestedAt)}`,
+      right: <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-800">{fmtInr0(po.amount ?? 0)}</span>,
+    })),
+    ...d.approvals.reqs.map((rq): MiniItem => ({
+      key: `rq-${rq.id}`, href: `/requisitions/${rq.id}`, icon: <ClipboardList className={ic} />,
+      title: `${rq.number} · ${rq.department?.name ?? rq.requestedBy?.name ?? "Requisition"}`,
+      sub: `${rq._count.lines} item${rq._count.lines === 1 ? "" : "s"} · ${fmtDate(rq.date)}${rq.purpose ? ` · ${rq.purpose}` : ""}`,
+      right: <Badge status={rq.priority} />,
+    })),
+    ...(d.approvals.qcPending ? [{
+      key: "qc", href: approvalsHref("QUALITY_CHECK"), icon: <ShieldCheck className={ic} />,
+      title: `${d.approvals.qcPending} quality check${d.approvals.qcPending === 1 ? "" : "s"} waiting on you`, sub: "Record the result or post the disposition in Approvals",
+    } satisfies MiniItem] : []),
   ];
+
+  // 13 create shortcuts, each shown only with write access to its module.
+  const w = (area: string) => can(role, area, "write");
+  const quickAllowed = only<QuickLink>([
+    w("quotations") && { href: "/quotations/new", label: "New quotation", icon: <FileText className={ic} /> },
+    w("sales-orders") && { href: "/sales-orders/new", label: "New sales order", icon: <ClipboardCheck className={ic} /> },
+    w("invoices") && { href: "/invoices/new", label: "New invoice", icon: <ReceiptText className={ic} /> },
+    w("payments") && { href: "/payments/new", label: "Record payment", icon: <Wallet className={ic} /> },
+    w("purchase-orders") && { href: "/purchase-orders/new", label: "New purchase order", icon: <ShoppingCart className={ic} /> },
+    w("grn") && { href: "/grn/new", label: "New goods receipt", icon: <PackageCheck className={ic} /> },
+    canCreateJobcard(role) && { href: "/jobcards/new", label: "New jobcard", icon: <Wrench className={ic} /> },
+    w("parties") && { href: "/parties/new", label: "New party", icon: <Users className={ic} /> },
+    w("items") && { href: "/items/new", label: "New item", icon: <Package className={ic} /> },
+    w("delivery-challans") && { href: "/delivery-challans/new", label: "New delivery challan", icon: <Truck className={ic} /> },
+    w("requisitions") && { href: "/requisitions/new", label: "New requisition", icon: <ClipboardList className={ic} /> },
+    w("expenses") && { href: "/expenses/new", label: "New expense", icon: <Banknote className={ic} /> },
+    w("journals") && { href: "/journals/new", label: "New journal", icon: <NotebookPen className={ic} /> },
+  ]);
 
   return (
     <div>
-      <div className="mb-5 flex items-end justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900">{company?.name ?? "Lastrivon ERP"}</h1>
-          <p className="mt-0.5 text-sm text-slate-500">ERP control centre · {fmtDate(today)}</p>
-        </div>
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
-          All systems operational
-        </span>
-      </div>
+      <DashHeader title={d.companyName} subtitle="ERP control centre — money, orders, production and what needs attention today" />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {showFinance ? (
-          <>
-            <Kpi label="Sales this month" value={fmtMoney(salesThisMonth)} icon={<ReceiptText className="h-5 w-5" />} />
-            <Kpi label="Open invoice value" value={fmtMoney(openValue)} tone="amber" icon={<Truck className="h-5 w-5" />} />
-          </>
-        ) : (
-          <>
-            <Kpi label="My open jobcards" value={myOpenCards} icon={<Wrench className="h-5 w-5" />} />
-            <Kpi label="Drawings waiting on me" value={myDrawings} tone="amber" icon={<HardHat className="h-5 w-5" />} />
-          </>
+      <KpiGrid>
+        {see.invoices && (
+          <KpiCard label="To receive" value={fmtInr0(money.toReceive)} tone="green" icon={<ArrowDownLeft className={ic} />}
+            sub={`${money.receiveCount} open invoice${money.receiveCount === 1 ? "" : "s"} · ${fmtInrCompact(money.overdueValue)} overdue`}
+            href={canReports ? "/reports/receivables-aging" : "/invoices"} />
         )}
-        {showParties ? <Kpi label="Customers" value={customers} tone="emerald" icon={<Users className="h-5 w-5" />} /> : null}
-        {showParties ? <Kpi label="Suppliers" value={suppliers} tone="rose" icon={<Package className="h-5 w-5" />} /> : null}
-        {!showParties && showFinance ? <Kpi label="Open jobcards on floor" value={jobcards.length} tone="indigo" icon={<Wrench className="h-5 w-5" />} /> : null}
+        {see.bills && (
+          <KpiCard label="To pay" value={fmtInr0(money.toPay)} tone="red" icon={<ArrowUpRight className={ic} />}
+            sub={`${money.payCount} open vendor bill${money.payCount === 1 ? "" : "s"} · ${money.billsOverdue} overdue`} href="/vendor-bills" />
+        )}
+        {see.accounts && (
+          <KpiCard label="Cash in hand" value={fmtInr0(money.cash)} tone="amber" icon={<Banknote className={ic} />}
+            sub={money.cashAccounts.map((c) => c.name).join(", ") || "No cash account"} href={ledgerHref(money.cashAccounts, canReports)} />
+        )}
+        {see.accounts && (
+          <KpiCard label="Bank balance" value={fmtInr0(money.bank)} tone="blue" icon={<Landmark className={ic} />}
+            sub={money.bankAccounts.length === 1 ? money.bankAccounts[0].name : `${money.bankAccounts.length} bank accounts`} href={ledgerHref(money.bankAccounts, canReports)} />
+        )}
+      </KpiGrid>
+
+      <KpiGrid cols={6} className="mt-4">
+        {see.invoices && (
+          <KpiCard label="Sales this month" value={fmtInrCompact(kpi.salesMonth)} tone="violet" icon={<TrendingUp className={ic} />}
+            sub={changeSub(kpi.salesMonth, kpi.salesPrev, `${kpi.salesMonthCount} invoices`)} href="/sales" />
+        )}
+        {see.po && (
+          <KpiCard label="Purchases this month" value={fmtInrCompact(kpi.poMonth)} tone="teal" icon={<ShoppingCart className={ic} />}
+            sub={`${kpi.poMonthCount} purchase order${kpi.poMonthCount === 1 ? "" : "s"}`} href="/purchase" />
+        )}
+        {see.so && (
+          <KpiCard label="Open sales orders" value={kpi.openSo} tone="blue" icon={<ClipboardCheck className={ic} />}
+            sub={`${fmtInrCompact(kpi.openSoValue)} confirmed / processing`} href="/sales-orders" />
+        )}
+        {see.po && (
+          <KpiCard label="Open purchase orders" value={kpi.openPo} tone="orange" icon={<PackageSearch className={ic} />}
+            sub={`${fmtInrCompact(kpi.openPoValue)} awaiting receipt`} href="/purchase-orders" />
+        )}
+        {see.jobcards && (
+          <KpiCard label="Jobcards in progress" value={kpi.jcInProgress} tone="pink" icon={<Wrench className={ic} />}
+            sub={`${kpi.jcOnHold} on hold`} href="/jobcards?status=IN_PROGRESS" />
+        )}
+        {see.items && (
+          <KpiCard label="Low-stock items" value={kpi.lowStock} tone={kpi.lowStock ? "red" : "green"} icon={<Boxes className={ic} />}
+            sub="At or below minimum level" href={can(role, "purchase-orders", "read") ? "/purchase-suggestions" : "/inventory"} />
+        )}
+      </KpiGrid>
+
+      <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <Panel title="Needs attention" icon={<AlertTriangle className="h-3.5 w-3.5" />} tone="orange" viewAllHref="/action-center">
+          {attention.length ? <AttentionList items={attention} /> : <p className="px-3 py-6 text-sm text-slate-400">Nothing to review for your role.</p>}
+        </Panel>
+        <Panel title="Net sales vs collections — last 12 months" icon={<BarChart3 className="h-3.5 w-3.5" />} className="xl:col-span-2"
+          viewAllHref={see.invoices ? "/sales" : undefined} bodyClassName="p-4">
+          {see.invoices
+            ? <TrendChart data={d.trend} series={[{ label: "Net sales", color: SERIES.primary }, { label: "Collections", color: SERIES.compare }]}
+                valueFmt={fmtInrCompact} title="Net sales and collections per month, last 12 months" />
+            : <p className="py-10 text-center text-sm text-slate-400">Sales figures are not available for your role.</p>}
+        </Panel>
       </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {/* Attention required */}
-        <div className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-          <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-            <AlertTriangle className="h-4 w-4 text-amber-500" />
-            <h3 className="text-sm font-semibold text-slate-800">Attention Required</h3>
-          </div>
-          <div className="divide-y divide-slate-50">
-            {overdue.length === 0 && lowStock.length === 0 && (
-              <p className="px-4 py-6 text-sm text-slate-400">Nothing needs attention.</p>
-            )}
-            {showFinance && overdue.slice(0, 5).map((i) => (
-              <Link key={i.id} href={`/invoices/${i.id}`} className="flex items-center justify-between px-4 py-2.5 hover:bg-rose-50/40">
-                <div>
-                  <div className="text-sm font-medium text-slate-800">{i.number} · {i.party.name}</div>
-                  <div className="text-xs text-slate-500">{i.days} days overdue · {fmtMoney(invoiceOutstanding(i))} due</div>
-                </div>
-                <Badge status="OVERDUE" />
-              </Link>
-            ))}
-            {lowStock.slice(0, 5).map((it) => (
-              <Link key={it.id} href={`/items/${it.id}`} className="flex items-center justify-between px-4 py-2.5 hover:bg-amber-50/40">
-                <div>
-                  <div className="text-sm font-medium text-slate-800">{it.code} · {it.name}</div>
-                  <div className="text-xs text-slate-500">Stock {it.stock} ≤ min {Number(it.minStock)}</div>
-                </div>
-                <Badge status="PENDING" label="LOW STOCK" />
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* Pending actions */}
-        <div className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-          <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-            <ClipboardCheck className="h-4 w-4 text-indigo-500" />
-            <h3 className="text-sm font-semibold text-slate-800">Pending Actions</h3>
-          </div>
-          <div className="divide-y divide-slate-50">
-            {showApprovals && (
-            <Link href="/purchase-orders" className="flex items-center justify-between px-4 py-2.5 hover:bg-indigo-50/40">
-              <div className="text-sm text-slate-700">Purchase orders awaiting approval</div>
-              <div className="text-sm font-bold text-indigo-600">{pos.length}</div>
-            </Link>
-            )}
-            {showApprovals && pos.slice(0, 3).map((p) => (
-              <Link key={p.id} href={`/purchase-orders/${p.id}`} className="px-4 py-1.5 text-xs text-slate-500 hover:text-indigo-600 truncate">
-                {p.number} · {p.party.name} · {fmtMoney(Number(p.total))}
-              </Link>
-            ))}
-            {showSalesOrders && (
-              <Link href="/sales-orders" className="flex items-center justify-between px-4 py-2.5 hover:bg-indigo-50/40">
-                <div className="text-sm text-slate-700">Sales orders in draft</div>
-                <div className="text-sm font-bold text-indigo-600">{salesOrders.length}</div>
-              </Link>
-            )}
-            <Link href="/jobcards" className="flex items-center justify-between px-4 py-2.5 hover:bg-indigo-50/40">
-              <div className="text-sm text-slate-700">Jobcards in progress</div>
-              <div className="text-sm font-bold text-indigo-600">{jobcards.length}</div>
-            </Link>
-            {jobcards.slice(0, 3).map((j) => (
-              <Link key={j.id} href={`/jobcards/${j.id}`} className="px-4 py-1.5 text-xs text-slate-500 hover:text-indigo-600 truncate">
-                {j.number} · {j.itemDescription} · {Number(j.qtyOrdered)} pcs
-              </Link>
-            ))}
-          </div>
-        </div>
-
-        {/* Quick links + recent activity */}
-        <div className="flex flex-col gap-4">
-          <div className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-              <Zap className="h-4 w-4 text-amber-500" />
-              <h3 className="text-sm font-semibold text-slate-800">Quick Links</h3>
-            </div>
-            <div className="grid grid-cols-2 gap-2 p-3">
-              {QUICK.filter((q) => can(role, q.area, q.need)).map((q) => (
-                <Link key={q.href + q.label} href={q.href}
-                  className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 text-[13px] font-medium text-slate-700 ring-1 ring-slate-200 transition hover:bg-indigo-50 hover:text-indigo-700">
-                  <q.icon className="h-4 w-4" /> {q.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-          <div className="flex-1 rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3">
-              <Activity className="h-4 w-4 text-emerald-500" />
-              <h3 className="text-sm font-semibold text-slate-800">Recent Activity</h3>
-            </div>
-            <div className="divide-y divide-slate-50">
-              {auditLogs.length === 0 && <p className="px-4 py-4 text-sm text-slate-400">No activity recorded yet.</p>}
-              {auditLogs.map((a) => (
-                <div key={a.id} className="px-4 py-2">
-                  <div className="text-xs text-slate-700">{a.action} · {a.entity} {a.entityId ? `#${a.entityId}` : ""}</div>
-                  <div className="text-[11px] text-slate-400">{a.userEmail} · {fmtDate(a.createdAt)}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        {see.so && (
+          <Panel title="Recent sales orders" icon={<ClipboardCheck className="h-3.5 w-3.5" />} viewAllHref="/sales-orders">
+            <MiniList empty="No sales orders yet." items={d.recentSo.map((so) => ({
+              key: so.id, href: `/sales-orders/${so.id}`, icon: <ClipboardCheck className={ic} />,
+              title: `${so.number} · ${so.party.name}`, sub: fmtDate(so.date),
+              right: (
+                <span className="flex shrink-0 flex-col items-end gap-1">
+                  <span className="text-xs font-semibold tabular-nums text-slate-800">{fmtInr0(Number(so.total))}</span>
+                  <Badge status={so.status} />
+                </span>
+              ),
+            }))} />
+          </Panel>
+        )}
+        {see.approvals && (
+          <Panel title="Pending approvals" icon={<UserCheck className="h-3.5 w-3.5" />} tone="amber" viewAllHref="/approvals">
+            <MiniList empty="Nothing waiting for approval." items={approvals} />
+          </Panel>
+        )}
+        <Panel title={role === "ADMIN" || role === "MANAGER" ? "Recent activity" : "My recent activity"} icon={<Activity className="h-3.5 w-3.5" />} tone="green">
+          <MiniList empty="No activity recorded yet." items={d.audit.map((x) => ({
+            key: x.id, title: `${x.action} · ${x.entity}${x.entityId ? ` #${x.entityId}` : ""}`,
+            sub: `${x.userEmail} · ${fmtDateTime(x.createdAt)}`,
+          }))} />
+        </Panel>
       </div>
 
-      {showFinance ? (
-      <Link href="/invoices" className="mt-6 flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800">
-        Go to invoicing <ArrowRight className="h-4 w-4" />
-      </Link>
-      ) : (
-      <Link href="/my-work" className="mt-6 flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800">
-        Go to my work <ArrowRight className="h-4 w-4" />
-      </Link>
+      <QuickLinks title="Quick actions" links={quickAllowed} />
+      <QuickLinks title="Module dashboards" links={dashboardLinks(role)} />
+    </div>
+  );
+}
+
+async function FloorHome({ user }: { user: SessionUser }) {
+  const role = user.role;
+  const d = await loadFloorHome(user);
+  const reviewHref = role === "DEPARTMENT_HEAD" ? "/department" : can(role, "my-projects", "read") ? "/my-projects" : "/my-work";
+
+  const attention: AttentionItem[] = [
+    { title: "Overdue jobcards", sub: "Open jobcards past their end date", count: d.kpi.overdue, icon: <Wrench className={ic} />, tone: "red", href: "/jobcards" },
+    { title: "Drawings due within 7 days", sub: "Includes anything already past due", count: d.kpi.assignmentsDue, icon: <CalendarClock className={ic} />, tone: "orange", href: "/my-work" },
+    { title: "Waiting for my review", sub: "Work submitted back to you", count: d.kpi.toReview, icon: <ListChecks className={ic} />, tone: "violet", href: reviewHref },
+  ];
+
+  const links = only<QuickLink>([
+    can(role, "my-work", "read") && { href: "/my-work", label: "My work", icon: <HardHat className={ic} /> },
+    can(role, "my-projects", "read") && { href: "/my-projects", label: "My projects", icon: <Send className={ic} /> },
+    can(role, "department", "read") && { href: "/department", label: "My department", icon: <Building2 className={ic} /> },
+    can(role, "jobcards", "read") && { href: "/jobcards", label: "Jobcards", icon: <Wrench className={ic} /> },
+    canCreateJobcard(role) && { href: "/jobcards/new", label: "New jobcard", icon: <Wrench className={ic} /> },
+    can(role, "quality", "read") && { href: "/quality", label: "Quality checks", icon: <ShieldCheck className={ic} /> },
+    can(role, "production", "read") && { href: "/production", label: "Production", icon: <Factory className={ic} /> },
+    can(role, "boms", "read") && { href: "/boms", label: "Bill of materials", icon: <Layers className={ic} /> },
+    can(role, "scheduling", "read") && { href: "/scheduling", label: "Scheduling", icon: <CalendarClock className={ic} /> },
+    can(role, "tools", "read") && { href: "/tools/metal-calculator", label: "Metal calculator", icon: <Calculator className={ic} /> },
+  ]);
+
+  return (
+    <div>
+      <DashHeader title={d.companyName} subtitle="My workspace — drawings, jobcards and tasks assigned to me" />
+
+      <KpiGrid>
+        <KpiCard label="My open jobcards" value={d.kpi.openCards} tone="blue" icon={<Wrench className={ic} />}
+          sub={`${d.kpi.inProgress} in progress`} href="/jobcards" />
+        <KpiCard label="Drawings waiting on me" value={d.kpi.drawings} tone="orange" icon={<HardHat className={ic} />}
+          sub={`${d.kpi.assignmentsDue} due within 7 days`} href="/my-work" />
+        <KpiCard label="My operation tasks" value={d.kpi.myTasks} tone="violet" icon={<ListChecks className={ic} />}
+          sub="Not started, in progress or reopened" href="/my-work" />
+        <KpiCard label="Waiting for my review" value={d.kpi.toReview} tone={d.kpi.toReview ? "amber" : "green"} icon={<Hourglass className={ic} />}
+          sub="Submitted back to you" href={reviewHref} />
+      </KpiGrid>
+
+      <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        <Panel title="Needs attention" icon={<AlertTriangle className="h-3.5 w-3.5" />} tone="orange" viewAllHref="/action-center">
+          <AttentionList items={attention} />
+        </Panel>
+        <Panel title="Drawings assigned to me" icon={<HardHat className="h-3.5 w-3.5" />} viewAllHref="/my-work">
+          <MiniList empty="No open drawing assignments." items={d.myAssignments.map((x) => {
+            const pages = pageLabel(x.pageNumbers);
+            const late = x.dueDate ? daysFromToday(x.dueDate) < 0 : false;
+            return {
+              key: x.id, href: `/jobcards/${x.attachment.refId}`, icon: <FileText className={ic} />,
+              title: `${x.jobcardNumber ?? "Jobcard"} · ${x.attachment.filename}`,
+              sub: `${pages} · from ${x.assignedBy.name}${x.dueDate ? ` · due ${fmtDate(x.dueDate)}` : ""}`,
+              subTone: late ? "red" : "normal",
+              right: <Badge status={x.status} />,
+            } satisfies MiniItem;
+          })} />
+        </Panel>
+        <Panel title="Jobcards in progress" icon={<Wrench className="h-3.5 w-3.5" />} tone="pink" viewAllHref="/jobcards">
+          <MiniList empty="No jobcards in progress." items={d.jobcards.map((j) => ({
+            key: j.id, href: `/jobcards/${j.id}`, icon: <Wrench className={ic} />,
+            title: `${j.number} · ${j.itemDescription}`,
+            sub: `${Number(j.qtyOrdered)} pcs${j.endDate ? ` · due ${fmtDate(j.endDate)}` : ""}`,
+            right: <Badge status={j.workStatus === "NOT_STARTED" ? j.status : j.workStatus} />,
+          }))} />
+        </Panel>
+      </div>
+
+      <QuickLinks title="Quick links" links={links} />
+
+      <section className="mt-5 rounded-xl bg-white shadow-sm ring-1 ring-slate-200" aria-label="My recent activity">
+        <h2 className="flex items-center gap-2 border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">
+          <Activity className="h-4 w-4 text-emerald-500" aria-hidden="true" /> My recent activity
+        </h2>
+        <MiniList empty="No activity recorded yet." items={d.audit.map((x) => ({
+          key: x.id, title: `${x.action} · ${x.entity}${x.entityId ? ` #${x.entityId}` : ""}`, sub: fmtDateTime(x.createdAt),
+        }))} />
+      </section>
+
+      {can(role, "my-work", "read") && (
+        <Link href="/my-work" className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800">
+          Go to my work →
+        </Link>
       )}
     </div>
   );
+}
+
+/** "Pages 3–5" / "Page 2" / "All pages" from the stored JSON page list. */
+function pageLabel(raw: string | null): string {
+  if (!raw) return "All pages";
+  try {
+    const pages = (JSON.parse(raw) as unknown[]).map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b);
+    if (!pages.length) return "All pages";
+    if (pages.length === 1) return `Page ${pages[0]}`;
+    const contiguous = pages.every((p, i) => i === 0 || p === pages[i - 1] + 1);
+    return contiguous ? `Pages ${pages[0]}–${pages[pages.length - 1]}` : `Pages ${pages.join(", ")}`;
+  } catch {
+    return "Selected pages";
+  }
 }

@@ -163,15 +163,109 @@ export function invoiceLineSplit(inv: SplittableInvoice): SplitLine[] {
 /** Supplier-side reference types that must never enter outward GSTR-1 / GSTR-3B. */
 export const SUPPLIER_NOTE_REF_TYPES = ["JOBWORK", "VENDOR_BILL", "PURCHASE_RETURN", "GRN"] as const;
 
-export function isCustomerOutwardCreditNote(note: {
+type OutwardNoteLike = {
   kind: string;
   status: string;
   refType: string;
+  /** Ledger side stored at creation (CUSTOMER | SUPPLIER); null on legacy rows. */
+  side?: string | null;
   party: { type: string };
-}): boolean {
-  if (note.kind !== "CREDIT" || note.status !== "POSTED") return false;
+};
+
+/** A POSTED credit OR debit note that adjusts an outward (customer) supply. */
+export function isCustomerOutwardNote(note: OutwardNoteLike): boolean {
+  if (note.status !== "POSTED") return false;
+  if (note.kind !== "CREDIT" && note.kind !== "DEBIT") return false;
   if ((SUPPLIER_NOTE_REF_TYPES as readonly string[]).includes(note.refType)) return false;
+  if (note.side) return note.side === "CUSTOMER";
   return note.party.type === "CUSTOMER" || (note.party.type === "BOTH" && (note.refType === "INVOICE" || note.refType === "SALES_RETURN"));
+}
+
+export function isCustomerOutwardCreditNote(note: OutwardNoteLike): boolean {
+  return note.kind === "CREDIT" && isCustomerOutwardNote(note);
+}
+
+/**
+ * B2CL (GSTR-1 Table 5): inter-state supplies to unregistered persons where the
+ * invoice value exceeds ₹1,00,000. The limit was ₹2,50,000 until Notification
+ * No. 12/2024-Central Tax (10 Jul 2024, effective 1 Aug 2024) lowered it.
+ */
+export const B2CL_INVOICE_THRESHOLD = 100000;
+
+export function isB2clInvoice(
+  invoice: { total: number | string | { toString(): string }; party: { gstin?: string | null; stateCode?: number | null } },
+  companyStateCode: number,
+): boolean {
+  if (invoice.party.gstin) return false;
+  const pos = invoice.party.stateCode ?? companyStateCode;
+  return pos !== companyStateCode && Number(invoice.total) > B2CL_INVOICE_THRESHOLD;
+}
+
+export type NoteRateSplit = { rt: number; hsn: string | null; uqc: string; qty: number; txval: number; camt: number; samt: number; iamt: number };
+
+const STANDARD_GST_RATES = [0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28, 40];
+
+function inferRate(txval: number, tax: number): number {
+  if (txval <= 0) return 0;
+  const raw = (tax / txval) * 100;
+  const nearest = STANDARD_GST_RATES.reduce((best, rate) => (Math.abs(rate - raw) < Math.abs(best - raw) ? rate : best), 0);
+  return Math.abs(nearest - raw) <= 0.5 ? nearest : r2(raw);
+}
+
+/**
+ * Rate-wise (and HSN-wise) split of a credit/debit note from its stored taxable
+ * value and CGST/SGST/IGST. When the source document's line split is known the
+ * note is apportioned over the source's (HSN, rate) groups (taxable value by
+ * taxable share, each tax by that tax's share); otherwise it is one row at the
+ * rate implied by its own tax ÷ taxable value. `exactQty` carries quantities
+ * (sales-return lines), else quantity is 0 (value-only adjustment).
+ */
+export function noteRateSplit(
+  note: { amount: number | string | { toString(): string }; subtotal: number | string | { toString(): string }; cgst: number | string | { toString(): string }; sgst: number | string | { toString(): string }; igst: number | string | { toString(): string } },
+  source?: SplitLine[] | null,
+  exactQty = false,
+): NoteRateSplit[] {
+  const subtotal = r2(Number(note.subtotal));
+  const cgst = r2(Number(note.cgst));
+  const sgst = r2(Number(note.sgst));
+  const igst = r2(Number(note.igst));
+  const hasBreakdown = subtotal !== 0 || cgst !== 0 || sgst !== 0 || igst !== 0;
+  const txval = hasBreakdown ? subtotal : r2(Number(note.amount));
+  const groups = new Map<string, NoteRateSplit>();
+  for (const line of source ?? []) {
+    const key = `${line.hsn ?? ""}|${line.rt}|${line.uqc}`;
+    const row = groups.get(key) ?? { rt: line.rt, hsn: line.hsn, uqc: line.uqc, qty: 0, txval: 0, camt: 0, samt: 0, iamt: 0 };
+    row.qty = r3(row.qty + line.qty);
+    row.txval = r2(row.txval + line.txval);
+    row.camt = r2(row.camt + line.camt);
+    row.samt = r2(row.samt + line.samt);
+    row.iamt = r2(row.iamt + line.iamt);
+    groups.set(key, row);
+  }
+  const rows = [...groups.values()];
+  const base = {
+    txval: r2(rows.reduce((s, row) => s + row.txval, 0)),
+    camt: r2(rows.reduce((s, row) => s + row.camt, 0)),
+    samt: r2(rows.reduce((s, row) => s + row.samt, 0)),
+    iamt: r2(rows.reduce((s, row) => s + row.iamt, 0)),
+  };
+  if (!rows.length || base.txval <= 0) {
+    return [{ rt: inferRate(txval, cgst + sgst + igst), hsn: null, uqc: "NA", qty: 0, txval, camt: hasBreakdown ? cgst : 0, samt: hasBreakdown ? sgst : 0, iamt: hasBreakdown ? igst : 0 }];
+  }
+  const target = { txval, camt: hasBreakdown ? cgst : 0, samt: hasBreakdown ? sgst : 0, iamt: hasBreakdown ? igst : 0 };
+  const remaining = { ...target };
+  const qtyRatio = exactQty ? txval / base.txval : 0;
+  return rows.map((row, index) => {
+    const last = index === rows.length - 1;
+    const share = (key: "txval" | "camt" | "samt" | "iamt") => {
+      if (last) return r2(remaining[key]);
+      const weight = base[key] > 0 ? row[key] / base[key] : row.txval / base.txval;
+      const value = r2(target[key] * weight);
+      remaining[key] = r2(remaining[key] - value);
+      return value;
+    };
+    return { rt: row.rt, hsn: row.hsn, uqc: row.uqc, qty: r3(row.qty * qtyRatio), txval: share("txval"), camt: share("camt"), samt: share("samt"), iamt: share("iamt") };
+  });
 }
 
 /** Returns the canonical Tally stock item name (matches both masters and vouchers). */

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { todayISO } from "@/lib/format";
 
 type B2bInvoice = { inum: string; val: number };
 type Gstr1Res = {
@@ -18,22 +19,90 @@ type Gstr1Res = {
   company: { gstin: string; name: string };
 };
 
+type TaxHeads = { iamt: number; camt: number; samt: number; csamt: number };
+type ItcPart = TaxHeads & { count: number; txval: number };
+
 type Gstr3bRes = {
   worksheet: {
     fp: string; gstin: string;
-    sup_details: { osup_det: { txval: number; iamt: number; camt: number; samt: number } };
+    sup_details: {
+      osup_det: { txval: number; iamt: number; camt: number; samt: number };
+      isup_rev?: TaxHeads & { txval: number };
+    };
     inter_sup: { unreg_details: { pos: number; txval: number; camt: number; samt: number; iamt: number }[] };
     note: string;
   };
   creditNoteValue: number;
+  itc?: {
+    bills: ItcPart; expenses: ItcPart; supplierDebitNotes: ItcPart; supplierCreditNotes: ItcPart;
+    purchaseReturns: ItcPart; reverseCharge: ItcPart; oth: TaxHeads; reversed: TaxHeads; net: TaxHeads;
+    warnings: string[];
+  };
 };
+
+function ItcRow({ label, h, count, sign = "" }: { label: string; h: TaxHeads; count?: number; sign?: string }) {
+  // The "less" sign only on amounts that reduce the credit ("0.00", not "− 0.00").
+  const cell = (n: number) => `${Math.abs(Number(n ?? 0)) >= 0.005 ? sign : ""}${money(n)}`;
+  return (
+    <tr className="border-t border-slate-100">
+      <td className="px-2 py-1.5 text-slate-600">{label}{count !== undefined && <span className="ml-1 text-xs text-slate-400">({count})</span>}</td>
+      <td className="px-2 py-1.5 text-right tabular-nums">{cell(h.iamt)}</td>
+      <td className="px-2 py-1.5 text-right tabular-nums">{cell(h.camt)}</td>
+      <td className="px-2 py-1.5 text-right tabular-nums">{cell(h.samt)}</td>
+    </tr>
+  );
+}
+
+function ItcTable({ g3 }: { g3: Gstr3bRes }) {
+  const itc = g3.itc;
+  if (!itc) return null;
+  const rcm = g3.worksheet.sup_details.isup_rev;
+  return (
+    <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 lg:col-span-2">
+      <div className="text-sm font-semibold text-slate-800">GSTR-3B Table 4 · input tax credit · {g3.worksheet.fp}</div>
+      <p className="mt-1 text-xs text-slate-500">From posted vendor bills, expenses with GST, supplier debit / credit notes and processed purchase returns against bills in the period. Intra-state bills split into CGST + SGST, inter-state into IGST.</p>
+      <div className="mt-3 overflow-x-auto">
+        <table className="min-w-full text-sm">
+          <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+            <tr><th className="px-2 py-1.5">Source</th><th className="px-2 py-1.5 text-right">IGST</th><th className="px-2 py-1.5 text-right">CGST</th><th className="px-2 py-1.5 text-right">SGST</th></tr>
+          </thead>
+          <tbody>
+            <ItcRow label="Vendor bills" h={itc.bills} count={itc.bills.count} />
+            <ItcRow label="Expenses" h={itc.expenses} count={itc.expenses.count} />
+            <ItcRow label="Supplier debit notes" h={itc.supplierDebitNotes} count={itc.supplierDebitNotes.count} />
+            <ItcRow label="Less: supplier credit notes" h={itc.supplierCreditNotes} count={itc.supplierCreditNotes.count} sign="− " />
+            <ItcRow label="Less: purchase returns on bills" h={itc.purchaseReturns} count={itc.purchaseReturns.count} sign="− " />
+            <tr className="border-t border-slate-200 font-medium"><td colSpan={4} className="px-2 pt-2 text-xs uppercase tracking-wide text-slate-500">Worksheet</td></tr>
+            <ItcRow label="4(A)(3) Inward supplies liable to reverse charge" h={itc.reverseCharge} count={itc.reverseCharge.count} />
+            <ItcRow label="4(A)(5) All other ITC" h={itc.oth} />
+            <ItcRow label="4(B)(2) ITC reversed — others" h={itc.reversed} />
+            <tr className="border-t-2 border-slate-200 font-semibold text-slate-800">
+              <td className="px-2 py-1.5">4(C) Net ITC available</td>
+              <td className="px-2 py-1.5 text-right tabular-nums">{money(itc.net.iamt)}</td>
+              <td className="px-2 py-1.5 text-right tabular-nums">{money(itc.net.camt)}</td>
+              <td className="px-2 py-1.5 text-right tabular-nums">{money(itc.net.samt)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      {rcm && (
+        <p className="mt-3 text-sm text-slate-600">
+          3.1(d) Inward supplies liable to reverse charge: taxable ₹ {money(rcm.txval)} · IGST ₹ {money(rcm.iamt)} · CGST ₹ {money(rcm.camt)} · SGST ₹ {money(rcm.samt)}
+        </p>
+      )}
+      {itc.warnings.length > 0 && (
+        <ul className="mt-2 list-disc pl-5 text-xs text-amber-700">{itc.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
+      )}
+    </div>
+  );
+}
 
 const money = (n: number | null | undefined) =>
   (Number(n ?? 0)).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+/** Current month in the business timezone (server render and browser agree; avoids hydration drift). */
 function monthNow() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  return todayISO().slice(0, 7);
 }
 
 function saveJson(name: string, data: unknown) {
@@ -71,8 +140,8 @@ export function GstReturnsClient({ canPush }: { canPush: boolean }) {
   const [tallySyncBusy, setTallySyncBusy] = useState(false);
   const [tallySyncMessage, setTallySyncMessage] = useState("");
   const [tallySyncError, setTallySyncError] = useState("");
-  const [from, setFrom] = useState(() => { const d = new Date(Date.now() - 30 * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
-  const [to, setTo] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; });
+  const [from, setFrom] = useState(() => todayISO(new Date(Date.now() - 30 * 86400000)));
+  const [to, setTo] = useState(() => todayISO());
 
   // Send YYYY-MM directly (API accepts YYYY-MM or MMYYYY; compacting to YYYYMM was inverted).
   const fetchPeriod = useCallback(async (targetMonth: string, signal?: { cancelled: boolean }) => {
@@ -183,7 +252,7 @@ export function GstReturnsClient({ canPush }: { canPush: boolean }) {
             </div>
           )}
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
               <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">B2B — registered buyers ({f.b2b.length})</div>
               <table className="w-full border-collapse text-sm">
@@ -239,7 +308,7 @@ export function GstReturnsClient({ canPush }: { canPush: boolean }) {
             </div>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
               <div className="text-sm font-semibold text-slate-800">GSTR-3B worksheet · {g3.worksheet.fp}</div>
               <dl className="mt-2 space-y-1 text-sm">
@@ -277,6 +346,8 @@ export function GstReturnsClient({ canPush }: { canPush: boolean }) {
               {tallySyncError && <p className="mt-3 rounded-md bg-rose-50 px-3 py-2 text-xs text-rose-700 ring-1 ring-rose-200">{tallySyncError}</p>}
               <p className="mt-3 text-[11px] text-slate-400">Direct push requires Tally’s HTTP server enabled on port 9000 and TALLY_ENDPOINT set on the ERP server to a private LAN address. Only Admin/Manager can push. Always confirm imports in Tally before retrying; XML is also available for manual import.</p>
             </div>
+
+            <ItcTable g3={g3} />
           </div>
         </>
       )}

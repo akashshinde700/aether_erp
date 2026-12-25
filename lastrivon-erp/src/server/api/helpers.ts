@@ -1,6 +1,7 @@
 import type { InvoiceStatus, ItemType, VendorBillStatus } from "@prisma/client";
 import { prisma, type DbClient } from "@/lib/db";
 import { HttpError, isRecord, num, posInt } from "@/lib/api";
+import { isPastDue } from "@/lib/invoice";
 
 export const r2 = (x: number) => Math.round(x * 100) / 100;
 export const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -49,7 +50,14 @@ export async function requireWarehouse(code: string, db: DbClient = prisma) {
 export async function dispatchWarehouseForItemType(
   itemType: ItemType | null | undefined,
   db: DbClient = prisma,
+  /** Explicit dispatch-challan header warehouse; overrides the item-type default. */
+  headerWarehouseId?: number | null,
 ) {
+  if (headerWarehouseId) {
+    const chosen = await db.warehouse.findFirst({ where: { id: headerWarehouseId, isActive: true } });
+    if (!chosen) throw new HttpError("The dispatch warehouse is missing or inactive", 409);
+    return chosen;
+  }
   const preferred = itemType === "FINISHED" ? "WH-FG" : "WH-MAIN";
   const wh = await db.warehouse.findFirst({ where: { code: preferred, isActive: true } });
   if (wh) return wh;
@@ -88,6 +96,15 @@ export function resolveGstRate(
   return 18;
 }
 
+/** Net POSTED INVOICE-ref credit notes minus debit notes for one invoice. */
+export async function invoiceNoteCredit(invoiceId: number, db: DbClient = prisma): Promise<number> {
+  const notes = await db.creditDebitNote.findMany({
+    where: { refType: "INVOICE", refId: invoiceId, status: "POSTED" },
+    select: { kind: true, amount: true },
+  });
+  return r2(notes.reduce((sum, note) => sum + (note.kind === "DEBIT" ? -1 : 1) * Number(note.amount), 0));
+}
+
 export async function recalcInvoiceStatus(id: number, db: DbClient = prisma): Promise<void> {
   const inv = await db.salesInvoice.findUnique({
     where: { id },
@@ -96,7 +113,9 @@ export async function recalcInvoiceStatus(id: number, db: DbClient = prisma): Pr
   if (!inv) return;
   const paid = r2(inv.payments.reduce((s, p) => s + Number(p.amount), 0));
   const returned = r2(inv.salesReturns.reduce((sum, row) => sum + Number(row.total), 0));
-  const netTotal = r2(Math.max(0, Number(inv.total) - returned));
+  // Credit notes raised against the invoice reduce what the customer owes; debit notes add to it.
+  const credited = await invoiceNoteCredit(id, db);
+  const netTotal = r2(Math.max(0, Number(inv.total) - returned - credited));
   let status: InvoiceStatus = inv.status;
   if (inv.status !== "DRAFT" && inv.status !== "CANCELLED") {
     if (returned >= Number(inv.total) - 0.01) status = "RETURNED";
@@ -104,13 +123,14 @@ export async function recalcInvoiceStatus(id: number, db: DbClient = prisma): Pr
     else if (returned > 0) status = "PARTIALLY_RETURNED";
     // An unpaid balance past its due date is OVERDUE, whether or not part of
     // it has been paid (matches effectiveInvoiceStatus in lib/invoice.ts).
-    else if (inv.dueDate && new Date(inv.dueDate) < new Date()) status = "OVERDUE";
+    // Due today is not overdue: compare against the IST business day.
+    else if (isPastDue(inv.dueDate)) status = "OVERDUE";
     else if (paid > 0) status = "PARTIALLY_PAID";
     else status = "ISSUED";
   }
   const claim = await db.salesInvoice.updateMany({
     where: { id, amountPaid: inv.amountPaid, amountReturned: inv.amountReturned, status: inv.status },
-    data: { amountPaid: paid, amountReturned: returned, status },
+    data: { amountPaid: paid, amountReturned: returned, amountCredited: credited, status },
   });
   if (claim.count !== 1) throw new HttpError("Invoice changed concurrently while reconciling payments/returns; refresh and retry", 409);
 }
@@ -118,7 +138,8 @@ export async function recalcInvoiceStatus(id: number, db: DbClient = prisma): Pr
 export async function recalcVendorBillStatus(id: number, db: DbClient = prisma): Promise<void> {
   const bill = await db.vendorBill.findUnique({
     where: { id },
-    include: { purchaseReturns: { where: { status: "PROCESSED" }, select: { total: true } } },
+    // Returns the vendor already netted off this bill (billedNet) are not deducted again.
+    include: { purchaseReturns: { where: { status: "PROCESSED", billedNet: false }, select: { total: true } } },
   });
   if (!bill) return;
   const paid = r2(Number(bill.amountPaid));

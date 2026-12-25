@@ -34,12 +34,13 @@ export default async function BackOrdersPage() {
     qtyShipped: Number(b.qtyShipped), qtyShort: Number(b.qtyShort),
     status: b.status, createdAt: b.createdAt,
     actions: <BackOrderActions id={b.id} status={b.status} canEdit={canEdit} canWrite={canWrite}
-      qtyOrdered={Number(b.qtyOrdered)} qtyShipped={Number(b.qtyShipped)} />,
+      qtyOrdered={Number(b.qtyOrdered)} qtyShipped={Number(b.qtyShipped)} qtyShort={Number(b.qtyShort)}
+      notes={b.notes} />,
   }));
   return (
     <div>
       <PageHeader title="Back Orders"
-        subtitle="Shortfalls from under-shipped sales orders — created automatically on dispatch, fulfilled when you deliver the rest; admins can edit the figures for partial receipts" />
+        subtitle="Shortfalls from under-shipped sales orders — created automatically on dispatch. Record partial deliveries by dispatching against the sales order; quantities update from the SO lines and the back order is fulfilled once the rest ships" />
       <BackOrderActionsMap rows={data} />
     </div>
   );
@@ -52,8 +53,8 @@ function BackOrderActionsMap({ rows }: { rows: BackOrderRow[] }) {
     actions: r.actions,
   }));
   return (
-    <>
-      <DataTable rows={view} searchKeys={["so", "party", "item"]} exportName="back-orders"
+    <DataTable rows={view} searchKeys={["so", "party", "item"]} exportName="back-orders"
+      emptyText="No back orders — every sales order line has shipped complete."
         columns={[
           { key: "so", label: "Sales Order", type: "docnum" },
           { key: "party", label: "Customer", type: "strong" },
@@ -65,11 +66,5 @@ function BackOrderActionsMap({ rows }: { rows: BackOrderRow[] }) {
           { key: "createdAt", label: "Created" },
           { key: "actions", label: "" },
         ]} />
-      {rows.length === 0 && (
-        <div className="mt-4 rounded-lg bg-white p-8 text-center text-sm text-slate-400 ring-1 ring-slate-200">
-          No back orders — every sales order line has shipped complete.
-        </div>
-      )}
-    </>
   );
 }

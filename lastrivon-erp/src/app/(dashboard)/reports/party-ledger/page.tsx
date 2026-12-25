@@ -1,180 +1,124 @@
+import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
-import { fmtMoney, fmtDate } from "@/lib/format";
+import { fmtDate, fmtMoney } from "@/lib/format";
 import { requirePageAccess } from "@/lib/scoping";
-import Link from "next/link";
-import { buildPartyLedgerReceiptRows } from "@/lib/partyLedger";
-import { invoiceAgeDays, invoiceOutstanding, POSTED_INVOICE_STATUSES } from "@/lib/invoice";
+import { can } from "@/lib/permissions";
+import { buildPartyStatement, ledgerSidesOf, type LedgerSide } from "@/lib/partyLedger";
+import { partyTypeLabel, stateLabel } from "@/lib/partyMaster";
+import { AgingStrip, DrCr, KpiCard, StatementTable } from "@/components/party/party360";
+import { LedgerControls } from "./LedgerControls";
 
 export const dynamic = "force-dynamic";
 
-/** Customer statement with posted invoices, allocated/unallocated receipts, returns, credit/debit notes, and aging. */
-export default async function PartyLedgerPage({ searchParams }: { searchParams: Promise<{ partyId?: string }> }) {
-  await requirePageAccess("reports");
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+function dateParam(v: string | undefined, endOfDay = false): Date | null {
+  if (!v || !ISO.test(v)) return null;
+  const d = new Date(`${v}T${endOfDay ? "23:59:59.999" : "00:00:00.000"}Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * Party statement: customer side (receivable: invoices, receipts, returns, notes) or supplier
+ * side (payable: vendor bills, payments, returns, notes), opening balance by its Dr/Cr type,
+ * running balance, optional period with balance brought forward, and aging of open items.
+ */
+export default async function PartyLedgerPage({ searchParams }: { searchParams: Promise<{ partyId?: string; side?: string; from?: string; to?: string }> }) {
+  const user = await requirePageAccess("reports");
   const sp = await searchParams;
-  const parties = await prisma.party.findMany({ where: { type: { in: ["CUSTOMER", "BOTH"] } }, orderBy: { name: "asc" } });
-  const requestedId = sp.partyId ? Number(sp.partyId) : parties[0]?.id;
-  const party = parties.find((p) => p.id === requestedId) ?? parties[0];
+  const canCustomer = can(user.role, "invoices", "read");
+  const canSupplier = can(user.role, "vendor-bills", "read");
+  const types = [...(canCustomer ? ["CUSTOMER" as const] : []), ...(canSupplier ? ["SUPPLIER" as const] : []), ...(canCustomer || canSupplier ? ["BOTH" as const] : [])];
+
+  const parties = await prisma.party.findMany({
+    where: { type: { in: types } },
+    orderBy: { name: "asc" },
+    select: {
+      id: true, code: true, name: true, nickName: true, type: true, gstin: true, city: true, stateCode: true, addressLine: true, pincode: true,
+      creditLimit: true, creditDays: true, openingBalance: true, openingBalanceType: true, isActive: true,
+    },
+  });
+  const requestedId = Number(sp.partyId);
+  const party = parties.find((p) => p.id === requestedId) ?? parties.find((p) => p.isActive) ?? parties[0];
 
   if (!party) {
     return (
       <div className="space-y-5">
-        <PageHeader title="Party Ledger" subtitle="Customer statements with aging" />
-        <p className="rounded-xl bg-white p-6 text-sm text-slate-400 shadow-sm ring-1 ring-slate-200">No customers yet.</p>
+        <PageHeader title="Party Ledger" subtitle="Customer and supplier statements with aging" />
+        <p className="rounded-xl bg-white p-6 text-sm text-slate-400 shadow-sm ring-1 ring-slate-200">No parties yet.</p>
       </div>
     );
   }
-  const partyId = party.id;
 
-  const [invoices, receipts, salesReturns, notes] = await Promise.all([
-    prisma.salesInvoice.findMany({
-      where: { partyId, status: { in: POSTED_INVOICE_STATUSES } },
-      include: { payments: true },
-      orderBy: { date: "asc" },
-    }),
-    prisma.payment.findMany({
-      where: { partyId, direction: "RECEIPT" },
-      include: { invoice: { select: { id: true, number: true } }, allocations: { include: { invoice: { select: { id: true, number: true } } } } },
-      orderBy: { date: "asc" },
-    }),
-    prisma.salesReturn.findMany({
-      where: { partyId, status: "PROCESSED" },
-      orderBy: { date: "asc" },
-    }),
-    prisma.creditDebitNote.findMany({
-      where: { partyId, status: { not: "CANCELLED" }, refType: { not: "JOBWORK" }, salesReturnId: null, purchaseReturnId: null },
-      orderBy: { date: "asc" },
-    }),
-  ]);
-
-  type Row = { date: Date; ref: string; kind: string; debit: number; credit: number; href?: string };
-  const receiptLedger = buildPartyLedgerReceiptRows(invoices, receipts);
-  const rows: Row[] = receiptLedger.rows;
-  for (const inv of invoices) {
-    rows.push({ date: inv.date, ref: `Invoice ${inv.number}`, kind: "invoice", debit: Number(inv.total), credit: 0, href: `/invoices/${inv.id}` });
-  }
-  for (const sr of salesReturns) {
-    rows.push({ date: sr.date, ref: `Sales return ${sr.number}`, kind: "return", debit: 0, credit: Number(sr.total) });
-  }
-  for (const n of notes) {
-    if (n.kind === "CREDIT") {
-      rows.push({ date: n.date, ref: `Credit note ${n.number}`, kind: "credit_note", debit: 0, credit: Number(n.amount) });
-    } else {
-      rows.push({ date: n.date, ref: `Debit note ${n.number}`, kind: "debit_note", debit: Number(n.amount), credit: 0 });
-    }
-  }
-  rows.sort((a, b) => a.date.getTime() - b.date.getTime());
-
-  const { ledgerRows, balance } = rows.reduce<{
-    ledgerRows: (Row & { balance: number })[];
-    balance: number;
-  }>(
-    (acc, r) => {
-      const next = Math.round((acc.balance + r.debit - r.credit) * 100) / 100;
-      acc.ledgerRows.push({ ...r, balance: next });
-      acc.balance = next;
-      return acc;
-    },
-    { ledgerRows: [], balance: 0 },
-  );
-
-  // Aging on open amounts per issued invoice
-  const now = new Date();
-  const buckets = { current: 0, d30: 0, d60: 0, d90: 0, d90p: 0 };
-  for (const inv of invoices) {
-    const open = invoiceOutstanding(inv);
-    if (open <= 0.01) continue;
-    const days = invoiceAgeDays(inv, now);
-    if (days <= 0) buckets.current += open;
-    else if (days <= 30) buckets.d30 += open;
-    else if (days <= 60) buckets.d60 += open;
-    else if (days <= 90) buckets.d90 += open;
-    else buckets.d90p += open;
-  }
-  const unappliedCredits =
-    receiptLedger.unappliedCredits +
-    notes.filter((n) => n.kind === "CREDIT").reduce((s, n) => s + Number(n.amount), 0);
-  const outstanding = Math.max(0, Math.round(balance * 100) / 100);
-  const overLimit = Boolean(party.creditLimit && outstanding > Number(party.creditLimit));
+  const allowed = ledgerSidesOf(party.type).filter((s) => (s === "CUSTOMER" ? canCustomer : canSupplier));
+  const requested: LedgerSide = sp.side === "supplier" ? "SUPPLIER" : "CUSTOMER";
+  const side: LedgerSide = allowed.includes(requested) ? requested : allowed[0] ?? "CUSTOMER";
+  const from = dateParam(sp.from);
+  const to = dateParam(sp.to, true);
+  const st = await buildPartyStatement(prisma, party, side, { from, to });
+  const customer = side === "CUSTOMER";
+  const limit = Number(party.creditLimit ?? 0);
+  const overLimit = customer && limit > 0 && st.closing > limit + 0.005;
+  const opening = st.lines[0] && (st.lines[0].kind === "opening" || st.lines[0].kind === "brought_forward") ? st.lines[0] : null;
 
   return (
     <div className="space-y-5">
       <PageHeader
         title="Party Ledger"
-        subtitle={`${party.name}${party.gstin ? ` · ${party.gstin}` : ""}`}
-        actions={
-          <form className="flex items-center gap-2" action="/reports/party-ledger" method="get">
-            <select name="partyId" defaultValue={partyId} className="rounded-md border-0 px-3 py-2 text-sm ring-1 ring-slate-200">
-              {parties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-            <button className="rounded-md bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700">Show</button>
-          </form>
-        }
+        subtitle={`${party.name} · ${partyTypeLabel(party.type)}${party.gstin ? ` · ${party.gstin}` : ""}`}
+      />
+      <LedgerControls
+        parties={parties.map((p) => ({
+          value: p.id, label: p.name, sub: `${p.code}${p.city ? ` · ${p.city}` : ""}`,
+          keywords: [p.nickName, p.gstin, partyTypeLabel(p.type)].filter(Boolean).join(" "),
+        }))}
+        partyId={party.id}
+        side={customer ? "customer" : "supplier"}
+        showSide={allowed.length > 1}
+        from={sp.from && ISO.test(sp.from) ? sp.from : ""}
+        to={sp.to && ISO.test(sp.to) ? sp.to : ""}
       />
 
-      <div className="grid gap-4 lg:grid-cols-4">
-        <div className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 lg:col-span-2">
-          <div className="text-xs text-slate-500">Net outstanding receivable</div>
-          <div className={`text-2xl font-bold tabular-nums ${overLimit ? "text-rose-700" : "text-slate-900"}`}>{fmtMoney(outstanding)}</div>
-          <div className="mt-1 text-xs text-slate-400">
-            statement balance: <span className={balance < 0 ? "font-semibold text-emerald-700" : "font-semibold text-slate-600"}>{balance < 0 ? `Cr ${fmtMoney(-balance)}` : `Dr ${fmtMoney(balance)}`}</span>
-            {balance < 0 ? " (credit — advance/return/refund pending)" : ""}
-            {unappliedCredits > 0 ? ` · unapplied credits ${fmtMoney(unappliedCredits)}` : ""}
-          </div>
-          <div className="mt-1 text-xs text-slate-400">
-            credit limit {party.creditLimit ? fmtMoney(Number(party.creditLimit)) : "unset"}
-            {party.creditDays ? ` · ${party.creditDays} days` : ""}
-            {overLimit ? <span className="ml-2 rounded bg-rose-100 px-1.5 py-0.5 font-semibold text-rose-700">over limit</span> : null}
-          </div>
+      {/* print header */}
+      <div className="hidden print:block">
+        <div className="text-lg font-bold">{party.name}</div>
+        <div className="text-xs text-slate-600">
+          {[party.addressLine, party.city, stateLabel(party.stateCode), party.pincode].filter(Boolean).join(", ")}{party.gstin ? ` · GSTIN ${party.gstin}` : ""}
         </div>
-        <div className="rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200 lg:col-span-2">
-              <div className="mb-2 text-xs font-medium text-slate-500">Invoice aging (net open · due-date basis)</div>
-          <div className="grid grid-cols-5 gap-2 text-center">
-            {([
-              ["Not due", buckets.current],
-              ["1–30", buckets.d30],
-              ["31–60", buckets.d60],
-              ["61–90", buckets.d90],
-              ["90+", buckets.d90p],
-            ] as const).map(([label, v]) => (
-              <div key={label} className={`rounded-lg px-2 py-2 ${v > 0 ? "bg-amber-50 ring-1 ring-amber-200" : "bg-slate-50"}`}>
-                <div className="text-[10px] text-slate-500">{label}</div>
-                <div className="text-xs font-bold tabular-nums text-slate-800">{Math.round(v / 1000)}k</div>
-                <div className="text-[9px] text-slate-400">{fmtMoney(v)}</div>
-              </div>
-            ))}
-          </div>
+        <div className="mt-1 text-xs text-slate-600">
+          {customer ? "Customer statement (receivable)" : "Supplier statement (payable)"} · {from ? fmtDate(from) : "From the beginning"} to {to ? fmtDate(to) : fmtDate(new Date())}
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-        <table className="min-w-full divide-y divide-slate-100 text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-            <tr>
-              <th className="px-4 py-2.5">Date</th>
-              <th className="px-4 py-2.5">Reference</th>
-              <th className="px-4 py-2.5 text-right">Debit</th>
-              <th className="px-4 py-2.5 text-right">Credit</th>
-              <th className="px-4 py-2.5 text-right">Balance</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-50">
-            {ledgerRows.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-400">No posted transactions.</td></tr>}
-            {ledgerRows.map((r, i) => (
-              <tr key={i} className="hover:bg-slate-50/60">
-                <td className="px-4 py-2.5 text-slate-500">{fmtDate(r.date)}</td>
-                <td className="px-4 py-2.5">
-                  {r.href ? <Link href={r.href} className="font-medium text-indigo-700 hover:underline">{r.ref}</Link> :
-                    <span className="font-medium text-slate-700">{r.ref}</span>}
-                </td>
-                <td className="px-4 py-2.5 text-right tabular-nums">{r.debit ? fmtMoney(r.debit) : "-"}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums">{r.credit ? fmtMoney(r.credit) : "-"}</td>
-                <td className="px-4 py-2.5 text-right font-semibold tabular-nums">{fmtMoney(r.balance)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <KpiCard label={from ? "Brought forward" : "Opening balance"} value={opening ? <DrCr side={side} value={opening.balance} /> : fmtMoney(0)}
+          sub={opening?.kind === "opening" ? `as per the party master` : from ? `before ${fmtDate(from)}` : "none recorded"} />
+        <KpiCard label="Debit" value={fmtMoney(st.totalDebit - (opening?.debit ?? 0))} sub={customer ? "invoices, debit notes, refunds" : "payments, returns, credit notes"} />
+        <KpiCard label="Credit" value={fmtMoney(st.totalCredit - (opening?.credit ?? 0))} sub={customer ? "receipts, returns, credit notes" : "vendor bills, debit notes"} />
+        <KpiCard label="Closing balance" value={<DrCr side={side} value={st.closing} />} tone={overLimit ? "rose" : st.closing > 0.5 ? (customer ? "amber" : "violet") : "slate"}
+          sub={
+            <>
+              {st.closing < -0.5 ? (customer ? "credit with us — advance / excess receipt" : "advance paid to supplier") : customer ? "receivable" : "payable"}
+              {customer && limit > 0 ? ` · limit ${fmtMoney(limit)}` : ""}
+              {overLimit ? <span className="ml-1 rounded bg-rose-100 px-1 font-semibold text-rose-700">over limit</span> : null}
+            </>
+          } />
       </div>
+
+      <div className="grid gap-3 lg:grid-cols-3">
+        <div className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 lg:col-span-2">
+          <AgingStrip aging={st.aging} label={`${customer ? "Open invoices" : "Open vendor bills"} by days past the due date (${st.openDocs}) — as of today`} />
+        </div>
+        <div className="rounded-xl bg-white p-4 text-xs text-slate-600 shadow-sm ring-1 ring-slate-200">
+          <div className="font-medium text-slate-500">{customer ? "On-account receipts" : "On-account payments"}</div>
+          <div className="mt-1 text-lg font-bold tabular-nums text-slate-900">{fmtMoney(st.unapplied)}</div>
+          <div className="mt-1 text-[11px] text-slate-400">Not linked to {customer ? "an invoice" : "a bill"} — already reduce the balance.</div>
+          {party.creditDays ? <div className="mt-2 text-[11px] text-slate-500">Credit period: {party.creditDays} days</div> : null}
+          <Link href={`/parties/${party.id}`} className="mt-2 inline-block text-[11px] font-medium text-indigo-700 hover:underline print:hidden">Open party →</Link>
+        </div>
+      </div>
+
+      <StatementTable side={side} lines={st.lines} emptyText={from || to ? "No transactions in this period." : "No posted transactions yet."} role={user.role} />
     </div>
   );
 }

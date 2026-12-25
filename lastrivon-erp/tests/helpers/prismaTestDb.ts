@@ -46,7 +46,13 @@ export async function setupPrismaTestDb(): Promise<TestDb> {
       await prisma.$disconnect();
       raw.close();
       delete (globalThis as unknown as { prisma?: PrismaClient }).prisma;
-      fs.rmSync(directory, { recursive: true, force: true });
+      try {
+        fs.rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
+      } catch (error) {
+        // Windows keeps the libsql file handle locked until the process exits; the temp
+        // directory is left for the OS to clean rather than failing the test.
+        if (process.platform !== "win32" || (error as NodeJS.ErrnoException).code !== "EBUSY") throw error;
+      }
     },
   };
 }

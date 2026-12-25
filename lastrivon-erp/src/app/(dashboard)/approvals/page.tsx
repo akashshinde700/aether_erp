@@ -1,72 +1,43 @@
 import { requirePageAccess } from "@/lib/scoping";
-import { prisma } from "@/lib/db";
-import { redirect } from "next/navigation";
-import { PageHeader, Badge } from "@/components/ui";
-import { DocActions } from "@/components/DocActions";
-import { fmtMoney, fmtDate } from "@/lib/format";
-import Link from "next/link";
+import { PageHeader } from "@/components/ui";
+import { fmtMoney } from "@/lib/format";
+import { approvalQueue } from "@/server/api/approvalQueue";
+import { ApprovalsInbox } from "@/components/approvals/ApprovalsInbox";
+import { APPROVAL_KIND_RIGHTS } from "@/components/approvals/meta";
 
 export const dynamic = "force-dynamic";
 
-/** One approval inbox for every workflow gate in the app (ERPNext Workflow
- *  action + "Update" list, distilled to Lastrivon's real gates):
- *  purchase orders · quality checks. */
-export default async function ApprovalsPage() {
+/**
+ * Round 3 · C6 approvalsInbox: one inbox for every decision waiting on the signed-in user — purchase
+ * orders, indents, BOMs, work-order release, quality checks, stock adjustments, projects, HSN codes
+ * and timesheets. Each list holds only what this user can decide now (grants and limits, row scope,
+ * maker-checker), so the buttons work; the owning endpoints check everything again.
+ */
+export default async function ApprovalsPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[]; q?: string | string[] }> }) {
   const user = await requirePageAccess("approvals");
-  // approvals are the ADMIN/MANAGER workflow gate (permission matrix)
-  if (user.role !== "ADMIN" && user.role !== "MANAGER") redirect("/home");
+  const sp = await searchParams;
+  const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+  const queue = await approvalQueue(user);
 
-  const [pos, qcs] = await Promise.all([
-    prisma.purchaseOrder.findMany({ where: { status: "PENDING_APPROVAL" }, include: { party: true }, orderBy: { id: "desc" } }),
-    prisma.qualityCheck.findMany({ where: { result: "PENDING" }, orderBy: { id: "desc" } }),
-  ]);
-
-  const total = pos.length + qcs.length;
+  const oldest = queue.sections.flatMap((s) => s.items).reduce((m, i) => Math.max(m, i.ageDays), 0);
+  const subtitle = queue.sections.length === 0
+    ? "Nothing waits on you"
+    : queue.total === 0
+      ? "Nothing is waiting for your decision"
+      : `${queue.total} item${queue.total === 1 ? "" : "s"} waiting on you${oldest > 0 ? ` · oldest ${oldest} day${oldest === 1 ? "" : "s"}` : ""}`;
 
   return (
-    <div className="space-y-5">
-      <PageHeader title="Approvals" subtitle={`${total} item${total === 1 ? "" : "s"} waiting on you (Admin / Manager)`} />
-
-      <div className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-          <span className="text-sm font-semibold text-slate-800">Purchase orders — pending approval</span>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">{pos.length}</span>
-        </div>
-        <div className="divide-y divide-slate-50">
-          {pos.length === 0 && <p className="px-4 py-5 text-sm text-slate-400">No purchase orders awaiting approval.</p>}
-          {pos.map((po) => (
-            <div key={po.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <Link href={`/purchase-orders/${po.id}`} className="font-medium text-indigo-700 hover:underline">{po.number}</Link>
-              <span className="text-sm text-slate-600">{po.party.name}</span>
-              <span className="text-xs text-slate-400">{fmtDate(po.date)}</span>
-              <span className="ml-auto font-semibold tabular-nums text-slate-800">{fmtMoney(Number(po.total))}</span>
-              <DocActions actions={[
-                { label: "Approve", endpoint: `/api/purchase-orders/${po.id}/approve`, variant: "success" },
-                { label: "Reject", endpoint: `/api/purchase-orders/${po.id}/reject`, variant: "danger" },
-              ]} />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
-        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-          <span className="text-sm font-semibold text-slate-800">Quality checks — awaiting result</span>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">{qcs.length}</span>
-        </div>
-        <div className="divide-y divide-slate-50">
-          {qcs.length === 0 && <p className="px-4 py-5 text-sm text-slate-400">No quality checks awaiting a result.</p>}
-          {qcs.map((qc) => (
-            <div key={qc.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-              <Link href={`/quality/${qc.id}`} className="font-medium text-indigo-700 hover:underline">{qc.number}</Link>
-              <Badge status="PENDING" />
-              <span className="text-xs text-slate-400">{qc.refType} · {qc.refNo}</span>
-              <span className="ml-auto" />
-              <Link href={`/quality/${qc.id}`} className="rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700">Review lines</Link>
-            </div>
-          ))}
-        </div>
-      </div>
+    <div className="space-y-4">
+      <PageHeader title="Approvals" subtitle={subtitle} />
+      {queue.sections.length > 0 && (
+        <p className="-mt-3 text-xs text-slate-500">
+          <span className="font-medium text-slate-600">Your rights: </span>
+          {queue.rights.map((k) => (k === "PURCHASE_ORDER" && typeof queue.poLimit === "number"
+            ? `${APPROVAL_KIND_RIGHTS[k]} up to ${fmtMoney(queue.poLimit)}`
+            : APPROVAL_KIND_RIGHTS[k])).join(" · ")}
+        </p>
+      )}
+      <ApprovalsInbox queue={queue} initialTab={first(sp.tab) || null} initialQuery={first(sp.q).slice(0, 100)} />
     </div>
   );
 }

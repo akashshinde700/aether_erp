@@ -1,10 +1,11 @@
 import { prisma } from "@/lib/db";
-import { PageHeader, Card } from "@/components/ui";
+import { PageHeader, Card, LinkButton } from "@/components/ui";
 import { BarChart, StatTile } from "@/components/charts";
 import { DataTable } from "@/components/DataTable";
 import { fmtMoney } from "@/lib/format";
 import { stockByItem } from "@/lib/stock";
 import { requirePageAccess } from "@/lib/scoping";
+import { stockAlerts, stockLevel } from "@/lib/dashboards/common";
 
 export const dynamic = "force-dynamic";
 
@@ -19,8 +20,8 @@ export default async function InventoryAnalyticsPage() {
   const valueOf = (i: { id: number; purchaseRate: unknown; saleRate: unknown }) =>
     (stock[i.id] ?? 0) * Number(i.purchaseRate ?? i.saleRate ?? 0);
   const totalValue = items.reduce((s, i) => s + valueOf(i), 0);
-  const lowStock = items.filter((i) => (stock[i.id] ?? 0) <= Number(i.minStock ?? 0) + 0.001);
-  const outOfStock = items.filter((i) => (stock[i.id] ?? 0) <= 0);
+  // The Inventory dashboard's rules: no services, "low" needs a minimum level, "out of stock" an item that is or was stocked.
+  const { low: lowStock, outOfStock } = stockAlerts(items.map((i) => stockLevel(i, stock)));
 
   // stock value by category
   const byCategory = new Map<string, number>();
@@ -57,19 +58,19 @@ export default async function InventoryAnalyticsPage() {
   }
   const movementData = [...moved.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value).slice(0, 8);
 
-  const lowRows = lowStock.map((i) => ({
-    id: i.id, code: i.code, name: i.name, qty: stock[i.id] ?? 0, min: Number(i.minStock ?? 0),
-    uom: i.uom?.code ?? "", deficit: Math.max(Number(i.minStock ?? 0) - (stock[i.id] ?? 0), 0),
+  const lowRows = lowStock.map((l) => ({
+    id: l.item.id, code: l.code, name: l.item.name, qty: l.qty, min: l.minStock, uom: l.item.uom?.code ?? "", deficit: l.deficit,
   }));
 
   return (
     <div>
-      <PageHeader title="Inventory Analytics" subtitle="Stock value, ABC classification, movement volume and reorder signals" />
+      <PageHeader title="Inventory Analytics" subtitle="Stock value, ABC classification, movement volume and reorder signals"
+        actions={<LinkButton href="/inventory" label="Inventory dashboard" variant="secondary" />} />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatTile label="Stock value" value={fmtMoney(totalValue)} tone="indigo" sub={`${items.length} items`} />
         <StatTile label="Low stock" value={String(lowStock.length)} tone={lowStock.length ? "amber" : "emerald"} sub="at or below minimum" />
-        <StatTile label="Out of stock" value={String(outOfStock.length)} tone={outOfStock.length ? "rose" : "emerald"} sub="zero on hand" />
+        <StatTile label="Out of stock" value={String(outOfStock.length)} tone={outOfStock.length ? "rose" : "emerald"} sub="stocked items with nothing on hand" />
         <StatTile label="Class A items" value={String(aCount)} sub="70% of value (ABC)" />
       </div>
 

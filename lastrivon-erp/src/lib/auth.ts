@@ -27,7 +27,15 @@ export type SessionUser = {
   departmentId?: number | null;
   /** Supplier portal scope. Always refreshed from User.partyId on authenticated requests. */
   partyId?: number | null;
+  /** User.sessionVersion at sign-in; a mismatch with the DB revokes the session. */
+  sessionVersion?: number;
 };
+
+/** Tokens issued before session versioning carry no claim and are treated as version 0. */
+function tokenSessionVersion(raw: unknown): number {
+  const value = Number(raw ?? 0);
+  return Number.isSafeInteger(value) && value >= 0 ? value : -1;
+}
 
 export async function signSession(user: SessionUser): Promise<string> {
   return await new SignJWT({
@@ -37,6 +45,7 @@ export async function signSession(user: SessionUser): Promise<string> {
     role: user.role,
     canApproveHsn: user.canApproveHsn === true,
     partyId: user.partyId ?? null,
+    sv: user.sessionVersion ?? 0,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -58,6 +67,7 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
       role: payload.role,
       canApproveHsn: payload.canApproveHsn === true,
       partyId: Number.isSafeInteger(Number(payload.partyId)) && Number(payload.partyId) > 0 ? Number(payload.partyId) : null,
+      sessionVersion: tokenSessionVersion(payload.sv),
     };
   } catch {
     return null;
@@ -83,12 +93,25 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 export async function getFreshSessionUser(): Promise<SessionUser | null> {
   const tokenUser = await getSessionUser();
   if (!tokenUser) return null;
+  return resolveFreshSessionUser(tokenUser);
+}
+
+/**
+ * Re-validate a verified token's user against SQLite: active account, live
+ * role/grants/department/party, and a matching session version.
+ */
+export async function resolveFreshSessionUser(tokenUser: SessionUser): Promise<SessionUser | null> {
   const { prisma } = await import("./db");
   const row = await prisma.user.findUnique({
     where: { id: tokenUser.id },
-    select: { id: true, email: true, name: true, role: true, isActive: true, canApproveHsn: true, departmentId: true, partyId: true },
+    select: {
+      id: true, email: true, name: true, role: true, isActive: true, canApproveHsn: true, departmentId: true, partyId: true,
+      sessionVersion: true,
+    },
   });
   if (!row || !row.isActive || !isRoleName(row.role)) return null;
+  // Password change/reset and deactivation bump the version, revoking older sessions.
+  if ((tokenUser.sessionVersion ?? 0) !== row.sessionVersion) return null;
   if (row.role === "VENDOR") {
     if (!row.partyId) return null;
     const party = await prisma.party.findUnique({ where: { id: row.partyId }, select: { type: true, isActive: true } });
@@ -102,20 +125,33 @@ export async function getFreshSessionUser(): Promise<SessionUser | null> {
     canApproveHsn: row.canApproveHsn,
     departmentId: row.departmentId,
     partyId: row.partyId,
+    sessionVersion: row.sessionVersion,
   };
 }
+
+/**
+ * Valid bcrypt hash of a random throwaway secret. Compared against when the
+ * account is missing/inactive so a failed login costs the same time either way
+ * (no account-enumeration timing oracle).
+ */
+const DUMMY_PASSWORD_HASH = "$2b$10$KgkGdQaJxmWmZwTquE8w8OWBNZ1Lh.twA6iJ5ipGCxQgcGs4T2Aue";
 
 export async function login(email: string, password: string): Promise<SessionUser | null> {
   const { prisma } = await import("./db");
   const user = await prisma.user.findUnique({ where: { email: email.trim().toLowerCase() } });
-  if (!user || !user.isActive || !isRoleName(user.role)) return null;
+  if (!user || !user.isActive || !isRoleName(user.role)) {
+    await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
+    return null;
+  }
+  // Verify the password before any further account-state lookups so every
+  // rejected attempt pays the same bcrypt cost.
+  const ok = await bcrypt.compare(password, user.passwordHash);
+  if (!ok) return null;
   if (user.role === "VENDOR") {
     if (!user.partyId) return null;
     const party = await prisma.party.findUnique({ where: { id: user.partyId }, select: { type: true, isActive: true } });
     if (!party?.isActive || party.type === "CUSTOMER") return null;
   }
-  const ok = await bcrypt.compare(password, user.passwordHash);
-  if (!ok) return null;
   return {
     id: user.id,
     email: user.email,
@@ -124,6 +160,7 @@ export async function login(email: string, password: string): Promise<SessionUse
     canApproveHsn: user.canApproveHsn,
     departmentId: user.departmentId,
     partyId: user.partyId,
+    sessionVersion: user.sessionVersion,
   };
 }
 

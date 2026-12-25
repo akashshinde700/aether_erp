@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui";
+import { fmtDate } from "@/lib/format";
 
 export type HsnRow = {
   id: number;
@@ -36,7 +37,11 @@ export const HSN_OPTIONS = [
   { value: "820770", label: "820770 — Forging dies & tools" },
 ];
 
-export function HsnApprovalsTable({ rows, canDecide, canSubmit }: { rows: HsnRow[]; canDecide: boolean; canSubmit: boolean }) {
+/**
+ * `now` is the server's render time (ISO). Using it instead of `new Date()` keeps the
+ * server HTML and the hydrating client identical (no React #418 on the overdue/"in Nd" cells).
+ */
+export function HsnApprovalsTable({ rows, canDecide, canSubmit, now }: { rows: HsnRow[]; canDecide: boolean; canSubmit: boolean; now: string }) {
   const router = useRouter();
   const [picks, setPicks] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState(0);
@@ -83,7 +88,7 @@ export function HsnApprovalsTable({ rows, canDecide, canSubmit }: { rows: HsnRow
           </thead>
           <tbody className="divide-y divide-slate-100">
             {open.map((r) => {
-              const overdue = new Date(r.dueAt) <= new Date();
+              const overdue = new Date(r.dueAt).getTime() <= new Date(now).getTime();
               return (
                 <tr key={r.id} className="hover:bg-indigo-50/30">
                   <td className="px-3 py-2">
@@ -107,11 +112,11 @@ export function HsnApprovalsTable({ rows, canDecide, canSubmit }: { rows: HsnRow
                   </td>
                   <td className="px-3 py-2 text-sm"><Badge status={r.status === "SUBMITTED" ? "CONFIRMED" : "PENDING"} label={r.status === "SUBMITTED" ? "awaiting approval" : r.status.toLowerCase()} /></td>
                   <td className="px-3 py-2 text-sm">{r.requestedBy}{r.hsn && r.status === "SUBMITTED" && <span className="block text-xs text-slate-500">proposed <b>{r.hsn}</b></span>}</td>
-                  <td className="px-3 py-2 text-sm">{new Date(r.requestedAt).toLocaleDateString("en-IN")}</td>
+                  <td className="px-3 py-2 text-sm">{fmtDate(r.requestedAt)}</td>
                   <td className="px-3 py-2 text-sm">
                     {overdue
                       ? <span className="font-medium text-rose-600">reminder firing now (weekly until closed)</span>
-                      : <span>{new Date(r.dueAt).toLocaleDateString("en-IN")} · in {days(new Date().toISOString(), r.dueAt)}d</span>}
+                      : <span>{fmtDate(r.dueAt)} · in {days(now, r.dueAt)}d</span>}
                   </td>
                   <td className="px-3 py-2">
                     <select
@@ -174,7 +179,7 @@ export function HsnApprovalsTable({ rows, canDecide, canSubmit }: { rows: HsnRow
                     <td className="px-3 py-2 text-sm"><Badge status={r.status === "APPROVED" ? "COMPLETED" : "CANCELLED"} label={r.status.toLowerCase()} /></td>
                     <td className="px-3 py-2 text-sm">{r.hsn ?? "-"}</td>
                     <td className="px-3 py-2 text-sm">{r.approvedBy ?? "-"}</td>
-                    <td className="px-3 py-2 text-sm">{r.status === "APPROVED" ? new Date(r.dueAt).toLocaleDateString("en-IN") : "-"}</td>
+                    <td className="px-3 py-2 text-sm">{r.status === "APPROVED" ? fmtDate(r.dueAt) : "-"}</td>
                   </tr>
                 ))}
               </tbody>
