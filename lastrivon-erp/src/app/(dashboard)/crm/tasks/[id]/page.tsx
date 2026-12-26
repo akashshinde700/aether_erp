@@ -7,7 +7,7 @@ import { posInt } from "@/lib/api";
 import { requirePageAccess } from "@/lib/scoping";
 import { can } from "@/lib/permissions";
 import { fmtDate, fmtDateTime } from "@/lib/format";
-import { crmCanEdit, isCrmManager, taskStatusLabel } from "@/lib/crm";
+import { crmCanEdit, isCrmManager, taskStatusLabel, taskTypeLabel } from "@/lib/crm";
 import { CrmForm } from "@/components/crm/CrmForm";
 import { DeleteButton } from "@/components/crm/DeleteButton";
 import { CrmCard, InfoList, RecordLink } from "@/components/crm/Detail";
@@ -85,6 +85,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_18rem]">
           <CrmCard title="Task">
             <InfoList items={[
+              { label: "Type", value: taskTypeLabel(task.type) },
               { label: "Assigned to", value: <OwnerChip name={task.assignedTo?.name} /> },
               { label: "Due", value: task.dueDate ? <DueChip date={task.dueDate} today={today} done={done} /> : "No due date" },
               { label: "Start", value: task.startDate ? fmtDate(task.startDate) : null },
@@ -112,7 +113,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
         method="PUT"
         sections={taskSections({ users, leads, deals, contacts, customers })}
         initial={{
-          subject: task.subject, description: task.description, priority: task.priority, status: task.status,
+          subject: task.subject, type: task.type, description: task.description, priority: task.priority, status: task.status,
           startDate: dateInput(task.startDate), dueDate: dateInput(task.dueDate), assignedToId: task.assignedToId,
           leadId: task.leadId, dealId: task.dealId, contactId: task.contactId, partyId: task.partyId,
         }}

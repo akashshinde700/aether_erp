@@ -10,7 +10,7 @@ import { Button, Input, Select, Textarea, cn } from "@/components/ui";
 import { SearchSelect, type SearchSelectOption } from "@/components/SearchSelect";
 import { ERR_RING, F, FormSection, SectionNav, Toggle, focusField, useCtrlS } from "@/components/party/formKit";
 import {
-  ITEM_TYPE_OPTIONS, TRACKING_KEYS, emptyItemValues, trackingChanged, trackingErrorField, trackingErrors, trackingOf, withoutTracking,
+  ITEM_TYPE_OPTIONS, OPENING_KEYS, TRACKING_KEYS, emptyItemValues, trackingChanged, trackingErrorField, trackingErrors, trackingOf, withoutTracking,
   type ItemFormValues, type TrackingValues,
 } from "./itemFormValues";
 
@@ -30,19 +30,22 @@ const SECTIONS = [
 const SECTION_OF: Partial<Record<Key, string>> = {
   code: "basic", name: "basic", type: "basic", categoryId: "basic", uomId: "basic", description: "basic", isActive: "basic",
   partNo: "spec", drawingNo: "spec", brand: "spec", barcode: "spec", metal: "spec", shape: "spec", size: "spec", weightKg: "spec",
-  hsnCode: "tax", hsnUrgency: "tax", gstRate: "tax",
+  hsnCode: "tax", hsnUrgency: "tax", gstRate: "tax", nonStandardGstRate: "tax",
   purchaseRate: "price", saleRate: "price", standardCost: "price", mrp: "price",
   minStock: "stock", maxStock: "stock", reorderQty: "stock", rack: "stock", altUom: "stock", altFactor: "stock",
+  openingQty: "stock", openingWarehouseId: "stock", openingRate: "stock",
   lotTracked: "tracking", serialTracked: "tracking", shelfLifeDays: "tracking",
   leadTimeDays: "purchase", qcRequired: "purchase", preferredVendorId: "purchase",
   remarks: "notes",
 };
 const CODE_RE = /^[A-Z0-9][A-Z0-9/_.-]{1,39}$/;
-const GST_CHIPS = ["0", "5", "12", "18", "28"];
+/** Select value of the "other rate" choice in the GST picker. */
+const GST_OTHER = "other";
 const NUMERIC: [Key, string, { max?: number; integer?: boolean }][] = [
   ["gstRate", "GST %", { max: 100 }], ["purchaseRate", "Purchase rate", {}], ["saleRate", "Sale rate", {}], ["standardCost", "Standard cost", {}],
   ["mrp", "MRP", {}], ["minStock", "Min stock", {}], ["maxStock", "Max stock", {}], ["reorderQty", "Reorder quantity", {}],
   ["weightKg", "Weight per piece", {}], ["altFactor", "Alternate unit factor", {}], ["leadTimeDays", "Lead time", { max: 3650, integer: true }],
+  ["openingQty", "Opening quantity", {}], ["openingRate", "Opening rate", {}],
 ];
 
 function num(raw: string): number | null {
@@ -51,7 +54,15 @@ function num(raw: string): number | null {
   return Number.isFinite(n) ? n : NaN;
 }
 
-function validate(v: ItemFormValues, mode: "create" | "edit", initialHsn: string, canTrack: boolean): Errors {
+/** True when `raw` (a GST % typed or picked) is one of the standard rates. */
+function isStandardRate(raw: string, rates: readonly number[]): boolean {
+  const n = num(raw);
+  return n !== null && !Number.isNaN(n) && rates.some((r) => Math.abs(r - n) < 0.005);
+}
+
+type Rules = { rates: readonly number[]; initialGst: string; opening: boolean };
+
+function validate(v: ItemFormValues, mode: "create" | "edit", initialHsn: string, canTrack: boolean, rules: Rules): Errors {
   const e: Errors = {};
   if (!v.name.trim()) e.name = "Item name is required";
   const code = v.code.trim().toUpperCase();
@@ -75,6 +86,16 @@ function validate(v: ItemFormValues, mode: "create" | "edit", initialHsn: string
   if (!e.altFactor && v.altFactor.trim() && num(v.altFactor) === 0) e.altFactor = "Factor must be more than 0";
   if (v.barcode.trim() && /\s/.test(v.barcode.trim())) e.barcode = "Barcode cannot contain spaces";
   if (canTrack) Object.assign(e, trackingErrors(v));
+  // Round 6: a rate outside the GST slabs must be confirmed (a legacy rate kept unchanged on edit is fine).
+  const gstUnchanged = mode === "edit" && num(v.gstRate) === num(rules.initialGst);
+  if (!e.gstRate && v.gstRate.trim() && !isStandardRate(v.gstRate, rules.rates) && !gstUnchanged && !v.nonStandardGstRate) {
+    e.nonStandardGstRate = "Not a standard GST rate — tick the box to confirm it";
+  }
+  if (rules.opening && mode === "create") {
+    const q = num(v.openingQty);
+    if (!e.openingQty && q !== null && q > 0 && !v.openingWarehouseId) e.openingWarehouseId = "Pick the warehouse that holds the opening stock";
+    if (v.type === "SERVICE" && q !== null && q > 0) e.openingQty = "Services hold no stock";
+  }
   return e;
 }
 
@@ -96,7 +117,10 @@ function CheckToggle({ k, checked, onChange, label, hint, disabled, error }: {
   );
 }
 
-export function ItemForm({ mode, itemId, initial, categories, uoms, vendors, hsnApprover, pendingHsn, uomLocked, backHref, canTrack = false, trackingInfo }: {
+export function ItemForm({
+  mode, itemId, initial, categories, uoms, vendors, hsnApprover, pendingHsn, uomLocked, backHref, canTrack = false, trackingInfo,
+  gstRates, warehouses = [], canOpening = false,
+}: {
   mode: "create" | "edit";
   itemId?: number;
   initial: ItemFormValues;
@@ -113,6 +137,11 @@ export function ItemForm({ mode, itemId, initial, categories, uoms, vendors, hsn
   canTrack?: boolean;
   /** Edit: lots still holding stock and serials in stock (tracking cannot be turned off while they exist). */
   trackingInfo?: { lotsWithStock: number; serialsInStock: number };
+  /** Round 6: the standard GST rates offered in the picker (lib/gst-tally STANDARD_GST_RATES). */
+  gstRates: readonly number[];
+  /** Round 6 · create: stores for the opening stock, offered when the viewer may post stock entries. */
+  warehouses?: { id: number; code: string; name: string }[];
+  canOpening?: boolean;
 }) {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -134,8 +163,11 @@ export function ItemForm({ mode, itemId, initial, categories, uoms, vendors, hsn
   // while the first save is still running would POST the new item twice.
   const inFlight = useRef(false);
   const effMode: "create" | "edit" = savedId !== null ? "edit" : mode;
+  const showOpening = mode === "create" && canOpening && warehouses.length > 0;
+  const rules = useMemo<Rules>(() => ({ rates: gstRates, initialGst: initial.gstRate, opening: showOpening }), [gstRates, initial.gstRate, showOpening]);
+  const [gstOther, setGstOther] = useState(() => Boolean(initial.gstRate.trim()) && !isStandardRate(initial.gstRate, gstRates));
 
-  const errors = useMemo(() => validate(v, effMode, hsnBase, canTrack), [v, effMode, hsnBase, canTrack]);
+  const errors = useMemo(() => validate(v, effMode, hsnBase, canTrack, rules), [v, effMode, hsnBase, canTrack, rules]);
   const shown = (k: Key): string | null => serverErrors[k] ?? ((submitted || touched[k]) ? errors[k] ?? null : null);
   const errorKeys = useMemo(() => [...new Set([...Object.keys(errors), ...Object.keys(serverErrors).filter((k) => serverErrors[k as Key])])] as Key[], [errors, serverErrors]);
   const sectionErrors = (id: string) => errorKeys.filter((k) => SECTION_OF[k] === id && (submitted || touched[k] || serverErrors[k])).length;
@@ -192,7 +224,7 @@ export function ItemForm({ mode, itemId, initial, categories, uoms, vendors, hsn
     setFormError("");
     setNotice("");
     setServerErrors((s) => (TRACKING_KEYS.some((k) => s[k]) ? { ...s, lotTracked: undefined, serialTracked: undefined, shelfLifeDays: undefined } : s));
-    const current = validate(v, effMode, hsnBase, canTrack);
+    const current = validate(v, effMode, hsnBase, canTrack, rules);
     const first = Object.keys(current)[0];
     if (first) {
       setFormError(`Please fix ${Object.keys(current).length} field${Object.keys(current).length > 1 ? "s" : ""} before saving.`);
@@ -223,6 +255,8 @@ export function ItemForm({ mode, itemId, initial, categories, uoms, vendors, hsn
       let itemSent: "created" | "updated" | null = null;
       if (!(id !== null && lastSaved.current === snapshot)) {
         const payload: Record<string, unknown> = { ...withoutTracking(v), code };
+        if (id !== null || !showOpening) for (const k of OPENING_KEYS) delete payload[k];
+        if (!payload.nonStandardGstRate) delete payload.nonStandardGstRate;
         if (id === null) {
           if (!payload.code) delete payload.code;
           delete payload.isActive;
@@ -271,7 +305,8 @@ export function ItemForm({ mode, itemId, initial, categories, uoms, vendors, hsn
 
       if (andNew && mode === "create" && savedId === null) {
         const keep = {
-          type: v.type, categoryId: v.categoryId, uomId: v.uomId, gstRate: v.gstRate,
+          type: v.type, categoryId: v.categoryId, uomId: v.uomId, gstRate: v.gstRate, nonStandardGstRate: v.nonStandardGstRate,
+          openingWarehouseId: v.openingWarehouseId,
           lotTracked: v.lotTracked, serialTracked: v.serialTracked, shelfLifeDays: v.shelfLifeDays,
         };
         setV({ ...emptyItemValues(v.type), ...keep });
@@ -402,19 +437,26 @@ export function ItemForm({ mode, itemId, initial, categories, uoms, vendors, hsn
                 HSN <b>{pendingHsn}</b> is waiting for approval.
               </div>
             )}
-            <F label="GST %" k="gstRate" error={shown("gstRate")}>
+            <F label="GST %" k="gstRate" error={shown("gstRate")} hint={gstOther ? "Type the rate and confirm it below" : "Standard GST slabs"}>
               <div className="flex gap-2">
-                {input("gstRate", { inputMode: "decimal", className: "w-24" })}
-                <div className="flex flex-wrap gap-1">
-                  {GST_CHIPS.map((g) => (
-                    <button key={g} type="button" onClick={() => set("gstRate", g)}
-                      className={cn("rounded-md px-2 py-1 text-xs font-medium ring-1", v.gstRate === g ? "bg-indigo-600 text-white ring-indigo-600" : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50")}>
-                      {g}%
-                    </button>
-                  ))}
-                </div>
+                <Select aria-label="GST rate" value={gstOther ? GST_OTHER : String(num(v.gstRate) ?? "")}
+                  onChange={(e) => {
+                    if (e.target.value === GST_OTHER) { setGstOther(true); return; }
+                    setGstOther(false);
+                    set("gstRate", e.target.value);
+                    set("nonStandardGstRate", false);
+                  }}
+                  className={cn("w-32", shown("gstRate") && ERR_RING)}>
+                  {gstRates.map((r) => <option key={r} value={String(r)}>{r}%</option>)}
+                  <option value={GST_OTHER}>Other rate…</option>
+                </Select>
+                {gstOther && input("gstRate", { inputMode: "decimal", className: "w-24", "aria-label": "Other GST rate (%)" })}
               </div>
             </F>
+            {(gstOther || shown("nonStandardGstRate")) && !isStandardRate(v.gstRate, gstRates) && (
+              <CheckToggle k="nonStandardGstRate" checked={v.nonStandardGstRate} onChange={(b) => set("nonStandardGstRate", b)}
+                label="Confirm non-standard GST rate" hint={`${v.gstRate || "?"}% is not one of the notified GST slabs`} error={shown("nonStandardGstRate")} />
+            )}
           </FormSection>
 
           <FormSection id="price" title="Rates & cost" icon={IndianRupee} errorCount={sectionErrors("price")}
@@ -446,6 +488,26 @@ export function ItemForm({ mode, itemId, initial, categories, uoms, vendors, hsn
               hint={v.altUom.trim() ? `1 ${uomCode} = ${v.altFactor || "?"} ${v.altUom.trim().toUpperCase()}` : "Alternate units in one stock unit"}>
               {input("altFactor", { inputMode: "decimal" })}
             </F>
+            {showOpening && (
+              <>
+                <div className="border-t border-slate-100 pt-3 text-xs font-semibold uppercase tracking-wide text-slate-500 sm:col-span-2 lg:col-span-3">
+                  Opening stock <span className="font-normal normal-case tracking-normal text-slate-400">— optional; posted as an opening stock entry with the item</span>
+                </div>
+                <F label={`Opening quantity (${uomCode})`} k="openingQty" error={shown("openingQty")} hint="Stock on hand today; blank = none">
+                  {input("openingQty", { inputMode: "decimal" })}
+                </F>
+                <F label="Opening warehouse" k="openingWarehouseId" error={shown("openingWarehouseId")}>
+                  <Select value={v.openingWarehouseId} onChange={(e) => set("openingWarehouseId", e.target.value)} onBlur={() => touch("openingWarehouseId")}
+                    className={shown("openingWarehouseId") ? ERR_RING : undefined}>
+                    <option value="">— Pick a store —</option>
+                    {warehouses.map((w) => <option key={w.id} value={w.id}>{w.code} — {w.name}</option>)}
+                  </Select>
+                </F>
+                <F label="Opening rate (₹)" k="openingRate" error={shown("openingRate")} hint={`Value per ${uomCode}; blank = the purchase rate`}>
+                  {input("openingRate", { inputMode: "decimal" })}
+                </F>
+              </>
+            )}
           </FormSection>
 
           <FormSection id="tracking" title="Lots & serials" icon={Tags} errorCount={sectionErrors("tracking")}

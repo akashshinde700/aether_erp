@@ -55,6 +55,19 @@ export function taskStatusLabel(key: string): string {
   return TASK_STATUSES.find((s) => s.key === key)?.label ?? key;
 }
 
+/** Round 6: what kind of to-do a CRM task is (CrmTask.type). */
+export const TASK_TYPES = [
+  { value: "CALL", label: "Call" },
+  { value: "MEETING", label: "Meeting" },
+  { value: "TASK", label: "Task" },
+  { value: "EMAIL", label: "Email" },
+] as const;
+export type TaskTypeKey = (typeof TASK_TYPES)[number]["value"];
+export const TASK_TYPE_KEYS = TASK_TYPES.map((t) => t.value) as [TaskTypeKey, ...TaskTypeKey[]];
+export function taskTypeLabel(key: string | null | undefined): string {
+  return TASK_TYPES.find((t) => t.value === key)?.label ?? (key || "Task");
+}
+
 export const LEAD_SOURCES = [
   { value: "WEBSITE", label: "Website" },
   { value: "REFERRAL", label: "Referral" },

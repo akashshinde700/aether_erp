@@ -46,6 +46,7 @@ import { machinesMasterExt } from "./machinesMaster";
 import { actionCenterExt } from "./actionCenter";
 // round 6
 import { numberSeriesExt } from "./numberSeries";
+import { itemMastersExt } from "./itemMasters";
 
 /** Order matters only when two extensions claim the same route; the first one wins. */
 export const API_EXTENSIONS: readonly ApiExtension[] = [
@@ -99,6 +100,7 @@ export const API_EXTENSIONS: readonly ApiExtension[] = [
   actionCenterExt,
   // round 6
   numberSeriesExt,
+  itemMastersExt,
 ];
 
 export type { ApiExtension } from "./types";

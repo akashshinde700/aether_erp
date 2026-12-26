@@ -9,15 +9,15 @@ import { parseBody } from "@/lib/validation";
 import { can } from "@/lib/permissions";
 import {
   ACTIVITY_TYPE_KEYS, CLOSED_DEAL_STAGES, DEAL_STAGE_KEYS, DEAL_STAGES, DEAL_TYPE_KEYS, DEAL_WON_NEEDS_PARTY, LEAD_STATUS_KEYS, LOST_DEAL_STAGES,
-  OPEN_DEAL_STAGES, OPEN_LEAD_STATUSES, OPEN_TASK_STATUSES, PRIORITY_KEYS, TASK_STATUS_KEYS,
+  OPEN_DEAL_STAGES, OPEN_LEAD_STATUSES, OPEN_TASK_STATUSES, PRIORITY_KEYS, TASK_STATUS_KEYS, TASK_TYPE_KEYS,
   crmCanEdit, dealFinalMessage, dealStageLabel, defaultProbability, isCrmManager, isOpenLeadStatus, isOpenTaskStatus, leadStatusLabel,
   leadTransitionProblem, nextFollowUp, normalizeEmail, normalizePhone,
   type DealStageKey, type FollowUpEvent,
 } from "@/lib/crm";
-import { EMAIL_REGEX, isPhone } from "@/lib/partyMaster";
+import { EMAIL_REGEX, GST_REG_TYPES, checkGstin, gstRegTypeLabel, isPhone, requiresGstin } from "@/lib/partyMaster";
 import { diffFields, hasChanges } from "@/lib/auditTrail";
 import { auditMasterUpdate } from "./masterAudit";
-import { nextPartyCode } from "./parties";
+import { nextPartyCode, partiesUsingGstin } from "./parties";
 import { r2 } from "./helpers";
 
 /* ───────── input helpers ───────── */
@@ -103,7 +103,7 @@ const DEAL_CHANGED = "This deal was changed by someone else just now; reload the
 /** Lead / deal columns whose changes the UPDATE audit rows record (AuditLog.details diff). */
 const LEAD_AUDIT_KEYS = [
   "name", "company", "designation", "email", "phone", "altPhone", "source", "rating", "status", "value", "ownerId", "partyId",
-  "nextFollowUpAt", "lostReason",
+  "nextFollowUpAt", "lostReason", "annualRevenue",
 ] as const;
 const DEAL_AUDIT_KEYS = [
   "name", "partyId", "leadId", "contactId", "stage", "dealType", "value", "probability", "expectedCloseDate", "ownerId", "quotationId",
@@ -280,6 +280,8 @@ const leadSchema = z.object({
   status: z.enum(LEAD_STATUS_KEYS).optional(), value: money, requirement: text(2000), address: text(300), city: text(100),
   stateCode: idRef, ownerId: idRef, partyId: idRef, nextFollowUpAt: dateRef, lostReason: text(500), notes: text(4000),
   allowDuplicate: flag,
+  // Round 6: the prospect's annual turnover (qualification).
+  annualRevenue: money,
 });
 
 const dealSchema = z.object({
@@ -298,6 +300,8 @@ const contactSchema = z.object({
 const taskSchema = z.object({
   subject: text(200), description: text(4000), startDate: dateRef, dueDate: dateRef, priority: z.enum(PRIORITY_KEYS).optional(),
   status: z.enum(TASK_STATUS_KEYS).optional(), assignedToId: idRef, leadId: idRef, dealId: idRef, contactId: idRef, partyId: idRef,
+  // Round 6: CALL | MEETING | TASK | EMAIL.
+  type: z.enum(TASK_TYPE_KEYS).optional(),
 });
 
 const activitySchema = z.object({
@@ -370,22 +374,26 @@ export async function createCrm(resource: string, body: Record<string, unknown>,
         const [dup] = await findDuplicateLeads({ phone: d.phone, altPhone: d.altPhone, email: d.email });
         if (dup) return duplicateResponse(dup);
       }
-      const row = await prisma.lead.create({
+      // Round 6: every lead gets a LEAD-YY-nnnnn number in the same transaction.
+      const name = d.name;
+      const row = await prisma.$transaction(async (tx) => tx.lead.create({
         data: {
-          name: d.name, company: d.company || null, designation: d.designation || null, email: d.email ? normalizeEmail(d.email) : null,
+          number: await nextNumber("LEAD", tx),
+          name, company: d.company || null, designation: d.designation || null, email: d.email ? normalizeEmail(d.email) : null,
           phone: d.phone || null, altPhone: d.altPhone || null, website: d.website || null, industry: d.industry || null,
           source: d.source || null, rating: d.rating || null, status,
           value: d.value !== undefined ? r2(d.value) : null, requirement: d.requirement || null, address: d.address || null,
           city: d.city || null, stateCode: d.stateCode ?? null, ownerId: d.ownerId ?? user.id, partyId: d.partyId ?? null,
           nextFollowUpAt: dateOrNull(d.nextFollowUpAt, "follow-up date") ?? null, lostReason: d.lostReason || null,
           ...(status === "CONTACTED" ? { lastContactedAt: new Date() } : {}),
+          annualRevenue: d.annualRevenue !== undefined ? r2(d.annualRevenue) : null,
           notes: d.notes || null, createdById: user.id,
         },
-      });
+      }));
       if (row.ownerId && row.ownerId !== user.id) {
         await notifyUsers([row.ownerId], { type: "ASSIGNMENT", title: `New lead assigned: ${row.name}`, body: row.company ?? undefined, link: `/crm/leads/${row.id}` });
       }
-      await audit(user.email, "CREATE", "Lead", row.id, prisma, { userId: user.id, details: { status, source: row.source, ownerId: row.ownerId } });
+      await audit(user.email, "CREATE", "Lead", row.id, prisma, { userId: user.id, details: { number: row.number, status, source: row.source, ownerId: row.ownerId } });
       return ok({ id: row.id });
     }
     case "deals": {
@@ -460,7 +468,7 @@ export async function createCrm(resource: string, body: Record<string, unknown>,
       const row = await prisma.$transaction(async (tx) => {
         const created = await tx.crmTask.create({
           data: {
-            subject: d.subject!, description: d.description || null, startDate, dueDate,
+            subject: d.subject!, description: d.description || null, startDate, dueDate, type: d.type ?? "TASK",
             priority: d.priority ?? "MEDIUM", status, assignedToId: d.assignedToId ?? user.id, leadId: d.leadId ?? null,
             dealId: d.dealId ?? null, contactId: d.contactId ?? null, partyId: d.partyId ?? null,
             completedAt: status === "COMPLETED" ? new Date() : null, createdById: user.id,
@@ -592,6 +600,7 @@ export async function updateCrm(resource: string, rawId: string, body: Record<st
         phone: nullable(d.phone), altPhone: nullable(d.altPhone), website: nullable(d.website), industry: nullable(d.industry),
         source: nullable(d.source), rating: d.rating === undefined ? undefined : d.rating || null, status: d.status,
         value: d.value === undefined ? (body.value === "" || body.value === null ? null : undefined) : r2(d.value),
+        annualRevenue: d.annualRevenue === undefined ? (body.annualRevenue === "" || body.annualRevenue === null ? null : undefined) : r2(d.annualRevenue),
         requirement: nullable(d.requirement), address: nullable(d.address),
         city: nullable(d.city), stateCode: d.stateCode, ownerId: d.ownerId, partyId: d.partyId,
         nextFollowUpAt,
@@ -755,14 +764,14 @@ export async function updateCrm(resource: string, rawId: string, body: Record<st
           where: { id },
           data: {
             subject: d.subject, description: nullable(d.description), startDate: d.startDate === undefined ? undefined : startDate,
-            dueDate: d.dueDate === undefined ? undefined : dueDate, priority: d.priority,
+            dueDate: d.dueDate === undefined ? undefined : dueDate, priority: d.priority, type: d.type,
             status: d.status, assignedToId: d.assignedToId, leadId: d.leadId, dealId: d.dealId, contactId: d.contactId, partyId: d.partyId,
             ...(d.status && d.status !== current.status ? { completedAt: d.status === "COMPLETED" ? new Date() : null } : {}),
           },
         });
         // Rescheduled, closed or moved to another lead: the lead's next follow-up follows.
         await followUpAfterTaskChange(current, updated, tx);
-        const changes = diffFields(current, updated, ["subject", "status", "dueDate", "startDate", "priority", "assignedToId", "leadId", "dealId"]);
+        const changes = diffFields(current, updated, ["subject", "type", "status", "dueDate", "startDate", "priority", "assignedToId", "leadId", "dealId"]);
         await audit(user.email, "UPDATE", "CrmTask", id, tx, { userId: user.id, details: hasChanges(changes) ? changes : undefined });
       });
       if (d.assignedToId && d.assignedToId !== current.assignedToId && d.assignedToId !== user.id) {
@@ -781,6 +790,24 @@ async function quotationForDeal(quotationId: number, partyId: number | null, db:
   return q.id;
 }
 
+/**
+ * Round 6: GST details for a customer created by lead conversion. A GSTIN is checked (format, state,
+ * check digit) and gives the state and PAN; its registration type defaults to REGULAR. Without a GSTIN
+ * the customer stays UNREGISTERED unless another type that needs no GSTIN is picked.
+ */
+function convertGstOf(rawGstin: string | undefined, rawType: string | undefined) {
+  const gstin = (rawGstin ?? "").trim().toUpperCase();
+  const type = rawType || "";
+  if (!gstin) {
+    if (type && requiresGstin(type)) throw new HttpError(`GST registration "${gstRegTypeLabel(type)}" needs a GSTIN — enter it, or pick Unregistered`, 422);
+    return { gstin: null, gstRegType: type || "UNREGISTERED", stateCode: null, pan: null };
+  }
+  const check = checkGstin(gstin);
+  if (!check.ok) throw new HttpError(check.error, 422);
+  if (type && !requiresGstin(type)) throw new HttpError(`GST registration "${gstRegTypeLabel(type)}" has no GSTIN — clear the GSTIN, or pick Regular, Composition or SEZ`, 422);
+  return { gstin, gstRegType: type || "REGULAR", stateCode: check.stateCode, pan: check.pan };
+}
+
 /* ───────── actions: POST /:resource/:id/:action ───────── */
 
 const leadStatusAction = z.object({ status: z.enum(LEAD_STATUS_KEYS), lostReason: text(500), nextFollowUpAt: dateRef });
@@ -790,6 +817,8 @@ const convertAction = z.object({
   createDeal: flag,
   /** Opt-in: converting onto a SUPPLIER party makes it BOTH (needs parties write); otherwise suppliers are refused. */
   upgradeToBoth: flag,
+  /** Round 6: GST details of a customer created here (blank GSTIN → UNREGISTERED). */
+  gstin: text(15), gstRegType: z.union([z.enum(GST_REG_TYPES.map((t) => t.value) as [string, ...string[]]), z.literal("")]).optional(),
 });
 const dealStageAction = z.object({ stage: z.enum(DEAL_STAGE_KEYS), lostReason: text(500), competitor: text(200) });
 const taskStatusAction = z.object({ status: z.enum(TASK_STATUS_KEYS) });
@@ -874,18 +903,31 @@ export async function crmAction(resource: string, id: number, action: string, bo
           const sameName = (await tx.party.findMany({ select: { id: true, code: true, name: true } }))
             .find((p) => p.name.trim().toLowerCase() === wanted);
           if (sameName) throw new HttpError(`A party named "${sameName.name}" already exists (${sameName.code}) — link it instead of creating a duplicate`, 409);
+          const gst = convertGstOf(d.gstin, d.gstRegType);
+          if (gst.gstin) {
+            const [taken] = await partiesUsingGstin(gst.gstin, null, tx);
+            if (taken) throw new HttpError(`GSTIN ${gst.gstin} already belongs to ${taken.name} (${taken.code}) — link that customer instead`, 409);
+          }
           const code = await nextPartyCode("CUSTOMER", tx);
           const party = await tx.party.create({
             data: {
               code, name, type: "CUSTOMER", email: lead.email, phone: lead.phone, altPhone: lead.altPhone,
               website: lead.website, contactPerson: lead.name, addressLine: lead.address, city: lead.city, stateCode: lead.stateCode,
-              gstRegType: "UNREGISTERED", salespersonId: lead.ownerId,
-              remarks: `Created from CRM lead #${lead.id}`,
+              gstRegType: gst.gstRegType, salespersonId: lead.ownerId,
+              ...(gst.gstin ? { gstin: gst.gstin, stateCode: gst.stateCode, panNo: gst.pan } : {}),
+              remarks: `Created from CRM lead ${lead.number ?? `#${lead.id}`}`,
             },
           });
           partyId = party.id;
           createdParty = { id: party.id, code: party.code };
-          await audit(user.email, "CREATE", "Party", party.id, tx, { userId: user.id, details: { code: party.code, name: party.name, type: "CUSTOMER", fromLeadId: lead.id } });
+          await audit(user.email, "CREATE", "Party", party.id, tx, {
+            userId: user.id,
+            details: {
+              code: party.code, name: party.name, type: "CUSTOMER", fromLeadId: lead.id,
+              // Round 6: GST details only when given (the default stays UNREGISTERED without a GSTIN).
+              ...(gst.gstin || gst.gstRegType !== "UNREGISTERED" ? { gstin: party.gstin, gstRegType: party.gstRegType } : {}),
+            },
+          });
         } else if (!createDeal) {
           throw new HttpError("Choose an existing customer, create a new one, or create a deal", 422);
         }

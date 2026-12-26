@@ -20,6 +20,7 @@ export const dynamic = "force-dynamic";
 const linkCls = "text-indigo-700 hover:underline";
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 const SLIP_STEPS = [{ key: "ISSUED", label: "Issued to bay" }, { key: "CONSUMED", label: "Consumed" }];
+const CONSUMPTION_STEPS = [{ key: "ISSUED", label: "Issued to department" }, { key: "CONSUMED", label: "Closed" }];
 
 export default async function IssueSlipDetail({ params }: { params: Promise<{ id: string }> }) {
   const user = await requirePageAccess("issue-slips");
@@ -30,7 +31,7 @@ export default async function IssueSlipDetail({ params }: { params: Promise<{ id
   const s = await prisma.issueSlip.findFirst({
     where: { AND: [{ id: recordId }, scope] },
     include: {
-      warehouse: true, jobcard: true, bom: true,
+      warehouse: true, jobcard: true, bom: true, department: { select: { id: true, code: true, name: true } },
       ...ISSUE_SLIP_GATE_INCLUDE,
       lines: { include: { item: { include: { uom: { select: { code: true } } } } }, orderBy: { id: "asc" } },
     },
@@ -51,26 +52,32 @@ export default async function IssueSlipDetail({ params }: { params: Promise<{ id
   }), { issued: 0, consumed: 0, returned: 0, open: 0 });
   const openLines = rows.filter((r) => r.open > 0);
   const terminal = s.status === "CANCELLED" ? { label: "Cancelled" } : null;
+  // Round 6: a consumption issue goes to a department (no bay transfer, expensed on issue).
+  const consumption = s.purpose === "CONSUMPTION";
+  const dept = s.department ? `${s.department.code} · ${s.department.name}` : "-";
 
   return (
     <div>
-      <PageHeader title={`Issue Slip ${s.number}`} subtitle={`Store → ${s.bay}${s.equipment ? ` · ${s.equipment}` : ""}`}
+      <PageHeader title={`Issue Slip ${s.number}`}
+        subtitle={consumption ? `Consumption issue · ${s.warehouse.name} → ${s.department?.name ?? "department"}${s.equipment ? ` · ${s.equipment}` : ""}` : `Store → ${s.bay ?? "-"}${s.equipment ? ` · ${s.equipment}` : ""}`}
         actions={
           <DocActions backHref="/issue-slips" actions={[
             // Slips with nothing left open (legacy rows) keep the one-click consume.
-            { label: "Mark consumed at bay", endpoint: `/api/issue-slips/${s.id}/consume`, variant: "success", hidden: !canManage || s.status !== "ISSUED" || openLines.length > 0,
+            { label: "Mark consumed at bay", endpoint: `/api/issue-slips/${s.id}/consume`, variant: "success", hidden: !canManage || consumption || s.status !== "ISSUED" || openLines.length > 0,
               confirm: `Mark ${s.number} consumed at ${s.bay}? The bay stock is written off (BAY_CONSUME ledger entries).` },
           ]} />
         } />
       <div className="mb-3 overflow-x-auto">
-        <StatusStepper steps={SLIP_STEPS} current={s.status} terminal={terminal} />
+        <StatusStepper steps={consumption ? CONSUMPTION_STEPS : SLIP_STEPS} current={s.status} terminal={terminal} />
       </div>
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <DetailGrid items={[
           { label: "Status", value: <Badge status={s.status} /> },
           { label: "Date", value: fmtDate(s.date) },
+          { label: "Purpose", value: consumption ? "Consumption (department)" : "Production (bay)" },
+          ...(consumption ? [{ label: "Department", value: dept }] : []),
           { label: "Issued from", value: s.warehouse.name },
-          { label: "Bay", value: s.bay },
+          { label: consumption ? "Bay / location" : "Bay", value: s.bay ?? "-" },
           { label: "Equipment", value: s.equipment ?? "-" },
           { label: "Jobcard", value: <DocLink base="/jobcards" doc={s.jobcard} /> },
           { label: "Project", value: s.project
@@ -90,7 +97,7 @@ export default async function IssueSlipDetail({ params }: { params: Promise<{ id
       <div className="mt-5 rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <div className="mb-3 text-sm font-semibold text-slate-800">Issued material</div>
         <LineTable
-          columns={[{ label: "Item" }, { label: "Required" }, { label: "Issued" }, { label: "Consumed" }, { label: "Returned" }, { label: "Open at bay" }, { label: "Remarks" }]}
+          columns={[{ label: "Item" }, { label: "Required" }, { label: "Issued" }, { label: "Consumed" }, { label: "Returned" }, { label: consumption ? "Open" : "Open at bay" }, { label: "Remarks" }]}
           rows={rows.map((r) => ({
             key: r.l.id,
             cells: [
@@ -111,15 +118,20 @@ export default async function IssueSlipDetail({ params }: { params: Promise<{ id
           }))} />
         <p className="mt-2 text-xs text-slate-500">
           Issued {fmtQty(r3(totals.issued))} · consumed {fmtQty(r3(totals.consumed))} · returned {fmtQty(r3(totals.returned))}
-          {s.status === "ISSUED" ? ` · open at the bay ${fmtQty(r3(totals.open))}` : ""}
+          {s.status === "ISSUED" ? ` · open${consumption ? "" : " at the bay"} ${fmtQty(r3(totals.open))}` : ""}
         </p>
         {canManage && s.status === "ISSUED" && openLines.length > 0 && (
-          <IssueSlipConsumeForm slipId={s.id} number={s.number} bay={s.bay ?? "store"} store={s.warehouse.name}
+          <IssueSlipConsumeForm slipId={s.id} number={s.number} bay={s.bay ?? "store"} store={s.warehouse.name} consumption={consumption}
             lines={openLines.map((r) => ({ id: r.l.id, label: r.l.item.code, open: r.open, uom: r.l.item.uom?.code ?? null }))} />
         )}
         <p className="mt-3 text-[11px] text-slate-500">
+          {consumption ? (
+            <>Stock left {s.warehouse.name} on issue (ISSUE_SLIP_OUT) at its valuation rate and was booked Dr Stores &amp; Consumables / Cr Stock;
+              closing the issue returns anything unused to the store and reverses its value. </>
+          ) : <>
           Stock was transferred to the Bay location on issue (ISSUE_SLIP_OUT from {s.warehouse.name} → ISSUE_SLIP_IN to Bay);
-          consuming writes it off from the bay and returns anything unused to the store. {canManage ? "Admins can also edit back orders from the Back Orders screen." : ""}
+          consuming writes it off from the bay and returns anything unused to the store. </>}
+          {canManage ? "Admins can also edit back orders from the Back Orders screen." : ""}
         </p>
       </div>
       <div className="mt-5">

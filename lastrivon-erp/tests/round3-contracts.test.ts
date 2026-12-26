@@ -526,6 +526,8 @@ describe("round 3 foundation contracts", () => {
       "operationEntries", "production", "fulfilment", "dispatchBilling", "projectCost", "approvalQueue", "machinesMaster",
       "actionCenter",
     ]);
+    const round6 = tail.slice(tail.indexOf("actionCenter") + 1);
+    for (const name of ["numberSeries", "itemMasters"]) assert.ok(round6.includes(name), `${name} registered after actionCenter`);
     assert.equal(new Set(API_EXTENSIONS).size, API_EXTENSIONS.length, "no extension registered twice");
     assert.equal(new Set(API_EXTENSIONS.map((e) => e.name)).size, API_EXTENSIONS.length, "unique names");
     // integration-core pin: nothing that closes a bracket before bomsExt.

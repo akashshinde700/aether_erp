@@ -40,6 +40,8 @@ export type ItemFormValues = {
   hsnCode: string;
   hsnUrgency: string;
   gstRate: string;
+  /** Round 6: the user confirmed a GST rate outside the standard slabs (the API refuses one without it). */
+  nonStandardGstRate: boolean;
 
   purchaseRate: string;
   saleRate: string;
@@ -62,6 +64,11 @@ export type ItemFormValues = {
   shelfLifeDays: string;
 
   remarks: string;
+
+  /** Round 6 · create only: opening stock posted as an OPENING stock entry with the item. */
+  openingQty: string;
+  openingWarehouseId: string;
+  openingRate: string;
 };
 
 export function emptyItemValues(type = "RAW_MATERIAL"): ItemFormValues {
@@ -69,12 +76,13 @@ export function emptyItemValues(type = "RAW_MATERIAL"): ItemFormValues {
     code: "", name: "", type: ITEM_TYPE_OPTIONS.some((o) => o.value === type) ? type : "RAW_MATERIAL", categoryId: "", uomId: "",
     description: "", isActive: true,
     partNo: "", drawingNo: "", brand: "", barcode: "", metal: "", shape: "", size: "", weightKg: "",
-    hsnCode: "", hsnUrgency: "OPTIONAL", gstRate: "18",
+    hsnCode: "", hsnUrgency: "OPTIONAL", gstRate: "18", nonStandardGstRate: false,
     purchaseRate: "", saleRate: "", standardCost: "", mrp: "",
     minStock: "0", maxStock: "", reorderQty: "", leadTimeDays: "", rack: "", altUom: "", altFactor: "", qcRequired: false,
     preferredVendorId: "",
     lotTracked: false, serialTracked: false, shelfLifeDays: "",
     remarks: "",
+    openingQty: "", openingWarehouseId: "", openingRate: "",
   };
 }
 
@@ -94,14 +102,18 @@ export function itemToFormValues(i: Record<string, unknown>): ItemFormValues {
     description: s("description"), isActive: i.isActive !== false,
     partNo: s("partNo"), drawingNo: s("drawingNo"), brand: s("brand"), barcode: s("barcode"), metal: s("metal"), shape: s("shape"),
     size: s("size"), weightKg: n("weightKg"),
-    hsnCode: s("hsnCode"), hsnUrgency: "OPTIONAL", gstRate: n("gstRate"),
+    hsnCode: s("hsnCode"), hsnUrgency: "OPTIONAL", gstRate: n("gstRate"), nonStandardGstRate: false,
     purchaseRate: n("purchaseRate"), saleRate: n("saleRate"), standardCost: n("standardCost"), mrp: n("mrp"),
     minStock: n("minStock"), maxStock: n("maxStock"), reorderQty: n("reorderQty"), leadTimeDays: s("leadTimeDays"), rack: s("rack"),
     altUom: s("altUom"), altFactor: n("altFactor"), qcRequired: i.qcRequired === true, preferredVendorId: s("preferredVendorId"),
     lotTracked: i.lotTracked === true, serialTracked: i.serialTracked === true, shelfLifeDays: s("shelfLifeDays"),
     remarks: s("remarks"),
+    openingQty: "", openingWarehouseId: "", openingRate: "",
   };
 }
+
+/** Round 6: the opening-stock fields (create form only; never sent on an edit). */
+export const OPENING_KEYS = ["openingQty", "openingWarehouseId", "openingRate"] as const;
 
 /* ───────── lot / serial tracking (lots API) ───────── */
 

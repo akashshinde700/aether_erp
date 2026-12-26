@@ -1,7 +1,7 @@
 import type { CrmSection } from "@/components/crm/CrmForm";
 import type { ComboOption } from "@/components/crm/Combo";
 import {
-  DEAL_STAGES, DEAL_TYPES, LEAD_RATINGS, LEAD_SOURCES, LEAD_STATUSES, OPEN_LEAD_STATUSES, PRIORITIES, TASK_STATUSES, defaultProbability,
+  DEAL_STAGES, DEAL_TYPES, LEAD_RATINGS, LEAD_SOURCES, LEAD_STATUSES, OPEN_LEAD_STATUSES, PRIORITIES, TASK_STATUSES, TASK_TYPES, defaultProbability,
 } from "@/lib/crm";
 import { STATE_COMBO } from "./data";
 
@@ -37,6 +37,7 @@ export function leadSections({ users, customers, editing }: {
         { key: "source", label: "Source", type: "select", options: opts(LEAD_SOURCES) },
         { key: "rating", label: "Rating", type: "select", options: opts(LEAD_RATINGS), hint: "Hot = ready to buy soon" },
         { key: "value", label: "Opportunity value (₹)", type: "number", min: 0, step: "1", placeholder: "Expected business" },
+        { key: "annualRevenue", label: "Annual revenue (₹)", type: "number", min: 0, step: "1", placeholder: "Company turnover", hint: "The prospect's yearly turnover, for qualifying" },
         { key: "requirement", label: "Requirement", type: "textarea", span: 2, rows: 2, maxLength: 2000, placeholder: "What they need — item, quantity, timeline" },
         { key: "partyId", label: "Existing customer", type: "combo", options: customers, hint: "Only if the enquiry comes from a current customer" },
       ],
@@ -164,6 +165,7 @@ export function taskSections({ users, leads, deals, contacts, customers }: {
       title: "Task",
       fields: [
         { key: "subject", label: "Subject", type: "text", required: true, span: 2, autoFocus: true, maxLength: 200, placeholder: "e.g. Send revised quotation" },
+        { key: "type", label: "Type", type: "select", required: true, options: opts(TASK_TYPES) },
         { key: "priority", label: "Priority", type: "select", required: true, options: opts(PRIORITIES) },
         { key: "status", label: "Status", type: "select", required: true, options: TASK_STATUSES.map((s) => ({ value: s.key, label: s.label })) },
         { key: "startDate", label: "Start date", type: "date" },

@@ -96,6 +96,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
 
   const rows = leads.map((l) => ({
     id: l.id,
+    number: l.number ?? `#${l.id}`,
     name: l.name,
     company: l.company ?? "-",
     phone: l.phone || l.altPhone || "-",
@@ -164,9 +165,10 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           <FilterBar basePath="/crm/leads" filters={filters} values={sp} chips={chips} />
 
           <DataTable rows={rows} pageSize={25} rowHrefPattern="/crm/leads/" exportName="leads"
-            searchKeys={["name", "company", "phone", "email", "city", "requirement", "owner", "source", "statusText"]}
+            searchKeys={["number", "name", "company", "phone", "email", "city", "requirement", "owner", "source", "statusText"]}
             emptyText="No leads match these filters — clear a filter or pick another status above."
             columns={[
+              { key: "number", label: "Number", type: "docnum" },
               { key: "name", label: "Lead", type: "strong" },
               { key: "company", label: "Company" },
               { key: "phone", label: "Phone" },

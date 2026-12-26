@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { DEAL_STAGES, DEAL_TYPES, OPEN_DEAL_STAGES } from "@/lib/crm";
+import { GST_REG_TYPES, GST_STATES, checkGstin, requiresGstin } from "@/lib/partyMaster";
 import { Button, cn } from "../ui";
 import { Combo, type ComboOption } from "./Combo";
 import { crmRequest, errorText } from "./request";
@@ -33,6 +34,16 @@ export function ConvertLeadDialog({ leadId, leadName, company, value, requiremen
   const [stage, setStage] = useState("QUALIFIED");
   const [dealType, setDealType] = useState("");
   const [expectedCloseDate, setExpectedCloseDate] = useState("");
+  // Round 6: GST details of a new customer (blank GSTIN → Unregistered).
+  const [gstin, setGstin] = useState("");
+  const [gstRegType, setGstRegType] = useState("");
+  const gstCheck = gstin.trim() ? checkGstin(gstin) : null;
+  const effectiveRegType = gstRegType || (gstin.trim() ? "REGULAR" : "UNREGISTERED");
+  const gstProblem = mode !== "new" ? null
+    : gstCheck && !gstCheck.ok ? gstCheck.error
+      : gstin.trim() && !requiresGstin(effectiveRegType) ? "This registration type has no GSTIN — clear the GSTIN or pick Regular, Composition or SEZ"
+        : !gstin.trim() && requiresGstin(effectiveRegType) ? "This registration type needs a GSTIN"
+          : null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -48,10 +59,12 @@ export function ConvertLeadDialog({ leadId, leadName, company, value, requiremen
     if (mode === "existing" && !partyId) { setError("Pick the customer to link"); return; }
     if (pickedSupplier && !upgradeToBoth) { setError("This party is a supplier: tick \"Also make this supplier a customer\" to link it"); return; }
     if (createDeal && !dealName.trim()) { setError("Give the deal a name"); return; }
+    if (gstProblem) { setError(gstProblem); return; }
     setBusy(true); setError("");
     try {
       const res = await crmRequest<{ dealId: number | null; partyId: number | null }>(`/api/leads/${leadId}/convert`, "POST", {
         createParty: mode === "new", partyId: mode === "existing" ? partyId : undefined, createContact,
+        ...(mode === "new" ? { gstin: gstin.trim().toUpperCase() || undefined, gstRegType: gstRegType || undefined } : {}),
         upgradeToBoth: pickedSupplier && upgradeToBoth ? true : undefined,
         createDeal, dealName, value: dealValue, stage, dealType: dealType || undefined, expectedCloseDate: expectedCloseDate || undefined,
       });
@@ -105,6 +118,28 @@ export function ConvertLeadDialog({ leadId, leadName, company, value, requiremen
                       </span>
                     </label>
                   )}
+                </div>
+              )}
+              {mode === "new" && (
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-medium text-slate-600">GSTIN</span>
+                    <input value={gstin} onChange={(e) => { setGstin(e.target.value.toUpperCase()); setError(""); }} className={inputCls} maxLength={15}
+                      placeholder="Blank = unregistered" autoComplete="off" spellCheck={false} aria-invalid={Boolean(gstCheck && !gstCheck.ok)} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-medium text-slate-600">GST registration</span>
+                    <select value={gstRegType} onChange={(e) => { setGstRegType(e.target.value); setError(""); }} className={inputCls}>
+                      <option value="">Auto ({gstin.trim() ? "Regular" : "Unregistered"})</option>
+                      {GST_REG_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                    </select>
+                  </label>
+                  <p className="text-xs sm:col-span-2" aria-live="polite">
+                    {gstCheck?.ok
+                      ? <span className="text-emerald-700">State {String(gstCheck.stateCode).padStart(2, "0")} · {GST_STATES[gstCheck.stateCode]} · PAN {gstCheck.pan}</span>
+                      : gstProblem ? <span className="text-rose-700">{gstProblem}</span>
+                        : <span className="text-slate-500">State and PAN are read from the GSTIN.</span>}
+                  </p>
                 </div>
               )}
               <label className="mt-2 flex items-center gap-2 text-sm text-slate-700">

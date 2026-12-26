@@ -14,7 +14,9 @@ export type ItemListRow = {
   code: string;
   name: string;
   type: string;
+  /** Full category path ("Group › Category › Sub-category"). */
   category: string;
+  categoryId: number | null;
   uom: string;
   metal: string;
   size: string;
@@ -30,6 +32,8 @@ export type ItemListRow = {
   purchaseRate: number | null;
   saleRate: number | null;
   stock: number;
+  /** Round 6: available to promise (stores − held lots − reservations), as on /stock/availability. */
+  atp: number;
   minStock: number;
   reorderQty: number | null;
   rack: string;
@@ -38,9 +42,12 @@ export type ItemListRow = {
   isActive: boolean;
 };
 
+/** A category filter choice: picking it shows its items and those of every category below it. */
+export type ItemCategoryFilter = { id: number; label: string; depth: number; ids: number[] };
+
 export type ItemTableFilters = { type: string; q: string; category: string; metal: string; stock: string; status: "active" | "inactive" | "all" };
 
-type SortKey = "code" | "name" | "stock" | "saleRate" | "purchaseRate";
+type SortKey = "code" | "name" | "stock" | "atp" | "saleRate" | "purchaseRate";
 const TYPE_TONE: Record<string, string> = {
   RAW_MATERIAL: "bg-amber-50 text-amber-700 ring-amber-200",
   SEMI_FINISHED: "bg-sky-50 text-sky-700 ring-sky-200",
@@ -75,7 +82,7 @@ export function ItemTable({ rows, canWrite, canBom, categories, metals, initial 
   rows: ItemListRow[];
   canWrite: boolean;
   canBom: boolean;
-  categories: string[];
+  categories: ItemCategoryFilter[];
   metals: string[];
   initial: ItemTableFilters;
 }) {
@@ -125,15 +132,18 @@ export function ItemTable({ rows, canWrite, canBom, categories, metals, initial 
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Round 6: a category shows its own items and those of every category below it.
+  const categoryIds = useMemo(() => new Set(categories.find((c) => String(c.id) === category)?.ids ?? []), [categories, category]);
+
   const base = useMemo(() => {
     const tokens = norm(q).split(/\s+/).filter(Boolean);
     return indexed.filter(({ r, hay }) =>
       (status === "all" || (status === "active" ? r.isActive : !r.isActive)) &&
-      (!category || r.category === category) &&
+      (!category || (r.categoryId !== null && categoryIds.has(r.categoryId))) &&
       (!metal || r.metal === metal) &&
       (!stock || (stock === "nohsn" ? !r.hsnCode : stock === "low" ? ["low", "out"].includes(stockState(r)) : stockState(r) === stock)) &&
       (!tokens.length || tokens.every((t) => hay.includes(t))));
-  }, [indexed, q, category, metal, stock, status]);
+  }, [indexed, q, category, categoryIds, metal, stock, status]);
 
   const counts = useMemo(() => {
     const c: Record<string, number> = { "": base.length };
@@ -163,15 +173,15 @@ export function ItemTable({ rows, canWrite, canBom, categories, metals, initial 
     setQ(""); setCategory(""); setMetal(""); setStock(""); setStatus("active"); setPage(1);
   }
   function toggleSort(key: SortKey) {
-    setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === "stock" || key.endsWith("Rate") ? -1 : 1 }));
+    setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: key === "stock" || key === "atp" || key.endsWith("Rate") ? -1 : 1 }));
   }
   function exportCsv() {
     const head = ["Code", "Name", "Type", "Category", "UOM", "Metal", "Size", "Shape", "Part no.", "Drawing no.", "Brand", "Barcode", "HSN", "GST %",
-      "Purchase rate", "Sale rate", "Stock", "Min stock", "Reorder qty", "Rack", "Preferred vendor", "Active"];
+      "Purchase rate", "Sale rate", "Stock", "Available", "Min stock", "Reorder qty", "Rack", "Preferred vendor", "Active"];
     const lines = [head.map(csvCell).join(",")];
     for (const r of filtered) {
       lines.push([r.code, r.name, itemTypeLabel(r.type), r.category, r.uom, r.metal, r.size, r.shape, r.partNo, r.drawingNo, r.brand, r.barcode, r.hsnCode,
-        r.gstRate, r.purchaseRate ?? "", r.saleRate ?? "", r.stock, r.minStock, r.reorderQty ?? "", r.rack, r.vendor, r.isActive ? "Yes" : "No"].map(csvCell).join(","));
+        r.gstRate, r.purchaseRate ?? "", r.saleRate ?? "", r.stock, r.type === "SERVICE" ? "" : r.atp, r.minStock, r.reorderQty ?? "", r.rack, r.vendor, r.isActive ? "Yes" : "No"].map(csvCell).join(","));
     }
     const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
@@ -206,7 +216,7 @@ export function ItemTable({ rows, canWrite, canBom, categories, metals, initial 
         </div>
         <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }} aria-label="Category" className={selectCls}>
           <option value="">Category: all</option>
-          {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+          {categories.map((c) => <option key={c.id} value={String(c.id)}>{`${"\u00a0\u00a0".repeat(Math.max(0, c.depth - 1))}${c.label}`}</option>)}
         </select>
         <select value={metal} onChange={(e) => { setMetal(e.target.value); setPage(1); }} aria-label="Material" className={selectCls}>
           <option value="">Material: all</option>
@@ -242,6 +252,7 @@ export function ItemTable({ rows, canWrite, canBom, categories, metals, initial 
               <th className="px-3 py-2 text-left font-semibold">Material / size</th>
               <th className="px-3 py-2 text-left font-semibold">HSN · GST</th>
               <SortHead k="stock" label="Stock" right sort={sort} onSort={toggleSort} />
+              <SortHead k="atp" label="Avail" right sort={sort} onSort={toggleSort} />
               <SortHead k="purchaseRate" label="Purchase" right sort={sort} onSort={toggleSort} />
               <SortHead k="saleRate" label="Sale" right sort={sort} onSort={toggleSort} />
               <th className="px-3 py-2 text-left font-semibold">Vendor</th>
@@ -250,7 +261,7 @@ export function ItemTable({ rows, canWrite, canBom, categories, metals, initial 
           </thead>
           <tbody className="divide-y divide-slate-100">
             {slice.length === 0 && (
-              <tr><td colSpan={10} className="px-3 py-10 text-center">
+              <tr><td colSpan={11} className="px-3 py-10 text-center">
                 <p className="text-sm text-slate-500">{rows.length === 0 ? "No items yet." : <>No item matches{q ? <> “<span className="font-medium text-slate-700">{q}</span>”</> : ""}.</>}</p>
                 <div className="mt-2 flex justify-center gap-2">
                   {anyFilter && <button type="button" onClick={reset} className="rounded-md px-2.5 py-1 text-xs font-medium text-indigo-600 ring-1 ring-indigo-200 hover:bg-indigo-50">Clear filters</button>}
@@ -292,6 +303,11 @@ export function ItemTable({ rows, canWrite, canBom, categories, metals, initial 
                         </div>
                         {r.minStock > 0 && <div className="text-[10px] text-slate-400">min {fmtQty(r.minStock)}{r.rack ? ` · ${r.rack}` : ""}</div>}
                       </>
+                    )}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-2 text-right text-sm tabular-nums" title="Available to promise: store stock less held lots and reservations">
+                    {s === "na" ? <span className="text-xs text-slate-300">—</span> : (
+                      <span className={cn(r.atp < 0 ? "font-medium text-rose-600" : r.atp < r.stock ? "text-amber-700" : "text-slate-700")}>{fmtQty(r.atp)}</span>
                     )}
                   </td>
                   <td className="whitespace-nowrap px-3 py-2 text-right text-xs tabular-nums text-slate-600">{r.purchaseRate != null ? fmtMoney(r.purchaseRate) : "—"}</td>

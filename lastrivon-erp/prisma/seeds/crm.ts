@@ -208,6 +208,15 @@ const ACTIVITIES: ActSeed[] = [
   { type: "CALL", subject: "Feedback on the last delivery", notes: "Happy with the finish; asked about the lead time for DN65.", outcome: "Send DN65 lead time", at: [10, 3], by: "manager", contact: "girish" },
 ];
 
+/** Round 6: demo task type from its subject (calls, visits / discussions, mails; the rest are tasks). */
+function taskTypeOf(subject: string): "CALL" | "MEETING" | "EMAIL" | "TASK" {
+  const sub = subject.toLowerCase();
+  if (/\bcall\b/.test(sub)) return "CALL";
+  if (/visit|discussion|negotiate|introduce/.test(sub)) return "MEETING";
+  if (/^send|^share/.test(sub)) return "EMAIL";
+  return "TASK";
+}
+
 export async function seedCrm(ctx: SeedCtx): Promise<void> {
   const { prisma } = ctx;
   const users: Record<Who, number | null> = {
@@ -220,10 +229,14 @@ export async function seedCrm(ctx: SeedCtx): Promise<void> {
 
   /* ── leads ── */
   const leadIds: Record<string, number> = {};
+  // Round 6: leads are numbered LEAD-YY-nnnnn like the API does (sequence set after the loop).
+  let leadSeq = await prisma.lead.count({ where: { number: { startsWith: `LEAD-${ctx.YY}-` } } });
   for (const l of LEADS) {
     const ownerId = uid(l.owner);
+    leadSeq += 1;
     const row = await prisma.lead.create({
       data: {
+        number: `LEAD-${ctx.YY}-${String(leadSeq).padStart(5, "0")}`,
         name: l.name, designation: l.designation ?? null, company: l.company, phone: l.phone ?? null, email: l.email ?? null, website: l.website ?? null,
         industry: l.industry ?? null, source: l.source, status: l.status, rating: l.rating ?? null, value: l.value, requirement: l.requirement,
         city: l.city, stateCode: l.stateCode, ownerId, createdById: ownerId ?? users.admin,
@@ -236,6 +249,7 @@ export async function seedCrm(ctx: SeedCtx): Promise<void> {
     });
     leadIds[l.key] = row.id;
   }
+  await setSequence(ctx, "LEAD", leadSeq);
 
   /* ── contacts at customers (+ two prospects) ── */
   const contactIds: Record<string, number> = {};
@@ -295,6 +309,7 @@ export async function seedCrm(ctx: SeedCtx): Promise<void> {
     const created = Math.max(2, t.due !== null && t.due < 0 ? 2 - t.due : 2);
     await prisma.crmTask.create({
       data: {
+        type: taskTypeOf(t.subject),
         subject: t.subject, description: t.description ?? null, startDate: t.start !== undefined ? day(t.start) : null,
         dueDate: t.due === null ? null : day(t.due), priority: t.priority, status: t.status, assignedToId: uid(t.assignee),
         leadId: t.lead ? leadIds[t.lead] ?? null : null, dealId: t.deal ? dealIds[t.deal] ?? null : null,

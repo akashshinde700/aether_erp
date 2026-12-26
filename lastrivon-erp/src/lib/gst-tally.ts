@@ -203,7 +203,13 @@ export function isB2clInvoice(
 
 export type NoteRateSplit = { rt: number; hsn: string | null; uqc: string; qty: number; txval: number; camt: number; samt: number; iamt: number };
 
-const STANDARD_GST_RATES = [0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28, 40];
+/** GST rates notified in India (%), lowest first. Round 6: the item form offers exactly these. */
+export const STANDARD_GST_RATES: readonly number[] = [0, 0.1, 0.25, 1, 1.5, 3, 5, 6, 7.5, 12, 18, 28, 40];
+
+/** True when `rate` (%) is one of STANDARD_GST_RATES (to 2 decimals). */
+export function isStandardGstRate(rate: number): boolean {
+  return STANDARD_GST_RATES.some((r) => Math.abs(r - rate) < 0.005);
+}
 
 function inferRate(txval: number, tax: number): number {
   if (txval <= 0) return 0;

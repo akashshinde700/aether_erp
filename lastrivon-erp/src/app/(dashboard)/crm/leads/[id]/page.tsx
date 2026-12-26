@@ -111,7 +111,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             <RatingBadge rating={lead.rating} />
           </div>
           <p className="mt-0.5 text-sm text-slate-500">
-            {[lead.designation, lead.company].filter(Boolean).join(" · ") || "No company"} · Lead #{lead.id} · {leadSourceLabel(lead.source)}
+            {[lead.designation, lead.company].filter(Boolean).join(" · ") || "No company"} · Lead {lead.number ?? `#${lead.id}`} · {leadSourceLabel(lead.source)}
           </p>
           <div className="mt-2">
             <ContactActions phone={lead.phone || lead.altPhone} email={lead.email}
@@ -179,6 +179,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
               { label: "Owner", value: <OwnerChip name={lead.owner?.name} /> },
               { label: "Next follow-up", value: lead.nextFollowUpAt ? <DueChip date={lead.nextFollowUpAt} today={today} done={!open} /> : open ? <span className="text-slate-400">Not set</span> : null },
               { label: "Opportunity value", value: lead.value ? fmtMoney(Number(lead.value)) : null },
+              { label: "Annual revenue", value: lead.annualRevenue ? fmtMoney(Number(lead.annualRevenue)) : null },
               { label: "Last contacted", value: lead.lastContactedAt ? fmtDateTime(lead.lastContactedAt) : open ? <span className="text-slate-400">Never</span> : null },
               { label: "Follow-ups logged", value: touchPoints ? `${touchPoints} (calls, meetings, emails, visits)` : open ? <span className="text-slate-400">None yet</span> : null },
               { label: "Requirement", value: lead.requirement, wide: true },

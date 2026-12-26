@@ -21,6 +21,7 @@ import { effectiveInvoiceStatus } from "@/lib/invoice";
 import { updateCompanyAudited } from "./masterAudit";
 import { parseCompanyProfile } from "./companyProfile";
 import { createMachine, updateMachine } from "./machinesMaster";
+import { createCategory, createUom, listCategories, listUoms, updateCategory, updateUom } from "./itemMasters";
 
 export async function listResource(resource: string, user: SessionUser): Promise<Response | null> {
   switch (resource) {
@@ -165,6 +166,11 @@ export async function listResource(resource: string, user: SessionUser): Promise
       return ok(await prisma.hsnTask.findMany({ orderBy: { dueAt: "asc" }, include: { item: true } }));
     case "rate-history":
       return ok(await prisma.itemRateHistory.findMany({ orderBy: { id: "desc" }, take: 300, include: { item: true } }));
+    // Round 6 · masters: UOM and category tree (rules in itemMasters.ts, routes in ext/itemMasters.ts).
+    case "uoms":
+      return ok(await listUoms());
+    case "item-categories":
+      return ok(await listCategories());
     default:
       return null;
   }
@@ -310,6 +316,12 @@ export async function createMaster(
     case "machines":
       // Round 3 · C7: master fields, work centre and validation live in machinesMaster.ts.
       return createMachine(body, user);
+
+    // Round 6 · masters: UOM and item category tree (itemMasters.ts).
+    case "uoms":
+      return createUom(body, user);
+    case "item-categories":
+      return createCategory(body, user);
 
     case "processes": {
       const name = optionalStr(body.name);
@@ -577,6 +589,12 @@ export async function updateMaster(
     case "machines":
       // Round 3 · C7: PUT /machines/:id (route rule declared in ext/machinesMaster.ts).
       return updateMachine(rawKey, body, user);
+
+    // Round 6 · masters: PUT /uoms/:id, /item-categories/:id (route rules in ext/itemMasters.ts).
+    case "uoms":
+      return updateUom(rawKey, body, user);
+    case "item-categories":
+      return updateCategory(rawKey, body, user);
 
     default:
       return bad(`Unknown update: /${resource}/${rawKey}`, 404);
