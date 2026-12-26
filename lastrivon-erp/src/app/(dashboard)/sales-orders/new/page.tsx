@@ -2,7 +2,8 @@ import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { can } from "@/lib/permissions";
 import { DocForm } from "@/components/DocForm";
-import { DISCOUNT_COL, chargeFields, discountField, pricingParties, shipToField, termsField } from "@/components/salesDocFields";
+import { DISCOUNT_COL, chargeFields, discountField, pricingParties, shipToField, termsField, typedNumberField } from "@/components/salesDocFields";
+import { manualNumberAllowed } from "@/lib/numbering";
 import { pickPrefillParty } from "@/components/party/prefill";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 /** New sales order; `?partyId=` (Party 360) preselects an active customer. */
 export default async function NewSalesOrderPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requirePageAccess("sales-orders", "write");
+  const allowTypedNumber = await manualNumberAllowed("SO", user.role);
   const sp = await searchParams;
   const [parties, items, salespeople, company] = await Promise.all([
     prisma.party.findMany({ where: { OR: [{ type: "CUSTOMER" }, { type: "BOTH" }] }, orderBy: { name: "asc" } }),
@@ -38,6 +40,7 @@ export default async function NewSalesOrderPage({ searchParams }: { searchParams
       taxMode="gst"
       defaults={defaults}
       headers={[
+        ...(allowTypedNumber ? [typedNumberField("Order number")] : []),
         { key: "partyId", label: "Customer", type: "select", required: true, opts: parties.map((p) => ({ value: p.id, label: p.name })) },
         { key: "date", label: "Date", type: "date", required: true },
         { key: "customerPoNo", label: "Customer PO no.", type: "text", placeholder: "e.g. PO/2026/0412" },

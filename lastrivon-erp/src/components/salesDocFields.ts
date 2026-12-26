@@ -100,3 +100,11 @@ export function shipToText(a: { label?: string | null; addressLine?: string | nu
   return [a.label, a.addressLine, a.city, a.pincode, a.stateCode ? `State ${String(a.stateCode).padStart(2, "0")}` : null, a.gstin ? `GSTIN ${a.gstin}` : null]
     .filter((x) => x && String(x).trim()).join(" · ");
 }
+
+/**
+ * Round 6 · number series: a typed document number, offered only when Settings → Number series allows it
+ * and the user is an Admin or Manager (lib/numbering.ts manualNumberAllowed). Blank draws from the series.
+ */
+export function typedNumberField(label: string): HeaderField {
+  return { key: "number", label, type: "text", placeholder: "Auto", hint: "Leave blank for the next number in the series (up to 16 letters, digits, / or -)" };
+}

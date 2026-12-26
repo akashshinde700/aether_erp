@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma, type DbClient } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
 import { HttpError, audit, bad, dateOf, num, ok, optionalDate, optionalStr, posInt } from "@/lib/api";
-import { nextNumber } from "@/lib/numbering";
+import { allocateDocNumber } from "@/lib/numbering";
 import { computeDocTotals, resolveSupply } from "@/lib/tax";
 import { autoJournalInvoice } from "@/lib/journal";
 import { can } from "@/lib/permissions";
@@ -330,7 +330,10 @@ async function createParsedInvoiceTx(tx: Tx, input: InvoiceInput, body: Record<s
   // Round 6: a direct invoice (no sales order whose confirmation checked it) passes the credit-limit gate.
   const credit = salesOrderId ? null : await directInvoiceCreditGate(tx, partyId, total, extras.creditOverrideReason, user);
   const terms = await termsFor(tx, pricing.terms, "invoiceTerms");
-  const number = await nextNumber("INV", tx);
+  const number = await allocateDocNumber("INV", tx, {
+    manual: body.number, role: user.role,
+    exists: async (n) => !!(await tx.salesInvoice.findUnique({ where: { number: n }, select: { id: true } })),
+  });
   // Default the due date from the customer's credit days when not supplied.
   const explicitDue = optionalDate(body.dueDate);
   const creditDays = party.creditDays && party.creditDays > 0 ? party.creditDays : 0;

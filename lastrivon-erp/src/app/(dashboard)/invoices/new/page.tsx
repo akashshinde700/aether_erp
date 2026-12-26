@@ -2,7 +2,8 @@ import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { can } from "@/lib/permissions";
 import { DocForm } from "@/components/DocForm";
-import { DISCOUNT_COL, chargeFields, discountField, pricingParties, shipToField, supplyFields, termsField } from "@/components/salesDocFields";
+import { DISCOUNT_COL, chargeFields, discountField, pricingParties, shipToField, supplyFields, termsField, typedNumberField } from "@/components/salesDocFields";
+import { manualNumberAllowed } from "@/lib/numbering";
 import { lineAmount } from "@/lib/salesPricing";
 import { isInvoiceableSalesOrder, remainingInvoiceLines } from "@/lib/invoicePrefill";
 import { paramId, pickPrefillParty } from "@/components/party/prefill";
@@ -17,6 +18,7 @@ export const dynamic = "force-dynamic";
  */
 export default async function NewInvoicePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requirePageAccess("invoices", "write");
+  const allowTypedNumber = await manualNumberAllowed("INV", user.role);
   const sp = await searchParams;
   const dispatchId = paramId(sp.dispatchId);
   if (dispatchId) return <InvoiceFromDispatch dispatchId={dispatchId} />;
@@ -118,6 +120,7 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
       defaults={fromSoDefaults ?? (party ? { partyId: party.id } : undefined)}
       defaultLines={fromSo && prefillLines.length ? prefillLines : undefined}
       headers={[
+        ...(allowTypedNumber ? [typedNumberField("Invoice number")] : []),
         { key: "transactionId", label: "Jobwork transaction", type: "select", hint: "Optional — pick when billing a jobwork (customer-material) job. Links invoice, jobcard and inward row together.", opts: [{ value: "", label: "— Not linked (direct sale) —" }, ...transactions.map((transaction) => ({ value: transaction.id, label: `${transaction.number} · Bill To ${transaction.billToParty.name} · Outward ${transaction.outwardParty.name}` }))] },
         { key: "jobcardId", label: "Jobcard link", type: "select", hint: "Required when a jobwork transaction is selected.", opts: [{ value: "", label: "— Select linked Jobcard —" }, ...jobcards.map((jobcard) => ({ value: jobcard.id, label: `${jobcard.number} · ${jobcard.transaction?.number ?? ""} · Inward #${jobcard.inwardMovementId ?? jobcard.inwardMovement?.id ?? "-"} · ${jobcard.inwardMovement?.itemDescription ?? jobcard.itemDescription}` }))] },
         { key: "partyId", label: "Customer (bill to)", type: "select", required: true, hint: "The party named on the invoice. GST is computed from this party's state.", opts: parties.map((p) => ({ value: p.id, label: `${p.name}${p.gstin ? ` · ${p.gstin}` : ""}${p.city ? ` · ${p.city}` : ""}` })) },

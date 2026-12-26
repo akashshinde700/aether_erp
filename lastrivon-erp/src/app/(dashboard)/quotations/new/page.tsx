@@ -7,7 +7,8 @@ import { dealStageLabel } from "@/lib/crm";
 import { getControls } from "@/lib/controls";
 import { todayISO } from "@/lib/format";
 import { DocForm } from "@/components/DocForm";
-import { DISCOUNT_COL, chargeFields, discountField, pricingParties, termsField } from "@/components/salesDocFields";
+import { DISCOUNT_COL, chargeFields, discountField, pricingParties, termsField, typedNumberField } from "@/components/salesDocFields";
+import { manualNumberAllowed } from "@/lib/numbering";
 import { loadPrefillDeal, pickPrefillParty, planDealQuotation, prefillItemLine } from "@/components/party/prefill";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,7 @@ const plusDaysISO = (days: number) => new Date(Date.parse(`${todayISO()}T00:00:0
  */
 export default async function NewQuotationPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requirePageAccess("quotations", "write");
+  const allowTypedNumber = await manualNumberAllowed("QTN", user.role);
   const sp = await searchParams;
   const [parties, items, deal, salespeople, controls, company] = await Promise.all([
     prisma.party.findMany({ where: { OR: [{ type: "CUSTOMER" }, { type: "BOTH" }] }, orderBy: { name: "asc" } }),
@@ -85,6 +87,7 @@ export default async function NewQuotationPage({ searchParams }: { searchParams:
         defaults={defaults}
         defaultLines={itemLine ? [itemLine] : undefined}
         headers={[
+          ...(allowTypedNumber ? [typedNumberField("Quotation number")] : []),
           { key: "partyId", label: "Customer", type: "select", required: true, opts: parties.map((p) => ({ value: p.id, label: p.name })) },
           { key: "date", label: "Date", type: "date", required: true },
           { key: "validTill", label: "Valid till", type: "date", hint: `Defaults to ${DEFAULT_VALIDITY_DAYS} days; after this date the offer can't be converted` },

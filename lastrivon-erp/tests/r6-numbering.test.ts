@@ -128,7 +128,40 @@ it("number series: default format, FY format, prefix/padding, manual numbers and
     const auto = await create(poBody());
     assert.match(auto.body.number, /^PO\/\d{2}-\d{2}\/\d{5}$/);
 
-    // 10. Every change is audited.
+    // 10. Quotation, sales order and invoice create paths take a typed number the same way.
+    const customer = await prisma.party.create({ data: { code: "C-NUM", name: "Number Customer", type: "CUSTOMER", stateCode: 27 } });
+    const sale = await prisma.item.create({ data: { code: "FG-NUM", name: "Numbered good", type: "FINISHED", gstRate: 18, saleRate: 100 } });
+    const saleBody = (extra: Json = {}) => ({
+      partyId: customer.id, date: "2026-12-26", dueDate: "2026-12-26",
+      lines: [{ itemId: sale.id, description: "Good", qty: 1, rate: 100, gstRate: 18 }], ...extra,
+    });
+    const createSale = async (resource: string, body: Json) => {
+      try {
+        const r = await createDoc(resource, body, admin);
+        return { status: r.status, body: await r.json() };
+      } catch (e) {
+        return { status: (e as { status?: number }).status ?? 500, body: {} };
+      }
+    };
+    for (const [resource, docType, typedNo, model] of [
+      ["quotations", "QTN", "QT/HAND/7", "quotation"],
+      ["sales-orders", "SO", "SO/HAND/7", "salesOrder"],
+      ["invoices", "INV", "GST/26-27/777", "salesInvoice"],
+    ] as const) {
+      assert.equal((await createSale(resource, saleBody({ number: typedNo }))).status, docType === "INV" ? 200 : 422,
+        `${docType}: typed numbers follow the series setting`);
+      if (docType !== "INV") {
+        assert.equal((await put(docType, { prefix: docType, fyBased: false, padding: 5, allowManual: true }))!.status, 200);
+        const r = await createSale(resource, saleBody({ number: typedNo }));
+        assert.equal(r.status, 200, JSON.stringify(r.body));
+      }
+      const found = await (prisma[model] as unknown as { findUnique: (a: Json) => Promise<{ id: number } | null> })
+        .findUnique({ where: { number: typedNo } });
+      assert.ok(found, `${docType} saved with the typed number ${typedNo}`);
+      assert.equal((await createSale(resource, saleBody({ number: typedNo }))).status, 409, `${docType}: duplicate refused`);
+    }
+
+    // 11. Every change is audited.
     assert.ok((await prisma.auditLog.count({ where: { entity: "NumberSeries" } })) >= 3);
   } finally {
     await db.cleanup();

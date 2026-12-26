@@ -22,13 +22,18 @@ const inr = (v: number) => `₹${v.toLocaleString("en-IN", { minimumFractionDigi
 /** ERPNext Payment Entry: one receipt spread across many invoices with
  *  per-invoice allocated amounts and live outstanding maths. Round 6: the bank / cash ledger,
  *  cheque details and bank charges; an amount received above the allocations becomes a customer advance. */
-export function PaymentAllocForm({ invoices, parties, ledgers = [] }: { invoices: OutInv[]; parties: { id: number; name: string }[]; ledgers?: LedgerOption[] }) {
+export function PaymentAllocForm({ invoices, parties, ledgers = [], allowTypedNumber = false }: {
+  invoices: OutInv[]; parties: { id: number; name: string }[]; ledgers?: LedgerOption[];
+  /** Settings → Number series allows a typed voucher number for this user (Admin / Manager). */
+  allowTypedNumber?: boolean;
+}) {
   const router = useRouter();
   const [partyId, setPartyId] = useState<string>(String(invoices[0]?.partyId ?? parties[0]?.id ?? ""));
   const [date, setDate] = useState(todayISO());
   const [bank, setBank] = useState(() => initialLedgerFields(ledgers));
   const [received, setReceived] = useState("");
   const [reference, setReference] = useState("");
+  const [typedNumber, setTypedNumber] = useState("");
   const [notes, setNotes] = useState("");
   const [amounts, setAmounts] = useState<Record<number, string>>({});
   const [busy, setBusy] = useState(false);
@@ -55,7 +60,7 @@ export function PaymentAllocForm({ invoices, parties, ledgers = [] }: { invoices
       if (!allocations.length) throw new Error("Allocate at least one invoice");
       const res = await fetch("/api/payments", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ date, direction: "RECEIPT", partyId: Number(partyId), ...ledgerPayload(bank), reference, notes, amount: receivedValue, allocations }),
+        body: JSON.stringify({ date, direction: "RECEIPT", partyId: Number(partyId), ...ledgerPayload(bank), reference, notes, amount: receivedValue, allocations, ...(typedNumber.trim() ? { number: typedNumber.trim() } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Payment failed");
@@ -82,6 +87,12 @@ export function PaymentAllocForm({ invoices, parties, ledgers = [] }: { invoices
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
               className="w-full rounded-md border-0 px-3 py-2 text-sm ring-1 ring-inset ring-slate-300" />
           </Field>
+          {allowTypedNumber && (
+            <Field label="Voucher number" hint="Leave blank for the next number in the series">
+              <input value={typedNumber} onChange={(e) => setTypedNumber(e.target.value.toUpperCase())} maxLength={16} placeholder="Auto"
+                title="Up to 16 letters, digits, / or -" className="w-full rounded-md border-0 px-3 py-2 text-sm ring-1 ring-inset ring-slate-300" />
+            </Field>
+          )}
           <LedgerFields value={bank} onChange={setBank} ledgers={ledgers} direction="RECEIPT" />
           <Field label="Reference (UTR / transaction)">
             <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="UTR / transaction no"

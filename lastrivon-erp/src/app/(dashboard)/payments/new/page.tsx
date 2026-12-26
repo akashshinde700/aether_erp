@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
+import { manualNumberAllowed } from "@/lib/numbering";
 import { can } from "@/lib/permissions";
 import { LinkButton, PageHeader } from "@/components/ui";
 import { PaymentAllocForm } from "@/components/PaymentAllocForm";
@@ -28,8 +29,8 @@ export const dynamic = "force-dynamic";
 export default async function NewPaymentPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requirePageAccess("payments", "write");
   const sp = await searchParams;
-  const ledgers = await listLedgers();
-  if (String(sp.direction ?? "").toUpperCase() === "PAYMENT") return payBills(sp, ledgers);
+  const [ledgers, allowTypedNumber] = await Promise.all([listLedgers(), manualNumberAllowed("PAY", user.role)]);
+  if (String(sp.direction ?? "").toUpperCase() === "PAYMENT") return payBills(sp, ledgers, allowTypedNumber);
   const invoiceId = paramId(sp.invoiceId);
   const receipt = invoiceId ? await invoiceReceiptPrefill(prisma, invoiceId) : null;
   if (receipt?.ok) {
@@ -96,13 +97,13 @@ export default async function NewPaymentPage({ searchParams }: { searchParams: P
   return (
     <div className="space-y-5">
       {header}
-      <PaymentAllocForm key={party?.id ?? "all"} invoices={ordered} parties={parties.map((p) => ({ id: p.id, name: p.name }))} ledgers={ledgers} />
+      <PaymentAllocForm key={party?.id ?? "all"} invoices={ordered} parties={parties.map((p) => ({ id: p.id, name: p.name }))} ledgers={ledgers} allowTypedNumber={allowTypedNumber} />
     </div>
   );
 }
 
 /** `?direction=PAYMENT`: one supplier payment allocated across the supplier's open bills. */
-async function payBills(sp: Record<string, string | string[] | undefined>, ledgers: Awaited<ReturnType<typeof listLedgers>>) {
+async function payBills(sp: Record<string, string | string[] | undefined>, ledgers: Awaited<ReturnType<typeof listLedgers>>, allowTypedNumber: boolean) {
   const [suppliers, bills] = await Promise.all([
     prisma.party.findMany({ where: { type: { in: ["SUPPLIER", "BOTH"] }, isActive: true }, orderBy: { name: "asc" } }),
     prisma.vendorBill.findMany({ where: { status: { in: OPEN_VENDOR_BILL_STATUSES } }, orderBy: [{ dueDate: "asc" }, { id: "asc" }] }),
@@ -129,7 +130,7 @@ async function payBills(sp: Record<string, string | string[] | undefined>, ledge
         </div>
       ) : (
         <PayBillsForm key={party?.id ?? "all"} suppliers={offered.map((s) => ({ id: s.id, name: s.name }))} bills={open} ledgers={ledgers}
-          initialPartyId={party?.id ?? null} />
+          initialPartyId={party?.id ?? null} allowTypedNumber={allowTypedNumber} />
       )}
     </div>
   );

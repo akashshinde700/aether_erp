@@ -2,7 +2,7 @@ import type { Prisma, VendorBill } from "@prisma/client";
 import { prisma, type DbClient } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
 import { HttpError, audit, bad, dateOf, isRecord, num, ok, optionalStr, posInt } from "@/lib/api";
-import { nextNumber } from "@/lib/numbering";
+import { allocateDocNumber, nextNumber } from "@/lib/numbering";
 import { autoJournalPayment } from "@/lib/journal";
 import { paymentModeSchema } from "@/lib/validation";
 import { invoiceOutstanding, OPEN_INVOICE_STATUSES } from "@/lib/invoice";
@@ -161,7 +161,10 @@ export async function createPaymentTx(tx: Tx, body: Record<string, unknown>, use
   if (!resolvedPartyId) throw new HttpError("Select a party", 400);
 
   const ledger = await resolveLedger(tx, { accountId: bank.accountId, mode });
-  const number = await nextNumber("PAY", tx);
+  const number = await allocateDocNumber("PAY", tx, {
+    manual: body.number, role: user.role,
+    exists: async (n) => !!(await tx.payment.findUnique({ where: { number: n }, select: { id: true } })),
+  });
   const created = await tx.payment.create({
     data: {
       number,

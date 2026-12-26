@@ -30,7 +30,7 @@ import { z } from "zod";
 import { prisma, type DbClient } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
 import { HttpError, audit, bad, dateOf, num, ok, optionalStr, posInt } from "@/lib/api";
-import { nextNumber } from "@/lib/numbering";
+import { allocateDocNumber, nextNumber } from "@/lib/numbering";
 import { computeTotals } from "@/lib/tax";
 import { businessDay, fmtDate, fmtMoney, todayISO } from "@/lib/format";
 import { can } from "@/lib/permissions";
@@ -444,7 +444,10 @@ export async function createQuotation(body: Record<string, unknown>, user: Sessi
     const salespersonId = await resolveSalesperson(tx, h.salespersonId, party.salespersonId);
     const { t, lines } = await priceQuotation(tx, partyId, parsed, discount, charges);
     const terms = await termsFor(tx, pricing.terms, "quotationTerms");
-    const number = await nextNumber("QTN", tx);
+    const number = await allocateDocNumber("QTN", tx, {
+      manual: body.number, role: user.role,
+      exists: async (n) => !!(await tx.quotation.findUnique({ where: { number: n }, select: { id: true } })),
+    });
     const created = await tx.quotation.create({
       data: {
         number,
@@ -939,7 +942,10 @@ export async function createSalesOrder(body: Record<string, unknown>, user: Sess
       posStateCode: shipTo?.stateCode ?? null,
     });
     const terms = await termsFor(tx, pricing.terms, "salesOrderTerms");
-    const number = await nextNumber("SO", tx);
+    const number = await allocateDocNumber("SO", tx, {
+      manual: body.number, role: user.role,
+      exists: async (n) => !!(await tx.salesOrder.findUnique({ where: { number: n }, select: { id: true } })),
+    });
     const created = await tx.salesOrder.create({
       data: {
         number,

@@ -330,7 +330,7 @@ export function PurchaseOrderForm({
           {mode === "create" && allowTypedNumber && (
             <Field label="PO number" hint="Leave blank for the next number in the series">
               <Input value={typedNumber} maxLength={16} placeholder="Auto" onChange={(e) => setTypedNumber(e.target.value.toUpperCase())}
-                pattern="[A-Za-z0-9][A-Za-z0-9/\-]{0,15}" title="Up to 16 letters, digits, / or -" />
+                title="Up to 16 letters, digits, / or -" />
             </Field>
           )}
           <Field label="PO date">

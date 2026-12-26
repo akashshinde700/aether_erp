@@ -33,18 +33,21 @@ const inputCls = "w-full rounded-md border-0 px-3 py-2 text-sm ring-1 ring-inset
  * paid above the allocations is recorded as a supplier advance.
  */
 export function PayBillsForm({
-  suppliers, bills, ledgers, initialPartyId,
+  suppliers, bills, ledgers, initialPartyId, allowTypedNumber = false,
 }: {
   suppliers: { id: number; name: string }[];
   bills: OpenBill[];
   ledgers: LedgerOption[];
   initialPartyId?: number | null;
+  /** Settings → Number series allows a typed voucher number for this user (Admin / Manager). */
+  allowTypedNumber?: boolean;
 }) {
   const router = useRouter();
   const [partyId, setPartyId] = useState<string>(String(initialPartyId ?? bills[0]?.partyId ?? suppliers[0]?.id ?? ""));
   const [date, setDate] = useState(todayISO());
   const [bank, setBank] = useState(() => initialLedgerFields(ledgers));
   const [reference, setReference] = useState("");
+  const [typedNumber, setTypedNumber] = useState("");
   const [notes, setNotes] = useState("");
   const [paidAmount, setPaidAmount] = useState("");
   const [amounts, setAmounts] = useState<Record<number, string>>({});
@@ -78,6 +81,7 @@ export function PayBillsForm({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           date, direction: "PAYMENT", partyId: Number(partyId), ...ledgerPayload(bank), reference, notes, amount: paid, allocations,
+          ...(typedNumber.trim() ? { number: typedNumber.trim() } : {}),
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { id?: number; error?: string };
@@ -102,6 +106,12 @@ export function PayBillsForm({
           <Field label="Date">
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
           </Field>
+          {allowTypedNumber && (
+            <Field label="Voucher number" hint="Leave blank for the next number in the series">
+              <input value={typedNumber} onChange={(e) => setTypedNumber(e.target.value.toUpperCase())} maxLength={16} placeholder="Auto"
+                title="Up to 16 letters, digits, / or -" className={inputCls} />
+            </Field>
+          )}
           <LedgerFields value={bank} onChange={setBank} ledgers={ledgers} direction="PAYMENT" />
           <Field label="Reference (UTR / transaction)">
             <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={100} placeholder="UTR / transaction no" className={inputCls} />
