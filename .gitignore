@@ -38,3 +38,14 @@ tool-results/
 
 # Deploy credentials (server passwords, host keys) -- never commit
 deploy_config*.json
+
+# Videos, clips and audio stay out of git (course media lives outside the repo)
+*.mp4
+*.webm
+*.mov
+*.mkv
+*.mp3
+*.wav
+*.m4a
+*.aac
+*.ogg
