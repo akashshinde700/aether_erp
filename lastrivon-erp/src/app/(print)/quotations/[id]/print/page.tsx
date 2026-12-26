@@ -6,6 +6,7 @@ import { PrintBar } from "../../../PrintBar";
 import { rupeesInWords } from "@/lib/words";
 import { requirePageAccess } from "@/lib/scoping";
 import { quotationDaysLeft, quotationDisplayStatus, quotationRootNumber, revisionLabel } from "@/server/api/salesFlow";
+import { buildSalesPrint, termsLines } from "@/lib/salesPrint";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export default async function QuotationPrintPage({ params }: { params: Promise<{
       where: { id: recordId },
       include: {
         party: true,
-        lines: { include: { item: true }, orderBy: { id: "asc" } },
+        lines: { include: { item: { include: { uom: { select: { code: true } } } } }, orderBy: { id: "asc" } },
         salesperson: { select: { name: true, email: true } },
         supersedes: { select: { number: true, date: true } },
         supersededBy: { select: { number: true } },
@@ -52,6 +53,14 @@ export default async function QuotationPrintPage({ params }: { params: Promise<{
     ].filter((r): r is string[] => r !== null)
     : [];
   const anyIgst = Number(q.igst) > 0;
+  // Round 6: line discounts, freight / packing and the terms (the quotation's own, else Settings → Quotation terms).
+  const ourState = company?.stateCode ?? 27;
+  const print = buildSalesPrint({
+    lines: q.lines, discount: q.discount, freight: q.freight, freightGstRate: q.freightGstRate,
+    packing: q.packing, packingGstRate: q.packingGstRate, cgst: q.cgst, sgst: q.sgst, igst: q.igst,
+    total: q.total, intraState: (q.party.stateCode ?? ourState) === ourState,
+  });
+  const terms = termsLines(q.terms, company?.quotationTerms);
 
   return (
     <div className="bg-white p-8 print:p-0" style={{ fontFamily: "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" }}>
@@ -111,22 +120,32 @@ export default async function QuotationPrintPage({ params }: { params: Promise<{
             <th className="border border-slate-300 px-2 py-1.5 font-semibold">Description</th>
             <th className="border border-slate-300 px-2 py-1.5 text-right font-semibold">Qty</th>
             <th className="border border-slate-300 px-2 py-1.5 text-right font-semibold">Rate</th>
+            {print.anyLineDiscount && <th className="border border-slate-300 px-2 py-1.5 text-right font-semibold">Disc %</th>}
             <th className="border border-slate-300 px-2 py-1.5 text-right font-semibold">{anyIgst ? "IGST %" : "GST %"}</th>
             <th className="border border-slate-300 px-2 py-1.5 text-right font-semibold">Amount</th>
           </tr>
         </thead>
         <tbody>
-          {q.lines.map((l, i) => (
-            <tr key={l.id}>
-              <td className="border border-slate-300 px-2 py-1.5">{i + 1}</td>
+          {print.lines.map((l) => (
+            <tr key={l.no}>
+              <td className="border border-slate-300 px-2 py-1.5">{l.no}</td>
               <td className="border border-slate-300 px-2 py-1.5">
-                {l.description || l.item?.name || "-"}
-                {l.item?.hsnCode ? <span className="text-slate-500"> · HSN {l.item.hsnCode}</span> : null}
+                {l.description}
+                {l.hsn ? <span className="text-slate-500"> · HSN {l.hsn}</span> : null}
               </td>
-              <td className="border border-slate-300 px-2 py-1.5 text-right tabular-nums">{money(l.qty)}</td>
+              <td className="border border-slate-300 px-2 py-1.5 text-right tabular-nums">{money(l.qty)}{l.uom ? <span className="text-slate-500"> {l.uom}</span> : null}</td>
               <td className="border border-slate-300 px-2 py-1.5 text-right tabular-nums">{money(l.rate)}</td>
+              {print.anyLineDiscount && <td className="border border-slate-300 px-2 py-1.5 text-right tabular-nums">{l.discPct > 0 ? `${Number(l.discPct.toFixed(2))}%` : "-"}</td>}
               <td className="border border-slate-300 px-2 py-1.5 text-right tabular-nums">{Number(l.gstRate).toLocaleString("en-IN")}%</td>
-              <td className="border border-slate-300 px-2 py-1.5 text-right tabular-nums">{money(l.amount)}</td>
+              <td className="border border-slate-300 px-2 py-1.5 text-right tabular-nums">{money(l.gross - l.lineDiscount)}</td>
+            </tr>
+          ))}
+          {print.charges.map((c) => (
+            <tr key={c.key}>
+              <td className="border border-slate-300 px-2 py-1.5" />
+              <td className="border border-slate-300 px-2 py-1.5" colSpan={print.anyLineDiscount ? 4 : 3}>{c.label}</td>
+              <td className="border border-slate-300 px-2 py-1.5 text-right tabular-nums">{Number(c.gstRate).toLocaleString("en-IN")}%</td>
+              <td className="border border-slate-300 px-2 py-1.5 text-right tabular-nums">{money(c.taxable)}</td>
             </tr>
           ))}
         </tbody>
@@ -150,15 +169,30 @@ export default async function QuotationPrintPage({ params }: { params: Promise<{
               </table>
             </div>
           )}
-          <div className="mt-3 text-[10px] leading-4 text-slate-500">
-            Terms: prices exclusive of GST where applicable · validity as stated above · taxes extra at actuals.
-            Payment: 50% advance, balance on dispatch unless agreed otherwise.
-            {q.notes ? <><br />{q.notes}</> : null}
-          </div>
+          {terms.length > 0 ? (
+            <div className="mt-3 text-[10px] leading-4 text-slate-600" data-testid="quotation-terms">
+              <div className="font-semibold text-slate-700">Terms &amp; conditions</div>
+              <ol className="ml-4 list-decimal">
+                {terms.map((line, i) => <li key={i}>{line}</li>)}
+              </ol>
+              {q.notes ? <p className="mt-1 whitespace-pre-line">{q.notes}</p> : null}
+            </div>
+          ) : (
+            <div className="mt-3 text-[10px] leading-4 text-slate-500">
+              Terms: prices exclusive of GST where applicable · validity as stated above · taxes extra at actuals.
+              Payment: 50% advance, balance on dispatch unless agreed otherwise.
+              {q.notes ? <><br />{q.notes}</> : null}
+            </div>
+          )}
         </div>
         <div className="w-64 text-[12px]">
-          <div className="flex justify-between border-b border-slate-200 py-1"><span>Subtotal</span><span className="tabular-nums">₹{money(q.subtotal)}</span></div>
-          {Number(q.discount) > 0 && <div className="flex justify-between border-b border-slate-200 py-1"><span>Discount</span><span className="tabular-nums">₹{money(q.discount)}</span></div>}
+          {print.anyLineDiscount && <div className="flex justify-between border-b border-slate-200 py-1"><span>Gross value</span><span className="tabular-nums">₹{money(print.totals.gross)}</span></div>}
+          {print.anyLineDiscount && <div className="flex justify-between border-b border-slate-200 py-1"><span>Less: line discounts</span><span className="tabular-nums">-₹{money(print.totals.lineDiscount)}</span></div>}
+          <div className="flex justify-between border-b border-slate-200 py-1"><span>Subtotal</span><span className="tabular-nums">₹{money(print.totals.afterLineDiscount)}</span></div>
+          {print.totals.headerDiscount > 0 && <div className="flex justify-between border-b border-slate-200 py-1"><span>Less: discount</span><span className="tabular-nums">-₹{money(print.totals.headerDiscount)}</span></div>}
+          {print.charges.map((c) => (
+            <div key={c.key} className="flex justify-between border-b border-slate-200 py-1"><span>{c.label}</span><span className="tabular-nums">₹{money(c.taxable)}</span></div>
+          ))}
           {Number(q.cgst) > 0 && <div className="flex justify-between border-b border-slate-200 py-1"><span>CGST</span><span className="tabular-nums">₹{money(q.cgst)}</span></div>}
           {Number(q.sgst) > 0 && <div className="flex justify-between border-b border-slate-200 py-1"><span>SGST</span><span className="tabular-nums">₹{money(q.sgst)}</span></div>}
           {Number(q.igst) > 0 && <div className="flex justify-between border-b border-slate-200 py-1"><span>IGST</span><span className="tabular-nums">₹{money(q.igst)}</span></div>}

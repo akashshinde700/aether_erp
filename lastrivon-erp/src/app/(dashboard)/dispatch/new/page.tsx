@@ -4,6 +4,7 @@ import { DocForm } from "@/components/DocForm";
 import { DISPATCHABLE_INVOICE_STATUSES } from "@/lib/invoice";
 import { effectiveKind } from "@/lib/warehouseKindMeta";
 import { dispatchableInvoiceQty } from "@/lib/fulfilment";
+import { addressOneLine } from "@/server/api/partyAddresses";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ const idParam = (v: string | string[] | undefined) => {
 export default async function NewDispatchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requirePageAccess("dispatch", "write");
   const sp = await searchParams;
-  const [parties, items, sosAll, invoicesAll, transactions, jobcards, warehousesAll] = await Promise.all([
+  const [parties, items, sosAll, invoicesAll, transactions, jobcards, warehousesAll, shipTos] = await Promise.all([
     prisma.party.findMany({ where: { OR: [{ type: "CUSTOMER" }, { type: "BOTH" }] }, orderBy: { name: "asc" } }),
     prisma.item.findMany({ where: { type: { notIn: ["RAW_MATERIAL", "SERVICE"] } }, orderBy: { code: "asc" } }),
     prisma.salesOrder.findMany({
@@ -28,6 +29,12 @@ export default async function NewDispatchPage({ searchParams }: { searchParams: 
     prisma.jobworkTransaction.findMany({ where: { cancelledAt: null }, orderBy: { id: "desc" }, take: 100, include: { inwardParty: true, outwardParty: true, billToParty: true } }),
     prisma.jobcard.findMany({ where: { transactionId: { not: null }, status: { not: "CANCELLED" } }, orderBy: { id: "desc" }, take: 100, include: { transaction: { select: { id: true, number: true } }, inwardMovement: { select: { id: true, itemDescription: true, lotBatchNo: true } } } }),
     prisma.warehouse.findMany({ where: { isActive: true, code: { not: "WH-BAY" } }, orderBy: { code: "asc" } }),
+    // Round 6: active ship-to addresses of customers (the server checks the one picked is the dispatch party's).
+    prisma.partyAddress.findMany({
+      where: { isActive: true, party: { isActive: true, type: { in: ["CUSTOMER", "BOTH"] } } },
+      orderBy: [{ party: { name: "asc" } }, { isDefault: "desc" }, { label: "asc" }],
+      select: { id: true, partyId: true, label: true, addressLine: true, city: true, pincode: true, isDefault: true, party: { select: { name: true } } },
+    }),
   ]);
   // Round 3 · B9a: never offer stores goods cannot ship from, orders with nothing left, or invoices
   // already delivered in full (dispatch challans, billed delivery challans, issued service spares)
@@ -97,6 +104,13 @@ export default async function NewDispatchPage({ searchParams }: { searchParams: 
   }
   const partyId = idParam(sp.partyId);
   if (partyId && !defaults.partyId) defaults.partyId = partyId;
+  // Round 6: ship-to from the invoice / order, else the party's default address; transporter from the party.
+  const docShipTo = inv?.shipToAddressId ?? (inv?.salesOrderId ? sos.find((s) => s.id === inv.salesOrderId)?.shipToAddressId : null) ?? so?.shipToAddressId ?? null;
+  const preParty = typeof defaults.partyId === "number" ? defaults.partyId : null;
+  const shipToDefault = shipTos.find((a) => a.id === docShipTo && a.partyId === preParty) ?? shipTos.find((a) => a.partyId === preParty && a.isDefault);
+  if (shipToDefault) defaults.shipToAddressId = shipToDefault.id;
+  const preTransporter = preParty ? parties.find((p) => p.id === preParty)?.transporterName : null;
+  if (preTransporter) defaults.transporterName = preTransporter;
 
   return (
     <DocForm title="New Dispatch Challan" subtitle="Outward Party is independent from Bill To · linked dispatches use Transaction + Jobcard + Inward IDs and post stock OUT once"
@@ -122,6 +136,12 @@ export default async function NewDispatchPage({ searchParams }: { searchParams: 
         { key: "driverName", label: "Driver name", type: "text", placeholder: "Ramesh Yadav" },
         { key: "driverPhone", label: "Driver phone", type: "text", placeholder: "98XX XXXXXX" },
         { key: "ewayBillNo", label: "E-way bill no", type: "text", placeholder: "from NIC portal" },
+        { key: "shipToAddressId", label: "Ship to (consignee address)", type: "select",
+          hint: "Blank ships to the party's billing / ship-to address. Pick an address of the dispatch party; the order's ship-to is the default.",
+          opts: [{ value: "", label: "— Billing / party ship-to address —" }, ...shipTos.map((a) => ({ value: a.id, label: `${a.party.name} · ${addressOneLine(a)}${a.isDefault ? " (default)" : ""}` }))] },
+        { key: "transporterName", label: "Transporter", type: "text", placeholder: "Blank uses the party's preferred transporter" },
+        { key: "lrNo", label: "LR / docket no.", type: "text" },
+        { key: "lrDate", label: "LR date", type: "date", defaultValue: "" },
         { key: "notes", label: "Notes", type: "textarea", wide: true },
       ]}
       lineCols={[

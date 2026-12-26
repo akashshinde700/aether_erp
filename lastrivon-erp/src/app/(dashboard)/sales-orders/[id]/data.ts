@@ -81,6 +81,7 @@ export async function loadSalesOrderView(id: number, user: SessionUser, db: DbCl
     where: { id },
     include: {
       party: true,
+      shipToAddress: true,
       lines: { include: { item: { select: { id: true, code: true, name: true, type: true } } }, orderBy: { id: "asc" } },
       quotation: { select: { id: true, number: true } },
       invoices: { select: { id: true, number: true, status: true, total: true }, orderBy: { id: "asc" } },

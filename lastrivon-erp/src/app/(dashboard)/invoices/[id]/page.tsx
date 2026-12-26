@@ -7,7 +7,7 @@ import { DocActions } from "@/components/DocActions";
 import { MiniForm } from "@/components/MiniForm";
 import { SimpleAttachmentPanel } from "@/components/SimpleAttachmentPanel";
 import { EInvoiceButton } from "./EInvoiceButton";
-import { fmtMoney, fmtDate, fmtQty } from "@/lib/format";
+import { fmtMoney, fmtDate, fmtDateTime, fmtQty } from "@/lib/format";
 import { requirePageAccess } from "@/lib/scoping";
 import { DocLink, DocLinks } from "@/components/DocLink";
 import { can } from "@/lib/permissions";
@@ -15,12 +15,18 @@ import { isManager } from "@/lib/auth";
 import { BillToShiftPanel } from "@/components/BillToShiftPanel";
 import { findJobworkTransaction } from "@/server/api/jobworkTransactions";
 import Link from "next/link";
-import { effectiveInvoiceStatus, invoiceCreditBalance, invoiceOutstanding, OPEN_INVOICE_STATUSES } from "@/lib/invoice";
+import { effectiveInvoiceStatus, invoiceCreditBalance, invoiceOutstanding, OPEN_INVOICE_STATUSES, POSTED_INVOICE_STATUSES } from "@/lib/invoice";
 import { EwbPanel } from "@/components/eway/EwbPanel";
 import { AuditHistory } from "@/components/AuditHistory";
 import { DocStepper } from "../../sales-orders/[id]/_kit/DocStepper";
 import { invoiceStepper } from "../../sales-orders/[id]/_kit/steps";
 import { loadInvoiceLinks } from "./data";
+import { SalesActionBar, type BarAction } from "../../sales-orders/[id]/_kit/SalesActionBar";
+import { ShareLinks } from "@/components/ShareLinks";
+import { invoiceCancelBlocker, irnCancellable } from "@/server/api/invoiceCompliance";
+import { addressOneLine } from "@/server/api/partyAddresses";
+import { stateLabel } from "@/lib/partyMaster";
+import { SUPPLY_TYPE_LABELS } from "@/lib/salesPrint";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +45,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
       party: true, lines: { include: { item: true }, orderBy: { id: "asc" } }, payments: { orderBy: { date: "asc" } }, salesOrder: true,
       jobcard: { select: { id: true, number: true, inwardMovementId: true } }, billToShift: true,
       salesperson: { select: { id: true, name: true } },
+      shipToAddress: true,
     },
   });
   if (!inv) notFound();
@@ -61,12 +68,66 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
   const showChallanColumn = inv.lines.some((l) => l.dispatchLineId);
   const stepper = invoiceStepper({ status, amountPaid: Number(inv.amountPaid) });
 
+  // Round 6: cancellation and the e-invoice IRN record (server: ./invoiceCompliance).
+  const posted = (POSTED_INVOICE_STATUSES as string[]).includes(inv.status);
+  const [company, cancelBlocker, cancelledBy] = await Promise.all([
+    prisma.company.findFirst({ select: { name: true, stateCode: true } }),
+    canWrite && posted ? invoiceCancelBlocker(inv) : Promise.resolve(null),
+    inv.cancelledById ? prisma.user.findUnique({ where: { id: inv.cancelledById }, select: { name: true } }) : Promise.resolve(null),
+  ]);
+  const irnLate = Boolean(inv.irn && !inv.irnCancelledAt && !irnCancellable(inv.ackDate));
+  const complianceActions: BarAction[] = [
+    {
+      id: "record-irn", label: "Record IRN", endpoint: `/api/invoices/${inv.id}/irn`, hidden: !(canWrite && posted && !inv.irn),
+      form: {
+        title: `Record IRN — ${inv.number}`,
+        description: "Copy the IRN, acknowledgement number and time and the signed QR code text from the IRP response. The QR prints on the invoice.",
+        submitLabel: "Record IRN",
+        fields: [
+          { key: "irn", label: "IRN (64 characters)", type: "text", required: true, maxLength: 64, placeholder: "e.g. 3f9a…" },
+          { key: "ackNo", label: "Acknowledgement no.", type: "text", required: true, maxLength: 20 },
+          { key: "ackDate", label: "Acknowledgement date & time (IST)", type: "text", required: true, placeholder: "2026-12-26 14:05" },
+          { key: "signedQr", label: "Signed QR code text", type: "textarea", maxLength: 4000 },
+        ],
+      },
+      success: "IRN recorded.",
+    },
+    {
+      id: "irn-cancel", label: "Mark IRN cancelled", endpoint: `/api/invoices/${inv.id}/irn-cancel`, variant: "danger",
+      hidden: !(canWrite && inv.irn && !inv.irnCancelledAt),
+      form: {
+        title: `IRN cancelled on the portal — ${inv.number}`,
+        description: irnLate
+          ? "Warning: more than 24 hours have passed since the IRN was acknowledged. The IRP allows cancelling an IRN only within 24 hours — enter the time it was cancelled on the portal if that was within the window; otherwise issue a credit note instead."
+          : `Record that the IRN was cancelled on the GST portal (allowed until ${inv.ackDate ? fmtDateTime(new Date(inv.ackDate.getTime() + 86_400_000)) : "24 hours after acknowledgement"}). Then the invoice itself can be cancelled.`,
+        submitLabel: "Mark IRN cancelled",
+        fields: [{ key: "cancelledAt", label: "Cancelled on the portal at (IST, blank = now)", type: "text", placeholder: "2026-12-26 18:30" }],
+      },
+      success: "IRN marked cancelled.",
+    },
+    {
+      id: "cancel-invoice", label: "Cancel invoice", endpoint: `/api/invoices/${inv.id}/cancel`, variant: "danger",
+      hidden: !(canWrite && posted), disabledReason: cancelBlocker ?? undefined,
+      reason: {
+        key: "reason", title: `Cancel ${inv.number}`, tone: "danger", confirmLabel: "Cancel invoice", minLength: 3,
+        label: "Why is the invoice cancelled?",
+        message: "The sales journal is reversed, the invoice drops out of GSTR-1 and receivables, and the goods can be invoiced again. Stock already dispatched stays dispatched. This cannot be undone.",
+        placeholder: "e.g. Wrong customer GSTIN — re-invoicing",
+      },
+      success: "Invoice cancelled.",
+    },
+  ];
+
   return (
     <div>
       <PageHeader title={`Invoice ${inv.number}`} subtitle={`Customer: ${inv.party.name}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <LinkButton href={`/invoices/${inv.id}/print`} label="🖨 Print" variant="secondary" />
+            {inv.status !== "DRAFT" && (
+              <ShareLinks docLabel="Tax invoice" number={inv.number} printPath={`/invoices/${inv.id}/print`} party={inv.party}
+                companyName={company?.name} amount={fmtMoney(Number(inv.total))} />
+            )}
             {inv.status !== "DRAFT" && inv.status !== "CANCELLED" && <EInvoiceButton invoiceId={inv.id} />}
             {flags.createDispatch && (
               <LinkButton href={`/dispatch/new?invoiceId=${inv.id}`} label="Create dispatch" variant="secondary" />
@@ -95,6 +156,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
                   { key: "reference", label: "Reference", type: "text" },
                 ]} />
             )}
+            <SalesActionBar actions={complianceActions} />
             <DocActions actions={[]} backHref="/invoices" />
           </div>
         } />
@@ -108,6 +170,19 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
             { label: "Due date", value: fmtDate(inv.dueDate) },
             { label: "From SO", value: <DocLink base="/sales-orders" doc={inv.salesOrder} /> },
             { label: "Customer PO", value: inv.customerPoNo ?? "-" },
+            { label: "Ship to", value: inv.shipToAddress ? addressOneLine(inv.shipToAddress) : "Billing address" },
+            { label: "Place of supply", value: stateLabel(inv.placeOfSupplyStateCode ?? inv.shipToAddress?.stateCode ?? inv.party.stateCode ?? company?.stateCode) || "-" },
+            { label: "Supply type", value: SUPPLY_TYPE_LABELS[inv.supplyType] ?? inv.supplyType },
+            ...(inv.lutNumber ? [{ label: "LUT", value: inv.lutNumber }] : []),
+            ...(inv.irn ? [
+              { label: "IRN", value: <span className="break-all font-mono text-xs">{inv.irn}</span> },
+              { label: "Ack no. / date", value: `${inv.ackNo ?? "-"} · ${fmtDateTime(inv.ackDate)}` },
+              { label: "IRN status", value: inv.irnCancelledAt ? <Badge status="CANCELLED" label={`Cancelled ${fmtDateTime(inv.irnCancelledAt)}`} /> : <Badge status="APPROVED" label="Active" /> },
+            ] : []),
+            ...(inv.status === "CANCELLED" ? [
+              { label: "Cancelled", value: `${fmtDateTime(inv.cancelledAt)}${cancelledBy ? ` · ${cancelledBy.name}` : ""}` },
+              { label: "Cancel reason", value: inv.cancelReason ?? "-" },
+            ] : []),
             { label: "Salesperson", value: inv.salesperson?.name ?? "-" },
             ...(links.billedFrom ? [{
               label: "Billed from dispatch",

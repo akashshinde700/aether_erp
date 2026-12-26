@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ShareLinks } from "@/components/ShareLinks";
 import { notFound } from "next/navigation";
 import { posInt } from "@/lib/api";
 import { requirePageAccess } from "@/lib/scoping";
@@ -119,6 +120,7 @@ export default async function QuotationDetail({ params }: { params: Promise<{ id
       <PageHeader title={`Quotation ${q.number}`} subtitle={`Customer: ${q.party.name}${rev ? ` · ${rev}` : ""}`}
         actions={<div className="flex flex-wrap items-start justify-end gap-2">
           <LinkButton href={`/quotations/${q.id}/print`} label="🖨 Print" variant="secondary" />
+          <ShareLinks docLabel="Quotation" number={q.number} printPath={`/quotations/${q.id}/print`} party={q.party} />
           {flags.proforma && (
             <LinkButton href={`/proforma-invoices/new?quotationId=${q.id}`} label="Create proforma invoice" variant="secondary" />
           )}

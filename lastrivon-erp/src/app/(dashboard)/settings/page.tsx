@@ -60,7 +60,12 @@ export default async function SettingsPage() {
           <div className="p-5">
             {company && canWrite ? (
               <EntityForm title="" subtitle="" endpoint={`/api/company/${company.id}`} method="PUT" successHref="/settings" back="/settings"
-                initial={{ name: company.name, gstin: company.gstin, stateCode: company.stateCode, addressLine: company.addressLine ?? "", city: company.city ?? "", pincode: company.pincode ?? "", email: company.email ?? "", phone: company.phone ?? "" }}
+                initial={{
+                  name: company.name, gstin: company.gstin, stateCode: company.stateCode, addressLine: company.addressLine ?? "", city: company.city ?? "", pincode: company.pincode ?? "", email: company.email ?? "", phone: company.phone ?? "",
+                  pan: company.pan ?? "", website: company.website ?? "",
+                  quotationTerms: company.quotationTerms ?? "", salesOrderTerms: company.salesOrderTerms ?? "", invoiceTerms: company.invoiceTerms ?? "",
+                  purchaseOrderTerms: company.purchaseOrderTerms ?? "", invoiceFooter: company.invoiceFooter ?? "",
+                }}
                 fields={[
                   { key: "name", label: "Company name", type: "text", required: true },
                   { key: "gstin", label: "GSTIN", type: "text" },
@@ -70,6 +75,13 @@ export default async function SettingsPage() {
                   { key: "pincode", label: "Pincode", type: "text" },
                   { key: "email", label: "Email", type: "email" },
                   { key: "phone", label: "Phone", type: "text" },
+                  { key: "pan", label: "PAN", type: "text", placeholder: "ABCDE1234F" },
+                  { key: "website", label: "Website", type: "text", placeholder: "www.example.com" },
+                  { key: "quotationTerms", label: "Quotation terms", type: "textarea", col: 2, hint: "Printed on quotations that carry no terms of their own" },
+                  { key: "salesOrderTerms", label: "Sales order terms", type: "textarea", col: 2, hint: "Printed on order acknowledgements" },
+                  { key: "invoiceTerms", label: "Invoice terms", type: "textarea", col: 2, hint: "Printed on tax invoices that carry no terms of their own" },
+                  { key: "purchaseOrderTerms", label: "Purchase order terms", type: "textarea", col: 2 },
+                  { key: "invoiceFooter", label: "Invoice footer", type: "text", col: 2, hint: "One line at the foot of every invoice, e.g. Subject to Pune jurisdiction" },
                 ]} />
             ) : company ? (
               <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
@@ -80,6 +92,10 @@ export default async function SettingsPage() {
                 <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Address</dt><dd className="text-slate-700">{company.addressLine || "—"}</dd></div>
                 <div><dt className="text-xs text-slate-500">Email</dt><dd className="text-slate-700">{company.email || "—"}</dd></div>
                 <div><dt className="text-xs text-slate-500">Phone</dt><dd className="text-slate-700">{company.phone || "—"}</dd></div>
+                <div><dt className="text-xs text-slate-500">PAN</dt><dd className="text-slate-700">{company.pan || "—"}</dd></div>
+                <div><dt className="text-xs text-slate-500">Website</dt><dd className="text-slate-700">{company.website || "—"}</dd></div>
+                <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Invoice terms</dt><dd className="whitespace-pre-line text-slate-700">{company.invoiceTerms || "—"}</dd></div>
+                <div className="sm:col-span-2"><dt className="text-xs text-slate-500">Invoice footer</dt><dd className="text-slate-700">{company.invoiceFooter || "—"}</dd></div>
                 <p className="text-xs text-slate-400 sm:col-span-2">Only Admin users can modify company settings.</p>
               </dl>
             ) : <p className="text-sm text-slate-400">Run the seed to create the company.</p>}

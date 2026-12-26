@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge, LinkButton } from "@/components/ui";
 import { DetailGrid, LineTable } from "@/components/DocDetail";
-import { fmtDate, fmtMoney, fmtQty } from "@/lib/format";
+import { fmtDate, fmtMoney, fmtQty, todayISO } from "@/lib/format";
 import { can } from "@/lib/permissions";
 import { isManager } from "@/lib/auth";
 import { openableHrefs } from "@/lib/openableLinks";
@@ -20,6 +20,7 @@ import { DocStepper } from "../../sales-orders/[id]/_kit/DocStepper";
 import { dispatchStepper } from "../../sales-orders/[id]/_kit/steps";
 import { InspectionForm } from "./InspectionForm";
 import { loadDispatchView } from "./data";
+import { addressOneLine } from "@/server/api/partyAddresses";
 
 export const dynamic = "force-dynamic";
 
@@ -49,8 +50,37 @@ export default async function DispatchDetail({ params }: { params: Promise<{ id:
   const stepper = dispatchStepper({ status: d.status, inspection: d.status === "DRAFT" ? inspection.applies : inspection.recorded, inspected: inspection.recorded });
   const store = d.warehouse ? `${d.warehouse.code} · ${d.warehouse.name}` : "the default store (WH-FG for finished goods, WH-MAIN otherwise)";
   const wasDispatched = d.status === "DISPATCHED";
+  // Round 6: transport details and the ship-to address stay editable until the challan is cancelled.
+  const canWrite = can(user.role, "dispatch", "write");
+  const shipTos = canWrite && d.status !== "CANCELLED"
+    ? await prisma.partyAddress.findMany({
+        where: { partyId: d.partyId, OR: [{ isActive: true }, ...(d.shipToAddressId ? [{ id: d.shipToAddressId }] : [])] },
+        orderBy: [{ isDefault: "desc" }, { label: "asc" }],
+        select: { id: true, label: true, addressLine: true, city: true, pincode: true, isDefault: true },
+      })
+    : [];
 
   const actions: BarAction[] = [
+    {
+      id: "transport", label: "Transport details", endpoint: `/api/dispatch/${d.id}/transport`,
+      hidden: !canWrite || d.status === "CANCELLED",
+      form: {
+        title: `Transport details — ${d.number}`,
+        description: "Transporter, lorry receipt and the consignee address print on the challan and fill the e-way bill.",
+        submitLabel: "Save",
+        fields: [
+          { key: "transporterName", label: "Transporter", type: "text", maxLength: 100, defaultValue: d.transporterName ?? d.party.transporterName ?? "" },
+          { key: "lrNo", label: "LR / docket no.", type: "text", maxLength: 30, defaultValue: d.lrNo ?? "" },
+          { key: "lrDate", label: "LR date", type: "date", defaultValue: d.lrDate ? d.lrDate.toISOString().slice(0, 10) : "", max: todayISO() },
+          {
+            key: "shipToAddressId", label: "Ship to", type: "select", defaultValue: d.shipToAddressId ?? "",
+            opts: [{ value: "", label: "— Billing / party ship-to address —" }, ...shipTos.map((a) => ({ value: a.id, label: `${addressOneLine(a)}${a.isDefault ? " (default)" : ""}` }))],
+            hint: shipTos.length ? undefined : "Add ship-to addresses on the party page.",
+          },
+        ],
+      },
+      success: "Transport details saved.",
+    },
     {
       id: "dispatch", label: "Dispatch (stock OUT)", endpoint: `/api/dispatch/${d.id}/dispatch`, variant: "primary",
       hidden: !flags.dispatch, disabledReason: flags.dispatchBlocked ?? undefined,
@@ -123,6 +153,9 @@ export default async function DispatchDetail({ params }: { params: Promise<{ id:
           { label: "Vehicle", value: d.vehicleNo ?? "-" },
           { label: "Driver", value: d.driverName ? `${d.driverName}${d.driverPhone ? ` · ${d.driverPhone}` : ""}` : "-" },
           { label: "E-way bill", value: d.ewayBillNo ?? "-" },
+          { label: "Transporter", value: d.transporterName ?? "-" },
+          { label: "LR no. / date", value: d.lrNo ? `${d.lrNo}${d.lrDate ? ` · ${fmtDate(d.lrDate)}` : ""}` : "-" },
+          { label: "Ship to", value: d.shipToAddress ? addressOneLine(d.shipToAddress) : "Billing / party ship-to address" },
           { label: "GSTIN", value: d.party.gstin ?? "-" },
           { label: "State", value: d.party.stateCode ? String(d.party.stateCode).padStart(2, "0") : "-" },
           ...(inspection.inspectedAt ? [{ label: "Inspected", value: `${fmtDate(inspection.inspectedAt)}${inspection.inspectedBy ? ` · ${inspection.inspectedBy}` : ""}` }] : []),

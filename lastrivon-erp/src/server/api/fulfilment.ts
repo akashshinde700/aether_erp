@@ -48,6 +48,7 @@ import {
 } from "@/lib/fulfilment";
 import { resolveDispatchTransactionLink } from "./jobworkTransactions";
 import { deallocateLotsTx } from "./lots";
+import { defaultShipToAddressId, dispatchTransportFields } from "./dispatchTransport";
 import { dispatchWarehouseForItemType, distributeAcrossLines, linesOf, r2, r3, sumQtyByItem, syncBackOrdersForDispatch } from "./helpers";
 
 type Tx = Prisma.TransactionClient;
@@ -328,6 +329,9 @@ export async function createDispatch(body: Record<string, unknown>, user: Sessio
       });
     }
 
+    // Round 6: transporter (party default), LR and the ship-to address (given, else the invoice's / order's).
+    const transport = dispatchTransportFields(body, party);
+    const shipToAddressId = await defaultShipToAddressId(tx, body.shipToAddressId, partyId, invoiceId, salesOrderId);
     const number = await nextNumber("DC", tx);
     const created = await tx.dispatchChallan.create({
       data: {
@@ -343,6 +347,8 @@ export async function createDispatch(body: Record<string, unknown>, user: Sessio
         driverName: optionalStr(body.driverName),
         driverPhone: optionalStr(body.driverPhone),
         ewayBillNo: optionalStr(body.ewayBillNo),
+        ...transport,
+        shipToAddressId,
         status: "DRAFT",
         notes: optionalStr(body.notes),
         lines: {

@@ -32,7 +32,11 @@ export const ITEM_AUDIT_KEYS = [
 ] as const;
 
 /** Company profile columns edited through PUT /company/:id (masters.ts updateMaster "company"). */
-export const COMPANY_AUDIT_KEYS = ["name", "gstin", "stateCode", "addressLine", "city", "pincode", "email", "phone"] as const;
+export const COMPANY_AUDIT_KEYS = [
+  "name", "gstin", "stateCode", "addressLine", "city", "pincode", "email", "phone",
+  // Round 6: profile and default document terms
+  "pan", "website", "quotationTerms", "salesOrderTerms", "invoiceTerms", "purchaseOrderTerms", "invoiceFooter",
+] as const;
 
 /** Longest text kept per side of one changed field, so a diff of long notes stays inside the 8000-character details cap. */
 export const DIFF_TEXT_MAX = 500;

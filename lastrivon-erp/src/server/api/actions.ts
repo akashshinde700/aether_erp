@@ -37,6 +37,8 @@ import { assertJobcardReady, jobcardStakeholderIds, revertJobcard } from "./ext/
 import { assertWorkOrderReleased, jobcardStatusHook } from "./workOrders";
 import { cancelDispatch, dispatchChallan } from "./fulfilment";
 import { issueInvoice } from "./dispatchBilling";
+import { cancelInvoice, markIrnCancelled, recordInvoiceIrn } from "./invoiceCompliance";
+import { updateDispatchTransport } from "./dispatchTransport";
 import { processPurchaseReturn, processSalesReturn } from "./returns";
 import { approvePurchaseOrder, rejectPurchaseOrder, submitPurchaseOrder } from "./purchaseFlow";
 import { confirmSalesOrder, convertQuotation } from "./salesFlow";
@@ -132,6 +134,17 @@ export async function runAction(
       // link and the sales-order completion rule live in ./dispatchBilling.
       return issueInvoice(id, user);
 
+    // Round 6 · sales documents: cancel (guards, journal reversal, dispatch-claim release) and the
+    // e-invoice IRN record live in ./invoiceCompliance.
+    case "invoices/cancel":
+      return cancelInvoice(id, body, user);
+
+    case "invoices/irn":
+      return recordInvoiceIrn(id, body, user);
+
+    case "invoices/irn-cancel":
+      return markIrnCancelled(id, body, user);
+
     case "invoices/payments": {
       const amount = r2(num(body.amount));
       if (amount <= 0) return bad("Payment amount must be greater than 0");
@@ -203,6 +216,10 @@ export async function runAction(
       // Round 3 · B9a dispatchFulfilment: invoiced guard, lot give-back after the stock reversal,
       // SO line links and recomputeSalesOrderStatus live in ./fulfilment.
       return cancelDispatch(id, body, user);
+
+    case "dispatch/transport":
+      // Round 6: transporter, LR no. / date and the ship-to address (./dispatchTransport).
+      return updateDispatchTransport(id, body, user);
 
     case "sales-returns/process":
       return processSalesReturn(id, user);

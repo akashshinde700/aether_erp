@@ -65,6 +65,7 @@ export async function loadDispatchView(id: number, user: SessionUser, db: DbClie
     where: { id },
     include: {
       party: true,
+      shipToAddress: true,
       warehouse: { select: { code: true, name: true } },
       lines: { include: { item: { include: { uom: { select: { code: true } } } } }, orderBy: { id: "asc" } },
       salesOrder: { include: { lines: { orderBy: { id: "asc" }, include: { item: { select: { code: true } } } } } },

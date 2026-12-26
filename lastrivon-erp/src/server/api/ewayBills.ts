@@ -166,7 +166,7 @@ export type EwbPrefill = {
 
 type ItemWithUom = Item & { uom: Uom | null };
 const itemWithUom = { include: { uom: true } } as const;
-const invoiceInclude = { party: true, lines: { include: { item: itemWithUom }, orderBy: { id: "asc" } } } satisfies Prisma.SalesInvoiceInclude;
+const invoiceInclude = { party: true, shipToAddress: true, lines: { include: { item: itemWithUom }, orderBy: { id: "asc" } } } satisfies Prisma.SalesInvoiceInclude;
 type InvoiceFull = Prisma.SalesInvoiceGetPayload<{ include: typeof invoiceInclude }>;
 
 function blankForm(refType: EwbRefTypeKey, company: Company): EwbFormData {
@@ -196,13 +196,34 @@ function recipientFrom(p: Party, notices: string[]): Partial<EwbFormData> {
     transporterName: p.transporterName ?? "",
   };
   if (p.shipSameAsBilling === false && (p.shipAddressLine || p.shipPincode)) {
-    notices.push(`Ship-to address taken from the party master${p.shipName ? ` (${p.shipName})` : ""}, so the bill is "Bill to - ship to".`);
+    notices.push(`${PARTY_SHIP_NOTICE}${p.shipName ? ` (${p.shipName})` : ""}, so the bill is "Bill to - ship to".`);
     return {
       ...base, toAddress1: p.shipAddressLine ?? "", toAddress2: p.shipAddressLine2 ?? "", toPlace: p.shipCity || p.city || "",
       toPincode: p.shipPincode || p.pincode || "", actToStateCode: p.shipStateCode ?? state, transactionType: "BILL_TO_SHIP_TO",
     };
   }
   return base;
+}
+
+type ShipToAddress = { label: string; addressLine: string; city: string | null; pincode: string | null; stateCode: number | null };
+const PARTY_SHIP_NOTICE = "Ship-to address taken from the party master";
+
+/**
+ * Round 6: the consignee from the document's ship-to address (PartyAddress), which wins over the
+ * party master's ship fields: the bill becomes "Bill to - ship to" with the address's place, PIN and
+ * state as the actual ship-to state. A no-op without an address.
+ */
+function applyShipToAddress(data: EwbFormData, a: ShipToAddress | null | undefined, notices: string[], what: string): void {
+  if (!a) return;
+  const split = splitShipToAddress(a.addressLine);
+  data.toAddress1 = (split.address1 || a.label).slice(0, 120);
+  data.toAddress2 = split.address2;
+  data.toPlace = (a.city || split.place || data.toPlace).slice(0, 50);
+  data.toPincode = a.pincode || split.pincode || data.toPincode;
+  data.actToStateCode = a.stateCode ?? data.toStateCode;
+  data.transactionType = "BILL_TO_SHIP_TO";
+  for (let i = notices.length - 1; i >= 0; i--) if (notices[i].startsWith(PARTY_SHIP_NOTICE)) notices.splice(i, 1);
+  notices.push(`Ship-to from the ${what}'s consignee address "${a.label}", so the bill is "Bill to - ship to".`);
 }
 
 /** GST rates for a line: IGST when the supply is inter-state, CGST + SGST halves otherwise. */
@@ -351,6 +372,7 @@ async function buildFromInvoice(id: number, company: Company, db: DbClient): Pro
     ...blankForm("INVOICE", company), ...recipientFrom(inv.party, notices), ...invoiceValues(inv),
     refId: inv.id, docType: "INV", docNo: inv.number, docDate: istDay(inv.date), subSupplyType: "SUPPLY",
   };
+  applyShipToAddress(data, inv.shipToAddress, notices, "invoice");
   const v = await vehicleFromDispatches(inv, db);
   notices.push(...v.notes);
   if (v.vehicleNo) { data.vehicleNo = v.vehicleNo; data.transMode = "ROAD"; }
@@ -363,7 +385,7 @@ async function buildFromInvoice(id: number, company: Company, db: DbClient): Pro
 async function buildFromDispatch(id: number, company: Company, db: DbClient): Promise<Built> {
   const d = await db.dispatchChallan.findUnique({
     where: { id },
-    include: { party: true, lines: { include: { item: itemWithUom }, orderBy: { id: "asc" } }, salesOrder: { include: { lines: true } } },
+    include: { party: true, shipToAddress: true, lines: { include: { item: itemWithUom }, orderBy: { id: "asc" } }, salesOrder: { include: { lines: true } } },
   });
   if (!d) throw new HttpError("Dispatch challan not found", 404);
   if (d.status === "CANCELLED") throw new HttpError(`Dispatch ${d.number} is cancelled`, 422);
@@ -372,7 +394,13 @@ async function buildFromDispatch(id: number, company: Company, db: DbClient): Pr
   const base: EwbFormData = { ...blankForm("DISPATCH", company), ...recipientFrom(d.party, notices), refId: d.id, docType: "CHL", docNo: d.number, docDate: istDay(d.date) };
   const vehicle = normalizeVehicleNo(d.vehicleNo);
   if (vehicle) { base.vehicleNo = vehicle; base.transMode = "ROAD"; }
+  // Round 6: transporter and LR from the challan.
+  if (d.transporterName) base.transporterName = d.transporterName.slice(0, 100);
+  if (d.lrNo) { base.transDocNo = d.lrNo.replace(/[^A-Za-z0-9/-]/g, "").slice(0, 15); base.transDocDate = istDay(d.lrDate ?? d.date); }
   const inv = usableInvoice(d.invoiceId ? await db.salesInvoice.findUnique({ where: { id: d.invoiceId }, include: invoiceInclude }) : null);
+  // Round 6: the consignee from the challan's ship-to address, else the invoice's.
+  if (d.shipToAddress) applyShipToAddress(base, d.shipToAddress, notices, "dispatch challan");
+  else if (inv?.shipToAddress) applyShipToAddress(base, inv.shipToAddress, notices, "invoice");
   const inter = Boolean(base.toStateCode && company.stateCode && base.toStateCode !== company.stateCode);
 
   if (inv) {
