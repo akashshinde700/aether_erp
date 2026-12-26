@@ -247,6 +247,9 @@ export const PAGE_MODULES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\/jobwork-transactions(\/|$)/, "jobwork-transactions"],
   [/^\/machines(\/|$)/, "machines"],
   [/^\/projects(\/|$)/, "projects"],
+  // round 6: the item masters live under Settings but follow the item master's access
+  [/^\/settings\/uoms(\/|$)/, "items"],
+  [/^\/settings\/item-categories(\/|$)/, "items"],
   [/^\/settings(\/|$)/, "settings"],
   [/^\/my-work(\/|$)/, "my-work"],
   [/^\/parties(\/|$)/, "parties"],

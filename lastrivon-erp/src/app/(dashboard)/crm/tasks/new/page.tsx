@@ -42,7 +42,8 @@ export default async function NewTaskPage({ searchParams }: { searchParams: Prom
       method="POST"
       sections={taskSections({ users, leads, deals, contacts, customers: withPartyOption(customers, linked) })}
       initial={{
-        subject: sp.subject, priority: "MEDIUM", status: "NOT_STARTED", assignedToId: String(user.id),
+        subject: sp.subject, type: ["CALL", "MEETING", "TASK", "EMAIL"].includes(sp.type ?? "") ? sp.type : "TASK",
+        priority: "MEDIUM", status: "NOT_STARTED", assignedToId: String(user.id),
         dueDate: isoDaysFromToday(1), leadId, dealId, contactId, partyId,
       }}
       successHref={back === "/crm/tasks" ? "/crm/tasks/{id}" : back}

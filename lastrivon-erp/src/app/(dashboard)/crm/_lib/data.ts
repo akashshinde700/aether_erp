@@ -108,11 +108,11 @@ export async function leadOptions(includeIds: (number | null | undefined)[] = []
   const ids = includeIds.filter((x): x is number => !!x);
   const leads = await prisma.lead.findMany({
     where: { OR: [{ status: { in: OPEN_LEAD_STATUSES } }, ...(ids.length ? [{ id: { in: ids } }] : [])] },
-    select: { id: true, name: true, company: true, status: true, partyId: true },
+    select: { id: true, number: true, name: true, company: true, status: true, partyId: true },
     orderBy: { createdAt: "desc" },
     take: 1000,
   });
-  return leads.map((l) => ({ value: String(l.id), label: l.company ? `${l.name} — ${l.company}` : l.name, sub: `Lead #${l.id} · ${leadStatusLabel(l.status)}` }));
+  return leads.map((l) => ({ value: String(l.id), label: l.company ? `${l.name} — ${l.company}` : l.name, sub: `Lead ${l.number ?? `#${l.id}`} · ${leadStatusLabel(l.status)}` }));
 }
 
 export async function dealOptions(includeIds: (number | null | undefined)[] = []): Promise<ComboOption[]> {

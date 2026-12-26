@@ -1,4 +1,5 @@
-import { jobcardWhereForUser, requirePageAccess } from "@/lib/scoping";
+import Link from "next/link";
+import { isJobcardScopedRole, jobcardWhereForUser, requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { DocForm } from "@/components/DocForm";
 import { posInt } from "@/lib/api";
@@ -13,9 +14,59 @@ export const dynamic = "force-dynamic";
 
 const BAYS = ["BAY-01", "BAY-02", "BAY-03", "BAY-04", "BAY-05", "BAY-06", "BAY-07", "BAY-08"];
 
-export default async function NewIssueSlipPage({ searchParams }: { searchParams: Promise<{ jobcardId?: string }> }) {
+/** Round 6: production issue (store → bay for a jobcard) or consumption issue (store → department). */
+function PurposeToggle({ active }: { active: "PRODUCTION" | "CONSUMPTION" }) {
+  const cls = (on: boolean) =>
+    `rounded-md px-3 py-1.5 text-sm font-medium ${on ? "bg-indigo-600 text-white" : "bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50"}`;
+  return (
+    <nav aria-label="Issue purpose" className="mb-3 flex flex-wrap items-center gap-2">
+      <span className="text-xs font-medium text-slate-500">Purpose:</span>
+      <Link href="/issue-slips/new" aria-current={active === "PRODUCTION" ? "page" : undefined} className={cls(active === "PRODUCTION")}>Production (to a bay)</Link>
+      <Link href="/issue-slips/new?purpose=CONSUMPTION" aria-current={active === "CONSUMPTION" ? "page" : undefined} className={cls(active === "CONSUMPTION")}>Consumption (to a department)</Link>
+    </nav>
+  );
+}
+
+/** Stores, consumables, tools… issued to a department and expensed (Dr Stores & Consumables / Cr Stock). */
+async function ConsumptionIssueForm() {
+  const [items, warehouses, departments] = await Promise.all([
+    prisma.item.findMany({ where: { type: { not: "SERVICE" }, isActive: true }, orderBy: { code: "asc" } }),
+    prisma.warehouse.findMany({ where: { isActive: true, code: { not: "WH-BAY" } }, orderBy: { code: "asc" } }),
+    prisma.department.findMany({ where: { isActive: true }, orderBy: { name: "asc" }, select: { id: true, code: true, name: true } }),
+  ]);
+  return (
+    <>
+      <PurposeToggle active="CONSUMPTION" />
+      <DocForm key="consumption" title="New Consumption Issue" subtitle="Issue stores to a department for its own use — stock leaves the store at its valuation rate and is booked to Stores & Consumables"
+        endpoint="/api/issue-slips" successBase="/issue-slips" back="/issue-slips" taxMode="plain"
+        items={items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}
+        defaults={{ purpose: "CONSUMPTION" }}
+        headers={[
+          { key: "date", label: "Date", type: "date", required: true },
+          { key: "warehouseId", label: "Issue from", type: "select", required: true, opts: warehouses.map((w) => ({ value: w.id, label: w.name })) },
+          { key: "departmentId", label: "Department", type: "select", required: true, opts: departments.map((d) => ({ value: d.id, label: `${d.code} · ${d.name}` })),
+            hint: departments.length ? undefined : "Add a department first (Settings › Departments)." },
+          { key: "bay", label: "Bay / location", type: "text", placeholder: "Optional — e.g. Maintenance bay" },
+          { key: "equipment", label: "Equipment", type: "text", placeholder: "Optional — machine or asset it is used on" },
+          { key: "issuedTo", label: "Issued to", type: "text", placeholder: "Person receiving it" },
+          { key: "notes", label: "Notes", type: "textarea", wide: true },
+        ]}
+        lineCols={[
+          { key: "itemId", label: "Item", kind: "item" },
+          { key: "qty", label: "Qty issued", kind: "number" },
+          { key: "remarks", label: "Remarks", kind: "text", width: "w-48" },
+        ]}
+        lineInit={{ itemId: "", qty: "", remarks: "" }}
+      />
+    </>
+  );
+}
+
+export default async function NewIssueSlipPage({ searchParams }: { searchParams: Promise<{ jobcardId?: string; purpose?: string }> }) {
   const user = await requirePageAccess("issue-slips", "write");
   const params = await searchParams;
+  // Jobcard-scoped roles issue only against their work orders.
+  if (params.purpose === "CONSUMPTION" && !isJobcardScopedRole(user.role)) return <ConsumptionIssueForm />;
   const jobcardScope = await jobcardWhereForUser(user);
   const [items, warehouses, openJobcards, bomRows, controls] = await Promise.all([
     prisma.item.findMany({ where: { type: { in: ["RAW_MATERIAL", "SEMI_FINISHED", "CONSUMABLE"] }, isActive: true }, orderBy: { code: "asc" } }),
@@ -60,6 +111,7 @@ export default async function NewIssueSlipPage({ searchParams }: { searchParams:
 
   return (
     <>
+      {!isJobcardScopedRole(user.role) && <PurposeToggle active="PRODUCTION" />}
       <DocForm key={picked?.id ?? "blank"} title="New Issue Slip" subtitle="Issue material from the Main Store to a bay for a project's BOM — stock transfers to the Bay location"
         endpoint="/api/issue-slips" successBase="/issue-slips" back="/issue-slips" taxMode="plain"
         items={items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate) }))}

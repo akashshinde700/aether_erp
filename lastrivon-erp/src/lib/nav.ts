@@ -63,6 +63,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/home", label: "Dashboard", icon: LayoutDashboard, area: "dashboard", keywords: ["home", "overview", "kpi", "erp dashboard"] },
       // Round 3 · C9: everything that needs attention today, most urgent first (sections follow module read access).
       { href: "/action-center", label: "Action Centre", icon: Siren, area: "dashboard", keywords: ["action center", "action centre", "needs attention", "to do today", "priorities", "overdue", "critical", "follow up"] },
+      // Round 6: every report the role may open, grouped as in the sidebar.
+      { href: "/reports", label: "Report Centre", icon: FileChartColumn, area: "reports", keywords: ["report center", "report centre", "reports", "all reports", "mis", "registers"] },
     ],
   },
   {
@@ -103,6 +105,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/back-orders", label: "Back Orders", icon: ListRestart, area: "back-orders", keywords: ["backorder", "pending order", "short supply", "balance qty"] },
 
       { section: "Reports", href: "/reports/dispatch-unbilled", label: "Dispatched, Not Billed", icon: ReceiptIndianRupee, area: "reports", keywords: ["unbilled dispatch", "dispatch not invoiced", "to invoice", "billing pending", "uninvoiced", "dc not billed"] },
+      { section: "Reports", href: "/reports/sales-register", label: "Sales Register", icon: FileSpreadsheet, area: "reports", keywords: ["sales register", "sales book", "invoice register", "customer wise sales", "item wise sales", "hsn wise sales", "monthly sales", "salesperson sales"] },
     ],
   },
   {
@@ -126,6 +129,7 @@ export const NAV_GROUPS: NavGroup[] = [
 
       { section: "Reports", href: "/reports/three-way-match", label: "Three-way Match", icon: FileCheck, area: "reports", keywords: ["3-way match", "three way match", "po grn bill", "bill matching", "price variance", "qty variance", "unbilled grn"] },
       { section: "Reports", href: "/reports/supplier-performance", label: "Supplier Performance", icon: Award, area: "reports", keywords: ["vendor scorecard", "supplier rating", "supplier ranking", "vendor ranking", "on-time delivery", "rejection rate"] },
+      { section: "Reports", href: "/reports/purchase-register", label: "Purchase Register", icon: Receipt, area: "reports", keywords: ["purchase register", "purchase book", "bill register", "vendor wise purchase", "hsn wise purchase", "rcm", "reverse charge"] },
     ],
   },
   {
@@ -133,6 +137,9 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/inventory", label: "Inventory dashboard", icon: Gauge, area: "stock", keywords: ["inventory dashboard", "stock overview", "store dashboard"] },
       { href: "/items", label: "Items", icon: Boxes, area: "items", keywords: ["item", "product", "material", "sku", "part", "raw material", "hsn", "finished goods"], newHref: "/items/new", newLabel: "New item" },
+      // Round 6: item masters (pages under /settings, item-master access)
+      { href: "/settings/uoms", label: "Units of Measure", icon: Ruler, area: "items", keywords: ["uom", "unit", "units of measure", "pcs", "kg", "nos", "unit master"] },
+      { href: "/settings/item-categories", label: "Item Categories", icon: ListTree, area: "items", keywords: ["category", "item group", "sub category", "category tree", "item category", "group master"] },
       { href: "/stock", label: "Stock Ledger", icon: Layers, area: "stock", keywords: ["stock", "balance", "on hand", "ledger", "quantity", "closing stock"] },
       { href: "/stock/availability", label: "Stock Availability (ATP)", icon: ScanSearch, area: "stock", keywords: ["atp", "available to promise", "free stock", "availability", "reserved stock", "net stock"] },
       { href: "/stock-entries", label: "Stock Entries", icon: ArrowLeftRight, area: "stock-entries", keywords: ["adjustment", "transfer", "stock entry", "se", "opening stock"], newHref: "/stock-entries/new", newLabel: "New stock entry" },
@@ -152,6 +159,7 @@ export const NAV_GROUPS: NavGroup[] = [
 
       { section: "Reports", href: "/reports/stock-statement", label: "Stock Statement", icon: FileChartColumn, area: "reports", keywords: ["stock statement", "opening closing", "stock summary", "inward outward", "movement summary", "stock register"] },
       { section: "Reports", href: "/reports/inventory-planning", label: "Inventory Planning", icon: CalendarRange, area: "reports", keywords: ["slow moving", "dead stock", "non-moving", "reorder level", "overstock", "stock buckets", "safety stock"] },
+      { section: "Reports", href: "/reports/consumption", label: "Store Consumption", icon: PackageX, area: "reports", keywords: ["consumption", "department consumption", "store issue", "consumables", "stores expense", "department wise issue"] },
     ],
   },
   {

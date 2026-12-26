@@ -10,7 +10,10 @@ import { TaskBoard, type BoardTask } from "@/components/crm/Boards";
 import { DueChip, PriorityBadge } from "@/components/crm/Badges";
 import { FilterBar, type UrlFilter } from "@/components/crm/FilterBar";
 import { TaskStatusControl } from "@/components/crm/StatusControls";
-import { OPEN_TASK_STATUSES, PRIORITIES, PRIORITY_KEYS, TASK_STATUSES, TASK_STATUS_KEYS, crmCanEdit, isOpenTaskStatus, taskStatusLabel } from "@/lib/crm";
+import {
+  OPEN_TASK_STATUSES, PRIORITIES, PRIORITY_KEYS, TASK_STATUSES, TASK_STATUS_KEYS, TASK_TYPES, TASK_TYPE_KEYS, crmCanEdit, isOpenTaskStatus, taskStatusLabel,
+  taskTypeLabel,
+} from "@/lib/crm";
 import { crmUserOptions, dayBounds, instantDaysAgo, posIntOrNull, spRecord } from "../_lib/data";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +48,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   else if (posIntOrNull(sp.assignee)) base.push({ assignedToId: posIntOrNull(sp.assignee)! });
   if (sp.created === "me") base.push({ createdById: user.id });
   if (sp.priority && (PRIORITY_KEYS as string[]).includes(sp.priority)) base.push({ priority: sp.priority as Priority });
+  if (sp.type && (TASK_TYPE_KEYS as string[]).includes(sp.type)) base.push({ type: sp.type });
   if (sp.due === "overdue") base.push({ dueDate: { lt: today } });
   else if (sp.due === "today") base.push({ dueDate: { gte: today, lt: tomorrow } });
   else if (sp.due === "week") base.push({ dueDate: { gte: today, lt: in7 } });
@@ -94,6 +98,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
     ] },
     { key: "assignee", label: "Assigned to", options: [{ value: "me", label: "Me" }, ...users.map((u) => ({ value: u.value, label: u.label })), { value: "none", label: "Unassigned" }] },
     { key: "priority", label: "Priority", options: PRIORITIES.map((p) => ({ value: p.value, label: p.label })) },
+    { key: "type", label: "Type", options: TASK_TYPES.map((t) => ({ value: t.value, label: t.label })) },
   ];
   const chips = sp.created === "me" ? [{ key: "created", label: "Created by me" }] : [];
   const views = [{ value: "", label: "List" }, { value: "board", label: "Board" }];
@@ -144,6 +149,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
     return {
       id: t.id,
       subject: t.subject,
+      type: taskTypeLabel(t.type),
       status: <TaskStatusControl id={t.id} status={t.status} canEdit={canWrite && crmCanEdit(user, t)} />,
       statusText: taskStatusLabel(t.status),
       priority: <PriorityBadge priority={t.priority} />,
@@ -170,10 +176,11 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
         </div>
       ) : (
         <DataTable rows={rows} pageSize={25} rowHrefPattern="/crm/tasks/" exportName="crm-tasks"
-          searchKeys={["subject", "statusText", "priorityText", "assignee", "relatedText", "description"]}
+          searchKeys={["subject", "type", "statusText", "priorityText", "assignee", "relatedText", "description"]}
           emptyText="No tasks match these filters."
           columns={[
             { key: "subject", label: "Task", type: "strong" },
+            { key: "type", label: "Type" },
             { key: "status", label: "Status" },
             { key: "priority", label: "Priority" },
             { key: "due", label: "Due" },

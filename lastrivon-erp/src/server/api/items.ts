@@ -2,12 +2,15 @@ import type { ItemType, Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma, type DbClient } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
-import { audit, bad, HttpError, ok, posInt } from "@/lib/api";
+import { audit, bad, dateOf, HttpError, ok, posInt } from "@/lib/api";
 import { notifyUsers } from "@/lib/notify";
 import { hsnApproverGate, hsnApproverIds } from "@/lib/scoping";
 import { hsnCodeSchema, itemTypeSchema, parseBool } from "@/lib/validation";
 import { r2, r3 } from "./helpers";
 import { auditMasterUpdate, ITEM_AUDIT_KEYS, syncPreferredVendorTx } from "./masterAudit";
+import { can } from "@/lib/permissions";
+import { isStandardGstRate } from "@/lib/gst-tally";
+import { createPostedOpeningTx } from "./stockEntryFlow";
 
 /**
  * Item master create / update (extended master: part & drawing numbers, make, barcode,
@@ -135,6 +138,10 @@ async function buildItemData(body: Record<string, unknown>, current: Current, db
     const v = decimals === 2 ? r2(n) : decimals === 3 ? r3(n) : Math.round(n * 10000) / 10000;
     if (v < 0) fail(f, `${label} cannot be negative`);
     if (f === "gstRate" && v > 100) fail(f, "GST rate must be between 0 and 100");
+    // Round 6: a rate outside the notified GST slabs needs an explicit confirmation (typo guard).
+    if (f === "gstRate" && !isStandardGstRate(v) && v !== Number(current?.gstRate ?? NaN) && !parseBool(body.nonStandardGstRate)) {
+      fail(f, `${v}% is not a standard GST rate — pick one from the list, or confirm the non-standard rate`, 400);
+    }
     if (f === "altFactor" && v === 0) fail(f, "Alternate unit factor must be more than 0");
     data[f] = v;
   }
@@ -156,16 +163,22 @@ async function buildItemData(body: Record<string, unknown>, current: Current, db
     if (body.categoryId === "" || body.categoryId === null) data.categoryId = null;
     else {
       const id = posInt(body.categoryId);
-      if (!id || !(await db.itemCategory.findUnique({ where: { id }, select: { id: true } }))) fail("categoryId", "Pick a valid category");
-      data.categoryId = id;
+      const cat = id ? await db.itemCategory.findUnique({ where: { id }, select: { id: true, name: true, isActive: true } }) : null;
+      if (!cat) fail("categoryId", "Pick a valid category");
+      // Round 6: a deactivated category stays on the items that have it but is not given to others.
+      if (!cat.isActive && cat.id !== current?.categoryId) fail("categoryId", `Category ${cat.name} is inactive — pick an active category`);
+      data.categoryId = cat.id;
     }
   }
   if (body.uomId !== undefined) {
     if (body.uomId === "" || body.uomId === null) data.uomId = null;
     else {
       const id = posInt(body.uomId);
-      if (!id || !(await db.uom.findUnique({ where: { id }, select: { id: true } }))) fail("uomId", "Pick a valid unit of measure");
-      data.uomId = id;
+      const uom = id ? await db.uom.findUnique({ where: { id }, select: { id: true, code: true, isActive: true } }) : null;
+      if (!uom) fail("uomId", "Pick a valid unit of measure");
+      // Round 6: a deactivated UOM stays on the items that have it but is not given to others.
+      if (!uom.isActive && uom.id !== current?.uomId) fail("uomId", `UOM ${uom.code} is inactive — pick an active unit`);
+      data.uomId = uom.id;
     }
     if (current && (data.uomId ?? null) !== (current.uomId ?? null)) {
       const moved = await db.stockLedger.count({ where: { itemId: current.id } });
@@ -200,6 +213,41 @@ async function buildItemData(body: Record<string, unknown>, current: Current, db
   return data;
 }
 
+/** Round 6 · masters: optional opening stock entered on the item form (posted as an OPENING stock entry). */
+type OpeningInput = { qty: number; warehouseId: number; rate: number | null; date: Date };
+
+const blank = (v: unknown) => v === undefined || v === null || String(v).trim() === "";
+
+function openingOf(body: Record<string, unknown>, user: SessionUser): OpeningInput | null {
+  if (blank(body.openingQty)) return null;
+  const qty = r3(strictNumber(body.openingQty, "openingQty", "Opening quantity"));
+  if (qty === 0) return null;
+  if (qty < 0) fail("openingQty", "Opening quantity cannot be negative");
+  if (!can(user.role, "stock-entries", "write")) fail("openingQty", "Posting opening stock needs write access to stock entries", 403);
+  const warehouseId = posInt(body.openingWarehouseId);
+  if (!warehouseId) fail("openingWarehouseId", "Pick the warehouse that holds the opening stock");
+  let rate: number | null = null;
+  if (!blank(body.openingRate)) {
+    rate = r2(strictNumber(body.openingRate, "openingRate", "Opening rate"));
+    if (rate < 0) fail("openingRate", "Opening rate cannot be negative");
+  }
+  let date: Date;
+  try {
+    date = dateOf(body.openingDate);
+  } catch {
+    fail("openingDate", "Opening stock date is not a valid date");
+  }
+  return { qty, warehouseId, rate, date };
+}
+
+/** The opening-stock field a stock-entry error belongs to (shown next to it on the item form). */
+function openingField(message: string): string {
+  if (/locked/i.test(message)) return "openingDate";
+  if (/warehouse/i.test(message)) return "openingWarehouseId";
+  if (/rate/i.test(message)) return "openingRate";
+  return "openingQty";
+}
+
 function urgencyOf(raw: unknown): "URGENT" | "OPTIONAL" {
   return raw === "URGENT" ? "URGENT" : "OPTIONAL";
 }
@@ -209,9 +257,11 @@ export async function createItem(body: Record<string, unknown>, user: SessionUse
     const hsnRaw = typeof body.hsnCode === "string" ? body.hsnCode.trim() : "";
     if (hsnRaw && !hsnCodeSchema.safeParse(hsnRaw).success) fail("hsnCode", "HSN code must be 4–8 digits");
     const approver = await hsnApproverGate(user.id);
+    const opening = openingOf(body, user);
 
-    const row = await prisma.$transaction(async (tx) => {
+    const { row, openingEntry } = await prisma.$transaction(async (tx) => {
       const data = await buildItemData(body, null, tx);
+      if (opening && data.type === "SERVICE") fail("openingQty", "Services hold no stock — leave the opening quantity blank");
       const manual = typeof body.code === "string" ? body.code.trim().toUpperCase() : "";
       if (manual && !CODE_RE.test(manual)) fail("code", "Item code may use letters, digits and / _ . - (2–40 characters)");
       if (manual && (await tx.item.findUnique({ where: { code: manual }, select: { id: true } }))) fail("code", `Item code ${manual} is already used`, 409);
@@ -236,8 +286,22 @@ export async function createItem(body: Record<string, unknown>, user: SessionUse
         });
       }
       await audit(user.email, "CREATE", "Item", created.id, tx);
-      return created;
-    });
+      // Round 6: opening stock through the stock-entry posting code (books lock, ledger, Dr 1300 / Cr 3200).
+      let openingEntry: { number: string; value: number } | null = null;
+      if (opening) {
+        try {
+          const se = await createPostedOpeningTx(tx, {
+            warehouseId: opening.warehouseId, date: opening.date, notes: `Opening stock of ${created.code} (item master)`,
+            lines: [{ itemId: created.id, qty: opening.qty, rate: opening.rate }],
+          }, user);
+          openingEntry = { number: se.number, value: se.value };
+        } catch (err) {
+          if (err instanceof HttpError && !(err instanceof ItemFieldError)) fail(openingField(err.message), err.message, err.status);
+          throw err;
+        }
+      }
+      return { row: created, openingEntry };
+    }, { timeout: 30_000, maxWait: 10_000 });
 
     if (!approver && hsnRaw) {
       await notifyUsers(await hsnApproverIds(), {
@@ -246,9 +310,9 @@ export async function createItem(body: Record<string, unknown>, user: SessionUse
         body: `${user.name} proposed HSN ${hsnRaw} while creating ${row.name}.`,
         link: "/hsn-approvals",
       });
-      return ok({ id: row.id, code: row.code, hsnPendingApproval: true });
+      return ok({ id: row.id, code: row.code, hsnPendingApproval: true, ...(openingEntry ? { openingEntry } : {}) });
     }
-    return ok({ id: row.id, code: row.code });
+    return ok({ id: row.id, code: row.code, ...(openingEntry ? { openingEntry } : {}) });
   } catch (err) {
     const res = fieldErrorResponse(err);
     if (res) return res;

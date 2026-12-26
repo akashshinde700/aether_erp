@@ -351,6 +351,52 @@ export async function postStockEntry(id: number, user: SessionUser): Promise<Res
   return ok({ id, status: "POSTED", ...result });
 }
 
+/**
+ * Round 6 · masters: create an OPENING stock entry and post it in the caller's transaction (opening
+ * stock entered on the item form). The same rules as POST /stock-entries followed by
+ * POST /stock-entries/:id/post: an active warehouse, stockable active items, non-negative rates,
+ * positive quantities, the books lock, then postEntryTx (ledger rows, postedRate, Dr Stock 1300 /
+ * Cr Opening Balance Equity 3200 at the entered rate, else the item's valuation rate). Opening entries
+ * never need approval. Throws HttpError (the caller's transaction rolls back).
+ */
+export async function createPostedOpeningTx(
+  tx: Tx,
+  input: { warehouseId: number; date: Date; notes?: string | null; lines: { itemId: number; qty: number; rate: number | null }[] },
+  user: SessionUser,
+): Promise<{ id: number; number: string } & PostedStockEntry> {
+  const ls = input.lines.map((l) => ({ itemId: l.itemId, qty: r3(l.qty), rate: l.rate === null ? null : r2(l.rate) })).filter((l) => l.qty !== 0);
+  if (!ls.length) throw new HttpError("Add at least one line with non-zero quantity", 422);
+  if (ls.length > STOCK_ENTRY_MAX_LINES) throw new HttpError(`A stock entry can have at most ${STOCK_ENTRY_MAX_LINES} lines`, 422);
+  if (ls.some((l) => l.qty < 0)) throw new HttpError("Opening stock entry quantities must be positive", 422);
+  const wh = await tx.warehouse.findUnique({ where: { id: input.warehouseId }, select: { id: true, code: true, isActive: true } });
+  if (!wh) throw new HttpError("Warehouse not found", 404);
+  if (!wh.isActive) throw new HttpError(`Warehouse ${wh.code} is inactive — reactivate it or pick another warehouse`, 422);
+  const items = await tx.item.findMany({ where: { id: { in: [...new Set(ls.map((l) => l.itemId))] } }, select: { id: true, code: true, type: true, isActive: true } });
+  const byId = new Map(items.map((i) => [i.id, i]));
+  for (const l of ls) {
+    const it = byId.get(l.itemId);
+    if (!it) throw new HttpError(`Item #${l.itemId} not found`, 422);
+    if (it.type === "SERVICE") throw new HttpError(`${it.code} is a service item and holds no stock`, 422);
+    if (!it.isActive) throw new HttpError(`${it.code} is inactive — reactivate it before adding stock`, 422);
+    if (l.rate !== null && (!Number.isFinite(l.rate) || l.rate < 0)) throw new HttpError(`${it.code}: the rate cannot be negative`, 422);
+  }
+  await assertBooksOpen(input.date, tx);
+  const number = await nextNumber("SE", tx);
+  const notes = input.notes?.trim() ? input.notes.trim().slice(0, 2000) : null;
+  const created = await tx.stockEntry.create({
+    data: {
+      number, date: input.date, warehouseId: wh.id, type: "OPENING", status: "DRAFT", notes, reasonCode: null, createdById: user.id,
+      lines: { create: ls.map((l) => ({ itemId: l.itemId, qty: l.qty, rate: l.rate })) },
+    },
+  });
+  await audit(user.email, "CREATE", "StockEntry", created.id, tx, {
+    userId: user.id,
+    details: { number, type: "OPENING", reasonCode: null, reasonDefaulted: false, warehouse: wh.code, lines: ls.length },
+  });
+  const posted = await postEntryTx(tx, await loadEntry(tx, created.id), "DRAFT", user, null);
+  return { id: created.id, number, ...posted };
+}
+
 /* ───────── submit / approve / reject ───────── */
 
 async function submitEntry(id: number, user: SessionUser): Promise<Response> {

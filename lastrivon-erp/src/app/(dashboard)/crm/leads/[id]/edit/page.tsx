@@ -35,13 +35,14 @@ export default async function EditLeadPage({ params }: { params: Promise<{ id: s
   return (
     <CrmForm
       title={`Edit lead: ${lead.name}`}
-      subtitle={`Lead #${lead.id}`}
+      subtitle={lead.number ? `Lead ${lead.number}` : `Lead #${lead.id}`}
       endpoint={`/api/leads/${lead.id}`}
       method="PUT"
       sections={leadSections({ users, customers, editing: { status: lead.status, options: leadStatusOptions(lead.status, user, lead) } })}
       initial={{
         name: lead.name, designation: lead.designation, company: lead.company, phone: lead.phone, altPhone: lead.altPhone, email: lead.email,
         website: lead.website, industry: lead.industry, source: lead.source, rating: lead.rating, value: lead.value === null ? "" : Number(lead.value),
+        annualRevenue: lead.annualRevenue === null ? "" : Number(lead.annualRevenue),
         requirement: lead.requirement, partyId: lead.partyId, status: lead.status, ownerId: lead.ownerId, nextFollowUpAt: dateInput(lead.nextFollowUpAt),
         lostReason: lead.lostReason, address: lead.address, city: lead.city, stateCode: lead.stateCode, notes: lead.notes,
       }}

@@ -44,6 +44,8 @@ import { projectCostExt } from "./projectCost";
 import { approvalQueueExt } from "./approvalQueue";
 import { machinesMasterExt } from "./machinesMaster";
 import { actionCenterExt } from "./actionCenter";
+// round 6
+import { itemMastersExt } from "./itemMasters";
 
 /** Order matters only when two extensions claim the same route; the first one wins. */
 export const API_EXTENSIONS: readonly ApiExtension[] = [
@@ -95,6 +97,8 @@ export const API_EXTENSIONS: readonly ApiExtension[] = [
   approvalQueueExt,
   machinesMasterExt,
   actionCenterExt,
+  // round 6
+  itemMastersExt,
 ];
 
 export type { ApiExtension } from "./types";

@@ -7,6 +7,8 @@ import { requirePageAccess } from "@/lib/scoping";
 import { ItemForm } from "@/components/item/ItemForm";
 import { itemToFormValues } from "@/components/item/itemFormValues";
 import { vendorOptions } from "@/components/item/vendorOptions";
+import { itemMasterOptions } from "@/components/item/masterOptions";
+import { STANDARD_GST_RATES } from "@/lib/gst-tally";
 
 export const dynamic = "force-dynamic";
 
@@ -19,9 +21,8 @@ export default async function EditItemPage({ params }: { params: Promise<{ id: s
   const item = await prisma.item.findUnique({ where: { id: itemId } });
   if (!item) notFound();
   const tracked = item.lotTracked || item.serialTracked;
-  const [categories, uoms, vendors, moves, openHsn, lotsWithStock, serialsInStock] = await Promise.all([
-    prisma.itemCategory.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
-    prisma.uom.findMany({ orderBy: { code: "asc" }, select: { id: true, code: true, name: true } }),
+  const [{ categories, uoms }, vendors, moves, openHsn, lotsWithStock, serialsInStock] = await Promise.all([
+    itemMasterOptions({ uomId: item.uomId, categoryId: item.categoryId }),
     vendorOptions(item.preferredVendorId),
     prisma.stockLedger.count({ where: { itemId } }),
     prisma.hsnTask.findFirst({ where: { itemId, status: "SUBMITTED" }, select: { hsn: true } }),
@@ -43,6 +44,7 @@ export default async function EditItemPage({ params }: { params: Promise<{ id: s
       backHref={`/items/${item.id}`}
       canTrack={can(me.role, "lots", "write")}
       trackingInfo={{ lotsWithStock, serialsInStock }}
+      gstRates={STANDARD_GST_RATES}
     />
   );
 }

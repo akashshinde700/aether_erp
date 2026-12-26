@@ -53,6 +53,7 @@ import { requireWarehouse } from "./helpers";
 import {
   EPS, assertWorkOrderReleased, num, optId, optText, parseOr422, r3, resolveBomUse, resolveWorkProject, tolerancePct, toleranceFactor,
 } from "./issueGates";
+import { createConsumptionSlip, postConsumptionJournal, purposeOf, returnNarration, slipUnitCosts } from "./storeConsumption";
 
 const TX_OPTS = { timeout: 30_000, maxWait: 10_000 };
 
@@ -209,6 +210,8 @@ const LABELS: Record<string, string> = {
 type ParsedLine = { itemId: number; qty: number; remarks: string | null; overIssueReason: string | null };
 
 export async function createIssueSlipGated(body: Record<string, unknown>, user: SessionUser): Promise<Response> {
+  // Round 6: a CONSUMPTION slip issues to a department and is expensed (storeConsumption.ts).
+  if (purposeOf(body.purpose) === "CONSUMPTION") return createConsumptionSlip(body, user);
   const warehouseId = posInt(body.warehouseId);
   if (!warehouseId) return bad("Select the issuing warehouse", 422);
   const bay = typeof body.bay === "string" ? body.bay.trim() : body.bay === undefined || body.bay === null ? "" : String(body.bay).trim();
@@ -454,7 +457,12 @@ export async function consumeIssueSlip(id: number, body: Record<string, unknown>
     if (claim.count !== 1) throw new HttpError("Issue slip was already consumed", 409);
 
     const day = businessDay();
-    const bayWh = await requireWarehouse("WH-BAY", tx);
+    // Round 6: a CONSUMPTION slip's stock already left the store on issue (expensed to 5350); closing
+    // it only brings the unused rest back into the store and reverses its expense at the issue cost.
+    const consumption = slip.purpose === "CONSUMPTION";
+    const bayWh = consumption ? null : await requireWarehouse("WH-BAY", tx);
+    const unitCosts = consumption ? await slipUnitCosts(tx, slip.id, [...new Set(slip.lines.map((l) => l.itemId))]) : null;
+    let returnValue = 0;
     const done: ConsumedLine[] = [];
     for (const l of slip.lines) {
       const issued = r3(num(l.qty));
@@ -472,7 +480,7 @@ export async function consumeIssueSlip(id: number, body: Record<string, unknown>
           422,
         );
       }
-      if (q > 0) {
+      if (q > 0 && bayWh) {
         await postMovement(
           { itemId: l.itemId, warehouseId: bayWh.id, date: day, refType: "BAY_CONSUME", refId: slip.id, refNo: slip.number, qtyOut: q, notes: `Consumed at ${slip.bay}` },
           tx,
@@ -482,11 +490,15 @@ export async function consumeIssueSlip(id: number, body: Record<string, unknown>
       // from the bay to the store it was issued from instead of stranding in WH-BAY.
       const unused = r3(open - q);
       if (unused > EPS) {
-        const note = `Unused from ${slip.bay}: issued ${issued}, consumed ${r3(before + q)}`;
-        await postMovement(
-          { itemId: l.itemId, warehouseId: bayWh.id, date: day, refType: "ISSUE_SLIP_RETURN_OUT", refId: slip.id, refNo: slip.number, qtyOut: unused, notes: note },
-          tx,
-        );
+        const note = `Unused from ${slip.bay ?? "the department"}: issued ${issued}, consumed ${r3(before + q)}`;
+        if (bayWh) {
+          await postMovement(
+            { itemId: l.itemId, warehouseId: bayWh.id, date: day, refType: "ISSUE_SLIP_RETURN_OUT", refId: slip.id, refNo: slip.number, qtyOut: unused, notes: note },
+            tx,
+          );
+        } else {
+          returnValue += unused * (unitCosts?.get(l.itemId) ?? 0);
+        }
         await postMovement(
           { itemId: l.itemId, warehouseId: slip.warehouseId, date: day, refType: "ISSUE_SLIP_RETURN", refId: slip.id, refNo: slip.number, qtyIn: unused, notes: note },
           tx,
@@ -529,13 +541,16 @@ export async function consumeIssueSlip(id: number, body: Record<string, unknown>
       }
     }
 
-    // Issue, consumption and return are transfers within Stock (1300): no journal.
+    // Production: issue, consumption and return are transfers within Stock (1300), no journal.
+    // Consumption: the unused rest reverses the issue expense (Dr 1300 / Cr 5350) at the issue unit cost.
+    const returnJournal = consumption ? await postConsumptionJournal(day, returnNarration(slip.number), -returnValue, tx) : null;
     await audit(user.email, "CONSUME", "IssueSlip", id, tx, {
       userId: user.id,
       details: {
         number: slip.number,
         lines: done.map((d) => ({ lineId: d.lineId, itemId: d.itemId, consumed: d.consumed, returned: d.returned })),
         ...(lotReturns.length ? { lotsReturned: lotReturns } : {}),
+        ...(consumption ? { purpose: "CONSUMPTION", returnValue: Math.round(returnValue * 100) / 100, journal: returnJournal?.number ?? null } : {}),
       },
     });
     return {

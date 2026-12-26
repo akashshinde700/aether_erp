@@ -13,8 +13,10 @@ type Line = ConsumeLine;
  * {qty: {lineId: qty}}). Each box starts at everything still open on the line; whatever is not
  * consumed goes back to the issuing store. The server re-checks the open quantity and the slip status.
  */
-export function IssueSlipConsumeForm({ slipId, number, bay, store, lines }: {
+export function IssueSlipConsumeForm({ slipId, number, bay, store, lines, consumption = false }: {
   slipId: number; number: string; bay: string; store: string; lines: Line[];
+  /** Round 6: a consumption issue (to a department) — closing it returns the unused stock and reverses its expense. */
+  consumption?: boolean;
 }) {
   const router = useRouter();
   const [qty, setQty] = useState<Record<number, string>>(() => Object.fromEntries(lines.map((l) => [l.id, String(l.open)])));
@@ -33,7 +35,10 @@ export function IssueSlipConsumeForm({ slipId, number, bay, store, lines }: {
       return;
     }
     const back = goingBack.length ? ` Unused quantity goes back to ${store}: ${goingBack.map((p) => `${p.back} ${p.label}`).join(", ")}.` : "";
-    if (!window.confirm(`Mark ${number} consumed at ${bay}? The consumed bay stock is written off (BAY_CONSUME ledger entries).${back}`)) return;
+    const question = consumption
+      ? `Close ${number} with these consumed quantities? It is already expensed to Stores & Consumables.${back}${goingBack.length ? " Their value is taken back out of the expense." : ""}`
+      : `Mark ${number} consumed at ${bay}? The consumed bay stock is written off (BAY_CONSUME ledger entries).${back}`;
+    if (!window.confirm(question)) return;
     setBusy(true);
     setError("");
     try {
@@ -56,8 +61,8 @@ export function IssueSlipConsumeForm({ slipId, number, bay, store, lines }: {
   }
 
   return (
-    <section className="mt-4 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200" aria-label="Consumption at the bay">
-      <h4 className="mb-2 text-sm font-semibold text-slate-800">Consumed at the bay</h4>
+    <section className="mt-4 rounded-lg bg-slate-50 p-3 ring-1 ring-slate-200" aria-label={consumption ? "Close the consumption issue" : "Consumption at the bay"}>
+      <h4 className="mb-2 text-sm font-semibold text-slate-800">{consumption ? "Consumed by the department" : "Consumed at the bay"}</h4>
       <ul className="grid gap-2 sm:grid-cols-2">
         {parsed.map((p) => (
           <li key={p.id} className="flex items-center gap-2">
@@ -73,7 +78,7 @@ export function IssueSlipConsumeForm({ slipId, number, bay, store, lines }: {
       </ul>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button variant="success" size="sm" onClick={submit} disabled={busy || Boolean(invalid)}>
-          <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" /> Mark consumed at bay
+          <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" /> {consumption ? "Close issue" : "Mark consumed at bay"}
         </Button>
         {(error || invalid) && (
           <span role="alert" className="text-xs text-rose-700">{error || (invalid ? `${invalid.label}: enter 0 to ${invalid.open}` : "")}</span>

@@ -524,6 +524,8 @@ describe("round 3 foundation contracts", () => {
       "financeReports", "books", "purchaseFlow", "inwardQc", "apMatch", "stockEntries", "salesFlow", "workOrders",
       "operationEntries", "production", "fulfilment", "dispatchBilling", "projectCost", "approvalQueue", "machinesMaster",
       "actionCenter",
+      // round 6
+      "itemMasters",
     ]);
     assert.equal(new Set(API_EXTENSIONS).size, API_EXTENSIONS.length, "no extension registered twice");
     assert.equal(new Set(API_EXTENSIONS.map((e) => e.name)).size, API_EXTENSIONS.length, "unique names");
