@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { todayISO } from "@/lib/format";
 import { Button, Field } from "@/components/ui";
+import { LedgerFields } from "@/components/banking/LedgerFields";
+import { bankChargesOf, initialLedgerFields, ledgerPayload, type LedgerOption } from "@/lib/banking";
 
 export type InvoiceReceiptFormProps = {
   invoice: {
@@ -21,6 +23,8 @@ export type InvoiceReceiptFormProps = {
     credited: number;
     outstanding: number;
   };
+  /** Round 6: active bank / cash ledgers to receive into. */
+  ledgers?: LedgerOption[];
 };
 
 const money = (v: number) => `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -28,12 +32,14 @@ const inputCls = "w-full rounded-md border-0 px-3 py-2 text-sm ring-1 ring-inset
 
 /**
  * Round 3 · B9b (L-113): a customer receipt against one invoice — `/payments/new?invoiceId=`, the
- * invoice page's "Receive payment". The amount defaults to the outstanding balance and cannot exceed it.
+ * invoice page's "Receive payment". The amount defaults to the outstanding balance. Round 6: more
+ * than the outstanding settles the invoice and keeps the excess as a customer advance; the receipt
+ * names its bank / cash ledger, cheque details and bank charges.
  */
-export function InvoiceReceiptForm({ invoice }: InvoiceReceiptFormProps) {
+export function InvoiceReceiptForm({ invoice, ledgers = [] }: InvoiceReceiptFormProps) {
   const router = useRouter();
   const [date, setDate] = useState(todayISO());
-  const [mode, setMode] = useState("BANK");
+  const [bank, setBank] = useState(() => initialLedgerFields(ledgers));
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState(`Receipt against ${invoice.number}`);
   const [amount, setAmount] = useState(String(invoice.outstanding));
@@ -42,19 +48,22 @@ export function InvoiceReceiptForm({ invoice }: InvoiceReceiptFormProps) {
 
   const value = Math.round(Number(amount) * 100) / 100;
   const over = Number.isFinite(value) && value > invoice.outstanding + 0.01;
-  const valid = Number.isFinite(value) && value > 0 && !over;
+  const valid = Number.isFinite(value) && value > 0;
+  const allocated = over ? invoice.outstanding : value;
+  const excess = over ? Math.round((value - invoice.outstanding) * 100) / 100 : 0;
+  const charges = bankChargesOf(bank);
 
   async function submit() {
     setBusy(true);
     setError("");
     try {
-      if (!valid) throw new Error(`Enter an amount up to ${money(invoice.outstanding)}`);
+      if (!valid) throw new Error("Enter the amount received");
       const res = await fetch("/api/payments", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          date, direction: "RECEIPT", partyId: invoice.partyId, mode, reference, notes, amount: value,
-          allocations: [{ invoiceId: invoice.id, amount: value }],
+          date, direction: "RECEIPT", partyId: invoice.partyId, ...ledgerPayload(bank), reference, notes, amount: value,
+          allocations: [{ invoiceId: invoice.id, amount: allocated }],
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
@@ -83,24 +92,21 @@ export function InvoiceReceiptForm({ invoice }: InvoiceReceiptFormProps) {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Amount received (₹)">
             <input type="number" inputMode="decimal" min={0} step="any" value={amount} onChange={(e) => setAmount(e.target.value)}
-              aria-invalid={over} className={`${inputCls} ${over ? "ring-rose-400" : ""}`} />
+              className={`${inputCls} ${over ? "ring-amber-400" : ""}`} />
           </Field>
           <Field label="Date">
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
           </Field>
-          <Field label="Mode">
-            <select value={mode} onChange={(e) => setMode(e.target.value)} className={inputCls}>
-              {["BANK", "UPI", "CASH", "CHEQUE"].map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </Field>
-          <Field label="Reference (UTR / cheque)">
-            <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={100} placeholder="UTR / cheque no" className={inputCls} />
+          <LedgerFields value={bank} onChange={setBank} ledgers={ledgers} direction="RECEIPT" />
+          <Field label="Reference (UTR / transaction)">
+            <input value={reference} onChange={(e) => setReference(e.target.value)} maxLength={100} placeholder="UTR / transaction no" className={inputCls} />
           </Field>
         </div>
         <Field label="Notes" className="mt-4">
           <input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} className={inputCls} />
         </Field>
-        {over && <p className="mt-2 text-xs text-rose-700">More than the outstanding {money(invoice.outstanding)} — record the excess as a customer advance instead.</p>}
+        {over && <p role="status" className="mt-2 text-xs text-amber-800">More than the outstanding {money(invoice.outstanding)}: the invoice is settled and {money(excess)} is recorded as a customer advance.</p>}
+        {charges > 0 && valid && <p className="mt-2 text-xs text-slate-600">Bank charges {money(charges)}: the bank ledger gets {money(Math.max(0, value - charges))}, the customer is credited {money(value)}.</p>}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link href={`/payments/new?partyId=${invoice.partyId}`} className="text-sm font-medium text-indigo-700 hover:underline">

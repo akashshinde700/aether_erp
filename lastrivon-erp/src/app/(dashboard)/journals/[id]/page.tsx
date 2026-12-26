@@ -7,7 +7,7 @@ import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { getControls } from "@/lib/controls";
 import { istDayOf } from "@/lib/controlsMeta";
-import { PageHeader, Badge } from "@/components/ui";
+import { PageHeader, Badge, LinkButton } from "@/components/ui";
 import { DetailGrid, LineTable, TotalsBox } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
 import { AuditHistory } from "@/components/AuditHistory";
@@ -65,6 +65,7 @@ export default async function JournalDetail({ params }: { params: Promise<{ id: 
     <div>
       <PageHeader title={`Journal ${j.number}`} subtitle={j.narration ?? undefined}
         actions={<>
+          <LinkButton href={`/journals/${j.id}/print`} label="Print voucher" variant="secondary" />
           {canReverse && (
             <ReverseJournal id={j.id} number={j.number} journalDay={journalDay} today={today} lockedUntil={lockedUntil} amount={Math.round(dr * 100) / 100} />
           )}

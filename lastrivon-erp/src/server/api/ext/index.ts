@@ -47,6 +47,7 @@ import { actionCenterExt } from "./actionCenter";
 // round 6
 import { numberSeriesExt } from "./numberSeries";
 import { itemMastersExt } from "./itemMasters";
+import { bankingExt } from "./banking";
 
 /** Order matters only when two extensions claim the same route; the first one wins. */
 export const API_EXTENSIONS: readonly ApiExtension[] = [
@@ -72,6 +73,8 @@ export const API_EXTENSIONS: readonly ApiExtension[] = [
   ewayBillsExt,
   advancesExt,
   tdsExt,
+  // round 6: chart of accounts writes, bank / cash ledgers, payment vouchers, day book (kept out of the pinned round-3 tail)
+  bankingExt,
   serviceCallsExt,
   pmExt,
   // round 3

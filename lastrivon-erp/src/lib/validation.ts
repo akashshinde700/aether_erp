@@ -40,7 +40,8 @@ export const updateUserSchema = z.object({
 export const partyTypeSchema = z.enum(["CUSTOMER", "SUPPLIER", "BOTH"]);
 export const itemTypeSchema = z.enum(["RAW_MATERIAL", "SEMI_FINISHED", "FINISHED", "CONSUMABLE", "SERVICE"]);
 export const leadStatusSchema = z.enum(["NOT_CONTACTED", "CONTACTED", "CONTACT_IN_FUTURE", "PRE_QUALIFIED", "QUALIFIED", "NOT_QUALIFIED", "CONVERTED", "LOST"]);
-export const paymentModeSchema = z.enum(["CASH", "BANK", "UPI", "CHEQUE"]);
+// Round 6: NEFT / RTGS / IMPS / CARD join the round-1 modes (CASH, BANK, UPI, CHEQUE stay valid).
+export const paymentModeSchema = z.enum(["CASH", "CHEQUE", "NEFT", "RTGS", "IMPS", "UPI", "CARD", "BANK"]);
 export const expenseCategorySchema = z.enum(["Material", "Travel", "Salary", "Utility", "Office", "Tax", "Other"]);
 export const prioritySchema = z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]);
 export const jobcardStatusSchema = z.enum(["DRAFT", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CANCELLED"]);

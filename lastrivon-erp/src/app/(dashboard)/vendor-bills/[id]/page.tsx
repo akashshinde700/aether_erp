@@ -18,6 +18,9 @@ import { VendorBillTdsPanel } from "@/components/tds/VendorBillTdsPanel";
 import { ReasonPostButton } from "../../grn/[id]/ReasonPostButton";
 import { VendorBillPostPanel } from "./VendorBillPostPanel";
 import { billSourceDocs } from "./_billView";
+import { VendorBillPayForm } from "./VendorBillPayForm";
+import { listLedgers } from "@/server/api/ledgers";
+import { paymentModeLabel } from "@/lib/banking";
 
 export const dynamic = "force-dynamic";
 
@@ -53,6 +56,8 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
       lines: { orderBy: { id: "asc" }, include: { grnLine: { select: { grn: { select: { id: true, number: true, po: { select: { id: true, number: true } } } } } } } },
       purchaseReturns: { select: { id: true, status: true } },
       payments: { orderBy: { date: "asc" } },
+      // Round 6: payments that settle several bills at once (advance adjustments have their own card)
+      paymentAllocations: { where: { advanceAdjustment: null }, orderBy: { id: "asc" }, include: { payment: true } },
     },
   });
   if (!vb) notFound();
@@ -62,6 +67,7 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
   const outstanding = vendorBillOutstanding(vb);
   const isOpen = OPEN_VENDOR_BILL_STATUSES.includes(vb.status) && outstanding > 0;
 
+  const ledgers = canPay && isOpen ? await listLedgers() : [];
   const [attachments, grnReturns, matchView, adjustments, openAdvance] = await Promise.all([
     prisma.attachment.findMany({
       where: { refType: "VENDOR_BILL", refId: vb.id },
@@ -113,11 +119,13 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
                 : "The bill journal is reversed and its GRN lines become billable again. This cannot be undone."}
               confirmLabel="Cancel bill" icon="ban" />
           )}
-          <DocActions backHref="/vendor-bills" actions={[
-            { label: "Record payment", endpoint: `/api/vendor-bills/${vb.id}/pay`, variant: "success", hidden: !canPay || !isOpen,
-              body: { amount: Math.round(outstanding * 100) / 100, mode: "BANK" },
-              confirm: `Pay ₹${outstanding.toFixed(2)} to ${vb.party.name}? A payment voucher (Dr Creditors, Cr Bank) is posted.` },
-          ]} />
+          {canPay && isOpen && (
+            <>
+              <LinkButton href={`/payments/new?direction=PAYMENT&partyId=${vb.partyId}`} label="Pay several bills" variant="secondary" />
+              <VendorBillPayForm billId={vb.id} billNumber={vb.number} partyName={vb.party.name} outstanding={Math.round(outstanding * 100) / 100} ledgers={ledgers} />
+            </>
+          )}
+          <DocActions backHref="/vendor-bills" actions={[]} />
         </div>} />
 
       <div className="mb-3 overflow-x-auto">
@@ -234,13 +242,22 @@ export default async function VendorBillDetailPage({ params }: { params: Promise
         </div>
       </Card>}
 
-      {vb.payments.length > 0 && (
+      {(vb.payments.length > 0 || vb.paymentAllocations.length > 0) && (
         <Card title="Payments" className="mt-6">
           <LineTable
             columns={[{ label: "Voucher" }, { label: "Date" }, { label: "Mode" }, { label: "Reference" }, { label: "Amount" }]}
-            rows={vb.payments.map((p) => ({
-              key: p.id,
-              cells: [p.number, fmtDate(p.date), p.mode, p.reference ?? "-", fmtMoney(Number(p.amount))],
+            rows={[
+              ...vb.payments.map((p) => ({ p, amount: Number(p.amount), shared: false })),
+              ...vb.paymentAllocations.map((a) => ({ p: a.payment, amount: Number(a.amount), shared: true })),
+            ].sort((x, y) => x.p.date.getTime() - y.p.date.getTime() || x.p.id - y.p.id).map(({ p, amount, shared }) => ({
+              key: `${shared ? "a" : "p"}${p.id}`,
+              cells: [
+                <Link key="v" href={`/payments/${p.id}`} className={linkCls}>{p.number}</Link>,
+                fmtDate(p.date),
+                paymentModeLabel(p.mode),
+                p.chequeNo ? `Chq ${p.chequeNo}` : p.reference ?? "-",
+                shared ? <span key="m">{fmtMoney(amount)} <span className="text-xs text-slate-500">of {fmtMoney(Number(p.amount))} (several bills)</span></span> : fmtMoney(amount),
+              ],
             }))} />
         </Card>
       )}

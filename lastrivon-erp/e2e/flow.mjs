@@ -173,7 +173,9 @@ export const steps = [
   } },
   { id: "vendor-bill-post", module: "Vendor Bills", title: "Post bill and record payment", run: async (p) => {
     await act(p, "Post to ledger");
-    await act(p, "Record payment");
+    // Round 6: "Record payment" opens the pay dialog (amount defaults to the outstanding).
+    await p.getByRole("button", { name: "Record payment", exact: true }).click();
+    await act(p, /^Pay ₹/);
     await expectStatus(p, /^paid$/i);
   } },
 

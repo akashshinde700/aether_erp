@@ -1236,15 +1236,15 @@ export async function depositAccounts(db: DbClient = prisma) {
   const accounts = await db.account.findMany({
     where: { type: "ASSET", isActive: true, isGroup: false },
     orderBy: { code: "asc" },
-    select: { code: true, name: true },
+    select: { code: true, name: true, isBank: true, isCash: true },
   });
-  return accounts.filter((a) => a.code === ACC.Bank || a.code === ACC.Cash || /bank|cash/i.test(a.name));
+  return accounts.filter((a) => a.isBank || a.isCash || a.code === ACC.Bank || a.code === ACC.Cash || /bank|cash/i.test(a.name)).map(({ code, name }) => ({ code, name }));
 }
 
 async function assertDepositAccount(db: DbClient, code: string) {
   const a = await db.account.findUnique({ where: { code } });
   if (!a) throw new HttpError(`Account ${code} does not exist`, 422);
-  if (a.type !== "ASSET" || a.isGroup || !a.isActive || !(a.code === ACC.Bank || a.code === ACC.Cash || /bank|cash/i.test(a.name))) {
+  if (a.type !== "ASSET" || a.isGroup || !a.isActive || !(a.isBank || a.isCash || a.code === ACC.Bank || a.code === ACC.Cash || /bank|cash/i.test(a.name))) {
     throw new HttpError(`Account ${a.code} ${a.name} is not an active bank or cash ledger`, 422);
   }
   return a;

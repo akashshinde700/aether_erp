@@ -227,6 +227,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/accounting", label: "Accounts dashboard", icon: Gauge, area: "reports", keywords: ["accounts dashboard", "finance", "cash", "bank", "receivable", "payable"] },
       { href: "/accounts", label: "Chart of Accounts", icon: BookOpen, area: "accounts", keywords: ["ledger", "account", "coa", "chart", "account head"] },
+      { href: "/settings/bank-accounts", label: "Bank & Cash Accounts", icon: Landmark, area: "accounts", keywords: ["bank account", "bank ledger", "cash ledger", "cash in hand", "overdraft", "opening balance", "ifsc"] },
       { href: "/journals", label: "Journal Entries", icon: NotebookPen, area: "journals", keywords: ["journal", "je", "voucher", "entry"], newHref: "/journals/new", newLabel: "New journal entry" },
       { href: "/payments", label: "Payments", icon: CreditCard, area: "payments", keywords: ["payment", "receipt", "pay", "money in", "money out", "collection", "bank"], newHref: "/payments/new", newLabel: "New payment" },
       { href: "/advances", label: "Party Advances", icon: HandCoins, area: "advances", keywords: ["advance", "advance payment", "advance receipt", "customer advance", "supplier advance", "on account", "adjust advance"], newHref: "/advances/new", newLabel: "New party advance" },
@@ -243,7 +244,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { section: "Reports", href: "/reports/pnl", label: "P&L Statement", icon: BarChart3, area: "reports", keywords: ["profit", "loss", "p&l", "pnl", "income statement"] },
       { section: "Reports", href: "/reports/balance-sheet", label: "Balance Sheet", icon: Sheet, area: "reports", keywords: ["bs", "assets", "liabilities", "equity", "financial position"] },
       { section: "Reports", href: "/reports/general-ledger", label: "General Ledger", icon: BarChart3, area: "reports", keywords: ["gl", "ledger", "account statement"] },
-      { section: "Reports", href: "/reports/cash-book", label: "Cash & Bank Book", icon: Banknote, area: "reports", keywords: ["cash book", "bank book", "day book", "bank statement", "cash register"] },
+      { section: "Reports", href: "/reports/cash-book", label: "Cash & Bank Book", icon: Banknote, area: "reports", keywords: ["cash book", "bank book", "bank statement", "cash register"] },
+      { section: "Reports", href: "/reports/day-book", label: "Day Book", icon: CalendarDays, area: "reports", keywords: ["day book", "daybook", "voucher register", "journal register", "all vouchers"] },
       { section: "Reports", href: "/reports/party-ledger", label: "Party Ledger", icon: Users, area: "reports", keywords: ["party statement", "customer statement", "supplier statement", "ledger", "outstanding"] },
       { section: "Reports", href: "/reports/receivables-aging", label: "Receivables Aging", icon: Hourglass, area: "reports", keywords: ["aging", "ageing", "outstanding", "overdue", "debtors", "collection"] },
       { section: "Reports", href: "/reports/payables-aging", label: "Payables Aging", icon: ClockAlert, area: "reports", keywords: ["payables", "creditors", "bills due", "vendor aging", "supplier ageing", "outstanding to pay"] },

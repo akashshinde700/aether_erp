@@ -14,6 +14,7 @@ import {
   advanceBalance, advanceCashAmount, advanceJournalKey, advanceStatusFor, money2, parseDirection, type AdvanceMode,
 } from "@/lib/advances";
 import { recalcInvoiceStatus, recalcVendorBillStatus } from "./helpers";
+import { resolveLedger } from "./ledgers";
 
 /*
  * Party advances (module "advances", ADV-YY-00001 for both directions).
@@ -130,6 +131,8 @@ const createSchema = z.object({
   proformaInvoiceId: idOpt,
   proformaId: idOpt,
   notes: txt(1000),
+  // Round 6: the bank / cash ledger (optional; validated against the mode when the advance posts)
+  accountId: idOpt,
 });
 
 const allocationSchema = z.object({ invoiceId: idOpt, vendorBillId: idOpt, amount: numOpt });
@@ -174,6 +177,16 @@ export type AdvanceCreateInput = {
   purchaseOrderId: number | null;
   proformaInvoiceId: number | null;
   notes: string | null;
+  /**
+   * Round 6 (all optional): the bank / cash ledger the money moved through (default: Cash 1005 for
+   * CASH, else Bank 1200), the payment mode stored on the Payment (NEFT, RTGS … map to the advance
+   * mode BANK) and the cheque details. An excess over the documents a receipt / payment settles
+   * becomes an advance through these (./banking).
+   */
+  accountId?: number | null;
+  paymentMode?: string | null;
+  chequeNo?: string | null;
+  chequeDate?: Date | null;
 };
 
 export type AdvanceAllocationInput = { invoiceId: number | null; vendorBillId: number | null; amount: number };
@@ -203,6 +216,7 @@ export function parseCreateAdvance(body: unknown, today: Date = businessDay()): 
     purchaseOrderId: d.purchaseOrderId,
     proformaInvoiceId: d.proformaInvoiceId ?? d.proformaId,
     notes: nul(d.notes),
+    accountId: d.accountId,
   };
 }
 
@@ -397,8 +411,11 @@ export async function createAdvanceTx(tx: Tx, input: AdvanceCreateInput, user: S
   }
 
   const advanceAccount = advanceAccountOf(input.direction);
-  const accountCode = liquidityAccount(input.mode);
-  await ensureAccounts([advanceAccount, accountCode], tx);
+  const paymentMode = input.paymentMode || input.mode;
+  // Round 6: a chosen bank / cash ledger (validated against the mode), else the round-2 default.
+  const ledger = input.accountId ? await resolveLedger(tx, { accountId: input.accountId, mode: paymentMode }) : null;
+  const accountCode = ledger?.code ?? liquidityAccount(input.mode);
+  const [, liquidity] = await ensureAccounts([advanceAccount, accountCode], tx);
   const number = await nextNumber("ADV", tx);
   const paymentNumber = await nextNumber("PAY", tx);
   const payment = await tx.payment.create({
@@ -408,9 +425,12 @@ export async function createAdvanceTx(tx: Tx, input: AdvanceCreateInput, user: S
       direction: input.direction === "RECEIVED" ? "RECEIPT" : "PAYMENT",
       partyId: party.id,
       amount: input.amount,
-      mode: input.mode,
+      mode: paymentMode,
       reference: advancePaymentReference(number, input.reference),
       notes: `Advance ${number} ${meta.verb} ${party.name} (on account)`,
+      accountId: liquidity.id,
+      chequeNo: input.chequeNo ?? null,
+      chequeDate: input.chequeDate ?? null,
     },
   });
   const lines: JLine[] = input.direction === "RECEIVED"
@@ -423,8 +443,8 @@ export async function createAdvanceTx(tx: Tx, input: AdvanceCreateInput, user: S
       { accountCode, credit: input.amount, notes: paymentNumber },
     ];
   const narration = input.direction === "RECEIVED"
-    ? ADVANCE_NARRATION.received(number, party.name, input.mode)
-    : ADVANCE_NARRATION.paid(number, party.name, input.mode);
+    ? ADVANCE_NARRATION.received(number, party.name, paymentMode)
+    : ADVANCE_NARRATION.paid(number, party.name, paymentMode);
   const journal = await postJournal(input.date, narration, lines, tx);
   const advance = await tx.partyAdvance.create({
     data: {

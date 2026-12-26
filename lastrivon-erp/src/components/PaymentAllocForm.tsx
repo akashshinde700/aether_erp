@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field } from "./ui";
 import Link from "next/link";
+import { LedgerFields } from "./banking/LedgerFields";
+import { bankChargesOf, initialLedgerFields, ledgerPayload, type LedgerOption } from "@/lib/banking";
 
 export type OutInv = {
   id: number; number: string; party: string; partyId: number;
@@ -15,13 +17,17 @@ export type OutInv = {
 
 const outstandingFor = (invoice: OutInv) => Math.max(0, +(invoice.total - invoice.paid - invoice.returned - (invoice.credited ?? 0)).toFixed(2));
 
+const inr = (v: number) => `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 /** ERPNext Payment Entry: one receipt spread across many invoices with
- *  per-invoice allocated amounts and live outstanding maths. */
-export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; parties: { id: number; name: string }[] }) {
+ *  per-invoice allocated amounts and live outstanding maths. Round 6: the bank / cash ledger,
+ *  cheque details and bank charges; an amount received above the allocations becomes a customer advance. */
+export function PaymentAllocForm({ invoices, parties, ledgers = [] }: { invoices: OutInv[]; parties: { id: number; name: string }[]; ledgers?: LedgerOption[] }) {
   const router = useRouter();
   const [partyId, setPartyId] = useState<string>(String(invoices[0]?.partyId ?? parties[0]?.id ?? ""));
   const [date, setDate] = useState(todayISO());
-  const [mode, setMode] = useState("BANK");
+  const [bank, setBank] = useState(() => initialLedgerFields(ledgers));
+  const [received, setReceived] = useState("");
   const [reference, setReference] = useState("");
   const [notes, setNotes] = useState("");
   const [amounts, setAmounts] = useState<Record<number, string>>({});
@@ -29,7 +35,12 @@ export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; pa
   const [error, setError] = useState("");
 
   const open = useMemo(() => invoices.filter((i) => String(i.partyId) === partyId), [invoices, partyId]);
-  const total = open.reduce((s, i) => s + (Number(amounts[i.id]) || 0), 0);
+  const total = Math.round(open.reduce((s, i) => s + (Number(amounts[i.id]) || 0), 0) * 100) / 100;
+  // Blank "amount received" = exactly the allocations; more than that is kept as a customer advance.
+  const receivedValue = received.trim() === "" ? total : Math.round(Number(received) * 100) / 100;
+  const receivedValid = Number.isFinite(receivedValue) && receivedValue >= total - 0.005;
+  const excess = receivedValid ? Math.max(0, Math.round((receivedValue - total) * 100) / 100) : 0;
+  const charges = bankChargesOf(bank);
 
   function setFull(i: OutInv) {
     setAmounts((a) => ({ ...a, [i.id]: String(outstandingFor(i)) }));
@@ -44,11 +55,11 @@ export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; pa
       if (!allocations.length) throw new Error("Allocate at least one invoice");
       const res = await fetch("/api/payments", {
         method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ date, direction: "RECEIPT", partyId: Number(partyId), mode, reference, notes, amount: total, allocations }),
+        body: JSON.stringify({ date, direction: "RECEIPT", partyId: Number(partyId), ...ledgerPayload(bank), reference, notes, amount: receivedValue, allocations }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Payment failed");
-      router.push("/payments");
+      router.push(data.id ? `/payments/${data.id}` : "/payments");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Request failed");
     } finally {
@@ -62,7 +73,7 @@ export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; pa
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Customer">
-            <select value={partyId} onChange={(e) => { setPartyId(e.target.value); setAmounts({}); }}
+            <select value={partyId} onChange={(e) => { setPartyId(e.target.value); setAmounts({}); setReceived(""); }}
               className="w-full rounded-md border-0 px-3 py-2 text-sm ring-1 ring-inset ring-slate-300">
               {parties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
@@ -71,15 +82,15 @@ export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; pa
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
               className="w-full rounded-md border-0 px-3 py-2 text-sm ring-1 ring-inset ring-slate-300" />
           </Field>
-          <Field label="Mode">
-            <select value={mode} onChange={(e) => setMode(e.target.value)}
-              className="w-full rounded-md border-0 px-3 py-2 text-sm ring-1 ring-inset ring-slate-300">
-              {["BANK", "UPI", "CASH", "CHEQUE"].map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </Field>
-          <Field label="Reference (UTR / cheque)">
-            <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="UTR / cheque no"
+          <LedgerFields value={bank} onChange={setBank} ledgers={ledgers} direction="RECEIPT" />
+          <Field label="Reference (UTR / transaction)">
+            <input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="UTR / transaction no"
               className="w-full rounded-md border-0 px-3 py-2 text-sm ring-1 ring-inset ring-slate-300" />
+          </Field>
+          <Field label="Amount received (₹)" hint="Blank: the total allocated. More than that is kept as a customer advance">
+            <input type="number" inputMode="decimal" min={0} step="any" value={received} placeholder={total ? String(total) : "0"}
+              onChange={(e) => setReceived(e.target.value)} aria-invalid={!receivedValid}
+              className={`w-full rounded-md border-0 px-3 py-2 text-sm ring-1 ring-inset ${receivedValid ? "ring-slate-300" : "ring-rose-400"}`} />
           </Field>
         </div>
         <Field label="Notes">
@@ -136,10 +147,18 @@ export function PaymentAllocForm({ invoices, parties }: { invoices: OutInv[]; pa
         </table>
       </div>
 
+      {(excess > 0 || charges > 0 || !receivedValid) && (
+        <div role="status" className={`rounded-md px-3 py-2 text-sm ring-1 ${receivedValid ? "bg-amber-50 text-amber-800 ring-amber-200" : "bg-rose-50 text-rose-700 ring-rose-200"}`}>
+          {!receivedValid && <p>The amount received cannot be less than the {inr(total)} allocated.</p>}
+          {excess > 0 && <p>{inr(excess)} above the allocations is recorded as a customer advance, to adjust against later invoices.</p>}
+          {charges > 0 && <p>Bank charges {inr(charges)}: the bank ledger gets {inr(Math.max(0, receivedValue - charges))}, the customer is credited {inr(receivedValue)}.</p>}
+        </div>
+      )}
+
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={() => router.push("/payments")}>Cancel</Button>
-        <Button onClick={submit} disabled={busy || total <= 0 || open.some((i) => (Number(amounts[i.id]) || 0) > outstandingFor(i) + 0.01)}>
-          {busy ? "Posting…" : `Post receipt of ₹${total.toLocaleString("en-IN")}`}
+        <Button onClick={submit} disabled={busy || total <= 0 || !receivedValid || open.some((i) => (Number(amounts[i.id]) || 0) > outstandingFor(i) + 0.01)}>
+          {busy ? "Posting…" : `Post receipt of ${inr(receivedValid ? receivedValue : total)}`}
         </Button>
       </div>
     </div>

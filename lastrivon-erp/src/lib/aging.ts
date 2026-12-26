@@ -225,6 +225,11 @@ export function classifyPayment(p: AgingPayment, side: LedgerSide): { kind: "APP
     return { kind: "ON_ACCOUNT", amount };
   }
   if (p.vendorBillId) return { kind: "APPLIED", amount: 0 };
+  // Round 6: a supplier payment settling several bills carries vendor-bill allocations.
+  if (p.allocations.length) {
+    const rest = r2(amount - p.allocations.reduce((s, a) => s + r2(num(a.amount)), 0));
+    return rest > EPS ? { kind: "ON_ACCOUNT", amount: rest } : { kind: "APPLIED", amount: 0 };
+  }
   return { kind: "ON_ACCOUNT", amount };
 }
 

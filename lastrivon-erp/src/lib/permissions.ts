@@ -199,6 +199,8 @@ export const PAGE_MODULES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^\/settings\/numbering(\/|$)/, "numbering"],
   // round 3: nested pages whose module differs from their parent's
   [/^\/settings\/audit(\/|$)/, "audit-log"],
+  // round 6: bank and cash ledgers are accounts, not company settings
+  [/^\/settings\/bank-accounts(\/|$)/, "accounts"],
   [/^\/scheduling\/planner(\/|$)/, "production-planning"],
   [/^\/delivery-challans(\/|$)/, "delivery-challans"],
   [/^\/requisitions(\/|$)/, "requisitions"],

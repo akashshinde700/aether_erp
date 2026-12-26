@@ -329,7 +329,7 @@ export async function buildPartyStatement(
     include: {
       invoice: { select: { id: true, number: true } },
       vendorBill: { select: { id: true, number: true } },
-      allocations: { include: { invoice: { select: { id: true, number: true } } } },
+      allocations: { include: { invoice: { select: { id: true, number: true } }, vendorBill: { select: { id: true, number: true } } } },
       partyAdvance: { select: { direction: true, status: true, amount: true, adjustedAmount: true, refundedAmount: true } },
       advanceRefund: { select: { advance: { select: { direction: true } } } },
       tdsDeduction: { select: { refType: true } },
@@ -386,13 +386,18 @@ export async function buildPartyStatement(
       }
     }
     for (const p of sidePayments) {
-      const against = p.vendorBill ? ` · ${p.vendorBill.number}` : "";
+      // Round 6: one payment may settle several bills through its allocations (vendorBillId rows).
+      const billAllocs = p.allocations.flatMap((x) => (x.vendorBill ? [{ amount: money(x.amount), bill: x.vendorBill }] : []));
+      const billAllocated = money(billAllocs.reduce((s, x) => s + x.amount, 0));
+      const against = p.vendorBill ? ` · ${p.vendorBill.number}` : billAllocs.length ? ` · ${billAllocs.map((x) => x.bill.number).join(", ")}` : "";
       if (p.direction === "PAYMENT") {
-        if (!p.vendorBillId) unapplied = money(unapplied + unappliedPart(p, money(p.amount)));
-        const label = p.vendorBillId ? "Payment" : p.mode === TDS_PAYMENT_MODE && p.tdsDeduction?.refType === "ADVANCE" ? "TDS on advance" : "On-account payment";
+        if (!p.vendorBillId) unapplied = money(unapplied + unappliedPart(p, money(p.amount) - billAllocated));
+        const applied = Boolean(p.vendorBillId) || billAllocs.length > 0;
+        const label = applied ? "Payment" : p.mode === TDS_PAYMENT_MODE && p.tdsDeduction?.refType === "ADVANCE" ? "TDS on advance" : "On-account payment";
+        const href = p.vendorBillId ? `/vendor-bills/${p.vendorBillId}` : billAllocs.length ? `/payments/${p.id}` : undefined;
         entries.push({
           date: p.date, ref: `${label} ${p.number} (${p.mode})${against}${p.reference ? ` · ${p.reference}` : ""}`,
-          kind: "payment", debit: money(p.amount), credit: 0, href: p.vendorBillId ? `/vendor-bills/${p.vendorBillId}` : undefined,
+          kind: "payment", debit: money(p.amount), credit: 0, href,
         });
       } else {
         entries.push({ date: p.date, ref: `Refund received ${p.number} (${p.mode})${p.reference ? ` · ${p.reference}` : ""}`, kind: "refund", debit: 0, credit: money(p.amount) });
