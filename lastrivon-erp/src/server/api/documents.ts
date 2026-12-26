@@ -6,15 +6,13 @@ import { nextNumber } from "@/lib/numbering";
 import { computeTotals } from "@/lib/tax";
 import { postMovement } from "@/lib/stock";
 import { explodeBom } from "@/lib/bom";
-import { autoJournalPayment } from "@/lib/journal";
 import { isJobcardScopedRole, jobcardAccessError } from "@/lib/scoping";
 import { resolveDispatchTransactionLink, resolveInvoiceTransactionLink, resolveJobcardTransactionLink } from "./jobworkTransactions";
 import { resolveQualitySource } from "./qualitySource";
 import { createGrn } from "./grnFlow";
 import { createPurchaseReturn, createSalesReturn } from "./returns";
 import { createQuotation, createSalesOrder, invoiceHeaderDefaults } from "./salesFlow";
-import { DISPATCHABLE_INVOICE_STATUSES, invoiceOutstanding, OPEN_INVOICE_STATUSES } from "@/lib/invoice";
-import { paymentModeSchema, prioritySchema } from "@/lib/validation";
+import { prioritySchema } from "@/lib/validation";
 import { isProcessStage } from "@/lib/processStages";
 import { createPurchaseOrder } from "./purchaseFlow";
 import { createStockEntry } from "./stockEntryFlow";
@@ -27,7 +25,6 @@ import {
   linesOf,
   r2,
   r3,
-  recalcInvoiceStatus,
   requireWarehouse,
   resolveGstRate,
   sumQtyByItem,
@@ -44,6 +41,8 @@ import { createInvoice } from "./dispatchBilling";
 // Round 3 · B10 financeCore: books-lock entry guard for dated financial / stock documents.
 import { assertCreateBooksOpen } from "./booksGuard";
 import { drawJobworkLotsTx } from "./lots";
+// Round 6 banking: receipts and payments (ledgers, multi-bill payments, excess to advances).
+import { createPayment } from "./banking";
 
 export async function createDoc(
   resource: string,
@@ -128,115 +127,10 @@ export async function createDoc(
       return ok({ id: doc.id });
     }
 
-    case "payments": {
-      const direction = body.direction === "PAYMENT" ? "PAYMENT" : "RECEIPT";
-      const modeParsed = paymentModeSchema.safeParse(body.paymentMode ?? body.mode ?? "BANK");
-      if (!modeParsed.success) return bad("Invalid payment mode");
-      const mode = modeParsed.data;
-      const invoiceId = posInt(body.invoiceId);
-      const rawAllocs = Array.isArray(body.allocations) ? body.allocations : [];
-      const allocations = rawAllocs
-        .filter((x): x is Record<string, unknown> => isRecord(x))
-        .map((x) => ({ invoiceId: posInt(x.invoiceId), amount: r2(num(x.amount)) }))
-        .filter((x): x is { invoiceId: number; amount: number } => Boolean(x.invoiceId) && x.amount > 0);
-      const allocTotal = r2(allocations.reduce((s, x) => s + x.amount, 0));
-      const rawAmount = r2(num(body.amount));
-      const amount = rawAmount > 0 ? rawAmount : allocTotal;
-      if (amount <= 0) return bad("Payment amount must be greater than 0");
-      if (allocations.length > 0 && rawAmount > 0 && Math.abs(rawAmount - allocTotal) > 0.01) {
-        return bad(`Payment amount (${rawAmount.toFixed(2)}) must equal the sum of invoice allocations (${allocTotal.toFixed(2)})`);
-      }
-
-      const doc = await prisma.$transaction(async (tx) => {
-        let resolvedPartyId = partyId;
-        if (invoiceId) {
-          if (direction !== "RECEIPT") {
-            throw new HttpError("Sales invoice payments apply only to customer receipts", 400);
-          }
-          const inv = await tx.salesInvoice.findUnique({ where: { id: invoiceId } });
-          if (!inv) throw new HttpError("Invoice not found", 404);
-          if (!OPEN_INVOICE_STATUSES.includes(inv.status)) {
-            throw new HttpError("Invoice is not payable", 409);
-          }
-          resolvedPartyId = inv.partyId;
-        }
-        if (!resolvedPartyId) throw new HttpError("Select a party", 400);
-
-        const number = await nextNumber("PAY", tx);
-        const created = await tx.payment.create({
-          data: {
-            number,
-            date,
-            direction,
-            partyId: resolvedPartyId,
-            invoiceId: allocations.length ? null : invoiceId,
-            amount,
-            mode,
-            reference: optionalStr(body.reference),
-            notes: optionalStr(body.notes),
-          },
-        });
-
-        if (allocations.length) {
-          if (direction !== "RECEIPT") {
-            throw new HttpError("Sales invoice allocations apply only to customer receipts", 400);
-          }
-          // Aggregate per invoiceId so duplicate rows in one request cannot bypass overpayment guard
-          const perInvoice = new Map<number, number>();
-          for (const al of allocations) {
-            perInvoice.set(al.invoiceId, r2((perInvoice.get(al.invoiceId) ?? 0) + al.amount));
-          }
-          for (const [invId, totalAlloc] of perInvoice) {
-            const inv = await tx.salesInvoice.findUnique({ where: { id: invId } });
-            if (!inv || !OPEN_INVOICE_STATUSES.includes(inv.status)) {
-              throw new HttpError(`Invoice #${invId} is not payable`, 409);
-            }
-            if (inv.partyId !== resolvedPartyId) {
-              throw new HttpError(`Invoice ${inv.number} belongs to another party`, 400);
-            }
-            const outstanding = invoiceOutstanding(inv);
-            if (totalAlloc > outstanding + 0.01) {
-              throw new HttpError(
-                `Allocation exceeds outstanding on ${inv.number}: outstanding ${outstanding.toFixed(2)}, allocated ${totalAlloc.toFixed(2)}`,
-                400,
-              );
-            }
-            const lock = await tx.salesInvoice.updateMany({
-              where: { id: inv.id, amountPaid: inv.amountPaid, amountReturned: inv.amountReturned },
-              data: { amountPaid: r2(Number(inv.amountPaid) + totalAlloc) },
-            });
-            if (lock.count !== 1) throw new HttpError(`Invoice ${inv.number} changed concurrently; refresh and retry`, 409);
-            await tx.paymentAllocation.create({ data: { paymentId: created.id, invoiceId: inv.id, amount: totalAlloc } });
-            await tx.invoicePayment.create({
-              data: { invoiceId: inv.id, date, amount: totalAlloc, mode, reference: optionalStr(body.reference) },
-            });
-            await recalcInvoiceStatus(inv.id, tx);
-          }
-        } else if (invoiceId) {
-          const inv = await tx.salesInvoice.findUnique({ where: { id: invoiceId } });
-          if (!inv) throw new HttpError("Invoice not found", 404);
-          const outstanding = invoiceOutstanding(inv);
-          if (amount > outstanding + 0.01) {
-            throw new HttpError(`Payment exceeds outstanding ${outstanding.toFixed(2)} on ${inv.number}`, 400);
-          }
-          const lock = await tx.salesInvoice.updateMany({
-            where: { id: inv.id, amountPaid: inv.amountPaid, amountReturned: inv.amountReturned },
-            data: { amountPaid: r2(Number(inv.amountPaid) + amount) },
-          });
-          if (lock.count !== 1) throw new HttpError(`Invoice ${inv.number} changed concurrently; refresh and retry`, 409);
-          await tx.invoicePayment.create({
-            data: { invoiceId, date, amount, mode, reference: optionalStr(body.reference) },
-          });
-          await recalcInvoiceStatus(invoiceId, tx);
-        }
-
-        // Always journal cash/bank movement (including unallocated on-account payments/receipts)
-        await autoJournalPayment({ number, date, direction, amount, mode }, tx);
-        await audit(user.email, "CREATE", "Payment", created.id, tx);
-        return created;
-      });
-      return ok({ id: doc.id });
-    }
+    case "payments":
+      // Round 6 banking: ledger, cheque and bank charges, vendor-bill allocations and the excess
+      // over the allocations as a party advance live in ./banking.
+      return createPayment(body, user);
 
     case "stock-entries":
       // Round 3 · B4: reason codes, creator and the legacy rules live in stockEntryFlow.ts.

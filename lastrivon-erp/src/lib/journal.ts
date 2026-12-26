@@ -55,6 +55,8 @@ export const ACC = {
   ProductionVariance: "5150",
   Purchases: "5100",
   JobworkCharges: "5110",
+  // Round 6: bank charges on receipts / payments (created on first use, SYSTEM_ACCOUNTS)
+  BankCharges: "5720",
   RoundOff: "5790",
   TdsInterest: "5910",
 } as const;
@@ -155,7 +157,14 @@ export async function autoJournalInvoice(
   return postJournal(inv.date, `Sales invoice ${inv.number} issued`, lines, db);
 }
 
-/** Payment received: Dr Cash/Bank, Cr Debtors. Payment made: Dr Creditors, Cr Cash/Bank. */
+/**
+ * Payment received: Dr Cash/Bank, Cr Debtors. Payment made: Dr Creditors, Cr Cash/Bank.
+ *
+ * Round 6: `accountCode` is the bank / cash ledger the money moved through (default: Cash 1005 for
+ * CASH, else Bank 1200, the round-1 rule). `bankCharges` (non-cash modes) are booked to Bank Charges
+ * 5720 (created on first use): a receipt credits Debtors with the gross amount and the ledger gets
+ * amount − charges; a payment debits Creditors with the amount and the ledger pays amount + charges.
+ */
 export async function autoJournalPayment(
   p: {
     number: string;
@@ -163,15 +172,31 @@ export async function autoJournalPayment(
     direction: "RECEIPT" | "PAYMENT";
     amount: number;
     mode?: string;
+    accountCode?: string | null;
+    bankCharges?: number | null;
   },
   db: DbClient = prisma,
 ) {
-  const liquidity = p.mode === "CASH" ? ACC.Cash : ACC.Bank;
+  const liquidity = p.accountCode || (p.mode === "CASH" ? ACC.Cash : ACC.Bank);
   const amt = r2(p.amount);
+  const charges = r2(Number(p.bankCharges ?? 0));
+  if (!Number.isFinite(charges) || charges < 0) throw new HttpError("Bank charges must be zero or a positive amount", 422);
+  if (charges > 0 && p.direction === "RECEIPT" && charges >= amt) {
+    throw new HttpError("Bank charges must be less than the amount received", 422);
+  }
+  if (charges > 0) await ensureAccount(ACC.BankCharges, db);
   const lines: JLine[] =
     p.direction === "RECEIPT"
-      ? [{ accountCode: liquidity, debit: amt }, { accountCode: ACC.Debtors, credit: amt }]
-      : [{ accountCode: ACC.Creditors, debit: amt }, { accountCode: liquidity, credit: amt }];
+      ? [
+        { accountCode: liquidity, debit: r2(amt - charges) },
+        ...(charges > 0 ? [{ accountCode: ACC.BankCharges, debit: charges, notes: `Bank charges ${p.number}` }] : []),
+        { accountCode: ACC.Debtors, credit: amt },
+      ]
+      : [
+        { accountCode: ACC.Creditors, debit: amt },
+        ...(charges > 0 ? [{ accountCode: ACC.BankCharges, debit: charges, notes: `Bank charges ${p.number}` }] : []),
+        { accountCode: liquidity, credit: r2(amt + charges) },
+      ];
   return postJournal(p.date, `Payment ${p.number} (${p.direction.toLowerCase()})`, lines, db);
 }
 
@@ -390,6 +415,8 @@ export const SYSTEM_ACCOUNTS: Readonly<Record<string, { name: string; type: Acco
   [ACC.CustomerAdvances]: { name: "Advances from Customers", type: "LIABILITY", parentCode: "2000" },
   [ACC.TdsPayable]: { name: "TDS Payable", type: "LIABILITY", parentCode: "2000" },
   [ACC.TdsInterest]: { name: "Interest & Late Fee on TDS", type: "EXPENSE", parentCode: "5000" },
+  // Round 6: bank charges kept by the bank on receipts / charged on payments (autoJournalPayment)
+  [ACC.BankCharges]: { name: "Bank Charges", type: "EXPENSE", parentCode: "5000" },
 };
 
 /**

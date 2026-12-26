@@ -1592,10 +1592,10 @@ export type CashBook = {
 export async function cashBankAccounts(db: DbClient = prisma): Promise<CashBookAccount[]> {
   const assets = await db.account.findMany({
     where: { type: "ASSET" },
-    select: { id: true, code: true, name: true, parentId: true },
+    select: { id: true, code: true, name: true, parentId: true, isBank: true, isCash: true },
     orderBy: { code: "asc" },
   });
-  const ids = new Set(assets.filter((a) => a.code === "1005" || a.code === "1200" || /\b(cash|bank)\b/i.test(a.name)).map((a) => a.id));
+  const ids = new Set(assets.filter((a) => a.isBank || a.isCash || a.code === "1005" || a.code === "1200" || /\b(cash|bank)\b/i.test(a.name)).map((a) => a.id));
   for (let grew = true; grew; ) {
     grew = false;
     for (const a of assets) {

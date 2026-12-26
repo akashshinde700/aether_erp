@@ -378,6 +378,7 @@ async function main(): Promise<void> {
     ["1005", "Cash in Hand", AccountType.ASSET, "1000", false],
     ["1100", "Sundry Debtors", AccountType.ASSET, "1000", false],
     ["1200", "Bank — Deccan Demo Bank A/C 4455", AccountType.ASSET, "1000", false],
+    ["1201", "Bank — Western Ghats Demo Bank OD A/C 7781", AccountType.ASSET, "1000", false],
     ["1300", "Stock in Hand", AccountType.ASSET, "1000", false],
     ["1305", "Input GST Credit", AccountType.ASSET, "1000", false],
     ["2000", "Liabilities", AccountType.LIABILITY, null, true],
@@ -413,6 +414,19 @@ async function main(): Promise<void> {
   for (const [code, , , parent] of coa) {
     if (parent) await prisma.account.update({ where: { code }, data: { parentId: accIds[parent] } });
   }
+  // Round 6: the bank and cash ledgers receipts and payments are offered (fictional demo banks).
+  await prisma.account.update({ where: { code: "1005" }, data: { isCash: true } });
+  await prisma.account.update({
+    where: { code: "1200" },
+    data: { isBank: true, bankName: "Deccan Demo Bank", bankAccountNo: "50200012344455", bankIfsc: "DEMO0004455", bankBranch: "Chakan MIDC" },
+  });
+  await prisma.account.update({
+    where: { code: "1201" },
+    data: {
+      isBank: true, bankName: "Western Ghats Demo Bank", bankAccountNo: "30910047781", bankIfsc: "DMWG0007781", bankBranch: "Bhosari",
+      description: "Overdraft account for supplier payments (demo)",
+    },
+  });
 
   /* ── masters: UOMs, categories, warehouses, machines, processes ── */
   const uoms: Record<string, number> = {};
@@ -971,6 +985,7 @@ async function main(): Promise<void> {
       partyId: partyIds["C-0005"],
       amount: allocTotal,
       mode: "BANK",
+      accountId: accIds["1200"],
       reference: "UTR-88213-4471",
       notes: `Combined receipt across ${inv6.number} + ${inv15.number}`,
     },

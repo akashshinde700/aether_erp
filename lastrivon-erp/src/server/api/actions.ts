@@ -10,7 +10,6 @@ import {
   ACC,
   autoJournalGrn,
   autoJournalInvoice,
-  autoJournalPayment,
   autoJournalStockValue,
   itemValuationRate,
   postJournal,
@@ -21,7 +20,6 @@ import { hsnApproverGate, hsnApproverIds, issueSlipWhereForUser, jobcardAccessEr
 import {
   hsnCodeSchema,
   operationStatusSchema,
-  paymentModeSchema,
   qcVerdictSchema,
 } from "@/lib/validation";
 import { assignmentReopen, assignmentReview, assignmentTransition } from "./assignments";
@@ -44,8 +42,7 @@ import { postStockEntry } from "./stockEntryFlow";
 import { cancelVendorBill, postVendorBill } from "./apMatch";
 import { consumeIssueSlip } from "./issueSlipFlow";
 import { assertActionBooksOpen } from "./booksGuard";
-import { DISPATCHABLE_INVOICE_STATUSES, invoiceOutstanding, OPEN_INVOICE_STATUSES } from "@/lib/invoice";
-import { OPEN_VENDOR_BILL_STATUSES, vendorBillOutstanding } from "@/lib/vendorBill";
+import { payVendorBill, receiveInvoicePayment } from "./banking";
 import { businessDay } from "@/lib/format";
 import { isJobworkLineComplete } from "@/lib/jobworkQuantities";
 import { closeRequirementsForJobcard } from "@/lib/materialRequirements";
@@ -57,8 +54,6 @@ import {
   itemGstMap,
   r2,
   r3,
-  recalcInvoiceStatus,
-  recalcVendorBillStatus,
   requireWarehouse,
   sumQtyByItem,
   syncBackOrdersForDispatch,
@@ -132,53 +127,9 @@ export async function runAction(
       // link and the sales-order completion rule live in ./dispatchBilling.
       return issueInvoice(id, user);
 
-    case "invoices/payments": {
-      const amount = r2(num(body.amount));
-      if (amount <= 0) return bad("Payment amount must be greater than 0");
-      const modeParsed = paymentModeSchema.safeParse(body.paymentMode ?? body.mode ?? "BANK");
-      if (!modeParsed.success) return bad("Invalid payment mode");
-      const mode = modeParsed.data;
-      const payDate = dateOf(body.date);
-
-      const pay = await prisma.$transaction(async (tx) => {
-        const inv = await tx.salesInvoice.findUnique({ where: { id } });
-        if (!inv) throw new HttpError("Invoice not found", 404);
-        if (!OPEN_INVOICE_STATUSES.includes(inv.status)) {
-          throw new HttpError("Invoice is not payable", 409);
-        }
-        const outstanding = invoiceOutstanding(inv);
-        if (amount > outstanding + 0.01) {
-          throw new HttpError(`Payment exceeds outstanding balance (${outstanding.toFixed(2)})`, 400);
-        }
-        const lock = await tx.salesInvoice.updateMany({
-          where: { id: inv.id, amountPaid: inv.amountPaid, amountReturned: inv.amountReturned },
-          data: { amountPaid: r2(Number(inv.amountPaid) + amount) },
-        });
-        if (lock.count !== 1) throw new HttpError("Invoice changed concurrently; refresh and retry", 409);
-        const number = await nextNumber("PAY", tx);
-        const created = await tx.payment.create({
-          data: {
-            number,
-            date: payDate,
-            direction: "RECEIPT",
-            partyId: inv.partyId,
-            invoiceId: inv.id,
-            amount,
-            mode,
-            reference: optionalStr(body.reference),
-            notes: optionalStr(body.notes),
-          },
-        });
-        await tx.invoicePayment.create({
-          data: { invoiceId: inv.id, date: payDate, amount, mode, reference: optionalStr(body.reference) },
-        });
-        await autoJournalPayment({ number, date: payDate, direction: "RECEIPT", amount, mode }, tx);
-        await recalcInvoiceStatus(inv.id, tx);
-        await audit(user.email, "PAYMENT", "SalesInvoice", inv.id, tx);
-        return created;
-      });
-      return ok({ id: pay.id });
-    }
+    case "invoices/payments":
+      // Round 6 banking: ledger, cheque and bank charges (./banking); at most the outstanding.
+      return receiveInvoicePayment(id, body, user);
 
     case "dispatch/dispatch":
       // Round 3 · B9a dispatchFulfilment: inspection gate, line warehouses, ATP + SALES_ORDER
@@ -646,51 +597,9 @@ export async function runAction(
       // Round 3 · B3 apMatch: GRN re-check, qtyBilled claims, three-way match with override (./apMatch).
       return postVendorBill(id, body, user);
 
-    case "vendor-bills/pay": {
-      const amount = r2(num(body.amount));
-      if (amount <= 0) return bad("Pay amount must be positive");
-      const modeParsed = paymentModeSchema.safeParse(body.paymentMode ?? body.mode ?? "BANK");
-      if (!modeParsed.success) return bad("Invalid payment mode");
-      const mode = modeParsed.data;
-      const payDate = dateOf(body.date);
-
-      await prisma.$transaction(async (tx) => {
-        const vb = await tx.vendorBill.findUnique({ where: { id } });
-        if (!vb) throw new HttpError("Vendor bill not found", 404);
-        if (!OPEN_VENDOR_BILL_STATUSES.includes(vb.status)) {
-          throw new HttpError("Only open posted bills can be paid", 409);
-        }
-        const outstanding = vendorBillOutstanding(vb);
-        if (amount > outstanding + 0.01) {
-          throw new HttpError(`Pay amount exceeds outstanding ${outstanding.toFixed(2)}`, 400);
-        }
-        const paid = r2(Number(vb.amountPaid) + amount);
-        const claim = await tx.vendorBill.updateMany({
-          where: { id, status: vb.status, amountPaid: vb.amountPaid, amountReturned: vb.amountReturned },
-          data: { amountPaid: paid },
-        });
-        if (claim.count !== 1) throw new HttpError("Vendor bill changed concurrently; refresh and retry", 409);
-
-        const number = await nextNumber("PAY", tx);
-        await tx.payment.create({
-          data: {
-            number,
-            date: payDate,
-            direction: "PAYMENT",
-            partyId: vb.partyId,
-            vendorBillId: vb.id,
-            amount,
-            mode,
-            reference: optionalStr(body.reference),
-            notes: `Vendor bill ${vb.number}`,
-          },
-        });
-        await autoJournalPayment({ number, date: payDate, direction: "PAYMENT", amount, mode }, tx);
-        await recalcVendorBillStatus(id, tx);
-        await audit(user.email, "PAY", "VendorBill", id, tx);
-      });
-      return ok({ id });
-    }
+    case "vendor-bills/pay":
+      // Round 6 banking: the bill settlement is shared with multi-bill payments (./banking settleVendorBillTx).
+      return payVendorBill(id, body, user);
 
     case "vendor-bills/cancel":
       // Round 3 · B3 apMatch: releases the qtyBilled claims and the supplier-invoice key, exact reversal (./apMatch).

@@ -6,6 +6,7 @@ import { can } from "@/lib/permissions";
 import { fmtDate, fmtMoney } from "@/lib/format";
 import { OPEN_INVOICE_STATUSES, effectiveInvoiceStatus, invoiceOutstanding } from "@/lib/invoice";
 import Link from "next/link";
+import { paymentModeLabel } from "@/lib/banking";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,11 @@ export default async function PaymentsPage() {
   const [rows, openInvoices] = await Promise.all([
     prisma.payment.findMany({
       orderBy: { id: "desc" },
-      include: { party: true, invoice: { select: { id: true, number: true } }, vendorBill: { select: { id: true, number: true } } },
+      include: {
+        party: true, invoice: { select: { id: true, number: true } }, vendorBill: { select: { id: true, number: true } },
+        account: { select: { code: true, name: true } },
+        allocations: { select: { invoice: { select: { number: true } }, vendorBill: { select: { number: true } } } },
+      },
     }),
     canReceive
       ? prisma.salesInvoice.findMany({
@@ -31,20 +36,24 @@ export default async function PaymentsPage() {
       })
       : Promise.resolve([]),
   ]);
-  const canInvoices = can(user.role, "invoices");
-  const canBills = can(user.role, "vendor-bills");
+  const canPay = can(user.role, "payments", "write");
+  const listOf = (own: string | undefined, many: (string | undefined)[]) => {
+    const all = [...new Set([own, ...many].filter((x): x is string => Boolean(x)))];
+    return all.length ? all.join(", ") : "-";
+  };
   const data = rows.map((p) => ({
     id: p.id, number: p.number, date: p.date, direction: p.direction,
     party: p.party?.name ?? "-",
-    invoice: p.invoice?.number ?? "-",
-    bill: p.vendorBill?.number ?? "-",
-    amount: Number(p.amount), mode: p.mode, reference: p.reference ?? "-",
-    // There is no payment detail page: a row opens the document it settles, when there is one.
-    href: p.invoice && canInvoices ? `/invoices/${p.invoice.id}` : p.vendorBill && canBills ? `/vendor-bills/${p.vendorBill.id}` : undefined,
+    invoice: listOf(p.invoice?.number, p.allocations.map((a) => a.invoice?.number)),
+    bill: listOf(p.vendorBill?.number, p.allocations.map((a) => a.vendorBill?.number)),
+    amount: Number(p.amount), mode: paymentModeLabel(p.mode), isTds: p.mode === "TDS", reference: p.chequeNo ? `Chq ${p.chequeNo}` : p.reference ?? "-",
+    ledger: p.account ? `${p.account.code} · ${p.account.name}` : "-",
+    // Round 6: every receipt / payment has its own voucher page (allocations, journal, print).
+    href: `/payments/${p.id}`,
   }));
   // The tiles count money that moved, whoever the party: a TDS row is a deduction (no cash), and the
   // rows also carry advance refunds (a supplier refunding us is a receipt, refunding a customer a payment).
-  const moved = data.filter((d) => d.mode !== "TDS");
+  const moved = data.filter((d) => !d.isTds);
   const received = moved.filter((d) => d.direction === "RECEIPT").reduce((s, d) => s + d.amount, 0);
   const paid = moved.filter((d) => d.direction === "PAYMENT").reduce((s, d) => s + d.amount, 0);
 
@@ -56,7 +65,11 @@ export default async function PaymentsPage() {
   return (
     <div>
       <PageHeader title="Payments" subtitle="Receipts from customers and payments to suppliers — each posts a cash journal"
-        actions={<>{can(user.role, "advances") && <LinkButton href="/advances" label="Party advances" variant="secondary" />}<LinkButton href="/payments/new" label="New Payment" /></>} />
+        actions={<>
+          {can(user.role, "advances") && <LinkButton href="/advances" label="Party advances" variant="secondary" />}
+          {canPay && can(user.role, "vendor-bills") && <LinkButton href="/payments/new?direction=PAYMENT" label="Pay supplier bills" variant="secondary" />}
+          <LinkButton href="/payments/new" label="New Payment" />
+        </>} />
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200">
@@ -100,7 +113,7 @@ export default async function PaymentsPage() {
         </Card>
       )}
 
-      <DataTable rows={data} searchKeys={["number", "party", "reference", "invoice", "bill"]} rowHrefKey="href" exportName="payments"
+      <DataTable rows={data} searchKeys={["number", "party", "reference", "invoice", "bill", "ledger"]} rowHrefKey="href" exportName="payments"
         filters={[{ key: "direction", label: "Direction", options: [{ value: "RECEIPT", label: "Receipts" }, { value: "PAYMENT", label: "Payments" }] }]}
         dateRangeKey="date"
         emptyText="No payments yet."
@@ -114,6 +127,7 @@ export default async function PaymentsPage() {
           { key: "bill", label: "Against bill" },
           { key: "amount", label: "Amount", type: "money" },
           { key: "mode", label: "Mode" },
+          { key: "ledger", label: "Bank / cash ledger" },
         ]} />
     </div>
   );

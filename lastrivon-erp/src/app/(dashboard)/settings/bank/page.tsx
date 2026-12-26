@@ -3,6 +3,7 @@ import { PageHeader, LinkButton } from "@/components/ui";
 import { requirePageAccess } from "@/lib/scoping";
 import { BankBlockPreview, BankDetailsForm } from "@/components/controls/BankDetailsForm";
 import { maskAccountNo } from "@/components/controls/meta";
+import { can } from "@/lib/permissions";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,11 @@ export default async function BankSettingsPage() {
   const header = (
     <PageHeader
       title="Bank details"
-      subtitle="The bank account and UPI ID printed on invoices for customer payments"
-      actions={<LinkButton href="/settings" label="All settings" variant="secondary" />}
+      subtitle="The bank account and UPI ID printed on invoices for customer payments. The bank and cash ledgers money moves through are under Bank & cash accounts"
+      actions={<>
+        {can(user.role, "accounts") && <LinkButton href="/settings/bank-accounts" label="Bank & cash accounts (ledgers)" variant="secondary" />}
+        <LinkButton href="/settings" label="All settings" variant="secondary" />
+      </>}
     />
   );
   if (!company) {
