@@ -27,6 +27,8 @@ const KIND: Record<TraceKind, { label: string; Icon: typeof Boxes; tone: string 
   SOURCE: { label: "Source", Icon: CircleDot, tone: "bg-slate-100 text-slate-700 ring-slate-200" },
   QC: { label: "Quality check", Icon: FlaskConical, tone: "bg-sky-50 text-sky-700 ring-sky-200" },
   STOCK: { label: "Stock", Icon: Warehouse, tone: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
+  JOBWORK: { label: "Job work", Icon: Truck, tone: "bg-amber-50 text-amber-800 ring-amber-200" },
+  VWO: { label: "Vendor work order", Icon: FileText, tone: "bg-slate-100 text-slate-700 ring-slate-200" },
 };
 
 function StatusOf({ node }: { node: TraceNode }) {

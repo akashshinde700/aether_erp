@@ -143,7 +143,7 @@ export function ProjectMrpForm({ projects, warehouses, defaults, today }: { proj
       </Card>
 
       <Card title="Supply">
-        <fieldset className="space-y-3 p-4">
+        <fieldset className="relative space-y-3 p-4">
           <legend className="sr-only">Supply sources</legend>
           <p className="text-xs text-slate-500">Free stock in the counted stores is always netted.</p>
           {SUPPLY.map((s) => (

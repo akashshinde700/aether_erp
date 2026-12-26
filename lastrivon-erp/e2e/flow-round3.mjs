@@ -125,7 +125,8 @@ async function render(page, path) {
   await expect(page.locator("main")).toBeVisible({ timeout: 15000 });
   await expect(page.locator("main h1, main h2").first()).toBeVisible({ timeout: 15000 });
   const text = await page.locator("body").innerText();
-  if (/Application error|Something went wrong|This page could not be found|Unhandled Runtime Error/i.test(text)) {
+  // The app's own not-found page reads "Page or record not found": a render that ends there is a failure too.
+  if (/Application error|Something went wrong|This page could not be found|Page or record not found|could not be loaded|Unhandled Runtime Error/i.test(text)) {
     throw new Error(`${path} rendered an error page`);
   }
   if (!new URL(page.url()).pathname.startsWith(path.split("?")[0])) throw new Error(`${path} redirected to ${page.url()}`);

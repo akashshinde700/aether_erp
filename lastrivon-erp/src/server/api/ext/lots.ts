@@ -103,7 +103,7 @@ export const lotsExt: ApiExtension = {
       case "trace":
         return ok(await traceLookup({
           q: param(req, "q"), lot: param(req, "lot"), serial: param(req, "serial"), item: param(req, "item"),
-          lotId: paramId(req, "lotId"), serialId: paramId(req, "serialId"), role: user.role,
+          lotId: paramId(req, "lotId"), serialId: paramId(req, "serialId"), role: user.role, user,
         }));
       case "allocation": {
         const refType = param(req, "refType");

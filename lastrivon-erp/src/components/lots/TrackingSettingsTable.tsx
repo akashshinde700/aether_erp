@@ -116,7 +116,7 @@ export function TrackingSettingsTable({ items, canWrite }: { items: TrackingItem
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
           <Input value={q} onChange={(e) => { setQ(e.target.value); setLimit(PAGE); }} placeholder="Search item code, name or category" className="pl-8" />
         </label>
-        <label className="block w-44">
+        <label className="relative block w-44">
           <span className="sr-only">Show</span>
           <Select value={show} onChange={(e) => { setShow(e.target.value); setLimit(PAGE); }}>
             <option value="all">All items</option>
@@ -127,7 +127,7 @@ export function TrackingSettingsTable({ items, canWrite }: { items: TrackingItem
             <option value="qc">Needs QC release</option>
           </Select>
         </label>
-        <label className="block w-44">
+        <label className="relative block w-44">
           <span className="sr-only">Item type</span>
           <Select value={type} onChange={(e) => { setType(e.target.value); setLimit(PAGE); }}>
             <option value="">All types</option>

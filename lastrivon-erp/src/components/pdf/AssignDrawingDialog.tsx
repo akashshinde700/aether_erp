@@ -451,7 +451,7 @@ export function AssignDrawingDialog({ attachmentId, filename, initialSourceId, o
                     <option value="">Select source assignment…</option>
                     {ctx.sources.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.pages ? `pages ${formatPageRanges(s.pages)}` : "whole PDF"} · from {s.from} · {s.status.replaceAll("_", " ").toLowerCase()}
+                        {s.pages?.length ? pageChip(s.pages) : "whole PDF"} · from {s.from} · {s.status.replaceAll("_", " ").toLowerCase()}
                       </option>
                     ))}
                   </select>

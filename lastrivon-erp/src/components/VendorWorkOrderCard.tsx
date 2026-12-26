@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Badge } from "./ui";
 import { fmtDate, fmtQty } from "@/lib/format";
 import { canOpen } from "@/lib/actionCenter";
-import { VendorWorkOrderActions, type VendorWarehouse } from "./VendorWorkOrderActions";
+import { VendorWorkOrderActions, type VendorSerialOption, type VendorWarehouse } from "./VendorWorkOrderActions";
 
 type Numeric = number | string | { toString: () => string };
 export type VendorOrderRecord = {
@@ -39,7 +39,11 @@ export type VendorOrderRecord = {
  * links open only for a role that can read those modules (plain text otherwise); vendor mode links
  * neither and does not show the responsible department.
  */
-export function VendorWorkOrderCard({ order, mode, role, warehouses = [] }: { order: VendorOrderRecord; mode: "internal" | "vendor"; role: string; warehouses?: VendorWarehouse[] }) {
+export function VendorWorkOrderCard({ order, mode, role, warehouses = [], serialsByLine }: {
+  order: VendorOrderRecord; mode: "internal" | "vendor"; role: string; warehouses?: VendorWarehouse[];
+  /** Internal issue form only: serial numbers in stock per serial-tracked line. */
+  serialsByLine?: Record<number, VendorSerialOption[]>;
+}) {
   const internal = mode === "internal";
   const openable = (href: string) => internal && canOpen(role, href);
   const delivered = new Map<number, number>();
@@ -84,7 +88,7 @@ export function VendorWorkOrderCard({ order, mode, role, warehouses = [] }: { or
       {!!order.jobworkChallans.length && internal && <div className="flex flex-wrap gap-2 text-xs">{order.jobworkChallans.map((challan) => openable(`/jobwork/${challan.id}`)
         ? <Link key={challan.id} href={`/jobwork/${challan.id}`} className="rounded bg-indigo-50 px-2 py-1 text-indigo-700 hover:underline">{challan.number} · {challan.status}</Link>
         : <span key={challan.id} className="rounded bg-slate-100 px-2 py-1 text-slate-600">{challan.number} · {challan.status}</span>)}</div>}
-      <VendorWorkOrderActions mode={mode} workOrderId={order.id} status={order.status} lines={actionLines} warehouses={warehouses} />
+      <VendorWorkOrderActions mode={mode} workOrderId={order.id} status={order.status} lines={actionLines} warehouses={warehouses} serialsByLine={internal ? serialsByLine : undefined} />
     </article>
   );
 }

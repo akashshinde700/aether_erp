@@ -51,6 +51,7 @@ const FIELD_LABELS: Readonly<Record<string, string>> = {
   status: "Status", reason: "Reason", notes: "Notes", qty: "Quantity", amount: "Amount", total: "Total", date: "Date",
   partyId: "Party", itemId: "Item", warehouseId: "Warehouse", departmentId: "Department", managerId: "Manager",
   inChargeId: "In charge", limitAmount: "Approval limit", grant: "Approval right", filters: "Filters", rows: "Rows", capped: "Capped",
+  cogs: "COGS", invoiceId: "Invoice", projectId: "Project", salesOrderLineId: "Sales order line", bomId: "BOM", lines: "Lines",
 };
 
 /** "creditLimit" → "Credit limit" (known fields use their form label). */

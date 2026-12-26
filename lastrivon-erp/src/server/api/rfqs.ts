@@ -1232,7 +1232,7 @@ export async function raisePurchaseOrders(rfqId: number, user: SessionUser): Pro
         ...(rfq.requisition?.projectId ? { projectId: rfq.requisition.projectId } : {}),
       };
       try {
-        const res = await createDoc("purchase-orders", poBody as unknown as Record<string, unknown>, user);
+        const res = await createDoc("purchase-orders", poBody as unknown as Record<string, unknown>, user, { rfqId: rfq.id });
         const data = (await res.json().catch(() => ({}))) as { id?: unknown; error?: unknown };
         const newId = posInt(data.id);
         if (res.ok && newId) poId = newId;

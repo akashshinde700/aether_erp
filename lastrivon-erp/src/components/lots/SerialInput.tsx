@@ -41,14 +41,14 @@ export function SerialInput({ value, onChange, needed, label = "Serial numbers" 
   const res = resolveSerials(value, needed);
   const count = value.mode === "list" ? parseSerialList(value.list).length : value.mode === "range" ? res.serialNos.length : needed;
   return (
-    <fieldset className="rounded-lg bg-slate-50 p-3 ring-1 ring-inset ring-slate-200">
+    <fieldset className="relative rounded-lg bg-slate-50 p-3 ring-1 ring-inset ring-slate-200">
       <legend className="sr-only">{label}</legend>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-medium text-slate-600">{label}</span>
         <div role="radiogroup" aria-label={`${label} entry mode`} className="inline-flex rounded-md bg-white p-0.5 ring-1 ring-slate-200">
           {MODES.map((m) => (
             <label key={m.value} className={cn(
-              "cursor-pointer rounded px-2 py-1 text-[11px] font-medium focus-within:ring-2 focus-within:ring-indigo-300",
+              "relative cursor-pointer rounded px-2 py-1 text-[11px] font-medium focus-within:ring-2 focus-within:ring-indigo-300",
               value.mode === m.value ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-slate-100",
             )}>
               <input type="radio" className="sr-only" name={`${id}-mode`} value={m.value} checked={value.mode === m.value}

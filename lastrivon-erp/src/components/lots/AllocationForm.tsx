@@ -55,7 +55,7 @@ function ReturnDialog({ refType, refId, refNo, line, alloc, onClose }: {
             {alloc.serials.map((s) => {
               const on = serialIds.includes(s.id);
               return (
-                <label key={s.id} className={cn("inline-flex cursor-pointer items-center rounded px-1.5 py-0.5 font-mono text-[11px] ring-1 focus-within:ring-2 focus-within:ring-indigo-300",
+                <label key={s.id} className={cn("relative inline-flex cursor-pointer items-center rounded px-1.5 py-0.5 font-mono text-[11px] ring-1 focus-within:ring-2 focus-within:ring-indigo-300",
                   on ? "bg-rose-600 text-white ring-rose-600" : "bg-white text-slate-700 ring-slate-200")}>
                   <input type="checkbox" className="sr-only" checked={on} onChange={() => setSerialIds(on ? serialIds.filter((x) => x !== s.id) : [...serialIds, s.id])} />
                   {s.serialNo}

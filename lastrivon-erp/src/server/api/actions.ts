@@ -29,6 +29,7 @@ import { operationTaskAction } from "./operationTasks";
 import { changeOperationStatus } from "./operationEntries";
 import { completeProductionBatch, reworkProductionBatch } from "./productionFlow";
 import { applyVendorGrnLineAcceptance, disposeVendorRejection, issueVendorWorkOrder, submitVendorWorkOrder } from "./vendorFlow";
+import { returnJobworkLotsTx } from "./lots";
 import { assertInvoiceBillToCurrent, resolveDispatchTransactionLink, resolveInvoiceTransactionLink } from "./jobworkTransactions";
 import { qualityAccessError } from "./qualitySource";
 import { acceptGrn, recordQualityResult, rejectGrn } from "./grnFlow";
@@ -332,6 +333,13 @@ export async function runAction(
               { itemId: l.itemId, warehouseId: wh.id, date: businessDay(), refType: "JOBWORK_IN", refId: jw.id, refNo: jw.number, qtyIn: good },
               tx,
             );
+            // Good pieces go back into the lots they left from on this challan (the rest stays
+            // outside lots); used, rejected and returned-rejected quantity moves no lot.
+            await returnJobworkLotsTx(tx, {
+              itemId: l.itemId, warehouseId: wh.id, date: businessDay(), qty: good,
+              drawRefIds: [jw.id], returnRefType: "JOBWORK_IN", returnRefIds: [jw.id], refId: jw.id, refNo: jw.number,
+              remarks: `Back from jobwork challan ${jw.number}`,
+            }, { id: user.id, email: user.email });
             await tx.jobworkLine.update({ where: { id: l.id }, data: { qtyReceived: { increment: good } } });
           }
           if (returned > 0 || rejectLocation) {

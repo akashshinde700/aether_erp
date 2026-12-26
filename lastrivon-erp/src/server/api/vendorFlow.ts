@@ -9,6 +9,7 @@ import { notifyRoles, notifyUsers } from "@/lib/notify";
 import { requireWarehouse, r2, r3 } from "./helpers";
 import { isJobworkLineComplete } from "@/lib/jobworkQuantities";
 import { businessDay } from "@/lib/format";
+import { drawJobworkLotsTx, returnJobworkLotsTx } from "./lots";
 
 export const VWO_INCLUDE = {
   party: { select: { id: true, code: true, name: true } },
@@ -233,7 +234,12 @@ function usedByWorkOrderLine(challans: { lines: VendorJobworkQuantity[] }[]): Ma
 export async function issueVendorWorkOrder(id: number, body: Record<string, unknown>, user: SessionUser): Promise<Response> {
   if (user.role === "VENDOR") return bad("Vendor users cannot issue company stock", 403);
   const rawLines = Array.isArray(body.lines) ? body.lines.filter(isRecord) : [];
-  const requested = rawLines.map((line) => ({ lineId: posInt(line.workOrderLineId ?? line.lineId), qty: r3(num(line.qty)) }));
+  const requested = rawLines.map((line) => ({
+    lineId: posInt(line.workOrderLineId ?? line.lineId),
+    qty: r3(num(line.qty)),
+    // Serial-tracked items: the serial numbers leaving for the vendor (lots move only named units).
+    serialIds: Array.isArray(line.serialIds) ? line.serialIds.map(posInt).filter((serialId): serialId is number => Boolean(serialId)) : [],
+  }));
   if (!requested.length || requested.some((line) => !line.lineId || line.qty <= 0)) return bad("Add at least one valid issue line", 422);
   if (new Set(requested.map((line) => line.lineId)).size !== requested.length) return bad("Combine duplicate work-order lines before issuing", 422);
 
@@ -296,6 +302,13 @@ export async function issueVendorWorkOrder(id: number, body: Record<string, unkn
         data: { qtySent: { increment: request.qty }, warehouseId: warehouse.id },
       });
       if (claim.count !== 1) throw new HttpError(`Work-order line ${line.id} changed before issue; refresh and retry`, 409);
+      // Lot-tracked items: the lots leave with the material (FEFO from released lots, the rest only
+      // from stock outside lots), before the ledger row so the lots never run ahead of it.
+      await drawJobworkLotsTx(tx, {
+        itemId: line.itemId!, warehouseId: warehouse.id, date: dateOf(body.date), qty: request.qty,
+        challanId: jobwork.id, challanNo: jwNumber, partyId: vwo.partyId, serialIds: request.serialIds,
+        remarks: `Vendor work order ${vwo.number}`, tag: requested.length > 1 ? `Line ${line.id}: ` : "",
+      }, user);
       await postMovement({ itemId: line.itemId!, warehouseId: warehouse.id, date: dateOf(body.date), refType: "JOBWORK_OUT", refId: jobwork.id, refNo: jwNumber, qtyOut: request.qty, notes: `Vendor work order ${vwo.number}` }, tx);
     }
     const deliveryNumber = await nextNumber("VDC", tx);
@@ -318,7 +331,9 @@ export async function issueVendorWorkOrder(id: number, body: Record<string, unkn
         },
       },
     });
-    await tx.vendorWorkOrder.update({ where: { id: vwo.id }, data: { status: "ISSUED" } });
+    // Only the first issue moves a draft to ISSUED; a later issue keeps an order the vendor has
+    // already started (IN_PROGRESS) where it is.
+    await tx.vendorWorkOrder.updateMany({ where: { id: vwo.id, status: "DRAFT" }, data: { status: "ISSUED" } });
     await audit(user.email, "ISSUE", "VendorWorkOrder", vwo.id, tx);
     return { jobworkId: jobwork.id, deliveryId: delivery.id };
   });
@@ -456,8 +471,8 @@ type VendorRejectionRow = Prisma.VendorRejectionGetPayload<{ include: typeof VEN
 /**
  * What a VENDOR login reads of a rejection on its delivery: the rejection, item, quantities, reason,
  * the company's dispositions, its work-order line and the GRN number. Left out: the GRN line's internal
- * receipt fields, the work order's routing (department, project engineer, assignment users) and the
- * stock warehouse of the rejection and of its work-order line.
+ * receipt fields, the work order's routing (department, project engineer, assignment users), the
+ * stock warehouse of the rejection and of its work-order line, and the user behind each disposition.
  */
 export function toVendorRejection(row: VendorRejectionRow) {
   const { workOrder, ...workOrderLine } = row.workOrderLine;
@@ -478,7 +493,8 @@ export function toVendorRejection(row: VendorRejectionRow) {
     party: row.party,
     grnLine: { grn: row.grnLine.grn },
     workOrderLine: { ...withoutKeys(workOrderLine, ["warehouseId"]), workOrder: { id: workOrder.id, number: workOrder.number } },
-    dispositions: row.dispositions,
+    // Who disposed the piece is an internal user id: the vendor sees what was decided, not by whom.
+    dispositions: row.dispositions.map((d) => withoutKeys(d, ["createdById"])),
   };
 }
 
@@ -496,6 +512,29 @@ export async function listVendorRejections(user: SessionUser): Promise<Response>
   const where = await vendorRejectionWhereForUser(user);
   const rows = await prisma.vendorRejection.findMany({ where, include: VENDOR_REJECTION_INCLUDE, orderBy: { createdAt: "desc" } });
   return ok(user.role === "VENDOR" ? rows.map(toVendorRejection) : rows);
+}
+
+/**
+ * The work order and every order of its rework chain (the root reached through parentWorkOrderId,
+ * then all its descendants): material issued on one of them may come back on another.
+ */
+export async function vendorWorkOrderFamilyIds(db: DbClient, workOrderId: number): Promise<number[]> {
+  let root = workOrderId;
+  const climbed = new Set<number>([root]);
+  for (;;) {
+    const row = await db.vendorWorkOrder.findUnique({ where: { id: root }, select: { parentWorkOrderId: true } });
+    if (!row?.parentWorkOrderId || climbed.has(row.parentWorkOrderId)) break;
+    root = row.parentWorkOrderId;
+    climbed.add(root);
+  }
+  const family = new Set<number>([root]);
+  let frontier = [root];
+  while (frontier.length) {
+    const children = await db.vendorWorkOrder.findMany({ where: { parentWorkOrderId: { in: frontier } }, select: { id: true } });
+    frontier = children.map((c) => c.id).filter((id) => !family.has(id));
+    for (const id of frontier) family.add(id);
+  }
+  return [...family];
 }
 
 export async function refreshVendorWorkOrderStatus(tx: DbClient, workOrderId: number): Promise<void> {
@@ -665,10 +704,11 @@ export async function applyVendorGrnLineAcceptance(
   rejected: number,
   reason: string | null,
   userEmail: string,
+  userId: number | null = null,
 ): Promise<void> {
   if (!line.vendorWorkOrderLineId) return;
   if (rejected > 0 && !reason) throw new HttpError("A rejection reason is required for every rejected vendor GRN line", 422);
-  const grn = await tx.gRN.findUnique({ where: { id: grnId }, select: { partyId: true, vendorWorkOrderId: true } });
+  const grn = await tx.gRN.findUnique({ where: { id: grnId }, select: { number: true, date: true, partyId: true, vendorWorkOrderId: true } });
   if (!grn?.vendorWorkOrderId) throw new HttpError("Linked vendor work order is missing", 409);
   const vwoLine = await tx.vendorWorkOrderLine.findUnique({ where: { id: line.vendorWorkOrderLineId }, include: { workOrder: true } });
   if (!vwoLine || vwoLine.workOrderId !== grn.vendorWorkOrderId || vwoLine.workOrder.partyId !== grn.partyId || vwoLine.itemId !== line.itemId) {
@@ -701,6 +741,23 @@ export async function applyVendorGrnLineAcceptance(
     }
   }
   if (goodLeft > 0.0005 || rejectedLeft > 0.0005) throw new HttpError("GRN quantity exceeds the linked jobwork issue quantity", 422);
+
+  // The accepted quantity (posted into vwoLine.warehouseId by the caller) goes back into the lots it
+  // left from. Rejected pieces stay out of stock and out of lots; a rework order's return refills
+  // the lots of the original issue, so the pool is the whole work-order family.
+  if (accepted > 0 && vwoLine.warehouseId) {
+    const family = await vendorWorkOrderFamilyIds(tx, vwoLine.workOrderId);
+    const [challans, grns] = await Promise.all([
+      tx.jobworkChallan.findMany({ where: { vendorWorkOrderId: { in: family } }, select: { id: true } }),
+      tx.gRN.findMany({ where: { vendorWorkOrderId: { in: family } }, select: { id: true } }),
+    ]);
+    await returnJobworkLotsTx(tx, {
+      itemId: line.itemId, warehouseId: vwoLine.warehouseId, date: dateOf(grn.date), qty: accepted,
+      drawRefIds: challans.map((c) => c.id), returnRefType: "JOBWORK_RETURN",
+      returnRefIds: [...new Set([...grns.map((g) => g.id), grnId])], refId: grnId, refNo: grn.number,
+      remarks: `Back from vendor work order ${vwoLine.workOrder.number}`,
+    }, { id: userId, email: userEmail });
+  }
 
   if (rejected > 0) {
     const number = await nextNumber("VREJ", tx);

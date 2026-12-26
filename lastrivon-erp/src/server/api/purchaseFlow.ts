@@ -195,7 +195,12 @@ export type ClaimedRequisitionLine = {
  * {id, orderedQty: current}`, 409 when the line changed meanwhile. Does not change the requisition
  * status and writes no audit row (the calling flow does).
  */
-export async function claimRequisitionLines(tx: Tx, claims: RequisitionClaim[]): Promise<ClaimedRequisitionLine[]> {
+/**
+ * `rfqId` is the RFQ whose award raises this PO (internal callers only, never a request field): its
+ * own requisition lines may be claimed. Any other claim on a requisition an open RFQ sources is refused,
+ * so a direct PO cannot take the lines the award will order (the indent would stay APPROVED, unlinked).
+ */
+export async function claimRequisitionLines(tx: Tx, claims: RequisitionClaim[], opts: { rfqId?: number | null } = {}): Promise<ClaimedRequisitionLine[]> {
   const wanted = new Map<number, { qty: number; itemId: number | null }>();
   for (const c of claims) {
     const id = posInt(c.requisitionLineId);
@@ -219,6 +224,16 @@ export async function claimRequisitionLines(tx: Tx, claims: RequisitionClaim[]):
     },
   });
   const byId = new Map(rows.map((r) => [r.id, r]));
+  const reqIds = [...new Set(rows.map((r) => r.requisition.id))];
+  const openRfq = reqIds.length ? await tx.rfq.findFirst({
+    where: { requisitionId: { in: reqIds }, status: { in: [...OPEN_RFQ_STATUSES] }, ...(opts.rfqId ? { id: { not: opts.rfqId } } : {}) },
+    orderBy: { id: "asc" },
+    select: { number: true, requisitionId: true },
+  }) : null;
+  if (openRfq) {
+    const reqNo = rows.find((r) => r.requisition.id === openRfq.requisitionId)?.requisition.number ?? "This requisition";
+    throw new HttpError(`${reqNo} is out for quotation on ${openRfq.number}: award or cancel the RFQ before ordering its lines`, 409);
+  }
   const out: ClaimedRequisitionLine[] = [];
   for (const [id, want] of wanted) {
     const row = byId.get(id);
@@ -390,6 +405,8 @@ export type PoInput = {
   projectId?: number | null;
   receiptTolerancePct?: number | null;
   lines: PoLineInput[];
+  /** The RFQ whose award raises this PO (set by the award only); see claimRequisitionLines. */
+  rfqId?: number | null;
 };
 
 export type CreatedPurchaseOrder = {
@@ -435,6 +452,7 @@ export async function createPurchaseOrderTx(tx: Tx, input: PoInput, user: Sessio
   const claimed = await claimRequisitionLines(
     tx,
     input.lines.filter((l) => l.requisitionLineId).map((l) => ({ requisitionLineId: l.requisitionLineId as number, qty: l.qty, itemId: l.itemId })),
+    { rfqId: input.rfqId ?? null },
   );
 
   const rates = await itemGstMap(itemIds, tx);
@@ -530,7 +548,7 @@ async function settleOrderedRequisitionsTx(tx: Tx, po: CreatedPurchaseOrder, use
 }
 
 /** createDoc("purchase-orders"): the round-1 body ({partyId, date, expectedDate, notes, lines}) plus round-3 fields. */
-export async function createPurchaseOrder(body: Record<string, unknown>, user: SessionUser): Promise<Response> {
+export async function createPurchaseOrder(body: Record<string, unknown>, user: SessionUser, opts: { rfqId?: number | null } = {}): Promise<Response> {
   const partyId = posInt(body.partyId);
   if (!partyId) return bad("Select a supplier");
   const date = dateOf(body.date);
@@ -565,6 +583,7 @@ export async function createPurchaseOrder(body: Record<string, unknown>, user: S
       projectId,
       receiptTolerancePct,
       lines: lines.map((l) => ({ itemId: l.itemId, description: l.description, qty: l.qty, rate: l.rate, gstRate: l.gstRate, requisitionLineId: l.requisitionLineId })),
+      rfqId: opts.rfqId ?? null,
     }, user);
     await settleOrderedRequisitionsTx(tx, po, user);
     return po;

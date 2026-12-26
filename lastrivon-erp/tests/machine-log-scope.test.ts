@@ -139,8 +139,9 @@ it("production logs are row-scoped for operators, project engineers and departme
 
     /* ── jobcard links on the log pages: only where /jobcards/:id opens for the user ── */
     assert.deepEqual(await openableJobcardIds(opA, [jcIn.id, jcOut.id]), [jcIn.id], "his own log on jcOut shows the number as plain text");
-    assert.deepEqual(sorted(await openableJobcardIds(headMch, [jcIn.id, jcDrawing.id])), [jcDrawing.id],
-      "a jobcard reached only through an operation in his department is listed but not linked");
+    assert.deepEqual(sorted(await openableJobcardIds(headMch, [jcIn.id, jcDrawing.id])), sorted([jcIn.id, jcDrawing.id]),
+      "a jobcard reached only through an operation in his department opens (and is linked) too");
+    assert.deepEqual(await openableJobcardIds(headMch, [jcOut.id]), [], "another department's jobcard stays plain text");
 
     /* ── through the extension, as the router calls it: the user is passed on ── */
     const viaExt = (path: string, user: SessionUser) =>

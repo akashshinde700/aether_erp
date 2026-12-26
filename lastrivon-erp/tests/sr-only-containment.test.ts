@@ -60,18 +60,6 @@ const REVIEWED_SAFE: { file: string; text: string; reason: string }[] = [
   { file: "src/components/pm/TimesheetGrid.tsx", text: "Previous week", reason: "wrapping week toolbar above the grid, not inside the scrolling table" },
   { file: "src/components/pm/TimesheetGrid.tsx", text: "Next week", reason: "wrapping week toolbar above the grid, not inside the scrolling table" },
   { file: "src/components/Sidebar.tsx", text: "{g.label}", reason: "collapsed desktop rail only (hidden below md); the phone drawer is a fixed dialog" },
-  // Round 4: label / table / fieldset parents. None sits in a horizontal scroller at a point past the screen edge, and
-  // `.dashboard-main` is positioned (asserted below), so none can lengthen or widen the document. Each should still get
-  // `relative` on its parent from the file's owner (round-4 integration request); then drop the entry here.
-  { file: "src/app/(dashboard)/action-center/ActionCenterView.tsx", text: "{list.label}: parties ranked by overdue amount, then by balance", reason: "caption sits at the table's top-left corner, the start of its scroller; held by the positioned main" },
-  { file: "src/app/(dashboard)/mrp/new/ProjectMrpForm.tsx", text: "Supply sources", reason: "legend at the top-left of a fieldset in a card, no table or scroller; held by the positioned main" },
-  { file: "src/components/crm/FilterBar.tsx", text: "{f.label}", reason: "label in the wrapping (flex-wrap) filter row at the top of a list page; held by the positioned main" },
-  { file: "src/components/lots/AllocationForm.tsx", text: "<input>", reason: "serial chip checkbox in a wrapping, vertically scrolling chip box, no table; held by the positioned main" },
-  { file: "src/components/lots/LotActions.tsx", text: "<input>", reason: "serial chip checkboxes and the direction radios render inside LotDialog, a fixed dialog" },
-  { file: "src/components/lots/SerialInput.tsx", text: "{label}", reason: "legend of the serial box in lot entry cards (grid rows, no table) or a fixed LotDialog; held by the positioned main" },
-  { file: "src/components/lots/SerialInput.tsx", text: "<input>", reason: "mode radios in a wrapping segmented control in lot entry cards or a fixed LotDialog; held by the positioned main" },
-  { file: "src/components/lots/TrackingSettingsTable.tsx", text: "Show", reason: "label in the wrapping filter row above the table, not inside it; held by the positioned main" },
-  { file: "src/components/lots/TrackingSettingsTable.tsx", text: "Item type", reason: "label in the wrapping filter row above the table, not inside it; held by the positioned main" },
 ];
 
 type Classes = { always: string[]; maybe: string[] };

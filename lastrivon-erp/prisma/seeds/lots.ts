@@ -4,8 +4,8 @@ import { todayISO } from "../../src/lib/format";
 import { nextNumber } from "../../src/lib/numbering";
 import { ALLOC_META, addDays, dayStart, isAllocRefType, round3, type AllocRefType } from "../../src/lib/lots";
 import {
-  allocateLotsTx, allocationView, lotActionTx, lotReconciliation, openingLotsTx, produceLotsTx, productionLotView, receiveLotsTx,
-  updateTrackingTx, type AllocationView,
+  allocateLotsTx, allocationView, drawJobworkLotsTx, lotActionTx, lotReconciliation, openingLotsTx, produceLotsTx, productionLotView,
+  receiveLotsTx, updateTrackingTx, type AllocationView,
 } from "../../src/server/api/lots";
 import type { SeedCtx } from "./types";
 
@@ -25,8 +25,9 @@ import type { SeedCtx } from "./types";
  *    serials FLG80-0061…0085).
  *  - Allocations in date order: each dispatch takes the batch made for it (else FEFO); challans and
  *    the issue slip FEFO; dispatched serials carry a 12-month warranty.
- *  - Lot balances aligned with the ledger where stock left without an allocation (job work), and
- *    the RB-40 opening heat put on hold over a certificate mismatch.
+ *  - Job work the core seed sent out (JW-26-00003, RB-20 bar) takes its lots the way the app does
+ *    (JOBWORK_OUT, FEFO on the challan date); anything else still ahead of the ledger is aligned
+ *    with an adjustment; the RB-40 opening heat put on hold over a certificate mismatch.
  */
 
 type Tx = Prisma.TransactionClient;
@@ -263,18 +264,37 @@ export async function seedLots(ctx: SeedCtx): Promise<void> {
     });
   }
 
-  // ── 6. stock that left without a lot allocation (job work): bring the lots in line with the ledger ──
+  // ── 6. stock the core seed moved without lots: job work out takes its lots the way the app does
+  //       (JOBWORK_OUT, FEFO on the challan's date); anything else left over is aligned with the ledger ──
   await step(ctx, "align lots with the stock ledger", async (tx) => {
     const { rows } = await lotReconciliation(tx);
     for (const r of rows.filter((x) => x.state === "OVER")) {
       const jobwork = await tx.stockLedger.findMany({
         where: { itemId: r.itemId, warehouseId: r.warehouseId, refType: "JOBWORK_OUT" },
-        select: { refNo: true },
+        select: { refId: true, refNo: true, date: true, qtyOut: true },
+        orderBy: [{ date: "asc" }, { id: "asc" }],
       });
-      const reason = jobwork.length
-        ? `Sent out on job work ${jobwork.map((j) => j.refNo).filter(Boolean).join(", ")} (job work issues are not allocated to lots)`
-        : "Issued without a lot allocation; aligned with the stock ledger";
       let left = round3(-r.untracked);
+      // Serial lots move only named units, so serial items keep the adjustment below.
+      for (const out of r.serialTracked ? [] : jobwork) {
+        if (left <= 0 || !out.refId) break;
+        const challan = await tx.jobworkChallan.findUnique({
+          where: { id: out.refId },
+          select: { id: true, number: true, partyId: true, vendorWorkOrder: { select: { number: true } } },
+        });
+        if (!challan) continue;
+        const drawn = await drawJobworkLotsTx(tx, {
+          itemId: r.itemId, warehouseId: r.warehouseId, date: out.date, qty: Math.min(left, round3(Number(out.qtyOut))),
+          challanId: challan.id, challanNo: challan.number, partyId: challan.partyId,
+          remarks: challan.vendorWorkOrder ? `Vendor work order ${challan.vendorWorkOrder.number}` : `Jobwork challan ${challan.number}`,
+          lotsOnly: true,
+        }, admin);
+        left = round3(left - drawn.fromLots);
+      }
+      if (left <= 0) continue;
+      const reason = jobwork.length
+        ? `Sent out on job work ${jobwork.map((j) => j.refNo).filter(Boolean).join(", ")} ${r.serialTracked ? "without naming the serial numbers" : "beyond the lots released on the challan date"}`
+        : "Issued without a lot allocation; aligned with the stock ledger";
       const lots = await tx.inventoryLot.findMany({
         where: { itemId: r.itemId, qtyAvailable: { gt: 0 } },
         select: { id: true },

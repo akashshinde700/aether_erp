@@ -140,7 +140,7 @@ export function AssignmentItem({ a, viewerId, showFile = false, linkToJobcard = 
               {pageChip(pages)}{a.attachment?.pageCount && pages ? ` of ${a.attachment.pageCount}` : ""}
             </span>
             {showFile && a.attachment && linkToJobcard && canOpenJobcard && (
-              <a href={`/api/attachments/file/${a.attachment.id}`} target="_blank" rel="noreferrer" className="text-[11px] font-medium text-slate-500 hover:text-indigo-700 hover:underline">Open PDF</a>
+              <a href={`/api/attachments/file/${a.attachment.id}`} target="_blank" rel="noreferrer" className="inline-flex min-h-6 items-center rounded px-2 py-1 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-indigo-50 hover:text-indigo-700">Open PDF</a>
             )}
             {showFile && a.attachment && !linkToJobcard && canOpenJobcard && <Link href={`/jobcards/${a.attachment.refId}`} className="text-[11px] font-medium text-indigo-600 hover:underline">Open jobcard →</Link>}
           </div>

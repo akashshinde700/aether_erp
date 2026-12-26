@@ -54,7 +54,7 @@ export function FilterBar({ basePath, filters, values, views, chips }: {
         </div>
       )}
       {filters.map((f) => (
-        <label key={f.key} className="flex items-center gap-1.5">
+        <label key={f.key} className="relative flex items-center gap-1.5">
           <Filter className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
           <span className="sr-only">{f.label}</span>
           <select value={values[f.key] ?? ""} aria-label={f.label}

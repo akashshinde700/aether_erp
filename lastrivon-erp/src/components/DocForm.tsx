@@ -252,7 +252,8 @@ export function DocForm({
                           options={colOptions[c.key]} placeholder="Select…" clearable={false}
                           label={c.label} aria-label={`${c.label}, line ${i + 1}`} />
                       ) : c.kind === "select" ? (
-                        <Select value={l[c.key]} onChange={(e) => setLine(i, c.key, e.target.value)} className="!py-1 min-w-36">
+                        <Select value={l[c.key]} onChange={(e) => setLine(i, c.key, e.target.value)} className="!py-1 min-w-36"
+                          aria-label={`${c.label}, line ${i + 1}`}>
                           {!hasBlankOption(c.opts) && <option value="">Select…</option>}
                           {c.opts?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                         </Select>
@@ -260,6 +261,7 @@ export function DocForm({
                         <>
                           <Input type={c.kind === "number" ? "number" : "text"} step={c.step ?? "any"} placeholder={c.placeholder}
                             value={l[c.key]} readOnly={c.readOnly} list={c.suggest ? `dl-${c.key}` : undefined}
+                            aria-label={`${c.label}, line ${i + 1}`}
                             onChange={(e) => setLine(i, c.key, e.target.value)}
                             className={c.suggest ? "!py-1 min-w-36" : "!py-1 !w-24"} />
                           {c.suggest && (
@@ -273,7 +275,7 @@ export function DocForm({
                   ))}
                   <td className="px-2">
                     <button type="button" onClick={() => setLines((ls) => (ls.length > 1 ? ls.filter((_, x) => x !== i) : ls))}
-                      className="text-slate-400 hover:text-rose-500"><Trash2 className="h-4 w-4" /></button>
+                      className="text-slate-400 hover:text-rose-500" aria-label={`Remove line ${i + 1}`}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
                   </td>
                 </tr>
               ))}

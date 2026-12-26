@@ -292,7 +292,7 @@ export function ProformaForm({ mode, proformaId, status, initial, parties, items
                       {err && <p className="mt-1 text-[11px] font-medium text-rose-600">{err}</p>}
                     </td>
                     <td className="px-2 py-1.5">
-                      <Input value={l.description} maxLength={300} onChange={(e) => setLine(i, { description: e.target.value })} className="px-2 py-1.5" placeholder="Defaults to the item name" />
+                      <Input value={l.description} maxLength={300} onChange={(e) => setLine(i, { description: e.target.value })} className="px-2 py-1.5" placeholder="Defaults to the item name" aria-label={`Description, line ${i + 1}`} />
                     </td>
                     <td className="px-2 py-2 text-xs tabular-nums text-slate-600">
                       {/* From the item master, as on the tax invoice (read only). */}
@@ -399,7 +399,7 @@ export function ProformaForm({ mode, proformaId, status, initial, parties, items
           {v.advanceMode === "NONE" && <p className="mt-2 text-xs text-slate-500">The proforma is sent for approval or paperwork only.</p>}
         </Card>
         <Card title="Payment instructions">
-          <Textarea rows={4} maxLength={1500} value={v.paymentInstructions} onChange={(e) => set({ paymentInstructions: e.target.value })}
+          <Textarea rows={4} maxLength={1500} value={v.paymentInstructions} onChange={(e) => set({ paymentInstructions: e.target.value })} aria-label="Payment instructions"
             placeholder="Bank name, account number, IFSC, UPI ID — printed on the proforma" />
           <p className="mt-1 flex items-start gap-1 text-[11px] text-slate-400">
             <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
@@ -407,10 +407,10 @@ export function ProformaForm({ mode, proformaId, status, initial, parties, items
           </p>
         </Card>
         <Card title="Terms and conditions">
-          <Textarea rows={5} maxLength={3000} value={v.terms} onChange={(e) => set({ terms: e.target.value })} />
+          <Textarea rows={5} maxLength={3000} value={v.terms} onChange={(e) => set({ terms: e.target.value })} aria-label="Terms and conditions" />
         </Card>
         <Card title="Internal notes">
-          <Textarea rows={5} maxLength={2000} value={v.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Not printed" />
+          <Textarea rows={5} maxLength={2000} value={v.notes} onChange={(e) => set({ notes: e.target.value })} aria-label="Internal notes" placeholder="Not printed" />
         </Card>
       </div>
 

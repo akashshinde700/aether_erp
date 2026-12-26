@@ -20,6 +20,7 @@ The schema includes a nullable `Assignment.parentAssignmentId` for the delegatio
 - Department Heads can only delegate to Operators/Staff in their own department and only from an assignment they currently own.
 - Admin/Manager can make oversight assignments; Operator and Staff cannot create drawing assignments.
 - Jobcard detail views apply the same operator/engineer row checks as API reads, including for direct URL navigation.
+- A Department Head opens a jobcard when their department holds a live (not cancelled) drawing assignment on it, or when one of its operations (not skipped) is routed to the department. On that card they see only their department's drawings, tasks and operation controls; changing the jobcard itself stays with Admin, Manager, Staff and its own Project Engineer.
 
 ## Tally workflow
 

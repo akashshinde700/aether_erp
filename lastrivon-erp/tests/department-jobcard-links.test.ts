@@ -1,8 +1,8 @@
 /**
- * /department linked every operation task and drawing to /jobcards/<id>, but a Department Head may
- * only open jobcards with a live drawing assignment in their department (jobcardWhereForUser /
- * jobcardAccessError), so tasks routed to the department on other cards were dead links (404).
- * The board now links only openableJobcardIds() and shows the rest as plain text. RBAC unchanged.
+ * /department links operation tasks and drawings to /jobcards/<id> only when the viewer can open the
+ * card (openableJobcardIds) and shows the rest as plain text. A Department Head opens a card with a
+ * live drawing assignment in their department or an operation routed to it (jobcardWhereForUser /
+ * jobcardAccessError); a skipped operation or a cancelled assignment does not count.
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -46,17 +46,20 @@ describe("department board jobcard links", () => {
       const live = await card("JC-LIVE");          // live drawing assignment in the head's department
       const routed = await card("JC-ROUTED");      // only an operation routed to the department
       const cancelled = await card("JC-CANCELLED"); // its department assignment was cancelled
+      const skipped = await card("JC-SKIPPED");     // its only department operation was skipped
       const other = await card("JC-OTHER", { assignedOperatorId: opRow.id }); // another department's drawing
       await drawing(live.id, deptA.id);
       await drawing(cancelled.id, deptA.id, "CANCELLED");
       await drawing(other.id, deptB.id);
       const op = await prisma.jobcardOperation.create({ data: { jobcardId: routed.id, processName: "Turning", sequence: 1, departmentId: deptA.id } });
       await prisma.jobcardOperationAssignee.create({ data: { operationId: op.id, userId: opRow.id } });
+      await prisma.jobcardOperation.create({ data: { jobcardId: skipped.id, processName: "Deburr", sequence: 1, departmentId: deptA.id, status: "SKIPPED" } });
+      await prisma.jobcardOperation.create({ data: { jobcardId: other.id, processName: "Welding", sequence: 1, departmentId: deptB.id } });
 
-      const all = [live.id, routed.id, cancelled.id, other.id, live.id];
+      const all = [live.id, routed.id, cancelled.id, skipped.id, other.id, live.id];
       const sorted = async (u: SessionUser) => (await openableJobcardIds(u, all, prisma)).sort((x, y) => x - y);
-      assert.deepEqual(await sorted(head), [live.id]);
-      assert.deepEqual(await sorted(admin), [live.id, routed.id, cancelled.id, other.id]);
+      assert.deepEqual(await sorted(head), [live.id, routed.id]);
+      assert.deepEqual(await sorted(admin), [live.id, routed.id, cancelled.id, skipped.id, other.id]);
       assert.deepEqual(await sorted(operator), [other.id], "an operator opens the cards assigned to them, not every task's card");
       assert.deepEqual(await openableJobcardIds({ ...admin, role: "VENDOR" }, all, prisma), []);
       assert.deepEqual(await openableJobcardIds(head, [], prisma), []);
@@ -64,7 +67,7 @@ describe("department board jobcard links", () => {
       // Exactly the rule /jobcards/<id> applies (jobcardAccessError → notFound).
       for (const u of [head, admin, operator]) {
         const open = new Set(await openableJobcardIds(u, all, prisma));
-        for (const jc of [live, routed, cancelled, other]) {
+        for (const jc of [live, routed, cancelled, skipped, other]) {
           assert.equal((await jobcardAccessError(u, jc, prisma)) === null, open.has(jc.id), `${u.role} ${jc.number}`);
         }
       }

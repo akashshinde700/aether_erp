@@ -182,7 +182,9 @@ it("vendor work orders: vendor-safe rows, gated links, no dead issue form on a f
   assert.deepEqual(vr.workOrderLine.workOrder, { id: vwoId, number: created.number });
   assert.equal(Number(vr.workOrderLine.qtyOrdered), 4);
   assert.deepEqual(vr.dispositions.map((d: Json) => [d.type, Number(d.qty), d.reworkWorkOrder?.number ?? null]).sort(), [["REWORK", 1, reworkOrder.number], ["SCRAP", 1, null]]);
+  assert.ok(!rKeys.has("createdById"), "the vendor sees what was decided, not which internal user decided it");
   const mr = (ok(await call(vf.listVendorRejections(manager))) as Json[])[0];
+  assert.ok(mr.dispositions.length === 2 && mr.dispositions.every((d: Json) => d.createdById === admin.id), "internal rows keep who disposed each piece");
   assert.deepEqual(
     [mr.workOrderLine.workOrder.departmentId, mr.workOrderLine.workOrder.jobcard?.projectEngineerId, mr.workOrderLine.workOrder.assignment?.assignedById, mr.workOrderLine.workOrder.assignment?.assignedToId, Number(mr.grnLine.qtyAccepted)],
     [dept.id, pe.id, pe.id, dh.id, 2],
@@ -279,6 +281,16 @@ it("vendor work-order issue: with no source picked, a line fixed by an earlier i
   const challans = await prisma.jobworkChallan.findMany({ where: { vendorWorkOrderId: { in: [a.id, b.id, c.id] } }, select: { id: true } });
   assert.equal(challans.length, 5, "a rejected issue creates no challan");
   assert.equal(await prisma.stockLedger.count({ where: { refType: "JOBWORK_OUT", refId: { in: challans.map((jw) => jw.id) } } }), 5, "a rejected issue posts no stock");
+
+  // the first issue moves a draft to ISSUED; a later issue keeps an order the vendor has started IN_PROGRESS
+  const statusOf = async (id: number) => (await prisma.vendorWorkOrder.findUniqueOrThrow({ where: { id }, select: { status: true } })).status;
+  const d = await mkOrder(1);
+  assert.equal(await statusOf(d.id), "DRAFT");
+  ok(await issue(d.id, [{ workOrderLineId: d.lines[0].id, qty: 1 }], rm.id));
+  assert.equal(await statusOf(d.id), "ISSUED");
+  await prisma.vendorWorkOrder.update({ where: { id: d.id }, data: { status: "IN_PROGRESS" } });
+  ok(await issue(d.id, [{ workOrderLineId: d.lines[0].id, qty: 1 }], rm.id));
+  assert.equal(await statusOf(d.id), "IN_PROGRESS", "a later issue does not drop IN_PROGRESS back to ISSUED");
 });
 
 /** Hook calls after the component's first early `if (...) return` would break the rules of hooks. */
@@ -326,6 +338,33 @@ it("VendorWorkOrderActions (internal): the source starts on the single fixed war
 
   const source = fs.readFileSync(path.join(__dirname, "..", "src", "components", "VendorWorkOrderActions.tsx"), "utf8");
   assert.deepEqual(hooksAfterFirstEarlyReturn(source, "VendorWorkOrderActions"), []);
+  // The last issue removes the form, not its confirmation (the early return renders the message).
+  assert.match(source, /if \(!canIssue && !canDeliver && !canSubmit\) return message \? <p role="status"/);
+});
+
+it("VendorWorkOrderActions (internal): a serial-tracked line picks serial numbers in the source warehouse instead of a quantity", async () => {
+  const React = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime");
+  const { VendorWorkOrderActions } = await import("../src/components/VendorWorkOrderActions");
+  const router = { back() {}, forward() {}, refresh() {}, push() {}, replace() {}, prefetch() {}, hmrRefresh() {} };
+  const main = { id: 1, code: "WH-MAIN", name: "Main stores" };
+  const rm = { id: 2, code: "WH-RM", name: "Raw material stores" };
+  const line = { id: 21, itemCode: "PMP-R5", description: "Pump casing", qtyOrdered: 2, qtySent: 0, qtyReceived: 0, qtyRejected: 0, qtyDelivered: 0, qtyUsed: 0, warehouseId: null };
+  const serials = [
+    { id: 101, serialNo: "PC-0001", warehouseId: main.id, lotNo: "LOT-A" },
+    { id: 102, serialNo: "PC-0002", warehouseId: main.id, lotNo: "LOT-A" },
+    { id: 103, serialNo: "PC-0009", warehouseId: rm.id, lotNo: "LOT-B" },
+  ];
+  const render = (serialsByLine?: Record<number, typeof serials>) => renderToStaticMarkup(React.createElement(AppRouterContext.Provider, { value: router as never },
+    React.createElement(VendorWorkOrderActions, { mode: "internal", workOrderId: 5, status: "ISSUED", lines: [line], warehouses: [main, rm], serialsByLine })));
+  const html = render({ [line.id]: serials });
+  assert.ok(html.includes("Send serial PC-0001") && html.includes("Send serial PC-0002"), "units in the source warehouse (default WH-MAIN) are offered");
+  assert.ok(!html.includes("PC-0009"), "a unit in another store is not");
+  assert.ok(!html.includes("Issue quantity for PMP-R5"), "no free quantity box: the quantity is the number of serials");
+  assert.match(html, /0 of max 2 picked/);
+  assert.match(render({ [line.id]: [] }), /No serial numbers of PMP-R5 are in stock in released lots in WH-MAIN/);
+  assert.ok(render().includes("Issue quantity for PMP-R5"), "an untracked line keeps its quantity box");
 });
 
 it("VendorRejectionDispositionForm: hooks above every early return; once resolved it renders only its confirmation", async () => {

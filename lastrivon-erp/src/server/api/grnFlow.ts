@@ -544,6 +544,7 @@ export async function acceptGrn(id: number, body: Record<string, unknown>, user:
         // Legacy: only the typed reason; behind the gate an implicit QC rejection carries the QC remarks.
         gateOn ? planned.reason : optionalStr(rejectionReasonMap[String(l.id)]),
         user.email,
+        user.id,
       );
       summary.push({ lineId: l.id, accepted: qty, rejected, warehouse: wh.code, qc: planned.qc?.decided?.number ?? null });
     }

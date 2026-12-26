@@ -375,7 +375,8 @@ export function SearchSelect(props: SearchSelectProps) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        aria-label={props["aria-label"]}
+        // Named even outside a <label>: the field's label plus the value shown on the button.
+        aria-label={props["aria-label"] ?? (label ? (displayLabel ? `${label}: ${displayLabel}` : label) : undefined)}
         aria-describedby={props["aria-describedby"]}
         aria-required={required || undefined}
         disabled={disabled}
@@ -397,7 +398,7 @@ export function SearchSelect(props: SearchSelectProps) {
         required={required}
         disabled={disabled}
         value={strValue}
-        aria-label={props["aria-label"]}
+        aria-label={props["aria-label"] ?? label}
         aria-describedby={props["aria-describedby"]}
         aria-haspopup="listbox"
         aria-expanded={open}

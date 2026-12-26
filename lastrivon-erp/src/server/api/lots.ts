@@ -487,13 +487,17 @@ export async function receiveLotsTx(tx: DbClient, body: unknown, user: SessionUs
   assertTracked(line.item);
   const accepted = qn(line.qtyAccepted);
   if (accepted <= 0) fail(`Nothing of ${line.item.code} was accepted on GRN ${grn.number}`, 409);
-  const already = qn((await tx.inventoryLot.aggregate({ where: { grnLineId: line.id }, _sum: { qtyReceived: true } }))._sum.qtyReceived);
+  const received = qn((await tx.inventoryLot.aggregate({ where: { grnLineId: line.id }, _sum: { qtyReceived: true } }))._sum.qtyReceived);
+  // A vendor-return GRN put (part of) its accepted quantity back into the lots it left on job work.
+  const sameItem = await tx.grnLine.findMany({ where: { grnId: grn.id, itemId: line.itemId }, select: { id: true, grnId: true, itemId: true, qtyAccepted: true } });
+  const returned = (await jobworkReturnsByLine(tx, sameItem)).get(line.id)?.qty ?? 0;
+  const already = r3(received + returned);
   const day = dayStart(grn.date);
   const prepared = await prepareLots(tx, line.item, input.lots, day);
   const adding = r3(prepared.reduce((s, p) => s + p.qty, 0));
   const uom = uomOf(line.item);
   if (already + adding > accepted + EPS) {
-    fail(`Lots for ${line.item.code} on GRN ${grn.number} would total ${r3(already + adding)} ${uom}, but only ${accepted} ${uom} were accepted (${already} ${uom} already in lots)`);
+    fail(`Lots for ${line.item.code} on GRN ${grn.number} would total ${r3(already + adding)} ${uom}, but only ${accepted} ${uom} were accepted (${already} ${uom} already in lots${returned > EPS ? `, ${returned} ${uom} of it back from job work` : ""})`);
   }
   const warehouseId = line.warehouseId
     ?? (await ledgerWarehouse(tx, ["GRN"], { refId: grn.id }, line.itemId, "in"))
@@ -870,7 +874,8 @@ export type GrnLotLine = {
   grnLineId: number; itemId: number; itemCode: string; itemName: string; uom: string; serialTracked: boolean;
   shelfLifeDays: number | null; qcRequired: boolean; received: number; accepted: number; lotted: number; remaining: number;
   warehouseCode: string;
-  lots: { id: number; lotNo: string; supplierLotNo: string | null; qty: number; available: number; status: string; serials: number; expiryDate: string | null }[];
+  /** Lots of the line: those received on it, then those its job-work material went back into (jobworkReturn). */
+  lots: { id: number; lotNo: string; supplierLotNo: string | null; qty: number; available: number; status: string; serials: number; expiryDate: string | null; jobworkReturn: boolean }[];
 };
 export type GrnLotView = { grnId: number; grnNo: string; status: string; day: string; supplier: string; nextLotNo: string; lines: GrnLotLine[] };
 
@@ -896,21 +901,40 @@ export async function grnLotView(grnId: number, db: DbClient = prisma): Promise<
     },
   }) : [];
   const fallback = await warehouseIdByCode(db, "WH-RM");
+  // Job-work material back from the vendor went into the lots it left from, not into new lots.
+  const backs = grn.status === "ACCEPTED"
+    ? await jobworkReturnsByLine(db, tracked.map((l) => ({ id: l.id, grnId: grn.id, itemId: l.itemId, qtyAccepted: l.qtyAccepted })))
+    : new Map<number, JobworkBack>();
+  const backLotIds = [...new Set([...backs.values()].flatMap((b) => b.lots.map((x) => x.lotId)))];
+  const backLots = new Map((backLotIds.length ? await db.inventoryLot.findMany({
+    where: { id: { in: backLotIds } },
+    select: { id: true, supplierLotNo: true, qtyAvailable: true, status: true, expiryDate: true, _count: { select: { serials: true } } },
+  }) : []).map((x) => [x.id, x]));
   const lines: GrnLotLine[] = [];
   for (const l of tracked) {
     const item = items.get(l.itemId)!;
     const mine = lots.filter((x) => x.grnLineId === l.id);
-    const lotted = r3(mine.reduce((sum, x) => sum + qn(x.qtyReceived), 0));
+    const back = backs.get(l.id);
+    const lotted = r3(mine.reduce((sum, x) => sum + qn(x.qtyReceived), 0) + (back?.qty ?? 0));
     const accepted = grn.status === "ACCEPTED" ? qn(l.qtyAccepted) : 0;
     const whId = l.warehouseId ?? (await ledgerWarehouse(db, ["GRN"], { refId: grn.id }, l.itemId, "in")) ?? fallback;
     lines.push({
       grnLineId: l.id, itemId: item.id, itemCode: item.code, itemName: item.name, uom: uomOf(item), serialTracked: item.serialTracked,
       shelfLifeDays: item.shelfLifeDays, qcRequired: item.qcRequired, received: qn(l.qty), accepted, lotted,
       remaining: r3(Math.max(0, accepted - lotted)), warehouseCode: await warehouseCode(db, whId),
-      lots: mine.map((x) => ({
-        id: x.id, lotNo: x.lotNo, supplierLotNo: x.supplierLotNo, qty: qn(x.qtyReceived), available: qn(x.qtyAvailable), status: x.status,
-        serials: x._count.serials, expiryDate: iso(x.expiryDate),
-      })),
+      lots: [
+        ...mine.map((x) => ({
+          id: x.id, lotNo: x.lotNo, supplierLotNo: x.supplierLotNo, qty: qn(x.qtyReceived), available: qn(x.qtyAvailable), status: x.status,
+          serials: x._count.serials, expiryDate: iso(x.expiryDate), jobworkReturn: false,
+        })),
+        ...(back?.lots ?? []).map((b) => {
+          const x = backLots.get(b.lotId);
+          return {
+            id: b.lotId, lotNo: b.lotNo, supplierLotNo: x?.supplierLotNo ?? null, qty: b.qty, available: qn(x?.qtyAvailable), status: x?.status ?? "RELEASED",
+            serials: x?._count.serials ?? 0, expiryDate: iso(x?.expiryDate), jobworkReturn: true,
+          };
+        }),
+      ],
     });
   }
   return {
@@ -1533,6 +1557,298 @@ export async function deallocateLotsTx(tx: DbClient, body: unknown, user: Sessio
 export async function deallocateLots(body: unknown, user: SessionUser): Promise<Response> {
   const result = await prisma.$transaction((tx) => deallocateLotsTx(tx, body, user), TX_OPTS);
   return ok(result);
+}
+
+/* ───────── job work: lots follow material sent to a vendor and back ───────── */
+
+/*
+ * The job-work flows move lots themselves, inside the transaction that posts the stock ledger, so
+ * the lot balances never run ahead of the ledger and nothing waits in an allocation list:
+ *  - out (drawJobworkLotsTx, JOBWORK_OUT on the jobwork challan): FEFO from the store's released,
+ *    unexpired lots (fefoSuggest over lotCandidates, assertUsable + takeFromLot per lot). What the
+ *    released lots do not cover may come only from stock outside lots (ledger − lots, on the issue
+ *    day and now); anything beyond that is refused with both quantities named. Serial lots move
+ *    only the serial numbers named on the line: lots are fungible, units are not, so the system
+ *    never guesses which serial went to the vendor (the same rule as every allocation).
+ *  - back (returnJobworkLotsTx, JOBWORK_RETURN on the vendor-return GRN, JOBWORK_IN on a stand-alone
+ *    challan receipt): the accepted quantity goes back into the lots it left from for the same work,
+ *    latest draw first and net of earlier returns, never more than was drawn. The rest stays outside
+ *    lots (no lot is invented); rejected, used or scrapped quantity at the vendor moves no lot.
+ */
+
+export type JobworkLotPick = { lotId: number; lotNo: string; qty: number; serials: number };
+export type JobworkLotDraw = { tracked: boolean; fromLots: number; fromUntracked: number; lots: JobworkLotPick[] };
+export type JobworkLotReturn = { tracked: boolean; toLots: number; untracked: number; lots: JobworkLotPick[] };
+
+export type JobworkDrawInput = {
+  itemId: number; warehouseId: number; date: Date; qty: number;
+  /** The jobwork challan the material leaves on (the stock ledger's JOBWORK_OUT row). */
+  challanId: number; challanNo: string;
+  /** The vendor that holds the serial numbers while they are out. */
+  partyId: number | null;
+  /** Serial numbers sent (serial lots only move named units). */
+  serialIds?: number[];
+  remarks?: string | null;
+  /** Prefix of every error, e.g. "Line 2: ". */
+  tag?: string;
+  /**
+   * Draw only what the released lots cover and leave the rest to the caller, without the
+   * stock-outside-lots check (the seed aligns lots with job work the ledger already posted).
+   */
+  lotsOnly?: boolean;
+};
+
+/** Lots (among `lotIds`) that carry serial numbers: they move one serial at a time. */
+async function serialLotIds(db: DbClient, lotIds: number[]): Promise<Set<number>> {
+  if (!lotIds.length) return new Set();
+  const rows = await db.serialNumber.groupBy({ by: ["lotId"], where: { lotId: { in: lotIds } }, _count: { _all: true } });
+  return new Set(rows.filter((r) => r.lotId && r._count._all > 0).map((r) => r.lotId as number));
+}
+
+/**
+ * JOBWORK_OUT lot rows for material leaving on a jobwork challan. Call it in the issue transaction
+ * before the ledger's JOBWORK_OUT row of the same quantity is posted. Items without lot / serial
+ * tracking pass through untouched.
+ */
+export async function drawJobworkLotsTx(tx: DbClient, input: JobworkDrawInput, user: SessionUser): Promise<JobworkLotDraw> {
+  const qty = r3(input.qty);
+  const named = [...new Set(input.serialIds ?? [])];
+  const tag = input.tag ?? "";
+  const item = (await trackedItems(tx, [input.itemId])).get(input.itemId);
+  if (!item) {
+    if (named.length) fail(`${tag}this item carries no serial numbers; send the quantity only`);
+    return { tracked: false, fromLots: 0, fromUntracked: qty, lots: [] };
+  }
+  if (qty <= EPS) return { tracked: true, fromLots: 0, fromUntracked: 0, lots: [] };
+  const day = dayStart(input.date);
+  const uom = uomOf(item);
+  const wh = await warehouseCode(tx, input.warehouseId);
+  const candidates = await lotCandidates(tx, item.id, input.warehouseId, day);
+  const serialLots = await serialLotIds(tx, candidates.map((c) => c.lotId));
+  const picks = new Map<number, { lotNo: string; qty: number; serialIds: number[] }>();
+
+  // 1. the serial numbers named on the line
+  if (named.length) {
+    if (named.length > qty + EPS) fail(`${tag}${named.length} serial numbers named for ${qty} ${uom} of ${item.code}`);
+    const rows = await tx.serialNumber.findMany({
+      where: { id: { in: named } },
+      select: { id: true, serialNo: true, itemId: true, lotId: true, status: true, warehouseId: true },
+    });
+    const foreign = named.filter((id) => rows.find((r) => r.id === id)?.itemId !== item.id);
+    if (foreign.length) fail(`${tag}serial number${foreign.length === 1 ? "" : "s"} #${listPreview(foreign.map(String))} ${foreign.length === 1 ? "is" : "are"} not ${item.code}`);
+    const away = rows.filter((r) => r.status !== "IN_STOCK" || r.warehouseId !== input.warehouseId || !r.lotId);
+    if (away.length) fail(`${tag}serial${away.length === 1 ? "" : "s"} ${listPreview(away.map((r) => r.serialNo))} of ${item.code} ${away.length === 1 ? "is" : "are"} not in stock in ${wh}`, 409);
+    for (const r of rows) {
+      const c = candidates.find((x) => x.lotId === r.lotId);
+      if (!c) fail(`${tag}serial ${r.serialNo}: its lot holds nothing in ${wh} on ${fmtDate(day)}`, 409);
+      if (!c.pickable) fail(`${tag}serial ${r.serialNo}: lot ${c.lotNo} cannot be issued (${c.blocked ?? statusLabel(c.status)})`, 409);
+      const p = picks.get(c.lotId) ?? { lotNo: c.lotNo, qty: 0, serialIds: [] };
+      p.qty = r3(p.qty + 1);
+      p.serialIds.push(r.id);
+      picks.set(c.lotId, p);
+    }
+  }
+
+  // 2. FEFO over the released lots for the rest
+  const rest = r3(qty - named.length);
+  const fefo = fefoSuggest(
+    candidates.filter((c) => c.pickable).map((c) => ({
+      id: c.lotId, lotNo: c.lotNo, status: c.status, expiryDate: c.expiryDate, receivedAt: c.receivedAt,
+      available: r3(c.available - (picks.get(c.lotId)?.qty ?? 0)),
+    })),
+    rest,
+    day,
+  );
+  const unnamed = fefo.filter((p) => serialLots.has(p.lot.id));
+  if (unnamed.length) {
+    const units = r3(unnamed.reduce((s, p) => s + p.qty, 0));
+    fail(`${tag}${item.code} is serial-tracked: ${units} ${uom} would leave from serial lot${unnamed.length === 1 ? "" : "s"} ${listPreview(unnamed.map((p) => p.lot.lotNo))} in ${wh}. Name the serial numbers going to the vendor (serialIds on the issue line)`);
+  }
+  for (const p of fefo) {
+    const cur = picks.get(p.lot.id) ?? { lotNo: p.lot.lotNo, qty: 0, serialIds: [] };
+    cur.qty = r3(cur.qty + p.qty);
+    picks.set(p.lot.id, cur);
+  }
+  const fromLots = r3([...picks.values()].reduce((s, p) => s + p.qty, 0));
+  const fromUntracked = r3(qty - fromLots);
+
+  // 3. the rest only from stock outside lots
+  if (fromUntracked > EPS && !input.lotsOnly) {
+    const [now, then] = await Promise.all([untrackedQty(tx, item.id, input.warehouseId), untrackedQty(tx, item.id, input.warehouseId, day)]);
+    const outside = r3(Math.max(0, Math.min(now.untracked, then.untracked)));
+    if (fromUntracked > outside + EPS) {
+      const blocked = r3(candidates.filter((c) => !c.pickable).reduce((s, c) => s + c.available, 0));
+      fail(`${tag}Cannot send ${qty} ${uom} of ${item.code} from ${wh} for job work on ${fmtDate(day)}: released lots cover ${fromLots} ${uom} and stock outside lots is ${outside} ${uom} (${r3(fromUntracked - outside)} ${uom} short)${blocked > EPS ? `; ${blocked} ${uom} more is in lots that cannot be issued (quarantine, hold, rejected or expired)` : ""}. Release or receive the lots first, or send less`);
+    }
+  }
+
+  // 4. move the lots (FEFO order: the latest draw is the first to come back)
+  const lots: JobworkLotPick[] = [];
+  for (const [lotId, p] of picks) {
+    const lot = await tx.inventoryLot.findUnique({ where: { id: lotId }, select: LOT_USE_SELECT });
+    if (!lot || lot.itemId !== item.id) fail(`${tag}lot ${p.lotNo} not found for ${item.code}`, 404);
+    assertUsable(lot, day);
+    await takeFromLot(tx, {
+      lot, warehouseId: input.warehouseId, day, qty: p.qty, serialIds: p.serialIds, refType: "JOBWORK_OUT", refId: input.challanId,
+      refNo: input.challanNo, serialStatus: "ISSUED", partyId: input.partyId, remarks: input.remarks ?? null,
+    }, user);
+    await audit(user.email, "JOBWORK_OUT", "InventoryLot", lot.id, tx);
+    lots.push({ lotId, lotNo: lot.lotNo, qty: p.qty, serials: p.serialIds.length });
+  }
+  return { tracked: true, fromLots, fromUntracked, lots };
+}
+
+export type JobworkReturnInput = {
+  itemId: number; warehouseId: number; date: Date; qty: number;
+  /** The jobwork challans of the work: their JOBWORK_OUT lot rows are what can come back. */
+  drawRefIds: number[];
+  /** How the work's returns are recorded (JOBWORK_RETURN on GRNs, JOBWORK_IN on challans) and on which documents. */
+  returnRefType: "JOBWORK_RETURN" | "JOBWORK_IN";
+  /** Every document of the work that returns material, this one included (earlier returns are netted first). */
+  returnRefIds: number[];
+  /** The document bringing the material back now. */
+  refId: number; refNo: string;
+  remarks?: string | null;
+};
+
+/**
+ * Accepted job-work quantity back into the lots it left from (see the section comment). Call it in
+ * the receipt transaction with the quantity the stock ledger takes back in.
+ */
+export async function returnJobworkLotsTx(
+  tx: DbClient, input: JobworkReturnInput, actor: { id: number | null; email: string },
+): Promise<JobworkLotReturn> {
+  const qty = r3(input.qty);
+  const item = (await trackedItems(tx, [input.itemId])).get(input.itemId);
+  if (!item) return { tracked: false, toLots: 0, untracked: qty, lots: [] };
+  if (qty <= EPS || !input.drawRefIds.length) return { tracked: true, toLots: 0, untracked: Math.max(0, qty), lots: [] };
+  const where = { itemId: item.id, warehouseId: input.warehouseId, lotId: { not: null } } satisfies Prisma.LotMovementWhereInput;
+  const select = { lotId: true, serialId: true, qtyIn: true, qtyOut: true } as const;
+  const draws = await tx.lotMovement.findMany({ where: { ...where, refType: "JOBWORK_OUT", refId: { in: input.drawRefIds } }, orderBy: { id: "asc" }, select });
+  if (!draws.length) return { tracked: true, toLots: 0, untracked: qty, lots: [] };
+  const backs = input.returnRefIds.length
+    ? await tx.lotMovement.findMany({ where: { ...where, refType: input.returnRefType, refId: { in: input.returnRefIds } }, select })
+    : [];
+  // What is still at the vendor, oldest draw first; earlier returns come off the latest draws of
+  // their lot (of their serial for serial rows).
+  const out = draws
+    .map((d) => ({ lotId: d.lotId as number, serialId: d.serialId, qty: r3(Number(d.qtyOut) - Number(d.qtyIn)) }))
+    .filter((o) => o.qty > EPS);
+  const backByLot = new Map<number, number>();
+  const backBySerial = new Map<number, number>();
+  for (const b of backs) {
+    const q = Number(b.qtyIn) - Number(b.qtyOut);
+    if (b.serialId) backBySerial.set(b.serialId, r3((backBySerial.get(b.serialId) ?? 0) + q));
+    else backByLot.set(b.lotId as number, r3((backByLot.get(b.lotId as number) ?? 0) + q));
+  }
+  for (let i = out.length - 1; i >= 0; i--) {
+    const o = out[i];
+    const pool = o.serialId ? backBySerial : backByLot;
+    const key = o.serialId ?? o.lotId;
+    const n = pool.get(key) ?? 0;
+    if (n <= EPS) continue;
+    const take = r3(Math.min(n, o.qty));
+    o.qty = r3(o.qty - take);
+    pool.set(key, r3(n - take));
+  }
+  // A serial comes back only while it is still out with the vendor (one that moved on since stays put).
+  const serialOut = [...new Set(out.filter((o) => o.serialId && o.qty > EPS).map((o) => o.serialId as number))];
+  const atVendor = new Set(serialOut.length
+    ? (await tx.serialNumber.findMany({ where: { id: { in: serialOut }, status: "ISSUED", warehouseId: null }, select: { id: true } })).map((s) => s.id)
+    : []);
+  let left = qty;
+  const back = new Map<number, { qty: number; serialIds: number[] }>();
+  for (let i = out.length - 1; i >= 0 && left > EPS; i--) {
+    const o = out[i];
+    if (o.qty <= EPS) continue;
+    let take: number;
+    if (o.serialId) {
+      if (!atVendor.has(o.serialId) || left < 1 - EPS) continue;
+      atVendor.delete(o.serialId);
+      take = 1;
+    } else {
+      take = r3(Math.min(left, o.qty));
+    }
+    const b = back.get(o.lotId) ?? { qty: 0, serialIds: [] };
+    b.qty = r3(b.qty + take);
+    if (o.serialId) b.serialIds.push(o.serialId);
+    back.set(o.lotId, b);
+    left = r3(left - take);
+  }
+  const day = dayStart(input.date);
+  const lots: JobworkLotPick[] = [];
+  for (const [lotId, b] of back) {
+    const lot = await tx.inventoryLot.findUnique({ where: { id: lotId }, select: { id: true, lotNo: true } });
+    if (!lot) continue;
+    const base = {
+      itemId: item.id, lotId, warehouseId: input.warehouseId, date: day, refType: input.returnRefType, refId: input.refId,
+      refNo: input.refNo, remarks: input.remarks ?? null, createdById: actor.id,
+    };
+    if (b.serialIds.length) {
+      const claimed = await tx.serialNumber.updateMany({
+        where: { id: { in: b.serialIds }, lotId, status: "ISSUED", warehouseId: null },
+        data: { status: "IN_STOCK", warehouseId: input.warehouseId, partyId: null },
+      });
+      if (claimed.count !== b.serialIds.length) fail(`Some serials of lot ${lot.lotNo} moved on while coming back from job work; refresh and try again`, 409);
+      await writeMoves(tx, b.serialIds.map((serialId) => ({ ...base, serialId, qtyIn: 1 })));
+    }
+    const lotQty = r3(b.qty - b.serialIds.length);
+    if (lotQty > EPS) await writeMoves(tx, [{ ...base, qtyIn: lotQty }]);
+    await syncLotCache(tx, lotId);
+    await audit(actor.email, input.returnRefType, "InventoryLot", lotId, tx);
+    lots.push({ lotId, lotNo: lot.lotNo, qty: b.qty, serials: b.serialIds.length });
+  }
+  return { tracked: true, toLots: r3(qty - left), untracked: left, lots };
+}
+
+type GrnLineRef = { id: number; grnId: number; itemId: number; qtyAccepted: unknown };
+type JobworkBack = { qty: number; lots: { lotId: number; lotNo: string; qty: number }[] };
+
+/**
+ * What each GRN line put back into job-work lots on acceptance (JOBWORK_RETURN rows carry the GRN):
+ * a GRN's rows of an item are shared out over its lines of that item in line order, each up to its
+ * accepted quantity, the order in which the acceptance wrote them.
+ */
+async function jobworkReturnsByLine(db: DbClient, lines: GrnLineRef[]): Promise<Map<number, JobworkBack>> {
+  const result = new Map<number, JobworkBack>();
+  if (!lines.length) return result;
+  const rows = await db.lotMovement.findMany({
+    where: { refType: "JOBWORK_RETURN", refId: { in: [...new Set(lines.map((l) => l.grnId))] }, itemId: { in: [...new Set(lines.map((l) => l.itemId))] }, lotId: { not: null } },
+    orderBy: { id: "asc" },
+    select: { refId: true, itemId: true, lotId: true, qtyIn: true, qtyOut: true, lot: { select: { lotNo: true } } },
+  });
+  if (!rows.length) return result;
+  const queues = new Map<string, { lotId: number; lotNo: string; qty: number }[]>();
+  for (const r of rows) {
+    const key = `${r.refId}:${r.itemId}`;
+    const q = queues.get(key) ?? [];
+    const qty = r3(Number(r.qtyIn) - Number(r.qtyOut));
+    const last = q[q.length - 1];
+    if (last && last.lotId === r.lotId) last.qty = r3(last.qty + qty);
+    else q.push({ lotId: r.lotId as number, lotNo: r.lot?.lotNo ?? `#${r.lotId}`, qty });
+    queues.set(key, q);
+  }
+  for (const l of [...lines].sort((a, b) => a.id - b.id)) {
+    const q = queues.get(`${l.grnId}:${l.itemId}`);
+    if (!q?.length) continue;
+    let room = qn(l.qtyAccepted);
+    const mine: JobworkBack = { qty: 0, lots: [] };
+    while (room > EPS && q.length) {
+      const head = q[0];
+      const take = r3(Math.min(room, head.qty));
+      if (take > EPS) {
+        const same = mine.lots.find((x) => x.lotId === head.lotId);
+        if (same) same.qty = r3(same.qty + take);
+        else mine.lots.push({ lotId: head.lotId, lotNo: head.lotNo, qty: take });
+        mine.qty = r3(mine.qty + take);
+        room = r3(room - take);
+      }
+      head.qty = r3(head.qty - take);
+      if (head.qty <= EPS) q.shift();
+    }
+    if (mine.qty > EPS) result.set(l.id, mine);
+  }
+  return result;
 }
 
 /* ───────── lot actions: release / reject / hold / unhold / adjust / transfer / void ───────── */
@@ -2572,15 +2888,17 @@ export async function pendingLotWork(user: SessionUser, db: DbClient = prisma) {
       where: { itemId: { in: ids }, qtyAccepted: { gt: 0 }, grn: { status: "ACCEPTED" } },
       orderBy: { id: "desc" },
       take: 500,
-      select: { id: true, itemId: true, qtyAccepted: true, grn: { select: { id: true, number: true, date: true, party: { select: { name: true } } } } },
+      select: { id: true, grnId: true, itemId: true, qtyAccepted: true, grn: { select: { id: true, number: true, date: true, party: { select: { name: true } } } } },
     });
     const lotted = await db.inventoryLot.groupBy({ by: ["grnLineId"], where: { grnLineId: { in: lines.map((l) => l.id) } }, _sum: { qtyReceived: true } });
     const lottedMap = new Map(lotted.map((l) => [l.grnLineId, qn(l._sum.qtyReceived)]));
+    // A vendor-return GRN's job-work material went back into its lots on acceptance: nothing to record.
+    const backs = await jobworkReturnsByLine(db, lines);
     for (const l of lines) {
       const item = itemMap.get(l.itemId);
       if (!item) continue;
       const accepted = qn(l.qtyAccepted);
-      const done = lottedMap.get(l.id) ?? 0;
+      const done = r3((lottedMap.get(l.id) ?? 0) + (backs.get(l.id)?.qty ?? 0));
       if (accepted - done <= EPS) continue;
       receipts.push({
         grnId: l.grn.id, grnNo: l.grn.number, date: l.grn.date, supplier: l.grn.party.name, grnLineId: l.id, itemCode: item.code,
@@ -2756,7 +3074,7 @@ export async function pendingLotWork(user: SessionUser, db: DbClient = prisma) {
 
 export type TraceKind =
   | "LOT" | "SERIAL" | "GRN" | "SUPPLIER" | "CUSTOMER" | "PRODUCTION" | "ISSUE_SLIP" | "JOBCARD" | "DISPATCH" | "DLC"
-  | "SERVICE" | "SERVICE_CALL" | "CONTRACT" | "OPENING" | "ADJUSTMENT" | "SOURCE" | "QC" | "STOCK";
+  | "SERVICE" | "SERVICE_CALL" | "CONTRACT" | "OPENING" | "ADJUSTMENT" | "SOURCE" | "QC" | "STOCK" | "JOBWORK" | "VWO";
 
 export type TraceNode = {
   key: string; kind: TraceKind; label: string; sub?: string | null; href?: string | null; qty?: number | null;
@@ -2877,6 +3195,17 @@ async function docNodes(ctx: TraceCtx, groups: Group[], uom: string | null): Pro
   const dlcs = new Map((await ctx.db.deliveryChallan.findMany({ where: { id: { in: ids("DLC") } }, select: { id: true, number: true, status: true, purpose: true, party } })).map((x) => [x.id, x]));
   const calls = new Map((await ctx.db.serviceCall.findMany({ where: { id: { in: ids("SERVICE") } }, select: { id: true, number: true, status: true, party } })).map((x) => [x.id, x]));
   const batches = new Map((await ctx.db.productionBatch.findMany({ where: { id: { in: ids("PRODUCTION_CONSUME") } }, select: { id: true, number: true, status: true, item: { select: { code: true } } } })).map((x) => [x.id, x]));
+  const vwoSelect = { select: { id: true, number: true } } as const;
+  const challanIds = [...new Set([...ids("JOBWORK_OUT"), ...ids("JOBWORK_IN")])];
+  const challans = new Map((challanIds.length ? await ctx.db.jobworkChallan.findMany({
+    where: { id: { in: challanIds } }, select: { id: true, number: true, status: true, party, vendorWorkOrder: vwoSelect },
+  }) : []).map((x) => [x.id, x]));
+  const returnGrnIds = ids("JOBWORK_RETURN");
+  const returnGrns = new Map((returnGrnIds.length ? await ctx.db.gRN.findMany({
+    where: { id: { in: returnGrnIds } }, select: { id: true, number: true, status: true, vendorWorkOrder: vwoSelect },
+  }) : []).map((x) => [x.id, x]));
+  const vwoNode = (v: { id: number; number: string } | null | undefined): TraceNode[] =>
+    v ? [{ key: nodeKey(ctx, "vwo"), kind: "VWO", label: v.number, sub: "Vendor work order", href: `/vendor-work-orders/${v.id}`, children: [] }] : [];
   const nodes: TraceNode[] = [];
   const production = new Map<number, TraceNode>();
   for (const g of groups) {
@@ -2886,6 +3215,27 @@ async function docNodes(ctx: TraceCtx, groups: Group[], uom: string | null): Pro
     if (g.refType === "ADJUSTMENT") {
       if (Math.abs(g.out) <= EPS) continue;
       nodes.push({ key: nodeKey(ctx, "adj"), kind: "ADJUSTMENT", label: g.out > 0 ? "Adjusted out" : "Adjusted in", sub: g.remarks.join(" · ") || null, qty: Math.abs(g.out), uom, date, children: [] });
+      continue;
+    }
+    if (g.refType === "JOBWORK_RETURN" || g.refType === "JOBWORK_IN") {
+      // Job-work material that came back into this lot (the vendor-return GRN, or a stand-alone challan's receipt).
+      if (g.out >= -EPS) continue;
+      const backSerials = [...g.serials.entries()].filter(([, n]) => n < 0).map(([s]) => s);
+      const backText = backSerials.length ? `Serials ${listPreview(backSerials, 6)}` : null;
+      const id = g.refId ?? 0;
+      if (g.refType === "JOBWORK_RETURN") {
+        const grn = returnGrns.get(id);
+        nodes.push({
+          key: nodeKey(ctx, "jwr"), kind: "GRN", label: grn?.number ?? g.refNo ?? "GRN", sub: ["Back from job work", backText].filter(Boolean).join(" · "),
+          href: grn ? `/grn/${grn.id}` : null, qty: r3(-g.out), uom, date, status: grn?.status ?? null, children: vwoNode(grn?.vendorWorkOrder),
+        });
+      } else {
+        const c = challans.get(id);
+        nodes.push({
+          key: nodeKey(ctx, "jwi"), kind: "JOBWORK", label: c?.number ?? g.refNo ?? "Job work", sub: ["Back from job work", backText].filter(Boolean).join(" · "),
+          href: c ? `/jobwork/${c.id}` : null, qty: r3(-g.out), uom, date, status: c?.status ?? null, children: [],
+        });
+      }
       continue;
     }
     if (g.out <= EPS) continue;
@@ -2909,6 +3259,14 @@ async function docNodes(ctx: TraceCtx, groups: Group[], uom: string | null): Pro
       const node: TraceNode = { key: nodeKey(ctx, "pb"), kind: "PRODUCTION", label: b?.number ?? g.refNo ?? "Production", sub: b ? `Consumed making ${b.item.code}` : "Consumed in production", href: b ? `/production/${b.id}` : null, qty: g.out, uom, date, children: [] };
       if (b) production.set(b.id, node);
       nodes.push(node);
+    } else if (g.refType === "JOBWORK_OUT") {
+      const c = challans.get(id);
+      const vendor = partyNode(ctx, c?.party ?? null, "SUPPLIER");
+      nodes.push({
+        key: nodeKey(ctx, "jw"), kind: "JOBWORK", label: c?.number ?? g.refNo ?? "Job work", sub: ["Sent for job work", serialText].filter(Boolean).join(" · "),
+        href: c ? `/jobwork/${c.id}` : null, qty: g.out, uom, date, status: c?.status ?? null,
+        children: [...(vendor ? [vendor] : []), ...vwoNode(c?.vendorWorkOrder)],
+      });
     } else {
       nodes.push({ key: nodeKey(ctx, "mv"), kind: "SOURCE", label: g.refNo ?? movementLabel(g.refType), sub: movementLabel(g.refType), qty: g.out, uom, date, children: [] });
     }
@@ -3055,19 +3413,43 @@ export type TraceQuery = {
   q?: string | null; lot?: string | null; serial?: string | null; item?: string | null; lotId?: number | null; serialId?: number | null;
   /** The viewer's role: links to pages it cannot open (another module's documents, parties) are left out. */
   role?: string | null;
+  /**
+   * The viewer: a node keeps its link only when that viewer can open that very record — the page's
+   * module and, for row-scoped pages (jobcards, production batches, issue slips, quality checks,
+   * vendor work orders …), the record inside the viewer's row scope (openableHrefs, the rules of
+   * the detail pages). The node itself stays, as plain text, so the trace is still complete.
+   */
+  user?: SessionUser | null;
 };
 
+function eachNode(node: TraceNode | null, fn: (n: TraceNode) => void): void {
+  if (!node) return;
+  fn(node);
+  for (const c of node.children) eachNode(c, fn);
+}
+
 function pruneLinks(node: TraceNode | null, role: string | null | undefined): TraceNode | null {
-  if (!node) return null;
-  node.href = visibleHref(role, node.href);
-  for (const c of node.children) pruneLinks(c, role);
+  eachNode(node, (n) => { n.href = visibleHref(role, n.href); });
   return node;
+}
+
+/** Keep only the links `user` can open (one batched scope query per kind of record, not per node). */
+async function pruneLinksFor(result: TraceResult, user: SessionUser, db: DbClient): Promise<void> {
+  const hrefs: string[] = [];
+  for (const root of [result.backward, result.forward]) eachNode(root, (n) => { if (n.href) hrefs.push(n.href); });
+  // Loaded on use: openableLinks reaches the requisition / vendor / quality modules, several of which
+  // import this file (a static import would close an import cycle at module load).
+  const { openableHrefs } = await import("@/lib/openableLinks");
+  const open = await openableHrefs(user, hrefs, db);
+  for (const root of [result.backward, result.forward]) eachNode(root, (n) => { n.href = n.href && open.has(n.href) ? n.href : null; });
 }
 
 /** Resolve ?lot= / ?serial= / ?q= (lot no, supplier lot no or serial no) and build both trace trees. */
 export async function traceLookup(params: TraceQuery, db: DbClient = prisma): Promise<TraceResult> {
   const result = await buildTrace(params, db);
-  if (params.role !== undefined) {
+  if (params.user) {
+    await pruneLinksFor(result, params.user, db);
+  } else if (params.role !== undefined) {
     pruneLinks(result.backward, params.role);
     pruneLinks(result.forward, params.role);
   }

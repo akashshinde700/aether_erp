@@ -67,7 +67,12 @@ export async function GrnLotsSection({ grnId, user }: { grnId: number; user: Ses
                     <td className="px-3 py-2">
                       {l.lots.length ? (
                         <div className="flex flex-wrap gap-1">
-                          {l.lots.map((x) => <LotLink key={x.id} id={x.id} lotNo={x.lotNo} status={x.status} qty={x.qty} uom={l.uom} />)}
+                          {l.lots.map((x) => x.jobworkReturn ? (
+                            <span key={`jw-${x.id}`} className="inline-flex items-center gap-1" title="Back from job work into the lot it was sent from">
+                              <LotLink id={x.id} lotNo={x.lotNo} status={x.status} qty={x.qty} uom={l.uom} />
+                              <span className="text-[11px] text-slate-500">back from job work</span>
+                            </span>
+                          ) : <LotLink key={x.id} id={x.id} lotNo={x.lotNo} status={x.status} qty={x.qty} uom={l.uom} />)}
                         </div>
                       ) : <span className="text-xs text-slate-400">None yet</span>}
                     </td>

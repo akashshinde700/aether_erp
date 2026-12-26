@@ -45,6 +45,7 @@ function mockScopingDb(opts: {
   deptJobcardIds?: number[];
   assignmentCount?: number;
   deptAttachmentCount?: number;
+  deptOperationCount?: number;
   userRow?: { role: string; canApproveHsn: boolean; isActive: boolean; departmentId?: number | null } | null;
 }): DbClient {
   const stub = {
@@ -61,6 +62,9 @@ function mockScopingDb(opts: {
         if ("attachmentId" in where) return opts.deptAttachmentCount ?? 0;
         return opts.assignmentCount ?? 0;
       },
+    },
+    jobcardOperation: {
+      count: async () => opts.deptOperationCount ?? 0,
     },
     user: {
       findUnique: async () => opts.userRow ?? null,
@@ -191,7 +195,14 @@ describe("row scoping & DB-fresh HSN gate", () => {
     assert.equal((await departmentAttachmentAccessError(dhNoDept, 1, mockScopingDb({})))?.status, 403);
 
     const dh = userOf("DEPARTMENT_HEAD", { id: 6, departmentId: 2 });
-    assert.deepEqual(await jobcardWhereForUser(dh, mockScopingDb({ deptJobcardIds: [4, 8] })), { id: { in: [4, 8] } });
+    const routed = { operations: { some: { departmentId: 2, status: { not: "SKIPPED" } } } };
+    assert.deepEqual(await jobcardWhereForUser(dh, mockScopingDb({ deptJobcardIds: [4, 8] })), { OR: [{ id: { in: [4, 8] } }, routed] });
+    assert.deepEqual(await jobcardWhereForUser(dh, mockScopingDb({})), { OR: [routed] });
+    const jc = { id: 4, assignedOperatorId: null, projectEngineerId: null };
+    assert.equal(await jobcardAccessError(dh, jc, mockScopingDb({ assignmentCount: 1 })), null, "drawing assignment in the department");
+    assert.equal(await jobcardAccessError(dh, jc, mockScopingDb({ deptOperationCount: 1 })), null, "operation routed to the department");
+    assert.equal((await jobcardAccessError(dh, jc, mockScopingDb({})))?.status, 403);
+    assert.equal((await jobcardAccessError(dhNoDept, jc, mockScopingDb({ assignmentCount: 1 })))?.status, 403);
     assert.equal(await departmentAttachmentAccessError(dh, 11, mockScopingDb({ deptAttachmentCount: 1 })), null);
     assert.equal((await departmentAttachmentAccessError(dh, 12, mockScopingDb({ deptAttachmentCount: 0 })))?.status, 403);
   });

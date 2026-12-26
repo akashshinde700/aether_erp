@@ -17,6 +17,9 @@
  *   /jobwork-transactions/:id   jobwork-transactions read + jobworkTransactionWhereForUser (the
  *                               page's rule: a scoped role needs one of its jobcards in scope)
  *   /material-requirements/:id  material-requirements read + materialRequirementWhereForUser
+ *   /vendor-work-orders/:id     vendor-work-orders read + vendorWorkOrderWhereForUser (department /
+ *                               project scope; the viewer's department is read back when the
+ *                               session user does not carry it)
  *   any other href              canOpen: the module of its page (PAGE_MODULES) is readable
  *
  * A row-scoped link also needs its record to exist (and so do its sub-pages, e.g. /quality/:id/print).
@@ -36,8 +39,16 @@ import { materialRequirementWhereForUser } from "@/server/api/materialRequiremen
 import { qualityWhereForUser } from "@/server/api/qualitySource";
 import { requisitionScope } from "@/server/api/requisitions";
 import { ncrWhereForUser } from "@/server/api/qualityTemplates";
+import { vendorWorkOrderWhereForUser } from "@/server/api/vendorFlow";
 
 type OpenableIds = (user: SessionUser, ids: number[], db: DbClient) => Promise<number[]>;
+
+/** vendorWorkOrderWhereForUser reads the head's department from the session user; resolve it when absent. */
+async function withDepartment(user: SessionUser, db: DbClient): Promise<SessionUser> {
+  if (user.departmentId !== undefined) return user;
+  const row = await db.user.findUnique({ where: { id: user.id }, select: { departmentId: true } });
+  return { ...user, departmentId: row?.departmentId ?? null };
+}
 
 /** Largest id an Int column holds (a bigger number cannot name a record and would fail the query). */
 const MAX_ID = 2_147_483_647;
@@ -90,6 +101,12 @@ const SCOPED: ReadonlyArray<{ re: RegExp; module: string; openable: OpenableIds 
     re: /^\/material-requirements\/(\d+)(?:\/|$)/, module: "material-requirements",
     openable: async (user, ids, db) => idsOf(await db.materialRequirement.findMany({
       where: { AND: [await materialRequirementWhereForUser(user, db), { id: { in: ids } }] }, select: { id: true },
+    })),
+  },
+  {
+    re: /^\/vendor-work-orders\/(\d+)(?:\/|$)/, module: "vendor-work-orders",
+    openable: async (user, ids, db) => idsOf(await db.vendorWorkOrder.findMany({
+      where: { AND: [await vendorWorkOrderWhereForUser(await withDepartment(user, db)), { id: { in: ids } }] }, select: { id: true },
     })),
   },
 ];

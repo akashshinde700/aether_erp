@@ -449,18 +449,41 @@ const REF_KIND: Readonly<Record<string, "user" | "party" | "category" | "uom" | 
   itemId: "item", departmentId: "department",
 };
 
-/** `{ field: { id: label } }` for the id-valued fields of the diffs on these rows. */
-export async function resolveAuditRefs(views: AuditRowView[], db: DbClient = prisma): Promise<AuditRefs> {
-  const want: Record<string, Set<number>> = {};
-  for (const v of views) {
-    if (!v.diff) continue;
-    for (const [field, change] of Object.entries(v.diff)) {
-      const kind = REF_KIND[field];
-      if (!kind) continue;
-      for (const x of [change.from, change.to]) {
-        if (typeof x === "number" && Number.isSafeInteger(x) && x > 0) (want[kind] ??= new Set()).add(x);
+const isRefId = (x: unknown): x is number => typeof x === "number" && Number.isSafeInteger(x) && x > 0;
+
+/**
+ * Every id-valued REF_KIND field in a row's diff and anywhere in its details (create payloads and their
+ * nested lines, e.g. a dispatch's lines[].itemId / warehouseId), as `visit(field, id)`.
+ */
+function visitRefIds(value: unknown, visit: (field: string, id: number) => void, depth = 0): void {
+  if (depth > 8 || !value || typeof value !== "object") return;
+  if (Array.isArray(value)) {
+    for (const x of value) visitRefIds(x, visit, depth + 1);
+    return;
+  }
+  for (const [key, x] of Object.entries(value as Record<string, unknown>)) {
+    if (REF_KIND[key]) {
+      if (isRefId(x)) visit(key, x);
+      else if (x && typeof x === "object" && !Array.isArray(x)) {
+        const change = x as { from?: unknown; to?: unknown };
+        for (const y of [change.from, change.to]) if (isRefId(y)) visit(key, y);
       }
     }
+    if (x && typeof x === "object") visitRefIds(x, visit, depth + 1);
+  }
+}
+
+/** `{ field: { id: label } }` for the id-valued fields of these rows' diffs and details, nested lines included. */
+export async function resolveAuditRefs(views: AuditRowView[], db: DbClient = prisma): Promise<AuditRefs> {
+  const want: Record<string, Set<number>> = {};
+  const seen: [string, number][] = [];
+  const collect = (field: string, id: number) => {
+    (want[REF_KIND[field]] ??= new Set()).add(id);
+    seen.push([field, id]);
+  };
+  for (const v of views) {
+    visitRefIds(v.diff, collect);
+    visitRefIds(v.details, collect);
   }
   const ids = (k: string) => [...(want[k] ?? [])];
   const labels: Record<string, Map<number, string>> = {};
@@ -478,16 +501,9 @@ export async function resolveAuditRefs(views: AuditRowView[], db: DbClient = pri
     load("department", db.department.findMany({ where: { id: { in: ids("department") } }, select: { id: true, name: true } }), (r) => r.name),
   ]);
   const refs: AuditRefs = {};
-  for (const [field, kind] of Object.entries(REF_KIND)) {
-    const map = labels[kind];
-    if (!map) continue;
-    for (const v of views) {
-      const change = v.diff?.[field];
-      if (!change) continue;
-      for (const x of [change.from, change.to]) {
-        if (typeof x === "number" && map.has(x)) (refs[field] ??= {})[String(x)] = map.get(x) as string;
-      }
-    }
+  for (const [field, id] of seen) {
+    const label = labels[REF_KIND[field]]?.get(id);
+    if (label) (refs[field] ??= {})[String(id)] = label;
   }
   return refs;
 }

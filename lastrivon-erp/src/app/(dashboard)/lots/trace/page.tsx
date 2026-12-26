@@ -35,7 +35,8 @@ export default async function TracePage({ searchParams }: { searchParams: Promis
   const lotId = posInt(first(sp.lotId));
   const serialId = posInt(first(sp.serialId));
   const asked = !!(lot || serial || q || lotId || serialId);
-  const result = asked ? await traceLookup({ lot, serial, q, item, lotId, serialId, role: user.role }) : null;
+  // Links only to records this viewer can open (module and row scope); the rest stay as plain text.
+  const result = asked ? await traceLookup({ lot, serial, q, item, lotId, serialId, role: user.role, user }) : null;
   const recent = asked ? [] : await prisma.inventoryLot.findMany({
     where: { qtyAvailable: { gt: 0 } },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],

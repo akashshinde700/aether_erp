@@ -43,11 +43,14 @@ export { billedChallanDispatchError, billedChallanQtyByItem, billedServiceSpareQ
 import { createInvoice } from "./dispatchBilling";
 // Round 3 · B10 financeCore: books-lock entry guard for dated financial / stock documents.
 import { assertCreateBooksOpen } from "./booksGuard";
+import { drawJobworkLotsTx } from "./lots";
 
 export async function createDoc(
   resource: string,
   body: Record<string, unknown>,
   user: SessionUser,
+  /** Internal callers only: the RFQ whose award raises a purchase order (lets it claim its indent's lines). */
+  opts: { rfqId?: number | null } = {},
 ): Promise<Response> {
   const lines = linesOf(body);
   const partyId = posInt(body.partyId);
@@ -79,7 +82,7 @@ export async function createDoc(
 
     case "purchase-orders":
       // Round 3 · B1: supplier / indent / tolerance / project rules live in purchaseFlow.ts.
-      return createPurchaseOrder(body, user);
+      return createPurchaseOrder(body, user, opts);
 
     case "grn":
       // Round 3 · B2: supplier document guard, receipt tolerance, line store / batch and the inward QC gate.
@@ -433,6 +436,8 @@ export async function createDoc(
           itemId: posInt(l.itemId),
           qtySent: r3(num(l.qtySent)),
           rate: l.rate !== undefined && l.rate !== "" && l.rate !== null ? r2(num(l.rate)) : null,
+          // Serial-tracked items: the serial numbers leaving for the vendor (lots move only named units).
+          serialIds: Array.isArray(l.serialIds) ? l.serialIds.map(posInt).filter((serialId): serialId is number => Boolean(serialId)) : [],
         }))
         .filter((l): l is typeof l & { itemId: number } => Boolean(l.itemId) && l.qtySent > 0);
       if (!ls.length) return bad("Add at least one line with positive quantity");
@@ -458,10 +463,15 @@ export async function createDoc(
             expectedReturnDate: optionalDate(body.expectedReturnDate),
             drawingRef: optionalStr(body.drawingRef),
             notes: optionalStr(body.notes),
-            lines: { create: ls },
+            lines: { create: ls.map(({ itemId, qtySent, rate }) => ({ itemId, qtySent, rate })) },
           },
         });
-        for (const l of ls) {
+        for (const [index, l] of ls.entries()) {
+          // Lot-tracked items: lots leave with the material, before the ledger row (see drawJobworkLotsTx).
+          await drawJobworkLotsTx(tx, {
+            itemId: l.itemId, warehouseId: wh.id, date, qty: l.qtySent, challanId: created.id, challanNo: number,
+            partyId, serialIds: l.serialIds, remarks: `Jobwork challan ${number}`, tag: ls.length > 1 ? `Line ${index + 1}: ` : "",
+          }, user);
           await postMovement(
             { itemId: l.itemId, warehouseId: wh.id, date, refType: "JOBWORK_OUT", refId: created.id, refNo: number, qtyOut: l.qtySent },
             tx,

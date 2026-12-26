@@ -8,7 +8,8 @@ import { setupPrismaTestDb } from "./helpers/prismaTestDb";
  * indent) that claims requisition lines orders those requisitions like convert does
  * (purchaseFlow.settleOrderedRequisitionsTx): header link, ORDERED once every line is on order, one
  * CONVERT audit per PO (via "purchase-orders"), the requester told. A cancel re-opens it. A requisition
- * an open RFQ still sources is left to the RFQ award; one already ORDERED is left alone. A PO line
+ * an open RFQ still sources is left to the RFQ award: a direct PO may not claim its lines (409), only
+ * the award's own PO (createDoc opts.rfqId) does; one already ORDERED is left alone. A PO line
  * posted without a description takes the item's name (purchase-suggestions posts none before r4).
  */
 
@@ -117,10 +118,18 @@ it("direct PO against an indent: settles the requisition, re-opens on cancel, le
 
     // ── a requisition an open RFQ still sources is left to the RFQ award ──
     const rq = await approvedReq([{ itemId: bar.id, qty: 4, vendorId: supplier.id }]);
-    await prisma.rfq.create({ data: { number: "RFQ-DPO-1", date: businessDay(), requisitionId: rq.id, status: "AWARDED" } });
+    const rfq = await prisma.rfq.create({ data: { number: "RFQ-DPO-1", date: businessDay(), requisitionId: rq.id, status: "AWARDED" } });
     const auditsBefore = (await audits(rq.id)).map((a) => a.action);
     const notesBefore = await prisma.notification.count({ where: { userId: pe.id } });
-    ok(await createPo([{ itemId: bar.id, description: "EN8 bar", qty: 4, rate: 90, requisitionLineId: rq.lines[0].id }]));
+    const poCount = await prisma.purchaseOrder.count();
+    const direct = await createPo([{ itemId: bar.id, description: "EN8 bar", qty: 4, rate: 90, requisitionLineId: rq.lines[0].id }]);
+    assert.equal(direct.status, 409, JSON.stringify(direct.body));
+    assert.match(direct.body.error, new RegExp(`${rq.number} is out for quotation on RFQ-DPO-1: award or cancel the RFQ`));
+    assert.equal(await prisma.purchaseOrder.count(), poCount, "the refused PO is not created");
+    assert.equal(Number((await reload(rq.id)).lines[0].orderedQty), 0, "nothing is claimed");
+    // another RFQ's award may not claim them either; the sourcing RFQ's own award does
+    assert.equal((await call(createDoc("purchase-orders", { partyId: supplier.id, date: today, lines: [{ itemId: bar.id, description: "EN8 bar", qty: 4, rate: 90, requisitionLineId: rq.lines[0].id }] }, buyer, { rfqId: rfq.id + 1000 }))).status, 409);
+    ok(await call(createDoc("purchase-orders", { partyId: supplier.id, date: today, notes: "RFQ award", lines: [{ itemId: bar.id, description: "EN8 bar", qty: 4, rate: 90, requisitionLineId: rq.lines[0].id }] }, buyer, { rfqId: rfq.id })));
     const rqx = await reload(rq.id);
     assert.deepEqual([rqx.status, rqx.purchaseOrderId, Number(rqx.lines[0].orderedQty)], ["APPROVED", null, 4], "the quantity is claimed, the status is the award's");
     assert.deepEqual((await audits(rq.id)).map((a) => a.action), auditsBefore, "no CONVERT audit");

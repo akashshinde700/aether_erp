@@ -66,9 +66,21 @@ export async function jobcardWhereForUser(
       select: { attachment: { select: { refId: true } } },
     });
     const ids = [...new Set(asg.map((a) => a.attachment.refId))];
-    return { id: { in: ids.length ? ids : [-1] } };
+    // A head sees a card when their department holds a live drawing assignment on it, or when one
+    // of its operations is routed to the department (the operation can only be booked from the card).
+    return {
+      OR: [
+        ...(ids.length ? [{ id: { in: ids } }] : []),
+        { operations: { some: departmentOperationWhere(deptId) } },
+      ],
+    };
   }
   return {};
+}
+
+/** Operations that put a jobcard in a department's read scope: routed to it and not skipped. */
+export function departmentOperationWhere(departmentId: number): Prisma.JobcardOperationWhereInput {
+  return { departmentId, status: { not: "SKIPPED" } };
 }
 
 /**
@@ -114,7 +126,9 @@ export async function jobcardAccessError(
     const count = await db.assignment.count({
       where: { departmentId: deptId, status: { not: "CANCELLED" }, attachment: { refType: "JOBCARD", refId: jc.id } },
     });
-    if (!count) return bad("This project has no drawing assignment in your department", 403);
+    if (count) return null;
+    const routed = await db.jobcardOperation.count({ where: { jobcardId: jc.id, ...departmentOperationWhere(deptId) } });
+    if (!routed) return bad("This project has no drawing assignment in your department and no operation routed to it", 403);
   }
   return null;
 }

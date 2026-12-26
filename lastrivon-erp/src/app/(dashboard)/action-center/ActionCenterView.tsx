@@ -140,7 +140,7 @@ function TopPartiesPanel({ list, icon, tone, empty }: { list: TopPartyList; icon
       ) : (
         <>
           <div className="overflow-x-auto">
-            <table className="min-w-full text-sm">
+            <table className="relative min-w-full text-sm">
               <caption className="sr-only">{list.label}: parties ranked by overdue amount, then by balance</caption>
               <thead>
                 <tr className="border-b border-slate-100 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">

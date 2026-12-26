@@ -567,16 +567,38 @@ it("review: an object in the details reads as labelled pairs, a list of objects 
   const { formatAuditValue } = api.view;
   // a dispatch line as DispatchChallan rows record it (/dispatch/:id History)
   const line = { itemId: 19, qty: 5, warehouseId: 3, salesOrderLineId: null };
-  assert.equal(formatAuditValue(line), "Item: 19, Quantity: 5, Warehouse: 3, Sales order line id: —");
+  assert.equal(formatAuditValue(line), "Item: 19, Quantity: 5, Warehouse: 3, Sales order line: —");
   assert.equal(formatAuditValue({ itemId: 19, note: undefined }, "lines", { itemId: { 19: "RT-BRK-01 RT Demo Bracket" } }), "Item: RT-BRK-01 RT Demo Bracket, Note: —", "ids resolve per member field");
   assert.equal(
     formatAuditValue([line, { itemId: 20, qty: 2.5, warehouseId: 3, salesOrderLineId: 7 }], "lines"),
-    "Item: 19, Quantity: 5, Warehouse: 3, Sales order line id: —; Item: 20, Quantity: 2.5, Warehouse: 3, Sales order line id: 7",
+    "Item: 19, Quantity: 5, Warehouse: 3, Sales order line: —; Item: 20, Quantity: 2.5, Warehouse: 3, Sales order line: 7",
   );
   assert.equal(formatAuditValue({ status: { from: "DRAFT", to: "DISPATCHED" }, remarks: "Gate pass 12" }), "Status: DRAFT → DISPATCHED, Remarks: Gate pass 12", "nested changes keep their arrow");
   assert.equal(formatAuditValue({}), "—");
   assert.equal(formatAuditValue(["a", "b"]), "a\nb", "a list of plain values keeps one value per line");
   assert.ok(!formatAuditValue({ lines: [line] }).includes("{"), "no raw JSON");
+});
+
+it("review: ids inside the details (a dispatch's lines, a create payload) resolve to names too", async () => {
+  const { prisma } = db;
+  const wh = await prisma.warehouse.create({ data: { code: "WH-AL-REF", name: "Ref stores" } });
+  const item = await prisma.item.create({ data: { code: "AL-REF-01", name: "Ref bracket" } });
+  const party = await prisma.party.create({ data: { code: "AL-REF-C", name: "Ref Customer", type: "CUSTOMER" } });
+  const row = {
+    id: 1, at: "2026-12-23T06:00:00.000Z", action: "CREATE", entity: "DispatchChallan", entityLabel: "Dispatch", entityId: 6,
+    user: { id: null, name: null, email: null }, ip: null, truncated: false, diff: null,
+    details: { partyId: party.id, cogs: 5600, invoiceId: null, lines: [{ itemId: item.id, qty: 5, warehouseId: wh.id, salesOrderLineId: null }] },
+  } as unknown as Parameters<typeof api.log.resolveAuditRefs>[0][number];
+  const refs = await api.log.resolveAuditRefs([row], prisma);
+  assert.deepEqual(refs, {
+    partyId: { [party.id]: "Ref Customer (AL-REF-C)" },
+    itemId: { [item.id]: "AL-REF-01 Ref bracket" },
+    warehouseId: { [wh.id]: "Ref stores (WH-AL-REF)" },
+  });
+  const text = api.view.formatAuditValue((row.details as { lines: unknown }).lines, "lines", refs);
+  assert.equal(text, "Item: AL-REF-01 Ref bracket, Quantity: 5, Warehouse: Ref stores (WH-AL-REF), Sales order line: —");
+  assert.equal(api.view.fieldLabel("cogs"), "COGS");
+  assert.equal(api.view.fieldLabel("bomId"), "BOM");
 });
 
 it("review: NCRs, service calls, service contracts and timesheet entries have a history and link their records", async () => {

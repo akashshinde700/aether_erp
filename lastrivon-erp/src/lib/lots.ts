@@ -75,6 +75,20 @@ export function isAllocRefType(v: unknown): v is AllocRefType {
   return typeof v === "string" && (ALLOC_REF_TYPES as readonly string[]).includes(v);
 }
 
+/* ───────── job work: lots that follow material to a vendor and back ───────── */
+
+/**
+ * Lot movements the job-work flows write themselves, in the transaction that posts the stock ledger
+ * (no allocation step, so these documents never wait for lots):
+ *  - JOBWORK_OUT     material sent to a vendor (vendor work order issue, stand-alone jobwork challan):
+ *                    FEFO from the store's released lots; refId = the jobwork challan
+ *  - JOBWORK_RETURN  accepted quantity of a vendor-return GRN back into the lots it left from;
+ *                    refId = the GRN
+ *  - JOBWORK_IN      good quantity of a stand-alone jobwork challan back into its lots; refId = the challan
+ */
+export const JOBWORK_LOT_REFS = ["JOBWORK_OUT", "JOBWORK_RETURN", "JOBWORK_IN"] as const;
+export type JobworkLotRef = (typeof JOBWORK_LOT_REFS)[number];
+
 /* ───────── movement ledger ───────── */
 
 export const MOVEMENT_LABEL: Record<string, string> = {
@@ -88,6 +102,9 @@ export const MOVEMENT_LABEL: Record<string, string> = {
   SERVICE: "Service call",
   SALES_RETURN: "Sales return",
   PURCHASE_RETURN: "Purchase return",
+  JOBWORK_OUT: "Sent for job work",
+  JOBWORK_RETURN: "Back from job work",
+  JOBWORK_IN: "Back from job work",
   TRANSFER: "Transfer",
   ADJUSTMENT: "Adjustment",
   STATUS: "Status change",
@@ -116,6 +133,9 @@ export function refHref(refType: string, refId: number | null | undefined): stri
     case "SERVICE": return `/service-calls/${refId}`;
     case "SALES_RETURN": return `/sales-returns/${refId}`;
     case "PURCHASE_RETURN": return `/purchase-returns/${refId}`;
+    case "JOBWORK_OUT":
+    case "JOBWORK_IN": return `/jobwork/${refId}`;
+    case "JOBWORK_RETURN": return `/grn/${refId}`;
     default: return null;
   }
 }

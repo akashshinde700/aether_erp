@@ -33,7 +33,7 @@ function SerialChecks({ serials, chosen, onChange, label }: { serials: LotAction
         {serials.map((s) => {
           const on = chosen.includes(s.id);
           return (
-            <label key={s.id} className={cn("inline-flex cursor-pointer items-center rounded px-1.5 py-0.5 font-mono text-[11px] ring-1 focus-within:ring-2 focus-within:ring-indigo-300",
+            <label key={s.id} className={cn("relative inline-flex cursor-pointer items-center rounded px-1.5 py-0.5 font-mono text-[11px] ring-1 focus-within:ring-2 focus-within:ring-indigo-300",
               on ? "bg-indigo-600 text-white ring-indigo-600" : "bg-white text-slate-700 ring-slate-200 hover:bg-indigo-50")}>
               <input type="checkbox" className="sr-only" checked={on} onChange={() => onChange(on ? chosen.filter((x) => x !== s.id) : [...chosen, s.id])} />
               {s.serialNo}
@@ -233,7 +233,7 @@ export function LotActions({ lot, qcOptions, balances, warehouses, serials, toda
         title={`Adjust lot ${lot.lotNo}`} subtitle="Corrects the lot balance only; the stock ledger is not changed">
         <div role="radiogroup" aria-label="Adjustment direction" className="inline-flex rounded-md bg-slate-100 p-0.5">
           {(["remove", "add"] as const).map((d) => (
-            <label key={d} className={cn("cursor-pointer rounded px-3 py-1 text-xs font-medium focus-within:ring-2 focus-within:ring-indigo-300", direction === d ? "bg-white text-slate-900 shadow" : "text-slate-600")}>
+            <label key={d} className={cn("relative cursor-pointer rounded px-3 py-1 text-xs font-medium focus-within:ring-2 focus-within:ring-indigo-300", direction === d ? "bg-white text-slate-900 shadow" : "text-slate-600")}>
               <input type="radio" className="sr-only" name="adjust-direction" checked={direction === d} onChange={() => { setDirection(d); setSerialIds([]); }} />
               {d === "remove" ? "Remove (scrap / loss)" : "Add (found / correction)"}
             </label>
