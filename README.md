@@ -43,6 +43,7 @@ npm run build
 
 ## Documentation
 
+- **Hinglish deep guide (zero se pura flow) + audio walkthrough**: [`lastrivon-erp/docs/HINGLISH_DEEP_GUIDE.md`](./lastrivon-erp/docs/HINGLISH_DEEP_GUIDE.md) · [`hinglish-deep-guide/`](./hinglish-deep-guide/README.md) · launch video brief: [`brag-output/`](./brag-output/README.md)
 - Application overview & module catalog: [`lastrivon-erp/README.md`](./lastrivon-erp/README.md)
 - Operations, deployment, reverse proxy, backups & security: [`lastrivon-erp/docs/OPERATIONS.md`](./lastrivon-erp/docs/OPERATIONS.md)
 - Project drawing delegation & Tally XML integration: [`lastrivon-erp/docs/PROJECT_ASSIGNMENT_AND_TALLY.md`](./lastrivon-erp/docs/PROJECT_ASSIGNMENT_AND_TALLY.md)

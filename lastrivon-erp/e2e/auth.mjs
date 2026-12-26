@@ -36,6 +36,14 @@ try {
         page.getByRole("button", { name: /sign in|log in/i }).click(),
       ]);
       await page.goto(`${BASE}/home`);
+      // A VENDOR login has no internal dashboard: /home (and login landing via /)
+      // redirects straight to /vendor-portal (see VENDOR_REDIRECTED_HREFS in
+      // src/lib/nav.ts). Wait for that redirect to settle first, otherwise the
+      // Sign-out evaluate below races the navigation and the execution context
+      // is destroyed mid-click.
+      if (new URL(page.url()).pathname === "/home" || new URL(page.url()).pathname === "/") {
+        await page.waitForURL((url) => url.pathname === "/vendor-portal", { timeout: 15000 }).catch(() => {});
+      }
       await expect(page.locator("main")).toBeVisible();
       await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
       if (email === process.env.E2E_OPERATOR_EMAIL) {
