@@ -104,3 +104,9 @@ export async function allocateDocNumber(
   }
   throw new HttpError("Could not draw a free document number; check Settings → Number series", 409);
 }
+
+/** Whether the create form of `docType` should offer a typed-number field to this user. */
+export async function manualNumberAllowed(docType: string, role: string | null | undefined, db: DbClient = prisma): Promise<boolean> {
+  if (!role || !MANUAL_ROLES.has(role) || !MANUAL_DOC_TYPES.has(docType)) return false;
+  return (await getSeriesConfig(docType, db))?.allowManual === true;
+}

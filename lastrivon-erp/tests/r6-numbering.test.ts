@@ -100,7 +100,35 @@ it("number series: default format, FY format, prefix/padding, manual numbers and
     assert.equal(meta.normaliseManualNumber("ab/1"), "AB/1");
     assert.equal(meta.normaliseManualNumber("/bad"), null);
 
-    // 9. Every change is audited.
+    // 9. Purchase orders: a typed number (Admin/Manager, when allowed), else the series; duplicates refused.
+    const { createDoc } = await import("../src/server/api/documents");
+    const { manualNumberAllowed } = await import("../src/lib/numbering");
+    const supplier = await prisma.party.create({ data: { code: "S-NUM", name: "Number Supplier", type: "SUPPLIER", stateCode: 27 } });
+    const item = await prisma.item.create({ data: { code: "RM-NUM", name: "Numbered bar", gstRate: 18, purchaseRate: 10 } });
+    const poBody = (extra: Json = {}) => ({ partyId: supplier.id, date: "2026-12-26", lines: [{ itemId: item.id, qty: 1, rate: 10 }], ...extra });
+    const create = async (body: Json, user: SessionUser = admin) => {
+      try {
+        const r = await createDoc("purchase-orders", body, user);
+        return { status: r.status, body: await r.json() };
+      } catch (e) {
+        return { status: (e as { status?: number }).status ?? 500, body: {} };
+      }
+    };
+    assert.equal(await manualNumberAllowed("PO", "ADMIN", prisma), false);
+    assert.equal((await create(poBody({ number: "PO-HAND-1" }))).status, 422, "typed numbers off for PO");
+    assert.equal((await put("PO", { prefix: "PO", fyBased: true, padding: 5, allowManual: true }))!.status, 200);
+    assert.equal(await manualNumberAllowed("PO", "ADMIN", prisma), true);
+    assert.equal(await manualNumberAllowed("PO", "STAFF", prisma), false);
+    const typed = await create(poBody({ number: "po-hand-1" }));
+    assert.equal(typed.status, 200, JSON.stringify(typed.body));
+    assert.equal(typed.body.number, "PO-HAND-1");
+    assert.equal((await create(poBody({ number: "PO-HAND-1" }))).status, 409);
+    const staffUser: SessionUser = { id: 1, email: admin.email, name: "Staff", role: "STAFF" };
+    assert.equal((await create(poBody({ number: "PO-HAND-2" }), staffUser)).status, 403);
+    const auto = await create(poBody());
+    assert.match(auto.body.number, /^PO\/\d{2}-\d{2}\/\d{5}$/);
+
+    // 10. Every change is audited.
     assert.ok((await prisma.auditLog.count({ where: { entity: "NumberSeries" } })) >= 3);
   } finally {
     await db.cleanup();

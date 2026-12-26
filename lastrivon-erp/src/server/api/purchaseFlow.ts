@@ -49,7 +49,7 @@ import { z } from "zod";
 import { prisma, type DbClient } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
 import { HttpError, audit, bad, dateOf, num, ok, optionalDate, optionalStr, posInt } from "@/lib/api";
-import { nextNumber } from "@/lib/numbering";
+import { allocateDocNumber } from "@/lib/numbering";
 import { notifyUsers } from "@/lib/notify";
 import { getControls } from "@/lib/controls";
 import { assertGrant, checkGrant, grantHolders } from "@/lib/grants";
@@ -446,6 +446,8 @@ export type PoInput = {
   lines: PoLineInput[];
   /** The RFQ whose award raises this PO (set by the award only); see claimRequisitionLines. */
   rfqId?: number | null;
+  /** A typed PO number (Admin/Manager, when Settings → Number series allows it); otherwise drawn from the series. */
+  manualNumber?: string | null;
 } & PoExtras;
 
 /* ───────── round 6: parsing the discount / charges / terms / ship-to fields ───────── */
@@ -655,7 +657,11 @@ export async function createPurchaseOrderTx(tx: Tx, input: PoInput, user: Sessio
   const terms = input.terms !== undefined
     ? input.terms
     : (await tx.company.findFirst({ orderBy: { id: "asc" }, select: { purchaseOrderTerms: true } }))?.purchaseOrderTerms?.trim() || null;
-  const number = await nextNumber("PO", tx);
+  const number = await allocateDocNumber("PO", tx, {
+    manual: input.manualNumber,
+    role: user.role,
+    exists: async (n) => !!(await tx.purchaseOrder.findUnique({ where: { number: n }, select: { id: true } })),
+  });
   const created = await tx.purchaseOrder.create({
     data: {
       number,
@@ -788,6 +794,7 @@ export async function createPurchaseOrder(body: Record<string, unknown>, user: S
         discountPct: l.discountPct, deliveryDate: l.deliveryDate,
       })),
       rfqId: opts.rfqId ?? null,
+      manualNumber: typeof body.number === "string" ? body.number : null,
       ...extras,
     }, user);
     await settleOrderedRequisitionsTx(tx, po, user);

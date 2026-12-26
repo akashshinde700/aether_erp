@@ -1,5 +1,6 @@
 import { requirePageAccess } from "@/lib/scoping";
 import { can } from "@/lib/permissions";
+import { manualNumberAllowed } from "@/lib/numbering";
 import { pickPrefillParty } from "@/components/party/prefill";
 import { PurchaseOrderForm } from "./PurchaseOrderForm";
 import { loadPurchaseOrderFormData } from "../_formData";
@@ -14,7 +15,7 @@ export const dynamic = "force-dynamic";
 export default async function NewPurchaseOrderPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requirePageAccess("purchase-orders", "write");
   const sp = await searchParams;
-  const data = await loadPurchaseOrderFormData();
+  const [data, allowTypedNumber] = await Promise.all([loadPurchaseOrderFormData(), manualNumberAllowed("PO", user.role)]);
   const party = pickPrefillParty(sp.partyId, data.parties, "supplier");
   return (
     <PurchaseOrderForm
@@ -28,6 +29,7 @@ export default async function NewPurchaseOrderPage({ searchParams }: { searchPar
       indentRequired={data.indentRequired}
       companyStateCode={data.companyStateCode}
       defaultTerms={data.defaultTerms}
+      allowTypedNumber={allowTypedNumber}
     />
   );
 }

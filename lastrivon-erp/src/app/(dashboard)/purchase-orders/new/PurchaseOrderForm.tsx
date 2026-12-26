@@ -74,7 +74,7 @@ const numStr = (n: number) => (n ? String(n) : "");
  * (item select, then description, qty and rate inputs) and the "Create" button.
  */
 export function PurchaseOrderForm({
-  parties, items, projects, vendorTerms, defaultPartyId, back, indentRequired, companyStateCode, defaultTerms, mode = "create", initial,
+  parties, items, projects, vendorTerms, defaultPartyId, back, indentRequired, companyStateCode, defaultTerms, mode = "create", initial, allowTypedNumber = false,
 }: {
   parties: PoPartyOpt[];
   items: PoItemOpt[];
@@ -88,6 +88,8 @@ export function PurchaseOrderForm({
   defaultTerms: string;
   mode?: "create" | "edit" | "amend";
   initial?: PoInitial;
+  /** Settings → Number series allows a typed PO number and the user is an Admin or Manager. */
+  allowTypedNumber?: boolean;
 }) {
   const router = useRouter();
   const amend = mode === "amend";
@@ -98,6 +100,7 @@ export function PurchaseOrderForm({
   const [projectId, setProjectId] = useState(initial?.projectId ? String(initial.projectId) : "");
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [terms, setTerms] = useState(initial ? initial.terms : defaultTerms);
+  const [typedNumber, setTypedNumber] = useState("");
   const [shipToName, setShipToName] = useState(initial?.shipToName ?? "");
   const [shipToAddress, setShipToAddress] = useState(initial?.shipToAddress ?? "");
   const [shipToState, setShipToState] = useState(initial?.shipToStateCode ? String(initial.shipToStateCode) : "");
@@ -255,6 +258,7 @@ export function PurchaseOrderForm({
         pnf,
         pnfGstRate: pnfGst,
         ...(amend ? { reason } : {}),
+        ...(mode === "create" && allowTypedNumber && typedNumber.trim() ? { number: typedNumber.trim() } : {}),
         lines: lines
           .filter((l) => l.itemId || l.description.trim() || l.qty || l.rate)
           .map((l) => ({
@@ -323,6 +327,12 @@ export function PurchaseOrderForm({
           <Field label="Supplier" hint={parties.length ? (amend ? "The supplier of an approved order cannot change" : undefined) : "No active supplier yet — add one under Parties"}>
             <SearchSelect value={partyId} required label="Supplier" placeholder="Select…" options={partyOptions} disabled={amend} onChange={(v) => changeParty(v)} />
           </Field>
+          {mode === "create" && allowTypedNumber && (
+            <Field label="PO number" hint="Leave blank for the next number in the series">
+              <Input value={typedNumber} maxLength={16} placeholder="Auto" onChange={(e) => setTypedNumber(e.target.value.toUpperCase())}
+                pattern="[A-Za-z0-9][A-Za-z0-9/\-]{0,15}" title="Up to 16 letters, digits, / or -" />
+            </Field>
+          )}
           <Field label="PO date">
             <Input type="date" value={date} required disabled={amend} onChange={(e) => setDate(e.target.value)} />
           </Field>
