@@ -165,12 +165,16 @@ export function resolveRoutePermission(method: HttpMethod, segments: string[]): 
         case "sales-orders/process":
           return { kind: "module", module: "sales-orders", action: "write" };
         case "invoices/issue":
+        case "invoices/cancel":
+        case "invoices/irn":
+        case "invoices/irn-cancel":
           return { kind: "module", module: "invoices", action: "write" };
         case "invoices/payments":
           return { kind: "module", module: "payments", action: "write" };
         case "dispatch/dispatch":
         case "dispatch/deliver":
         case "dispatch/cancel":
+        case "dispatch/transport":
           return { kind: "module", module: "dispatch", action: "write" };
         case "sales-returns/process":
           return { kind: "module", module: "sales-returns", action: "write" };

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { DataTable } from "@/components/DataTable";
 import { PageHeader, LinkButton } from "@/components/ui";
 import { effectiveInvoiceStatus, invoiceOutstanding } from "@/lib/invoice";
+import { irnStatusLabel } from "@/server/api/invoiceCompliance";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export default async function InvoicesPage() {
     id: i.id, number: i.number, date: i.date, dueDate: i.dueDate, party: i.party.name,
     total: Number(i.total), paid: Number(i.amountPaid), returned: Number(i.amountReturned), status: effectiveInvoiceStatus(i),
     due: invoiceOutstanding(i),
+    irn: irnStatusLabel(i),
   }));
   return (
     <div>
@@ -27,6 +29,7 @@ export default async function InvoicesPage() {
           { key: "total", label: "Total", type: "money" },          { key: "paid", label: "Paid", type: "money" },
           { key: "returned", label: "Returned", type: "money" },          { key: "due", label: "Balance", type: "money" },
           { key: "status", label: "Status", type: "status" },
+          { key: "irn", label: "IRN" },
         ]}
       />
     </div>

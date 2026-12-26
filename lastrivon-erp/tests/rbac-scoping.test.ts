@@ -155,7 +155,8 @@ describe("API route RBAC (deny-by-default)", () => {
     assert.equal(authorizeRoute("POST", ["jobcards", "1", "operations", "2", "status", "extra"], op)?.status, 404);
     assert.equal(authorizeRoute("DELETE", ["invoices", "1"], userOf("ADMIN"))?.status, 404);
     assert.equal(authorizeRoute("GET", ["does-not-exist"], userOf("ADMIN"))?.status, 404);
-    assert.equal(authorizeRoute("POST", ["invoices", "1", "cancel"], userOf("ADMIN"))?.status, 404);
+    // Round 6: invoices/cancel is a real action now (invoiceCompliance); an unknown action still 404s.
+    assert.equal(authorizeRoute("POST", ["invoices", "1", "void"], userOf("ADMIN"))?.status, 404);
   });
 });
 

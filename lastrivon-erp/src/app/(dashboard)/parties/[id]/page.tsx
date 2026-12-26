@@ -29,6 +29,8 @@ import {
 } from "@/components/party/party360Data";
 import { dcStatusLabel, isChallanOverdue, purposeLabel, typeLabel } from "@/components/dc/meta";
 import { ACTIONABLE_ADVANCE_STATUSES } from "@/lib/advances";
+import { PartyAddressesPanel, type PartyAddressRow } from "@/components/party/PartyAddressesPanel";
+import { partyAddresses } from "@/server/api/partyAddresses";
 
 export const dynamic = "force-dynamic";
 
@@ -138,6 +140,7 @@ export default async function PartyDetail({ params, searchParams }: { params: Pr
   const email = p.email || primary?.email || null;
   const wa = whatsappNumber(p.mobile || primary?.phone || p.phone);
   const greetName = p.contactPerson || primary?.name || p.nickName || p.name;
+  const shipToAddresses = tab === "overview" ? await partyAddresses(p.id, true) : [];
   const companyName = company?.name ?? "us";
   const waText = isCustomer && bal.receivable > 0.5
     ? `Dear ${greetName}, this is a gentle reminder from ${companyName}: ${fmtMoney(bal.receivable)} is outstanding on your account` +
@@ -261,7 +264,10 @@ export default async function PartyDetail({ params, searchParams }: { params: Pr
 
       <div>
         <TabNav tabs={tabs} active={tab} base={base} />
-        {tab === "overview" && <Overview party={p} canSeeBank={perm.writeParty} primaryPhone={phone} waNumber={wa} />}
+        {tab === "overview" && (
+          <Overview party={p} canSeeBank={perm.writeParty} primaryPhone={phone} waNumber={wa}
+            addresses={shipToAddresses} canWriteAddresses={perm.writeParty} />
+        )}
         {tab === "transactions" && <Transactions partyId={p.id} isCustomer={isCustomer} isSupplier={isSupplier} perm={perm} role={r} />}
         {tab === "ledger" && <LedgerTab party={p} sides={ledgerSidesOf(p.type).filter((s) => (s === "CUSTOMER" ? perm.invoices : perm.bills))} reports={perm.reports} role={r} />}
         {tab === "documents" && <DocumentsTab partyId={p.id} canUpload={perm.writeParty} />}
@@ -287,7 +293,10 @@ function CreateIcon({ link, className }: { link: CreateLink; className: string }
   return link.icon === "banknote" ? <Banknote className={className} aria-hidden="true" /> : <Plus className={className} aria-hidden="true" />;
 }
 
-function Overview({ party: p, canSeeBank, primaryPhone, waNumber }: { party: PartyRow; canSeeBank: boolean; primaryPhone: string | null; waNumber: string | null }) {
+function Overview({ party: p, canSeeBank, primaryPhone, waNumber, addresses, canWriteAddresses }: {
+  party: PartyRow; canSeeBank: boolean; primaryPhone: string | null; waNumber: string | null;
+  addresses: PartyAddressRow[]; canWriteAddresses: boolean;
+}) {
   const billing = [p.addressLine, p.addressLine2, [p.city, p.district].filter(Boolean).join(", "), [stateLabel(p.stateCode), p.pincode].filter(Boolean).join(" – "), p.country !== "India" ? p.country : ""]
     .filter(Boolean);
   const shipping = p.shipSameAsBilling ? null : [p.shipName, p.shipAddressLine, p.shipAddressLine2, p.shipCity, [stateLabel(p.shipStateCode), p.shipPincode].filter(Boolean).join(" – ")].filter(Boolean);
@@ -388,6 +397,9 @@ function Overview({ party: p, canSeeBank, primaryPhone, waNumber }: { party: Par
           </ul>
         )}
       </InfoCard>
+
+      {/* Round 6: ship-to (consignee) addresses used by sales orders, invoices and dispatch challans */}
+      <PartyAddressesPanel partyId={p.id} addresses={addresses} canWrite={canWriteAddresses && p.isActive} />
 
       {p.remarks && (
         <InfoCard title="Internal notes" icon={<NotebookPen className="h-4 w-4" />} className="lg:col-span-3">

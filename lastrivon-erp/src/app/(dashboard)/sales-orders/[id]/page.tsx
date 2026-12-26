@@ -12,6 +12,8 @@ import { DocStepper } from "./_kit/DocStepper";
 import { CreditPanel } from "./_kit/CreditPanel";
 import { salesOrderStepper } from "./_kit/steps";
 import { loadSalesOrderView } from "./data";
+import { ShareLinks } from "@/components/ShareLinks";
+import { addressOneLine } from "@/server/api/partyAddresses";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +60,8 @@ export default async function SalesOrderDetail({ params }: { params: Promise<{ i
     <div className="space-y-5">
       <PageHeader title={`Sales Order ${o.number}`} subtitle={`Customer: ${o.party.name}`}
         actions={<div className="flex flex-wrap items-start justify-end gap-2">
+          <LinkButton href={`/sales-orders/${o.id}/print`} label="🖨 Print" variant="secondary" />
+          <ShareLinks docLabel="Order acknowledgement" number={o.number} printPath={`/sales-orders/${o.id}/print`} party={o.party} />
           {/* One click → pre-filled invoice (party, notes, every line). */}
           {flags.createInvoice && <LinkButton href={`/invoices/new?salesOrderId=${o.id}`} label="Create Invoice" variant="secondary" />}
           {flags.createDispatch && <LinkButton href={`/dispatch/new?salesOrderId=${o.id}`} label="Create dispatch" variant="secondary" />}
@@ -83,6 +87,7 @@ export default async function SalesOrderDetail({ params }: { params: Promise<{ i
               : "-",
           },
           { label: "Salesperson", value: o.salesperson?.name ?? "-" },
+          { label: "Ship to", value: o.shipToAddress ? addressOneLine(o.shipToAddress) : "Billing address" },
           { label: "From quotation", value: <DocLink base="/quotations" doc={o.quotation} /> },
           { label: "GSTIN", value: o.party.gstin ?? "-" },
           { label: "State", value: o.party.stateCode ? String(o.party.stateCode).padStart(2, "0") : "-" },

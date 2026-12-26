@@ -6,6 +6,7 @@ import { prisma } from "@/lib/db";
 import { requirePageAccess } from "@/lib/scoping";
 import { stateLabel } from "@/lib/partyMaster";
 import { PrintBar } from "../../../PrintBar";
+import { consigneeLines } from "@/lib/salesPrint";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export default async function DispatchChallanPrintPage({
       where: { id: recordId },
       include: {
         party: true,
+        shipToAddress: true,
         warehouse: { select: { code: true, name: true } },
         salesOrder: { select: { number: true, date: true, customerPoNo: true, customerPoDate: true } },
         transaction: { select: { number: true } },
@@ -53,7 +55,8 @@ export default async function DispatchChallanPrintPage({
   const rawCopy = Array.isArray(sp.copy) ? sp.copy[0] : sp.copy;
   const selected: CopyKey[] = rawCopy && rawCopy in COPIES ? [rawCopy as CopyKey] : (Object.keys(COPIES) as CopyKey[]);
   const inspected = dc.lines.some((l) => l.acceptedQty !== null || Number(l.rejectedQty) > 0);
-  const shipToGstin = dc.party.shipSameAsBilling === false && dc.party.shipGstin ? dc.party.shipGstin : dc.party.gstin;
+  // Round 6: the challan's ship-to address, else the party's ship-to / billing fields.
+  const consignee = consigneeLines(dc.party, dc.shipToAddress);
   const totalQty = dc.lines.reduce((s, l) => s + Number(l.qty), 0);
 
   const copyLink = (key: CopyKey | "all", label: string) => {
@@ -120,9 +123,11 @@ export default async function DispatchChallanPrintPage({
           <div className="mt-3 grid grid-cols-2 gap-4 text-[11px] leading-5 text-slate-700">
             <div className="rounded border border-slate-300 p-2">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Consignee (deliver to)</div>
-              <div className="text-sm font-semibold text-slate-900">{dc.party.name}</div>
-              <div>{dc.party.shipSameAsBilling === false && dc.party.shipAddressLine ? dc.party.shipAddressLine : [dc.party.addressLine, dc.party.city, dc.party.pincode].filter(Boolean).join(", ")}</div>
-              <div><b>GSTIN:</b> {shipToGstin || "-"} · <b>State:</b> {stateLabel(dc.party.stateCode) || "-"}</div>
+              <div className="text-sm font-semibold text-slate-900">{consignee.name}</div>
+              {consignee.lines.map((l, i) => <div key={i}>{l}</div>)}
+              <div><b>GSTIN:</b> {consignee.gstin || "-"} · <b>State:</b> {stateLabel(consignee.stateCode) || "-"}</div>
+              {consignee.contact ? <div>{consignee.contact}</div> : null}
+              {consignee.source !== "BILLING" ? <div className="text-[10px] text-slate-500">Bill to: {dc.party.name}{dc.party.gstin ? ` · ${dc.party.gstin}` : ""}</div> : null}
             </div>
             <div className="rounded border border-slate-300 p-2">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Order &amp; transport</div>
@@ -130,6 +135,8 @@ export default async function DispatchChallanPrintPage({
               <div><b>Customer PO:</b> {dc.salesOrder?.customerPoNo ? `${dc.salesOrder.customerPoNo}${dc.salesOrder.customerPoDate ? ` · ${fmtDate(dc.salesOrder.customerPoDate)}` : ""}` : "-"}</div>
               <div><b>Invoice:</b> {invoice ? `${invoice.number} · ${fmtDate(invoice.date)}` : "-"}</div>
               {dc.transaction ? <div><b>Jobwork:</b> {dc.transaction.number}{dc.jobcard ? ` · ${dc.jobcard.number}` : ""}</div> : null}
+              <div><b>Transporter:</b> {dc.transporterName || "-"}</div>
+              <div><b>LR no.:</b> {dc.lrNo || "-"}{dc.lrDate ? ` · ${fmtDate(dc.lrDate)}` : ""}</div>
               <div><b>Vehicle:</b> {dc.vehicleNo || "-"} · <b>Driver:</b> {dc.driverName || "-"}{dc.driverPhone ? ` (${dc.driverPhone})` : ""}</div>
               <div><b>E-way bill no.:</b> {dc.ewayBillNo || "-"}</div>
             </div>

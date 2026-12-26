@@ -19,6 +19,7 @@ import { OPERATION_TASK_INCLUDE } from "./operationTasks";
 import { qualityWhereForUser } from "./qualitySource";
 import { effectiveInvoiceStatus } from "@/lib/invoice";
 import { updateCompanyAudited } from "./masterAudit";
+import { parseCompanyProfile } from "./companyProfile";
 import { createMachine, updateMachine } from "./machinesMaster";
 
 export async function listResource(resource: string, user: SessionUser): Promise<Response | null> {
@@ -373,6 +374,8 @@ export async function updateMaster(
         if (!sc) return bad("Invalid GST state code");
         data.stateCode = sc;
       }
+      // Round 6: PAN, website, default document terms and the invoice footer ("" clears them).
+      Object.assign(data, parseCompanyProfile(body));
       await updateCompanyAudited(cid, data, user);
       return ok({ id: cid });
     }
