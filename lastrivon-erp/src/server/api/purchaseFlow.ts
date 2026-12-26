@@ -28,6 +28,21 @@
  *   moved to another live PO of the requisition, or cleared.
  * - Every flag defaults to false: with them off, the round-1/2 PO behaviour is unchanged apart from
  *   the always-on active-supplier check.
+ *
+ * Round 6 (lib/purchaseOrder.ts holds the arithmetic)
+ * - Line discount % (0–100) and a header discount spread over the lines before GST; freight and P&F
+ *   with their own GST rates (0/5/12/18/28, default 18). The GST split is stored: CGST + SGST when the
+ *   supplier's state equals the delivery state (ship-to state, else the company's), else IGST.
+ *   PurchaseOrderLine.amount is the line's taxable value; its net rate (amount ÷ qty) is the GRN
+ *   default rate and the three-way-match PO rate.
+ * - Line delivery date (default: the PO's expected date) drives the pending-receipts overdue check.
+ * - Terms (default Company.purchaseOrderTerms) and a ship-to (name, address, state code).
+ * - PUT /purchase-orders/:id edits a DRAFT or REJECTED PO (a rejected one goes back to DRAFT).
+ * - POST /purchase-orders/:id/amend {reason, …} amends an APPROVED / PARTIALLY_RECEIVED PO:
+ *   amendmentNo + 1; a line cannot go below its received + short-closed quantity; a line with receipts
+ *   keeps its item, rate and discount and cannot be removed; when the total rises, or the approver's
+ *   APPROVE_PO limit no longer covers it, the PO goes back to PENDING_APPROVAL (the amender then
+ *   counts as the maker); the audit row carries the before / after values.
  */
 import type { Prisma, PurchaseStatus } from "@prisma/client";
 import { z } from "zod";
@@ -37,9 +52,13 @@ import { HttpError, audit, bad, dateOf, num, ok, optionalDate, optionalStr, posI
 import { nextNumber } from "@/lib/numbering";
 import { notifyUsers } from "@/lib/notify";
 import { getControls } from "@/lib/controls";
-import { assertGrant, grantHolders } from "@/lib/grants";
+import { assertGrant, checkGrant, grantHolders } from "@/lib/grants";
 import { assertProjectExecutable } from "@/lib/projectGate";
 import { businessDay, fmtMoney, todayISO } from "@/lib/format";
+import {
+  DEFAULT_CHARGE_GST_RATE, PO_GST_RATES, computePoTotals, isStandardPoGstRate, poIntraState, poLineNetRate, poReceiptStatus,
+  type PoTotals,
+} from "@/lib/purchaseOrder";
 import { distributeAcrossLines, itemGstMap, linesOf, r2, r3, resolveGstRate } from "./helpers";
 
 type Tx = Prisma.TransactionClient;
@@ -395,6 +414,26 @@ export type PoLineInput = {
   /** Explicit GST % (else the item master's). */
   gstRate?: unknown;
   requisitionLineId?: number | null;
+  /** Round 6: line discount % (0–100). */
+  discountPct?: number | null;
+  /** Round 6: when this line is due (default: the PO's expected date). */
+  deliveryDate?: Date | null;
+};
+
+/**
+ * Round 6 header fields. On create an absent field takes its default (no discount / charges, 18 %
+ * charge GST, the company's purchase-order terms, no ship-to); on edit / amend it keeps the PO's value.
+ */
+export type PoExtras = {
+  discount?: number;
+  freight?: number;
+  freightGstRate?: number;
+  pnf?: number;
+  pnfGstRate?: number;
+  terms?: string | null;
+  shipToName?: string | null;
+  shipToAddress?: string | null;
+  shipToStateCode?: number | null;
 };
 
 export type PoInput = {
@@ -407,7 +446,144 @@ export type PoInput = {
   lines: PoLineInput[];
   /** The RFQ whose award raises this PO (set by the award only); see claimRequisitionLines. */
   rfqId?: number | null;
+} & PoExtras;
+
+/* ───────── round 6: parsing the discount / charges / terms / ship-to fields ───────── */
+
+const MONEY_MAX = 1e10;
+const TERMS_MAX = 4000;
+const present = (v: unknown) => v !== undefined && v !== null && v !== "";
+
+function moneyField(v: unknown, label: string): number | undefined {
+  if (v === undefined) return undefined;
+  if (v === null || v === "") return 0;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) throw new HttpError(`${label} must be zero or more`, 422);
+  if (n > MONEY_MAX) throw new HttpError(`${label} is too large`, 422);
+  return r2(n);
+}
+
+function chargeGstField(v: unknown, label: string): number | undefined {
+  if (v === undefined) return undefined;
+  if (v === null || v === "") return DEFAULT_CHARGE_GST_RATE;
+  const n = Number(v);
+  if (!Number.isFinite(n) || !isStandardPoGstRate(n)) throw new HttpError(`${label} must be one of ${PO_GST_RATES.join(" / ")} %`, 422);
+  return n;
+}
+
+function textField(v: unknown, max: number, label: string): string | null | undefined {
+  if (v === undefined) return undefined;
+  if (v === null) return null;
+  const s = String(v).trim();
+  if (s.length > max) throw new HttpError(`${label} must be at most ${max} characters`, 422);
+  return s || null;
+}
+
+function stateCodeField(v: unknown): number | null | undefined {
+  if (v === undefined) return undefined;
+  if (v === null || v === "") return null;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < 1 || n > 99) throw new HttpError("The ship-to state must be a GST state code (1–99)", 422);
+  return n;
+}
+
+/** The round-6 header fields of a create / edit / amend body (absent keys stay undefined). */
+export function readPoExtras(body: Record<string, unknown>): PoExtras {
+  return {
+    discount: moneyField(body.discount, "The discount"),
+    freight: moneyField(body.freight, "Freight"),
+    freightGstRate: chargeGstField(body.freightGstRate, "The freight GST rate"),
+    pnf: moneyField(body.pnf, "Packing & forwarding"),
+    pnfGstRate: chargeGstField(body.pnfGstRate, "The P&F GST rate"),
+    terms: textField(body.terms, TERMS_MAX, "Terms"),
+    shipToName: textField(body.shipToName, 200, "The ship-to name"),
+    shipToAddress: textField(body.shipToAddress, 1000, "The ship-to address"),
+    shipToStateCode: stateCodeField(body.shipToStateCode),
+  };
+}
+
+/** A line discount % from a request body: blank → 0; outside 0–100 → 422. */
+function lineDiscountOf(v: unknown, index: number): number {
+  if (!present(v)) return 0;
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0 || n > 100) throw new HttpError(`Line ${index + 1}: the discount must be between 0 and 100%`, 422);
+  return r2(n);
+}
+
+/** A line delivery date from a request body (blank → null; unreadable → 400 like other dates). */
+function lineDeliveryOf(v: unknown): Date | null {
+  return optionalDate(v);
+}
+
+const dayOf = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null);
+
+type PricedLine = {
+  itemId: number;
+  description: string;
+  qty: number;
+  rate: number;
+  discountPct: number;
+  gstRate: number;
+  deliveryDate: Date | null;
+  requisitionLineId: number | null;
 };
+
+/**
+ * Price the PO: the GST split follows the supplier's state against the delivery state (ship-to state,
+ * else the company's). A header discount above the order value after line discounts is refused.
+ */
+async function pricePurchaseOrder(
+  tx: Tx,
+  supplierState: number | null,
+  lines: PricedLine[],
+  extras: Required<Pick<PoExtras, "discount" | "freight" | "freightGstRate" | "pnf" | "pnfGstRate">> & { shipToStateCode: number | null },
+): Promise<{ totals: PoTotals; intraState: boolean }> {
+  const company = await tx.company.findFirst({ orderBy: { id: "asc" }, select: { stateCode: true } });
+  const intraState = poIntraState(supplierState, extras.shipToStateCode, company?.stateCode ?? 27);
+  const totals = computePoTotals({
+    lines: lines.map((l) => ({ qty: l.qty, rate: l.rate, discountPct: l.discountPct, gstRate: l.gstRate })),
+    discount: extras.discount,
+    freight: extras.freight,
+    freightGstRate: extras.freightGstRate,
+    pnf: extras.pnf,
+    pnfGstRate: extras.pnfGstRate,
+    intraState,
+  });
+  if (extras.discount > totals.discount + 0.005) {
+    throw new HttpError(`The discount ${fmtMoney(extras.discount)} is more than the order value after line discounts (${fmtMoney(r2(totals.subtotal - totals.lineDiscount))})`, 422);
+  }
+  return { totals, intraState };
+}
+
+/** The PO header columns written from a priced PO. */
+function totalsData(t: PoTotals) {
+  return {
+    subtotal: t.subtotal,
+    discount: t.discount,
+    freight: t.freight,
+    freightGstRate: t.freightGstRate,
+    pnf: t.pnf,
+    pnfGstRate: t.pnfGstRate,
+    cgst: t.cgst,
+    sgst: t.sgst,
+    igst: t.igst,
+    gstTotal: t.gstTotal,
+    total: t.total,
+  };
+}
+
+/** Line checks shared by create, edit and amend. */
+function assertLineValues(lines: { qty: number; rate: number; discountPct?: number | null; deliveryDate?: Date | null }[], poDate: Date): void {
+  for (const [i, l] of lines.entries()) {
+    if (!(l.qty > 0)) throw new HttpError(`Line ${i + 1}: quantity must be more than zero`, 422);
+    if (!Number.isFinite(l.rate) || l.rate < 0) throw new HttpError(`Line ${i + 1}: rate cannot be negative`, 422);
+    if (l.qty > 1e9 || l.rate > 1e10) throw new HttpError(`Line ${i + 1}: quantity or rate is too large`, 422);
+    const d = Number(l.discountPct ?? 0);
+    if (!Number.isFinite(d) || d < 0 || d > 100) throw new HttpError(`Line ${i + 1}: the discount must be between 0 and 100%`, 422);
+    const due = dayOf(l.deliveryDate);
+    if (due && due < (dayOf(poDate) as string)) throw new HttpError(`Line ${i + 1}: the delivery date cannot be before the PO date`, 422);
+  }
+}
 
 export type CreatedPurchaseOrder = {
   id: number;
@@ -423,7 +599,7 @@ export type CreatedPurchaseOrder = {
 /** Validate and create one DRAFT purchase order inside the caller's transaction (see the file header). */
 export async function createPurchaseOrderTx(tx: Tx, input: PoInput, user: SessionUser): Promise<CreatedPurchaseOrder> {
   if (!input.lines.length) throw new HttpError("Add at least one valid line", 400);
-  const party = await tx.party.findUnique({ where: { id: input.partyId }, select: { id: true, name: true, type: true, isActive: true } });
+  const party = await tx.party.findUnique({ where: { id: input.partyId }, select: { id: true, name: true, type: true, isActive: true, stateCode: true } });
   if (!party || party.type === "CUSTOMER") throw new HttpError("Select a supplier for purchase order", 400);
   if (!party.isActive) throw new HttpError(`Supplier ${party.name} is inactive — reactivate it or choose another supplier`, 422);
 
@@ -439,11 +615,7 @@ export async function createPurchaseOrderTx(tx: Tx, input: PoInput, user: Sessio
   const codeOf = new Map(items.map((i) => [i.id, i.code]));
   const nameOf = new Map(items.map((i) => [i.id, i.name]));
 
-  for (const [i, l] of input.lines.entries()) {
-    if (!(l.qty > 0)) throw new HttpError(`Line ${i + 1}: quantity must be more than zero`, 422);
-    if (!Number.isFinite(l.rate) || l.rate < 0) throw new HttpError(`Line ${i + 1}: rate cannot be negative`, 422);
-    if (l.qty > 1e9 || l.rate > 1e10) throw new HttpError(`Line ${i + 1}: quantity or rate is too large`, 422);
-  }
+  assertLineValues(input.lines, input.date);
 
   const controls = await getControls(tx);
   if (controls.requireIndentForPo && input.lines.some((l) => !l.requisitionLineId)) {
@@ -456,19 +628,33 @@ export async function createPurchaseOrderTx(tx: Tx, input: PoInput, user: Sessio
   );
 
   const rates = await itemGstMap(itemIds, tx);
-  const ls = input.lines.map((l) => ({
+  const priced: PricedLine[] = input.lines.map((l) => ({
     itemId: l.itemId,
     // A blank description (e.g. a purchase-suggestions line) takes the item's name; a given one is kept.
     description: l.description.trim() ? l.description : nameOf.get(l.itemId) ?? "",
     qty: r3(l.qty),
     rate: r2(l.rate),
+    discountPct: r2(Number(l.discountPct ?? 0)),
     gstRate: resolveGstRate(l.gstRate, l.itemId, rates),
-    amount: r2(r3(l.qty) * r2(l.rate)),
+    // Round 6: a line without its own date is due on the PO's expected date.
+    deliveryDate: l.deliveryDate ?? input.expectedDate ?? null,
     requisitionLineId: l.requisitionLineId ?? null,
   }));
-  const subtotal = r2(ls.reduce((s, l) => s + l.amount, 0));
-  const gstTotal = r2(ls.reduce((s, l) => s + (l.amount * l.gstRate) / 100, 0));
-  const total = r2(subtotal + gstTotal);
+  const shipToStateCode = input.shipToStateCode ?? null;
+  const { totals } = await pricePurchaseOrder(tx, party.stateCode, priced, {
+    discount: input.discount ?? 0,
+    freight: input.freight ?? 0,
+    freightGstRate: input.freightGstRate ?? DEFAULT_CHARGE_GST_RATE,
+    pnf: input.pnf ?? 0,
+    pnfGstRate: input.pnfGstRate ?? DEFAULT_CHARGE_GST_RATE,
+    shipToStateCode,
+  });
+  const ls = priced.map((l, i) => ({ ...l, amount: totals.lines[i].taxable }));
+  const total = totals.total;
+  // Terms default to the company's purchase-order terms (Settings); an explicit blank keeps none.
+  const terms = input.terms !== undefined
+    ? input.terms
+    : (await tx.company.findFirst({ orderBy: { id: "asc" }, select: { purchaseOrderTerms: true } }))?.purchaseOrderTerms?.trim() || null;
   const number = await nextNumber("PO", tx);
   const created = await tx.purchaseOrder.create({
     data: {
@@ -477,10 +663,12 @@ export async function createPurchaseOrderTx(tx: Tx, input: PoInput, user: Sessio
       expectedDate: input.expectedDate,
       partyId: party.id,
       status: "DRAFT",
-      subtotal,
-      gstTotal,
-      total,
+      ...totalsData(totals),
       notes: input.notes,
+      terms,
+      shipToName: input.shipToName ?? null,
+      shipToAddress: input.shipToAddress ?? null,
+      shipToStateCode,
       createdById: user.id,
       receiptTolerancePct: r2(tolerance),
       projectId: project?.id ?? null,
@@ -492,16 +680,18 @@ export async function createPurchaseOrderTx(tx: Tx, input: PoInput, user: Sessio
     details: {
       total,
       lines: ls.length,
+      ...(totals.discount || totals.lineDiscount ? { discount: r2(totals.discount + totals.lineDiscount) } : {}),
+      ...(totals.freight || totals.pnf ? { freight: totals.freight, pnf: totals.pnf } : {}),
       ...(project ? { project: project.code } : {}),
       ...(tolerance ? { receiptTolerancePct: r2(tolerance) } : {}),
       ...(claimed.length ? { requisitions: [...new Set(claimed.map((c) => c.requisitionNumber))] } : {}),
     },
   });
 
-  const terms = await vendorTermsFor(itemIds, tx, { partyIds: [party.id] });
+  const vendorTerms = await vendorTermsFor(itemIds, tx, { partyIds: [party.id] });
   const warnings: string[] = [];
   for (const l of ls) {
-    const w = moqWarning(codeOf.get(l.itemId) ?? `#${l.itemId}`, l.qty, terms.get(ivKey(l.itemId, party.id)), party.name);
+    const w = moqWarning(codeOf.get(l.itemId) ?? `#${l.itemId}`, l.qty, vendorTerms.get(ivKey(l.itemId, party.id)), party.name);
     if (w) warnings.push(w);
   }
   return { id: created.id, number, partyName: party.name, total, warnings, claimed };
@@ -547,13 +737,14 @@ async function settleOrderedRequisitionsTx(tx: Tx, po: CreatedPurchaseOrder, use
   }
 }
 
-/** createDoc("purchase-orders"): the round-1 body ({partyId, date, expectedDate, notes, lines}) plus round-3 fields. */
-export async function createPurchaseOrder(body: Record<string, unknown>, user: SessionUser, opts: { rfqId?: number | null } = {}): Promise<Response> {
-  const partyId = posInt(body.partyId);
-  if (!partyId) return bad("Select a supplier");
-  const date = dateOf(body.date);
-  const lines = linesOf(body)
-    .map((l) => ({
+/**
+ * The lines of a create / edit / amend body. Round-1 behaviour kept: lines without an item, a positive
+ * quantity or a non-negative rate are dropped. `id` (edit / amend) names an existing PO line.
+ */
+function readPoBodyLines(body: Record<string, unknown>) {
+  return linesOf(body)
+    .map((l, i) => ({
+      id: posInt(l.id),
       itemId: posInt(l.itemId),
       description: optionalStr(l.description) ?? "",
       qty: r3(num(l.qty)),
@@ -561,9 +752,18 @@ export async function createPurchaseOrder(body: Record<string, unknown>, user: S
       gstRate: l.gstRate,
       requisitionLineId: posInt(l.requisitionLineId),
       rawRequisitionLineId: l.requisitionLineId,
+      discountPct: lineDiscountOf(l.discountPct, i),
+      deliveryDate: lineDeliveryOf(l.deliveryDate),
     }))
-    // Round-1 behaviour kept: lines without an item, a positive quantity or a non-negative rate are dropped.
     .filter((l): l is typeof l & { itemId: number } => Boolean(l.itemId) && l.qty > 0 && l.rate >= 0);
+}
+
+/** createDoc("purchase-orders"): the round-1 body ({partyId, date, expectedDate, notes, lines}) plus round-3 and round-6 fields. */
+export async function createPurchaseOrder(body: Record<string, unknown>, user: SessionUser, opts: { rfqId?: number | null } = {}): Promise<Response> {
+  const partyId = posInt(body.partyId);
+  if (!partyId) return bad("Select a supplier");
+  const date = dateOf(body.date);
+  const lines = readPoBodyLines(body);
   if (!lines.length) return bad("Add at least one valid line");
   const badLink = lines.find((l) => l.rawRequisitionLineId !== undefined && l.rawRequisitionLineId !== null && l.rawRequisitionLineId !== "" && !l.requisitionLineId);
   if (badLink) return bad("Invalid requisition line", 422);
@@ -573,6 +773,7 @@ export async function createPurchaseOrder(body: Record<string, unknown>, user: S
   const rawProject = body.projectId;
   const projectId = rawProject === undefined || rawProject === null || rawProject === "" ? null : posInt(rawProject);
   if (rawProject !== undefined && rawProject !== null && rawProject !== "" && !projectId) return bad("Invalid project", 422);
+  const extras = readPoExtras(body);
 
   const created = await prisma.$transaction(async (tx) => {
     const po = await createPurchaseOrderTx(tx, {
@@ -582,8 +783,12 @@ export async function createPurchaseOrder(body: Record<string, unknown>, user: S
       notes: optionalStr(body.notes),
       projectId,
       receiptTolerancePct,
-      lines: lines.map((l) => ({ itemId: l.itemId, description: l.description, qty: l.qty, rate: l.rate, gstRate: l.gstRate, requisitionLineId: l.requisitionLineId })),
+      lines: lines.map((l) => ({
+        itemId: l.itemId, description: l.description, qty: l.qty, rate: l.rate, gstRate: l.gstRate, requisitionLineId: l.requisitionLineId,
+        discountPct: l.discountPct, deliveryDate: l.deliveryDate,
+      })),
       rfqId: opts.rfqId ?? null,
+      ...extras,
     }, user);
     await settleOrderedRequisitionsTx(tx, po, user);
     return po;
@@ -625,11 +830,13 @@ export async function submitPurchaseOrder(id: number, user: SessionUser): Promis
  */
 async function recordApprovedRatesTx(
   tx: Tx,
-  po: { number: string; date: Date; partyId: number; lines: { itemId: number; rate: unknown; qty: unknown }[] },
+  po: { number: string; date: Date; partyId: number; lines: { itemId: number; rate: unknown; qty: unknown; discountPct?: unknown }[] },
 ): Promise<void> {
   const latest = new Map<number, number>();
   for (const l of po.lines) {
-    const rate = r2(Number(l.rate));
+    // Round 6: the price after the line discount (a header discount is a one-order concession).
+    const d = Number(l.discountPct ?? 0);
+    const rate = r2(Number(l.rate) * (d > 0 ? 1 - Math.min(100, d) / 100 : 1));
     if (Number(l.qty) > 0 && rate > 0) latest.set(l.itemId, rate);
   }
   for (const [itemId, rate] of latest) {
@@ -648,14 +855,30 @@ async function recordApprovedRatesTx(
   }
 }
 
-/** PENDING_APPROVAL → APPROVED: APPROVE_PO within the limit, maker-checker under poMakerChecker. */
+/**
+ * The user who made the PO's latest amendment (round 6), when it was amended: under maker-checker
+ * the amender is the maker of the re-approval.
+ */
+export async function lastAmenderId(poId: number, db: DbClient = prisma): Promise<number | null> {
+  const row = await db.auditLog.findFirst({
+    where: { entity: "PurchaseOrder", entityId: poId, action: "AMEND" },
+    orderBy: { id: "desc" },
+    select: { userId: true },
+  });
+  return row?.userId ?? null;
+}
+
+/**
+ * PENDING_APPROVAL → APPROVED: APPROVE_PO within the limit, maker-checker under poMakerChecker. An
+ * amended PO that already has receipts goes back to PARTIALLY_RECEIVED / RECEIVED (round 6).
+ */
 export async function approvePurchaseOrder(id: number, user: SessionUser): Promise<Response> {
   await prisma.$transaction(async (tx) => {
     const po = await tx.purchaseOrder.findUnique({
       where: { id },
       select: {
-        id: true, number: true, status: true, total: true, createdById: true, partyId: true, date: true,
-        lines: { select: { itemId: true, rate: true, qty: true } },
+        id: true, number: true, status: true, total: true, createdById: true, partyId: true, date: true, amendmentNo: true,
+        lines: { select: { itemId: true, rate: true, qty: true, qtyReceived: true, discountPct: true } },
       },
     });
     if (!po) throw new HttpError("Purchase order not found", 404);
@@ -667,9 +890,12 @@ export async function approvePurchaseOrder(id: number, user: SessionUser): Promi
     if (controls.poMakerChecker && po.createdById === user.id && user.role !== "ADMIN") {
       throw new HttpError(`You raised ${po.number} — another approver must approve it (maker-checker)`, 403);
     }
+    if (controls.poMakerChecker && po.amendmentNo > 0 && user.role !== "ADMIN" && (await lastAmenderId(po.id, tx)) === user.id) {
+      throw new HttpError(`You amended ${po.number} — another approver must approve it (maker-checker)`, 403);
+    }
     const claim = await tx.purchaseOrder.updateMany({
       where: { id, status: "PENDING_APPROVAL" },
-      data: { status: "APPROVED", approvedById: user.id, approvedAt: new Date(), rejectReason: null },
+      data: { status: poReceiptStatus(po.lines), approvedById: user.id, approvedAt: new Date(), rejectReason: null },
     });
     if (claim.count !== 1) throw new HttpError("The purchase order changed — refresh and try again", 409);
     await recordApprovedRatesTx(tx, po);
@@ -684,16 +910,17 @@ export async function approvePurchaseOrder(id: number, user: SessionUser): Promi
 }
 
 /**
- * PENDING_APPROVAL → REJECTED by an APPROVE_PO holder; the reason (required, 3+ characters) is stored. A
- * rejected PO is final (there is no edit or resubmit), so — as on cancel — the indent quantity its
- * lines claimed is released and a requisition it fully ordered re-opens (ORDERED → APPROVED).
+ * PENDING_APPROVAL → REJECTED by an APPROVE_PO holder; the reason (required, 3+ characters) is stored. As
+ * on cancel, the indent quantity its lines claimed (less anything already received) is released and a
+ * requisition it fully ordered re-opens (ORDERED → APPROVED); editing the rejected PO (round 6) claims
+ * it again and makes it a DRAFT.
  */
 export async function rejectPurchaseOrder(id: number, body: Record<string, unknown>, user: SessionUser): Promise<Response> {
   const { reason } = parseBody(optionalReasonSchema, body);
   const reopened = await prisma.$transaction(async (tx) => {
     const po = await tx.purchaseOrder.findUnique({
       where: { id },
-      select: { id: true, number: true, status: true, createdById: true, lines: { select: { qty: true, qtyShortClosed: true, requisitionLineId: true } } },
+      select: { id: true, number: true, status: true, createdById: true, lines: { select: { qty: true, qtyShortClosed: true, qtyReceived: true, requisitionLineId: true } } },
     });
     if (!po) throw new HttpError("Purchase order not found", 404);
     await assertGrant(user, "APPROVE_PO", tx);
@@ -710,7 +937,8 @@ export async function rejectPurchaseOrder(id: number, body: Record<string, unkno
     const released = new Map<number, number>();
     for (const l of po.lines) {
       if (!l.requisitionLineId) continue;
-      const qty = r3(Math.max(0, Number(l.qty) - Number(l.qtyShortClosed)));
+      // Round 6: a re-submitted amendment may already have receipts — the received quantity stays ordered.
+      const qty = r3(Math.max(0, Number(l.qty) - Number(l.qtyShortClosed) - Number(l.qtyReceived)));
       released.set(l.requisitionLineId, r3((released.get(l.requisitionLineId) ?? 0) + qty));
     }
     const reopened = await releaseRequisitionsTx(tx, po, released, user, reason ? `rejected — ${reason}` : "rejected");
@@ -867,6 +1095,346 @@ export async function shortClosePurchaseOrder(id: number, body: Record<string, u
   return ok(res);
 }
 
+/* ───────── round 6: edit a draft / rejected PO, amend an approved one ───────── */
+
+/** A PO in these statuses can be edited in place (a rejected one goes back to DRAFT). */
+export const PO_EDITABLE_STATUSES: readonly PurchaseStatus[] = ["DRAFT", "REJECTED"];
+/** A PO in these statuses can be amended (amendment no + 1; re-approval when the total rises). */
+export const PO_AMENDABLE_STATUSES: readonly PurchaseStatus[] = ["APPROVED", "PARTIALLY_RECEIVED"];
+
+export type PoChangeResult = {
+  id: number;
+  number: string;
+  status: PurchaseStatus;
+  amendmentNo: number;
+  /** The amendment sent the PO back for approval. */
+  reapproval: boolean;
+  total: number;
+  /** Non-blocking notes (quantity below the supplier's MOQ). */
+  warnings: string[];
+};
+
+const amendReasonSchema = z.object({
+  reason: reasonText(500).refine((v) => v.length >= 3, "Give the reason for the amendment (at least 3 characters)"),
+});
+
+type SnapLine = { item: string; qty: number; rate: number; discountPct: number; gstRate: number; deliveryDate: string | null };
+type PoSnapshot = {
+  total: number; subtotal: number; discount: number; freight: number; pnf: number; gstTotal: number;
+  expectedDate: string | null; lines: SnapLine[];
+};
+
+/**
+ * Edit (DRAFT / REJECTED) or amend (APPROVED / PARTIALLY_RECEIVED) a purchase order: the body is the
+ * whole document as on create; lines carrying `id` update that PO line, lines without one are added and
+ * PO lines left out are removed. Header fields that are absent keep their value. See the file header
+ * for the amendment rules.
+ */
+async function changePurchaseOrderTx(
+  tx: Tx,
+  id: number,
+  body: Record<string, unknown>,
+  user: SessionUser,
+  mode: "EDIT" | "AMEND",
+): Promise<PoChangeResult & { partyName: string }> {
+  const po = await tx.purchaseOrder.findUnique({
+    where: { id },
+    include: {
+      party: { select: { id: true, name: true, type: true, isActive: true, stateCode: true } },
+      lines: {
+        orderBy: { id: "asc" },
+        include: {
+          item: { select: { code: true } },
+          grnLines: { select: { grn: { select: { status: true } } } },
+          vendorWorkOrderLines: { select: { id: true } },
+        },
+      },
+    },
+  });
+  if (!po) throw new HttpError("Purchase order not found", 404);
+  if (mode === "EDIT" && !PO_EDITABLE_STATUSES.includes(po.status)) {
+    const hint = PO_AMENDABLE_STATUSES.includes(po.status) ? " — amend it instead" : "";
+    throw new HttpError(`A ${word(po.status)} purchase order cannot be edited${hint}`, 409);
+  }
+  if (mode === "AMEND" && !PO_AMENDABLE_STATUSES.includes(po.status)) {
+    const hint = PO_EDITABLE_STATUSES.includes(po.status) ? " — edit it instead" : "";
+    throw new HttpError(`A ${word(po.status)} purchase order cannot be amended${hint}`, 409);
+  }
+  const reason = mode === "AMEND" ? parseBody(amendReasonSchema, { reason: body.amendReason ?? body.reason }).reason : "";
+  if (mode === "AMEND") {
+    const pending = await tx.gRN.findFirst({ where: { poId: id, status: "PENDING" }, orderBy: { id: "asc" }, select: { number: true } });
+    if (pending) throw new HttpError(`Goods receipt ${pending.number} is pending against ${po.number} — accept or reject it before amending`, 409);
+  }
+
+  /* header */
+  let party = po.party;
+  if (present(body.partyId)) {
+    const pid = posInt(body.partyId);
+    if (!pid) throw new HttpError("Select a supplier", 400);
+    if (pid !== po.partyId) {
+      if (mode === "AMEND") throw new HttpError("The supplier of an approved purchase order cannot change — cancel it and raise a new one", 422);
+      if (po.lines.some((l) => Number(l.qtyReceived) > EPS)) throw new HttpError(`Goods were received against ${po.number}: its supplier cannot change`, 422);
+      const viaRfq = await tx.rfqSupplier.findFirst({ where: { purchaseOrderId: id }, select: { id: true } });
+      if (viaRfq) throw new HttpError(`${po.number} was raised from an RFQ award: its supplier cannot change`, 422);
+      const next = await tx.party.findUnique({ where: { id: pid }, select: { id: true, name: true, type: true, isActive: true, stateCode: true } });
+      if (!next || next.type === "CUSTOMER") throw new HttpError("Select a supplier for purchase order", 400);
+      if (!next.isActive) throw new HttpError(`Supplier ${next.name} is inactive — reactivate it or choose another supplier`, 422);
+      party = next;
+    }
+  }
+  const date = body.date !== undefined ? dateOf(body.date) : po.date;
+  if (mode === "AMEND" && dayOf(date) !== dayOf(po.date)) throw new HttpError("The date of an approved purchase order cannot change", 422);
+  const expectedDate = body.expectedDate !== undefined ? optionalDate(body.expectedDate) : po.expectedDate;
+  const notes = body.notes !== undefined ? optionalStr(body.notes) : po.notes;
+  let tolerance = Number(po.receiptTolerancePct);
+  if (body.receiptTolerancePct !== undefined) {
+    const raw = body.receiptTolerancePct;
+    tolerance = raw === null || raw === "" ? 0 : Number(raw);
+    if (!Number.isFinite(tolerance) || tolerance < 0 || tolerance > MAX_RECEIPT_TOLERANCE_PCT) {
+      throw new HttpError(`Receipt tolerance must be between 0 and ${MAX_RECEIPT_TOLERANCE_PCT}%`, 422);
+    }
+  }
+  let projectId = po.projectId;
+  if (body.projectId !== undefined) {
+    const raw = body.projectId;
+    const next = raw === null || raw === "" ? null : posInt(raw);
+    if (raw !== null && raw !== "" && !next) throw new HttpError("Invalid project", 422);
+    if (next !== po.projectId) {
+      if (mode === "AMEND") throw new HttpError("The project of an approved purchase order cannot change", 422);
+      projectId = (await assertProjectExecutable(next, tx, "order material for it"))?.id ?? null;
+    }
+  }
+  const extras = readPoExtras(body);
+  const charges = {
+    discount: extras.discount ?? Number(po.discount),
+    freight: extras.freight ?? Number(po.freight),
+    freightGstRate: extras.freightGstRate ?? Number(po.freightGstRate),
+    pnf: extras.pnf ?? Number(po.pnf),
+    pnfGstRate: extras.pnfGstRate ?? Number(po.pnfGstRate),
+    shipToStateCode: extras.shipToStateCode !== undefined ? extras.shipToStateCode : po.shipToStateCode,
+  };
+  const terms = extras.terms !== undefined ? extras.terms : po.terms;
+  const shipToName = extras.shipToName !== undefined ? extras.shipToName : po.shipToName;
+  const shipToAddress = extras.shipToAddress !== undefined ? extras.shipToAddress : po.shipToAddress;
+
+  /* lines */
+  const input = readPoBodyLines(body);
+  if (!input.length) throw new HttpError("Add at least one valid line", 400);
+  if (input.some((l) => l.rawRequisitionLineId !== undefined && l.rawRequisitionLineId !== null && l.rawRequisitionLineId !== "" && !l.requisitionLineId)) {
+    throw new HttpError("Invalid requisition line", 422);
+  }
+  assertLineValues(input, date);
+  const itemIds = [...new Set(input.map((l) => l.itemId))];
+  const items = await tx.item.findMany({ where: { id: { in: itemIds } }, select: { id: true, code: true, name: true } });
+  if (items.length !== itemIds.length) throw new HttpError("One or more items on the order do not exist", 422);
+  const codeOf = new Map(items.map((i) => [i.id, i.code]));
+  const nameOf = new Map(items.map((i) => [i.id, i.name]));
+
+  const byId = new Map(po.lines.map((l) => [l.id, l]));
+  const hasReceipts = (l: (typeof po.lines)[number]) =>
+    Number(l.qtyReceived) > EPS || l.grnLines.some((g) => g.grn.status === "ACCEPTED" || g.grn.status === "PENDING");
+  const seen = new Set<number>();
+  for (const [i, l] of input.entries()) {
+    if (!l.id) continue;
+    const old = byId.get(l.id);
+    if (!old) throw new HttpError(`Line ${i + 1}: PO line #${l.id} is not on ${po.number}`, 422);
+    if (seen.has(l.id)) throw new HttpError(`Line ${i + 1}: PO line #${l.id} is listed twice`, 422);
+    seen.add(l.id);
+    const code = old.item.code;
+    const received = hasReceipts(old);
+    if (l.itemId !== old.itemId) {
+      if (received) throw new HttpError(`Line ${i + 1} (${code}): goods were received against it — the item cannot change`, 422);
+      if (old.vendorWorkOrderLines.length) throw new HttpError(`Line ${i + 1} (${code}): a vendor work order is linked to it — the item cannot change`, 422);
+      if (old.requisitionLineId) throw new HttpError(`Line ${i + 1} (${code}): it orders a requisition line — the item cannot change`, 422);
+    }
+    if (received && (Math.abs(r2(l.rate) - r2(Number(old.rate))) > 0.0049 || Math.abs(l.discountPct - r2(Number(old.discountPct))) > 0.0049)) {
+      throw new HttpError(`Line ${i + 1} (${code}): goods were received at this rate — the rate and discount cannot change`, 422);
+    }
+    const shortClosed = r3(Number(old.qtyShortClosed));
+    const floor = r3(Number(old.qtyReceived) + shortClosed);
+    if (l.qty < floor - EPS) {
+      throw new HttpError(`Line ${i + 1} (${code}): the quantity cannot go below the ${floor} already received${shortClosed > EPS ? " and short-closed" : ""}`, 422);
+    }
+  }
+  const removed = po.lines.filter((l) => !seen.has(l.id));
+  for (const l of removed) {
+    if (hasReceipts(l) || l.grnLines.length) {
+      throw new HttpError(`${l.item.code}: goods were received against this line — it cannot be removed (reduce it to the received quantity instead)`, 422);
+    }
+    if (l.vendorWorkOrderLines.length) throw new HttpError(`${l.item.code}: a vendor work order is linked to this line — it cannot be removed`, 422);
+  }
+  const controls = await getControls(tx);
+  if (controls.requireIndentForPo && input.some((l) => !l.id && !l.requisitionLineId)) {
+    throw new HttpError("Company policy: raise this PO from an approved indent", 422);
+  }
+
+  const rates = await itemGstMap(itemIds, tx);
+  const planned = input.map((l) => {
+    const old = l.id ? byId.get(l.id) : undefined;
+    const keepGst = old && old.itemId === l.itemId && !present(l.gstRate);
+    return {
+      id: l.id ?? null,
+      old,
+      line: {
+        itemId: l.itemId,
+        description: l.description.trim() ? l.description : nameOf.get(l.itemId) ?? "",
+        qty: r3(l.qty),
+        rate: r2(l.rate),
+        discountPct: l.discountPct,
+        gstRate: keepGst ? Number(old.gstRate) : resolveGstRate(l.gstRate, l.itemId, rates),
+        deliveryDate: l.deliveryDate ?? expectedDate ?? null,
+        // An existing line keeps its indent link; a new line may claim one.
+        requisitionLineId: old ? old.requisitionLineId : l.requisitionLineId ?? null,
+      } satisfies PricedLine,
+    };
+  });
+  const { totals } = await pricePurchaseOrder(tx, party.stateCode, planned.map((p) => p.line), charges);
+  const total = totals.total;
+
+  /* indent claims: what each requisition line had on this PO against what it will have */
+  const oldClaim = (l: (typeof po.lines)[number]) => (po.status === "REJECTED"
+    // a rejection released everything but the received quantity
+    ? r3(Number(l.qtyReceived))
+    : r3(Math.max(0, Number(l.qty) - Number(l.qtyShortClosed))));
+  const delta = new Map<number, { qty: number; itemId: number }>();
+  const bump = (reqLineId: number, qty: number, itemId: number) => {
+    const cur = delta.get(reqLineId);
+    delta.set(reqLineId, { qty: r3((cur?.qty ?? 0) + qty), itemId });
+  };
+  for (const l of po.lines) if (l.requisitionLineId) bump(l.requisitionLineId, -oldClaim(l), l.itemId);
+  for (const p of planned) if (p.line.requisitionLineId) bump(p.line.requisitionLineId, p.line.qty, p.line.itemId);
+  const released = new Map<number, number>();
+  const claims: RequisitionClaim[] = [];
+  for (const [reqLineId, d] of delta) {
+    if (d.qty < -EPS) released.set(reqLineId, r3(-d.qty));
+    else if (d.qty > EPS) claims.push({ requisitionLineId: reqLineId, qty: d.qty, itemId: d.itemId });
+  }
+
+  /* status */
+  let reapproval = false;
+  let status: PurchaseStatus = "DRAFT";
+  if (mode === "AMEND") {
+    const rose = total > Number(po.total) + 0.005;
+    const approverCovers = po.approvedById
+      ? (await checkGrant({ id: po.approvedById }, "APPROVE_PO", tx, { amount: total })).ok
+      : true;
+    reapproval = rose || !approverCovers;
+    status = reapproval
+      ? "PENDING_APPROVAL"
+      : poReceiptStatus(planned.map((p) => ({ qty: p.line.qty, qtyReceived: p.old ? p.old.qtyReceived : 0 })));
+  }
+
+  const snapLine = (code: string, l: { qty: unknown; rate: unknown; discountPct: unknown; gstRate: unknown; deliveryDate: Date | null }): SnapLine => ({
+    item: code, qty: r3(Number(l.qty)), rate: r2(Number(l.rate)), discountPct: r2(Number(l.discountPct)), gstRate: Number(l.gstRate),
+    deliveryDate: dayOf(l.deliveryDate),
+  });
+  const before: PoSnapshot = {
+    total: Number(po.total), subtotal: Number(po.subtotal), discount: Number(po.discount), freight: Number(po.freight), pnf: Number(po.pnf),
+    gstTotal: Number(po.gstTotal), expectedDate: dayOf(po.expectedDate),
+    lines: po.lines.map((l) => snapLine(l.item.code, l)),
+  };
+  const after: PoSnapshot = {
+    total, subtotal: totals.subtotal, discount: totals.discount, freight: totals.freight, pnf: totals.pnf, gstTotal: totals.gstTotal,
+    expectedDate: dayOf(expectedDate),
+    lines: planned.map((p) => snapLine(codeOf.get(p.line.itemId) ?? `#${p.line.itemId}`, p.line)),
+  };
+  const sideBefore = [po.partyId, dayOf(po.date), po.notes, po.terms, po.shipToName, po.shipToAddress, po.shipToStateCode, Number(po.receiptTolerancePct), po.projectId,
+    Number(po.freightGstRate), Number(po.pnfGstRate), po.lines.map((l) => [l.description, l.itemId])];
+  const sideAfter = [party.id, dayOf(date), notes, terms, shipToName, shipToAddress, charges.shipToStateCode, r2(tolerance), projectId,
+    totals.freightGstRate, totals.pnfGstRate, planned.map((p) => [p.line.description, p.line.itemId])];
+  const changed = JSON.stringify([before, sideBefore]) !== JSON.stringify([after, sideAfter]) || removed.length > 0;
+  if (mode === "AMEND" && !changed) throw new HttpError("Nothing was changed — an amendment needs at least one change", 422);
+
+  const claimHeader = await tx.purchaseOrder.updateMany({
+    where: { id, status: po.status, amendmentNo: po.amendmentNo },
+    data: {
+      partyId: party.id,
+      date,
+      expectedDate,
+      notes,
+      terms,
+      shipToName,
+      shipToAddress,
+      shipToStateCode: charges.shipToStateCode,
+      receiptTolerancePct: r2(tolerance),
+      projectId,
+      ...totalsData(totals),
+      status,
+      ...(mode === "AMEND" ? { amendmentNo: po.amendmentNo + 1, amendedAt: new Date(), amendReason: reason } : {}),
+      ...(reapproval ? { approvedById: null, approvedAt: null } : {}),
+    },
+  });
+  if (claimHeader.count !== 1) throw new HttpError("The purchase order changed — refresh and try again", 409);
+
+  for (const l of removed) await tx.purchaseOrderLine.delete({ where: { id: l.id } });
+  for (const [i, p] of planned.entries()) {
+    const data = { ...p.line, amount: totals.lines[i].taxable };
+    if (p.old) {
+      const res = await tx.purchaseOrderLine.updateMany({ where: { id: p.old.id, poId: id, qtyReceived: p.old.qtyReceived }, data });
+      if (res.count !== 1) throw new HttpError("A receipt was recorded meanwhile — refresh and try again", 409);
+    } else {
+      await tx.purchaseOrderLine.create({ data: { ...data, poId: id } });
+    }
+  }
+
+  const why = mode === "AMEND" ? `amended — ${reason}` : "edited";
+  if (released.size) await releaseRequisitionsTx(tx, { id, number: po.number }, released, user, why);
+  if (claims.length) {
+    const viaRfq = await tx.rfqSupplier.findFirst({ where: { purchaseOrderId: id }, select: { rfqId: true } });
+    const claimed = await claimRequisitionLines(tx, claims, { rfqId: viaRfq?.rfqId ?? null });
+    await settleOrderedRequisitionsTx(tx, { id, number: po.number, partyName: party.name, total, warnings: [], claimed }, user);
+  }
+
+  const amendmentNo = mode === "AMEND" ? po.amendmentNo + 1 : po.amendmentNo;
+  await audit(user.email, mode === "AMEND" ? "AMEND" : "UPDATE", "PurchaseOrder", id, tx, {
+    userId: user.id,
+    details: {
+      ...(mode === "AMEND" ? { amendmentNo, reason, reapproval } : {}),
+      ...(po.status !== status ? { from: po.status, to: status } : {}),
+      ...(party.id !== po.partyId ? { supplier: { before: po.party.name, after: party.name } } : {}),
+      ...((po.terms ?? "") !== (terms ?? "") ? { termsChanged: true } : {}),
+      before,
+      after,
+    },
+  });
+
+  const vendorTerms = await vendorTermsFor(itemIds, tx, { partyIds: [party.id] });
+  const warnings: string[] = [];
+  for (const p of planned) {
+    const w = moqWarning(codeOf.get(p.line.itemId) ?? `#${p.line.itemId}`, p.line.qty, vendorTerms.get(ivKey(p.line.itemId, party.id)), party.name);
+    if (w) warnings.push(w);
+  }
+  return { id, number: po.number, status, amendmentNo, reapproval, total, warnings, partyName: party.name };
+}
+
+/** PUT /purchase-orders/:id — edit a DRAFT or REJECTED purchase order (a rejected one becomes a DRAFT again). */
+export async function updatePurchaseOrder(id: number, body: Record<string, unknown>, user: SessionUser): Promise<Response> {
+  const { partyName: _partyName, ...out } = await prisma.$transaction((tx) => changePurchaseOrderTx(tx, id, body, user, "EDIT"));
+  void _partyName;
+  return ok(out);
+}
+
+/**
+ * POST /purchase-orders/:id/amend {reason, …whole document} — amend an APPROVED / PARTIALLY_RECEIVED PO.
+ * When it goes back for approval the APPROVE_PO holders whose limit covers the new total are told.
+ */
+export async function amendPurchaseOrder(id: number, body: Record<string, unknown>, user: SessionUser): Promise<Response> {
+  const res = await prisma.$transaction((tx) => changePurchaseOrderTx(tx, id, body, user, "AMEND"));
+  if (res.reapproval) {
+    let holders = await grantHolders("APPROVE_PO", prisma, { amount: res.total });
+    if (!holders.length) holders = await grantHolders("APPROVE_PO", prisma);
+    await notifyUsers(holders.filter((u) => u !== user.id), {
+      type: "APPROVAL",
+      title: `Purchase order ${res.number} (amendment ${res.amendmentNo}) awaits approval`,
+      body: `${res.partyName} · ${fmtMoney(res.total)} · amended by ${user.name}`,
+      link: `/purchase-orders/${id}`,
+    });
+  }
+  const { partyName: _partyName, ...out } = res;
+  void _partyName;
+  return ok(out);
+}
+
 /* ───────── pending receipts register ───────── */
 
 export type PendingReceiptRow = {
@@ -874,7 +1442,10 @@ export type PendingReceiptRow = {
   poId: number;
   poNumber: string;
   poDate: Date;
+  /** When the line is due: its own delivery date (round 6), else the PO's expected date. */
   expectedDate: Date | null;
+  /** The PO header's expected date. */
+  poExpectedDate: Date | null;
   poStatus: PurchaseStatus;
   partyId: number;
   partyName: string;
@@ -893,7 +1464,7 @@ export type PendingReceiptRow = {
   /** open − on pending GRN: still with the supplier. */
   toArrive: number;
   rate: number;
-  /** toArrive × rate (before GST). */
+  /** toArrive × net rate (after discounts, before GST and charges). */
   pendingValue: number;
   overdue: boolean;
   daysLate: number | null;
@@ -907,7 +1478,10 @@ export type PendingReceipts = {
 
 const DAY_MS = 86_400_000;
 
-/** Open PO lines (APPROVED / PARTIALLY_RECEIVED) with what is received, waiting on a GRN, short-closed and still to arrive. */
+/**
+ * Open PO lines (APPROVED / PARTIALLY_RECEIVED) with what is received, waiting on a GRN, short-closed and
+ * still to arrive. A line is overdue after its own delivery date (round 6), else the PO's expected date.
+ */
 export async function pendingReceipts(
   db: DbClient = prisma,
   filters: { partyId?: number | null; poId?: number | null; overdueOnly?: boolean } = {},
@@ -924,6 +1498,7 @@ export async function pendingReceipts(
     orderBy: [{ po: { expectedDate: "asc" } }, { poId: "asc" }, { id: "asc" }],
     select: {
       id: true, poId: true, itemId: true, qty: true, qtyReceived: true, qtyShortClosed: true, rate: true,
+      discountPct: true, amount: true, deliveryDate: true,
       item: { select: { code: true, name: true, uom: { select: { code: true } } } },
       po: {
         select: {
@@ -964,18 +1539,19 @@ export async function pendingReceipts(
     if (open <= EPS) continue;
     const pendingQty = r3(Math.min(open, onGrn.get(l.id) ?? 0));
     const toArrive = r3(Math.max(0, open - pendingQty));
-    const exp = l.po.expectedDate;
+    const exp = l.deliveryDate ?? l.po.expectedDate;
     const expDay = exp ? exp.toISOString().slice(0, 10) : null;
     const overdue = Boolean(expDay && expDay < today && toArrive > EPS);
     const daysLate = overdue && exp ? Math.round((todayMs - new Date(`${expDay}T00:00:00.000Z`).getTime()) / DAY_MS) : null;
     if (filters.overdueOnly && !overdue) continue;
-    const rate = r2(Number(l.rate));
+    const rate = poLineNetRate(l);
     rows.push({
       poLineId: l.id,
       poId: l.poId,
       poNumber: l.po.number,
       poDate: l.po.date,
       expectedDate: exp,
+      poExpectedDate: l.po.expectedDate,
       poStatus: l.po.status,
       partyId: l.po.partyId,
       partyName: l.po.party.name,
@@ -997,6 +1573,10 @@ export async function pendingReceipts(
       receiptTolerancePct: Number(l.po.receiptTolerancePct),
     });
   }
+  // Line delivery dates can differ from the PO's: earliest due first, undated first (as SQLite sorts
+  // the PO's expected date), then PO and line order.
+  const dueMs = (r: PendingReceiptRow) => (r.expectedDate ? r.expectedDate.getTime() : Number.NEGATIVE_INFINITY);
+  rows.sort((x, y) => (dueMs(x) === dueMs(y) ? 0 : dueMs(x) < dueMs(y) ? -1 : 1) || x.poId - y.poId || x.poLineId - y.poLineId);
   const overdueRows = rows.filter((r) => r.overdue);
   return {
     rows,

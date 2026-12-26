@@ -310,7 +310,8 @@ it("RFQ → supplier quotes → comparison → award → purchase orders, requis
     assert.match(poA.notes!, /^Against requisition REQ-26-00001 — RFQ RFQ-\d{2}-00001, quote SQ-\d{2}-00001 \(supplier ref AS\/Q\/101\)\. Payment: 45 days\. Delivery: Door delivery\. Award note: line 1 — Gamma's MOQ is 20 bars; we need only 10\.$/);
     assert.equal(poA.expectedDate?.toISOString().slice(0, 10), day(10), "expected on today + the quoted delivery period");
     assert.deepEqual(poB.lines.map((l) => [l.itemId, Number(l.qty), Number(l.rate), Number(l.gstRate)]), [[rm2.id, 5, 45, 12]]);
-    assert.deepEqual([Number(poB.subtotal), Number(poB.gstTotal), Number(poB.total)], [225, 27, 252]);
+    // Round 6: the quote's freight is carried onto the PO at the awarded line's GST rate (12 %).
+    assert.deepEqual([Number(poB.subtotal), Number(poB.freight), Number(poB.freightGstRate), Number(poB.gstTotal), Number(poB.total)], [225, 117.5, 12, 41.1, 383.6]);
     assert.match(poB.notes!, /Plus freight ₹117\.50 as quoted \(excl\. GST\)\./);
 
     // the requisition is ordered with the first PO; the requester hears about it

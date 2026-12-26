@@ -29,6 +29,7 @@ import { ACC, autoJournalGrn, postJournal } from "@/lib/journal";
 import { businessDay, fmtDate, todayISO } from "@/lib/format";
 import { getControls, assertBooksOpen } from "@/lib/controls";
 import { assertProjectExecutable } from "@/lib/projectGate";
+import { poLineNetRate } from "@/lib/purchaseOrder";
 import { effectiveKind, WAREHOUSE_KIND_LABELS } from "@/lib/warehouseKind";
 import { parseBody, qcVerdictSchema } from "@/lib/validation";
 import {
@@ -230,7 +231,8 @@ export async function createGrn(body: Record<string, unknown>, user: SessionUser
           }
           const alreadyRequested = requestedByPoLine.get(poLine.id) ?? 0;
           requestedByPoLine.set(poLine.id, r3(alreadyRequested + line.qty));
-          return { itemId: line.itemId, poLineId: poLine.id, qty: line.qty, rate: line.rate ?? Number(poLine.rate), index: line.index };
+          // Round 6: a line without its own rate is valued at the PO line's net rate (after discounts).
+          return { itemId: line.itemId, poLineId: poLine.id, qty: line.qty, rate: line.rate ?? poLineNetRate(poLine), index: line.index };
         });
         for (const poLine of po.lines) {
           const requestedQty = requestedByPoLine.get(poLine.id) ?? 0;

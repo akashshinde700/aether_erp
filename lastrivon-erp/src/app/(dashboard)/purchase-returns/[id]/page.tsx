@@ -3,7 +3,7 @@ import { requirePageAccess } from "@/lib/scoping";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
-import { PageHeader, Badge } from "@/components/ui";
+import { PageHeader, Badge, LinkButton } from "@/components/ui";
 import { DetailGrid, LineTable, TotalsBox } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
 import { DocLink } from "@/components/DocLink";
@@ -25,9 +25,12 @@ export default async function PurchaseReturnDetail({ params }: { params: Promise
   return (
     <div>
       <PageHeader title={`Purchase Return ${r.number}`} subtitle={`Supplier: ${r.party.name}`}
-        actions={<DocActions backHref="/purchase-returns" actions={[
-          { label: "Process (stock OUT)", endpoint: `/api/purchase-returns/${r.id}/process`, variant: "primary", hidden: !canWrite || (r.status !== "DRAFT" && r.status !== "APPROVED"), confirm: `Process ${r.number}? Stock goes OUT back to supplier.` },
-        ]} />} />
+        actions={<div className="flex flex-wrap items-center justify-end gap-2">
+          <LinkButton href={`/purchase-returns/${r.id}/print`} label="Print debit note" variant="secondary" />
+          <DocActions backHref="/purchase-returns" actions={[
+            { label: "Process (stock OUT)", endpoint: `/api/purchase-returns/${r.id}/process`, variant: "primary", hidden: !canWrite || (r.status !== "DRAFT" && r.status !== "APPROVED"), confirm: `Process ${r.number}? Stock goes OUT back to supplier.` },
+          ]} />
+        </div>} />
       <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
         <DetailGrid items={[
           { label: "Status", value: <Badge status={r.status} /> },

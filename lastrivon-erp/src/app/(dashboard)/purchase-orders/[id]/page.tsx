@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { openableHrefs } from "@/lib/openableLinks";
 import { notFound } from "next/navigation";
 import { PageHeader, Badge, LinkButton } from "@/components/ui";
-import { DetailGrid, LineTable, TotalsBox } from "@/components/DocDetail";
+import { DetailGrid, LineTable } from "@/components/DocDetail";
 import { DocActions } from "@/components/DocActions";
 import { StatusStepper } from "@/components/dc/StatusStepper";
 import { AuditHistory } from "@/components/AuditHistory";
@@ -14,7 +14,11 @@ import { ADVANCE_PO_STATUSES, ADVANCE_STATUS_LABELS, advanceBalance } from "@/li
 import { checkGrant } from "@/lib/grants";
 import { getControls } from "@/lib/controls";
 import { poAcceptsReceipts } from "@/server/api/grnFlow";
-import { PO_CANCELLABLE_STATUSES, PO_SHORT_CLOSABLE_STATUSES, pendingReceipts } from "@/server/api/purchaseFlow";
+import {
+  PO_AMENDABLE_STATUSES, PO_CANCELLABLE_STATUSES, PO_EDITABLE_STATUSES, PO_SHORT_CLOSABLE_STATUSES, lastAmenderId, pendingReceipts,
+} from "@/server/api/purchaseFlow";
+import { poLineNetRate } from "@/lib/purchaseOrder";
+import { stateName } from "@/lib/partyMaster";
 import { PoCloseActions } from "../../purchase/pending-receipts/PoCloseActions";
 import { PoRejectButton } from "./PoRejectButton";
 import { poLineReceipt, purchaseOrderTrail, type TrailDoc } from "./_trail";
@@ -78,7 +82,7 @@ export default async function PurchaseOrderDetail({ params }: { params: Promise<
   const openForReceipt = PO_SHORT_CLOSABLE_STATUSES.includes(o.status);
   // The RFQ step is shown only to roles that can read RFQs: for anyone else "No RFQ" would be a guess.
   const canRfq = can(user.role, "rfqs");
-  const [trail, pending, controls, grant, grantForAmount, people] = await Promise.all([
+  const [trail, pending, controls, grant, grantForAmount, people, amender] = await Promise.all([
     purchaseOrderTrail(prisma, o.id, { withRfq: canRfq }),
     openForReceipt ? pendingReceipts(prisma, { poId: o.id }) : Promise.resolve(null),
     getControls(prisma),
@@ -89,6 +93,8 @@ export default async function PurchaseOrderDetail({ params }: { params: Promise<
       where: { id: { in: [o.createdById, o.approvedById].filter((v): v is number => typeof v === "number") } },
       select: { id: true, name: true },
     }),
+    // Round 6: under maker-checker the latest amender is the maker of a re-approval.
+    o.amendmentNo > 0 ? lastAmenderId(o.id, prisma) : Promise.resolve(null),
   ]);
   const nameOf = (uid: number | null) => (uid ? people.find((p) => p.id === uid)?.name ?? `User #${uid}` : null);
   // Indents link only inside the viewer's requisition row scope (a project engineer opens their own).
@@ -108,13 +114,13 @@ export default async function PurchaseOrderDetail({ params }: { params: Promise<
 
   // Approve: APPROVE_PO within the limit, and not the maker under maker-checker (the server re-checks both).
   const awaiting = o.status === "PENDING_APPROVAL";
-  const makerBlocked = controls.poMakerChecker && o.createdById === user.id && user.role !== "ADMIN";
+  const makerBlocked = controls.poMakerChecker && user.role !== "ADMIN" && (o.createdById === user.id || amender === user.id);
   const canApprove = awaiting && !!grantForAmount?.ok && !makerBlocked;
   const canReject = awaiting && grant.ok;
   let approvalNote = "";
   if (awaiting && grant.ok && !canApprove) {
     approvalNote = makerBlocked
-      ? "You raised this order: another approver must approve it (maker-checker)."
+      ? `You ${o.createdById === user.id ? "raised" : "amended"} this order: another approver must approve it (maker-checker).`
       : `${fmtMoney(Number(o.total))} exceeds your approval limit${grantForAmount?.limit != null ? ` of ${fmtMoney(grantForAmount.limit)}` : ""}: a higher approver must approve it.`;
   }
 
@@ -123,6 +129,27 @@ export default async function PurchaseOrderDetail({ params }: { params: Promise<
     && totalReceived > 0 && totalOpen > 0 && !hasPendingGrn;
   const tolerancePct = Number(o.receiptTolerancePct);
   const canReceive = can(user.role, "grn", "write") && poAcceptsReceipts(o.status, tolerancePct);
+  // Round 6: edit a draft / rejected order, amend an approved / partly received one (no GRN pending).
+  const canEdit = canWrite && PO_EDITABLE_STATUSES.includes(o.status);
+  const canAmend = canWrite && PO_AMENDABLE_STATUSES.includes(o.status) && !hasPendingGrn;
+  const gstMode = Number(o.igst) > 0 ? "Inter-state: IGST" : Number(o.cgst) + Number(o.sgst) > 0 ? "Intra-state: CGST + SGST" : "No GST charged";
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const taxable = r2(o.lines.reduce((s, l) => s + Number(l.amount), 0));
+  const lineDiscount = r2(Math.max(0, Number(o.subtotal) - Number(o.discount) - taxable));
+  const totalRows: [string, number][] = [
+    ["Subtotal", Number(o.subtotal)],
+    ...(lineDiscount > 0.005 ? [["Line discounts", -lineDiscount] as [string, number]] : []),
+    ...(Number(o.discount) > 0 ? [["Discount", -Number(o.discount)] as [string, number]] : []),
+    ...(lineDiscount > 0.005 || Number(o.discount) > 0 ? [["Taxable", taxable] as [string, number]] : []),
+    ...(Number(o.freight) > 0 ? [[`Freight (GST ${Number(o.freightGstRate)}%)`, Number(o.freight)] as [string, number]] : []),
+    ...(Number(o.pnf) > 0 ? [[`P&F (GST ${Number(o.pnfGstRate)}%)`, Number(o.pnf)] as [string, number]] : []),
+    ...(Number(o.cgst) > 0 ? [["CGST", Number(o.cgst)] as [string, number]] : []),
+    ...(Number(o.sgst) > 0 ? [["SGST", Number(o.sgst)] as [string, number]] : []),
+    ...(Number(o.igst) > 0 ? [["IGST", Number(o.igst)] as [string, number]] : []),
+    ["GST", Number(o.gstTotal)],
+  ];
+  const shipTo = [o.shipToName, o.shipToAddress, o.shipToStateCode ? `State ${String(o.shipToStateCode).padStart(2, "0")} · ${stateName(o.shipToStateCode)}` : null]
+    .filter(Boolean).join(" · ");
 
   // Party advances paid against this PO (module "advances").
   const canAdvances = can(user.role, "advances");
@@ -150,8 +177,11 @@ export default async function PurchaseOrderDetail({ params }: { params: Promise<
 
   return (
     <div>
-      <PageHeader title={`Purchase Order ${o.number}`} subtitle={`Supplier: ${o.party.name}`}
+      <PageHeader title={`Purchase Order ${o.number}`} subtitle={`Supplier: ${o.party.name}${o.amendmentNo > 0 ? ` · Amendment ${o.amendmentNo}` : ""}`}
         actions={<div className="flex flex-wrap items-center justify-end gap-2">
+          <LinkButton href={`/purchase-orders/${o.id}/print`} label="Print" variant="secondary" />
+          {canEdit && <LinkButton href={`/purchase-orders/${o.id}/edit`} label="Edit" variant="secondary" />}
+          {canAmend && <LinkButton href={`/purchase-orders/${o.id}/edit`} label="Amend" variant="secondary" />}
           {canReceive && <LinkButton href={`/grn/new?poId=${o.id}`} label="Receive (GRN)" />}
           {canPayAdvance && <LinkButton href={`/advances/new?direction=PAID&partyId=${o.partyId}&purchaseOrderId=${o.id}`} label="Pay advance" variant="secondary" />}
           {canReject && <PoRejectButton poId={o.id} number={o.number} />}
@@ -179,6 +209,11 @@ export default async function PurchaseOrderDetail({ params }: { params: Promise<
             ? (can(user.role, "pm") ? <Link href={`/pm/projects/${o.project.id}`} className={linkCls}>{o.project.code} · {o.project.name}</Link> : `${o.project.code} · ${o.project.name}`)
             : "-" },
           { label: "Receipt tolerance", value: tolerancePct > 0 ? `${tolerancePct}% over the ordered qty` : "None (exact qty)" },
+          { label: "GST", value: gstMode },
+          { label: "Ship to", value: shipTo || "Our works" },
+          ...(o.amendmentNo > 0
+            ? [{ label: "Amendment", value: `No. ${o.amendmentNo}${o.amendedAt ? ` · ${fmtDate(o.amendedAt)}` : ""}${o.amendReason ? ` · ${o.amendReason}` : ""}` }]
+            : []),
           ...closeItems,
         ]} />
 
@@ -207,7 +242,8 @@ export default async function PurchaseOrderDetail({ params }: { params: Promise<
         <div className="mt-5">
           <LineTable columns={[
             { label: "Item" }, { label: "Description" }, { label: "Ordered" }, { label: "Received" }, { label: "On pending GRN" },
-            { label: "Short-closed" }, { label: "To arrive" }, { label: "Rate" }, { label: "Amount" },
+            { label: "Short-closed" }, { label: "To arrive" }, { label: "Due" }, { label: "Rate" }, { label: "Disc %" }, { label: "Net rate" },
+            { label: "GST %" }, { label: "Taxable" },
           ]}
             rows={receipts.map(({ line: l, r }) => ({ key: l.id, cells: [
               l.itemId ? (l.item?.code ?? `#${l.itemId}`) : "-",
@@ -230,7 +266,11 @@ export default async function PurchaseOrderDetail({ params }: { params: Promise<
                 {fmtQty(r.toArrive)}
                 {r.overdue && r.toArrive > 0 && r.daysLate ? <span className="block text-[11px]">{r.daysLate} day{r.daysLate === 1 ? "" : "s"} late</span> : null}
               </span>,
+              fmtDate(l.deliveryDate ?? o.expectedDate),
               fmtMoney(Number(l.rate)),
+              Number(l.discountPct) > 0 ? `${Number(l.discountPct)}%` : "-",
+              fmtMoney(poLineNetRate(l)),
+              `${Number(l.gstRate)}%`,
               fmtMoney(Number(l.amount)),
             ] }))} />
           {openForReceipt && (
@@ -239,7 +279,26 @@ export default async function PurchaseOrderDetail({ params }: { params: Promise<
               {pending ? ` · pending value ${fmtMoney(pending.rows.reduce((s, x) => s + x.pendingValue, 0))} before GST` : ""}
             </p>
           )}
-          <TotalsBox subtotal={Number(o.subtotal)} total={Number(o.total)} extra={[{ label: "GST", value: fmtMoney(Number(o.gstTotal)) }]} />
+          <div className="mt-4 flex flex-col-reverse gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0 flex-1 text-sm">
+              {o.terms ? (
+                <>
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Terms &amp; conditions</h3>
+                  <p className="mt-1 whitespace-pre-line text-slate-700">{o.terms}</p>
+                </>
+              ) : null}
+            </div>
+            <div className="w-full max-w-xs space-y-1 self-end text-sm" aria-label="Order totals">
+              {totalRows.map(([label, value]) => (
+                <div key={label} className="flex justify-between text-slate-600">
+                  <span>{label}</span><span className="tabular-nums">{value < 0 ? `−${fmtMoney(-value)}` : fmtMoney(value)}</span>
+                </div>
+              ))}
+              <div className="flex justify-between border-t border-slate-200 pt-1.5 text-base font-bold text-slate-900">
+                <span>Total</span><span className="tabular-nums">{fmtMoney(Number(o.total))}</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       {advances.length > 0 && (
