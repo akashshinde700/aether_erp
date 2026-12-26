@@ -98,7 +98,7 @@ export function SeriesFormatEditor({ initial, canEdit }: { initial: View; canEdi
               <th className="px-3 py-2 text-left">Digits</th>
               <th className="px-3 py-2 text-left">Typed numbers</th>
               <th className="px-3 py-2 text-left">Next number</th>
-              {canEdit && <th className="px-3 py-2 text-left"><span className="sr-only">Actions</span></th>}
+              {canEdit && <th className="relative px-3 py-2 text-left"><span className="sr-only">Actions</span></th>}
             </tr>
           </thead>
           {groups.map(([group, rows]) => (

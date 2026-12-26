@@ -74,6 +74,19 @@ export async function invoiceCancelBlocker(inv: CancelProbe, db: DbClient = pris
     return `Invoice ${inv.number} is ${inv.status.replace(/_/g, " ").toLowerCase()} — only an issued invoice with nothing received against it can be cancelled; issue a credit note instead`;
   }
   if (inv.irn && !inv.irnCancelledAt) return IRN_ACTIVE_MESSAGE;
+  // An e-way bill covers the invoice when it was raised on the invoice, on the invoice number, or on a
+  // dispatch challan that ships it (the same set ewayBills.ts treats as overlapping).
+  const challans = await db.dispatchChallan.findMany({
+    where: { invoiceId: inv.id, status: { not: "CANCELLED" } }, select: { id: true },
+  });
+  const ewbWhere = {
+    status: { in: ["DRAFT", "GENERATED"] },
+    OR: [
+      { refType: "INVOICE", refId: inv.id },
+      { supplyType: "OUTWARD", docType: "INV", docNo: inv.number },
+      ...(challans.length ? [{ refType: "DISPATCH", refId: { in: challans.map((c) => c.id) } }] : []),
+    ],
+  } as Prisma.EwayBillWhereInput;
   const [payments, allocations, adjustments, tds, returns, notes, ewb, dlc] = await Promise.all([
     db.invoicePayment.count({ where: { invoiceId: inv.id } }),
     db.paymentAllocation.count({ where: { invoiceId: inv.id } }),
@@ -81,7 +94,7 @@ export async function invoiceCancelBlocker(inv: CancelProbe, db: DbClient = pris
     db.tdsReceivable.count({ where: { invoiceId: inv.id } }),
     db.salesReturn.count({ where: { invoiceId: inv.id, status: { not: "CANCELLED" } } }),
     db.creditDebitNote.count({ where: { refType: "INVOICE", refId: inv.id, status: { not: "CANCELLED" } } }),
-    db.ewayBill.findFirst({ where: { refType: "INVOICE", refId: inv.id, status: { in: ["DRAFT", "GENERATED"] } }, select: { number: true, ewbNo: true, status: true } }),
+    db.ewayBill.findFirst({ where: ewbWhere, select: { number: true, ewbNo: true, status: true }, orderBy: { id: "desc" } }),
     db.deliveryChallan.findFirst({ where: { invoiceId: inv.id, status: "INVOICED" }, select: { number: true } }),
   ]);
   if (n(inv.amountPaid) > EPS || payments > 0 || allocations > 0) {

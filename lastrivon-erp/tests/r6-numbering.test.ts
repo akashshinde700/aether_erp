@@ -71,6 +71,9 @@ it("number series: default format, FY format, prefix/padding, manual numbers and
     assert.equal((await put("INV", { prefix: "INV", fyBased: true, padding: 9 }))!.status, 422);
     assert.equal((await put("GRN", { prefix: "GRN", fyBased: true, padding: 5, allowManual: true }))!.status, 422);
     assert.equal((await put("NOPE", { prefix: "X", fyBased: true, padding: 5 }))!.status, 404);
+    // A prefix another type already numbers with is refused (credit and debit notes share one table).
+    assert.equal((await put("QTN", { prefix: "INV", fyBased: true, padding: 5 }))!.status, 409);
+    assert.equal((await put("CN", { prefix: "DN", fyBased: true, padding: 5 }))!.status, 409);
     assert.equal(numberSeriesExt.permission!("PUT", ["number-series", "INV"])?.kind, "roles");
     assert.equal(numberSeriesExt.permission!("GET", ["number-series"])?.kind, "module");
 

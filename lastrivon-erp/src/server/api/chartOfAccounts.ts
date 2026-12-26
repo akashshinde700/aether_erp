@@ -275,6 +275,12 @@ async function assertAccountRules(tx: Tx, next: Omit<Account, "id"> & { id?: num
   if ((next.isBank || next.isCash) && (next.type !== "ASSET" || next.isGroup)) {
     throw new HttpError("Bank and cash ledgers are postable asset accounts (not groups)", 422);
   }
+  // System ledgers (debtors, stock, GST, ...) are posted to by the books: only the cash and bank ones
+  // may be picked as a payment's cash / bank account, each in its own role.
+  if ((next.isBank || next.isCash) && isSystemAccount(next.code)) {
+    const fits = (next.code === ACC.Cash && next.isCash) || (next.code === ACC.Bank && next.isBank);
+    if (!fits) throw new HttpError(`${next.code} is a system ledger: it cannot be marked as a ${next.isBank ? "bank" : "cash"} ledger`, 422);
+  }
   if (!current) return;
 
   if (next.isGroup && !current.isGroup) {

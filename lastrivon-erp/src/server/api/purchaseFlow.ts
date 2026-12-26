@@ -1297,6 +1297,19 @@ async function changePurchaseOrderTx(
   });
   const { totals } = await pricePurchaseOrder(tx, party.stateCode, planned.map((p) => p.line), charges);
   const total = totals.total;
+  // A received line keeps its rate and discount (checked above), but a changed header discount is
+  // spread over every line again: refuse a change that would move the net rate goods were received at.
+  for (const [i, p] of planned.entries()) {
+    if (!p.old || !hasReceipts(p.old) || p.line.qty <= EPS || Number(p.old.qty) <= EPS) continue;
+    const oldNet = Number(p.old.amount) / Number(p.old.qty);
+    const newNet = totals.lines[i].taxable / p.line.qty;
+    if (Math.abs(newNet - oldNet) > 0.005) {
+      throw new HttpError(
+        `Line ${i + 1} (${p.old.item.code}): goods were received at a net rate of ${r2(oldNet)} — with the header discount spread again this change would make it ${r2(newNet)}; keep the discount's share on received lines unchanged, or order the extra on a new PO`,
+        422,
+      );
+    }
+  }
 
   /* indent claims: what each requisition line had on this PO against what it will have */
   const oldClaim = (l: (typeof po.lines)[number]) => (po.status === "REJECTED"
@@ -1325,7 +1338,21 @@ async function changePurchaseOrderTx(
     const approverCovers = po.approvedById
       ? (await checkGrant({ id: po.approvedById }, "APPROVE_PO", tx, { amount: total })).ok
       : true;
-    reapproval = rose || !approverCovers;
+    // Any change to what was approved goes back to the approver, not only a higher total: a new or
+    // swapped item, a higher rate, quantity or GST rate, a smaller discount, a wider receipt tolerance,
+    // other terms or another delivery address. Lower quantities, later dates and notes do not.
+    const commercial = planned.some((p) => !p.old
+      || p.line.itemId !== p.old.itemId
+      || p.line.rate > r2(Number(p.old.rate)) + 0.005
+      || p.line.qty > r3(Number(p.old.qty)) + EPS
+      || Number(p.line.gstRate) !== Number(p.old.gstRate)
+      || Number(p.line.discountPct ?? 0) < Number(p.old.discountPct) - 0.005)
+      || r2(tolerance) > Number(po.receiptTolerancePct) + 0.005
+      || (terms ?? null) !== (po.terms ?? null)
+      || (shipToName ?? null) !== (po.shipToName ?? null)
+      || (shipToAddress ?? null) !== (po.shipToAddress ?? null)
+      || (charges.shipToStateCode ?? null) !== (po.shipToStateCode ?? null);
+    reapproval = rose || !approverCovers || commercial;
     status = reapproval
       ? "PENDING_APPROVAL"
       : poReceiptStatus(planned.map((p) => ({ qty: p.line.qty, qtyReceived: p.old ? p.old.qtyReceived : 0 })));

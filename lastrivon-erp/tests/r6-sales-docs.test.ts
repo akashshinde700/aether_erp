@@ -230,6 +230,19 @@ it("invoice cancel: guards, exact journal reversal, dispatch release, double-can
   await prisma.ewayBill.update({ where: { id: ewb.id }, data: { status: "GENERATED", ewbNo: "331000000001" } });
   rejected(await cancel(draft), 409, /331000000001 is active/);
   await prisma.ewayBill.update({ where: { id: ewb.id }, data: { status: "CANCELLED" } });
+  // an e-way bill raised by hand against the invoice number (not linked to the invoice) blocks it too
+  const byNo = await prisma.ewayBill.create({
+    data: { number: "EWB-R6SD-2", refType: "OTHER", docNo: inv.number, docDate: inv.date, fromName: "Sales Docs Test Works", toName: cust.name, status: "GENERATED", ewbNo: "331000000002" },
+  });
+  rejected(await cancel(draft), 409, /331000000002 is active/);
+  await prisma.ewayBill.update({ where: { id: byNo.id }, data: { status: "CANCELLED" } });
+
+  // an issued invoice ships to this address: its address and GSTIN are fixed, the label is not
+  const pa = await import("../src/server/api/partyAddresses");
+  const site = await prisma.partyAddress.create({ data: { partyId: cust.id, label: "Site", addressLine: "Plot 4", city: "Nashik", pincode: "422010", stateCode: 27 } });
+  await prisma.salesInvoice.update({ where: { id: draft }, data: { shipToAddressId: site.id } });
+  rejected(await call(pa.updatePartyAddress(site.id, { addressLine: "Plot 5" }, staff)), 409, /cannot change/);
+  ok(await call(pa.updatePartyAddress(site.id, { label: "Site office" }, staff)));
 
   // books lock
   const company = await prisma.company.findFirstOrThrow();

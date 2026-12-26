@@ -311,25 +311,30 @@ it("createInvoiceTx matches createDoc; delivery-challan billing is one transacti
   const dcIssueAudit = await prisma.auditLog.findFirstOrThrow({ where: { entity: "DeliveryChallan", entityId: dc1.id, action: "ISSUE" } });
   assert.match(String(dcIssueAudit.details), new RegExp(`"unitCosts":\\{"${valve.id}":40\\}`));
 
-  // the invoice number collides → nothing is written (status claim, invoice and link roll back together)
+  // the invoice create fails inside the billing transaction → nothing is written (status claim,
+  // invoice and link roll back together)
   const key = `INV-${today.slice(2, 4)}`;
   const seq = await prisma.numberSequence.findUniqueOrThrow({ where: { key } });
-  await prisma.salesInvoice.create({
-    data: { number: `INV-${today.slice(2, 4)}-${String(seq.current + 1).padStart(5, "0")}`, date: new Date(`${today}T00:00:00.000Z`), partyId: cust.id, status: "CANCELLED", subtotal: 0, total: 0 },
-  });
   const invoicesBefore = await prisma.salesInvoice.count();
+  await prisma.party.update({ where: { id: cust.id }, data: { type: "SUPPLIER" } });
   const failed = await call(dlc.deliveryChallanAction(dc1.id, "invoice", {}, staff));
-  assert.ok(failed.status >= 500, JSON.stringify(failed.body));
+  await prisma.party.update({ where: { id: cust.id }, data: { type: "CUSTOMER" } });
+  assert.ok(failed.status >= 400, JSON.stringify(failed.body));
   const unchanged = await prisma.deliveryChallan.findUniqueOrThrow({ where: { id: dc1.id } });
   assert.deepEqual([unchanged.status, unchanged.invoiceId], ["ISSUED", null]);
   assert.equal(await prisma.salesInvoice.count(), invoicesBefore);
   assert.equal((await prisma.numberSequence.findUniqueOrThrow({ where: { key } })).current, seq.current);
-  await prisma.numberSequence.update({ where: { key }, data: { current: { increment: 1 } } });
+  // a number already taken (here by hand) is skipped: the bill takes the next free one
+  const taken = `INV-${today.slice(2, 4)}-${String(seq.current + 1).padStart(5, "0")}`;
+  await prisma.salesInvoice.create({
+    data: { number: taken, date: new Date(`${today}T00:00:00.000Z`), partyId: cust.id, status: "CANCELLED", subtotal: 0, total: 0 },
+  });
   const billed1 = ok(await call(dlc.deliveryChallanAction(dc1.id, "invoice", {}, staff)));
   const after1 = await prisma.deliveryChallan.findUniqueOrThrow({ where: { id: dc1.id } });
   assert.deepEqual([after1.status, after1.invoiceId, after1.costJournalId], ["INVOICED", billed1.invoiceId, issueJournal.id]);
   const invD1 = await prisma.salesInvoice.findUniqueOrThrow({ where: { id: billed1.invoiceId }, include: { lines: true } });
   assert.deepEqual([invD1.status, Number(invD1.subtotal), invD1.lines.length], ["DRAFT", 500, 1]);
+  assert.equal(invD1.number, `INV-${today.slice(2, 4)}-${String(seq.current + 2).padStart(5, "0")}`);
   assert.match(String(invD1.notes), /do not dispatch them again/);
   rejected(await call(dlc.deliveryChallanAction(dc1.id, "invoice", {}, staff)), 409, /already linked/);
 

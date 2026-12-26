@@ -170,11 +170,17 @@ export async function createInvoice(body: Record<string, unknown>, user: Session
   }
 }
 
+/** How an invoice is raised; set by the server's own callers, never read from the request body. */
+type InvoiceCreateOpts = {
+  /** The goods already left on a delivery challan: billing them is not new credit, so no credit-limit gate. */
+  goodsDelivered?: boolean;
+};
+
 /** The DRAFT sales invoice inside the caller's transaction; every failure is a thrown HttpError. */
-export async function createInvoiceTx(tx: Tx, body: Record<string, unknown>, user: SessionUser): Promise<CreatedInvoice> {
+export async function createInvoiceTx(tx: Tx, body: Record<string, unknown>, user: SessionUser, opts: InvoiceCreateOpts = {}): Promise<CreatedInvoice> {
   const parsed = parseInvoiceInput(body);
   if (!parsed.ok) throw new HttpError(parsed.message, parsed.status);
-  return createParsedInvoiceTx(tx, parsed.input, body, user);
+  return createParsedInvoiceTx(tx, parsed.input, body, user, opts);
 }
 
 type TransactionLink = Awaited<ReturnType<typeof resolveInvoiceTransactionLink>>;
@@ -207,7 +213,7 @@ async function carriedShipTo(tx: Tx, partyId: number, id: number | null | undefi
   return a && a.partyId === partyId ? { id: a.id, stateCode: a.stateCode, label: a.label } : null;
 }
 
-async function createParsedInvoiceTx(tx: Tx, input: InvoiceInput, body: Record<string, unknown>, user: SessionUser): Promise<CreatedInvoice> {
+async function createParsedInvoiceTx(tx: Tx, input: InvoiceInput, body: Record<string, unknown>, user: SessionUser, opts: InvoiceCreateOpts = {}): Promise<CreatedInvoice> {
   const { partyId, date, transactionId, jobcardId, pricing, extras } = input;
   let roundOff = input.roundOff;
   const parsed = input.lines;
@@ -328,7 +334,11 @@ async function createParsedInvoiceTx(tx: Tx, input: InvoiceInput, body: Record<s
   const total = r2(t.total + roundOff);
   if (total < 0) throw new HttpError("Invoice total cannot be negative after round-off", 422);
   // Round 6: a direct invoice (no sales order whose confirmation checked it) passes the credit-limit gate.
-  const credit = salesOrderId ? null : await directInvoiceCreditGate(tx, partyId, total, extras.creditOverrideReason, user);
+  // Goods that already left (a dispatch or a delivery challan) are billed regardless: refusing the bill
+  // would only keep the receivable off the books.
+  const credit = salesOrderId || dispatch || opts.goodsDelivered
+    ? null
+    : await directInvoiceCreditGate(tx, partyId, total, extras.creditOverrideReason, user);
   const terms = await termsFor(tx, pricing.terms, "invoiceTerms");
   const number = await allocateDocNumber("INV", tx, {
     manual: body.number, role: user.role,

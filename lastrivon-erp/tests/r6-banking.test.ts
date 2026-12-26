@@ -166,6 +166,11 @@ describe("round 6 banking", () => {
     rejected(await call(coa.updateAccount(ids.bank, { isActive: false }, admin)), 409, /system account/);
     // renaming a system account is fine
     ok(await call(coa.updateAccount(ids.bank, { name: "Bank — Deccan Demo Bank current A/C 4455" }, admin)));
+    // only the cash and bank system ledgers may carry the cash / bank flag, each in its own role
+    const debtors = await account("1100");
+    rejected(await call(coa.updateAccount(debtors.id, { isBank: true }, admin)), 422, /system ledger/);
+    rejected(await call(coa.updateAccount(ids.cash, { isCash: false, isBank: true }, admin)), 422, /system ledger/);
+    ok(await call(coa.updateAccount(ids.cash, { name: "Cash in Hand" }, admin)));
 
     await db.prisma.$transaction((tx) => journalLib.postJournal(ago(2), "Courier charges paid", [
       { accountCode: "5800", debit: 120 }, { accountCode: "1005", credit: 120 },

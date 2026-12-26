@@ -595,7 +595,7 @@ export async function invoiceChallan(id: number, user: SessionUser): Promise<Res
         date: todayISO(),
         lines: billable.map(({ l, qty }) => ({ itemId: l.itemId, description: l.description, qty, rate: Number(l.rate), gstRate: Number(l.gstRate) })),
         notes: `Against delivery challan ${dc.number} — goods already delivered under this challan; do not dispatch them again.`,
-      }, user);
+      }, user, { goodsDelivered: true });
       let costJournalId: number | null = null;
       const unitCosts: Record<number, number> = {};
       if (dc.challanType === "RETURNABLE") {

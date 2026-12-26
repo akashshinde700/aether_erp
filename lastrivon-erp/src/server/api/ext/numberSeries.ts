@@ -59,6 +59,20 @@ export async function numberSeriesView(now: Date = new Date()) {
   };
 }
 
+/**
+ * The printed prefix another document type already uses (its configured prefix, else its code), so two
+ * series never print the same numbers: credit and debit notes even share one table.
+ */
+async function prefixOwner(prefix: string, exceptDocType: string): Promise<string | null> {
+  const configs = await prisma.numberSeries.findMany({ select: { docType: true, prefix: true } });
+  const configured = new Map(configs.map((c) => [c.docType, c.prefix.toUpperCase()]));
+  for (const s of SERIES_CATALOGUE) {
+    if (s.docType === exceptDocType) continue;
+    if ((configured.get(s.docType) ?? s.docType) === prefix.toUpperCase()) return s.label;
+  }
+  return null;
+}
+
 export const numberSeriesExt: ApiExtension = {
   name: "numberSeries",
 
@@ -82,6 +96,8 @@ export const numberSeriesExt: ApiExtension = {
     const periods = await seriesPeriods(prisma);
     const v = validateSeriesInput(body, docType, periods);
     if (!v.ok) return bad(v.error, 422);
+    const owner = await prefixOwner(v.value.prefix, docType);
+    if (owner) return bad(`The prefix ${v.value.prefix} is already used by ${owner}; choose another`, 409);
     const before = await prisma.numberSeries.findUnique({ where: { docType } });
     await prisma.$transaction(async (tx) => {
       await tx.numberSeries.upsert({ where: { docType }, update: v.value, create: { docType, ...v.value } });
@@ -97,6 +113,8 @@ export const numberSeriesExt: ApiExtension = {
     if (!isOne(s)) return null;
     const docType = s[1];
     if (!DOC_TYPES.has(docType)) return bad("Unknown document type", 404);
+    const owner = await prefixOwner(docType, docType);
+    if (owner) return bad(`${owner} uses the prefix ${docType}; change it before restoring this default`, 409);
     await prisma.$transaction(async (tx) => {
       const n = await tx.numberSeries.deleteMany({ where: { docType } });
       if (n.count) await audit(user.email, "DELETE", "NumberSeries", undefined, tx, { userId: user.id, details: { docType } });

@@ -195,9 +195,11 @@ it("conversion body reproduces the proforma totals (plain, header discount, net 
   const plain = planInvoiceFromProforma(plainPi, { date: "2026-06-20", salesOrderId: 4, dueDate: "2026-07-20" });
   assert.equal(plain.mode, "plain");
   assert.deepEqual(plain.body.lines, [
-    { itemId: 1, description: "Line 1", qty: 2, rate: 500, gstRate: 18 },
-    { itemId: 2, description: "Line 2", qty: 1, rate: 99.5, gstRate: 12 },
+    { itemId: 1, description: "Line 1", qty: 2, rate: 500, gstRate: 18, discountPct: 0 },
+    { itemId: 2, description: "Line 2", qty: 1, rate: 99.5, gstRate: 12, discountPct: 0 },
   ]);
+  // the proforma's prices are final: no sales-order line discount or freight / packing is carried on top
+  assert.deepEqual([plain.body.freight, plain.body.packing], [0, 0]);
   assert.equal(plain.body.partyId, 9);
   assert.equal(plain.body.discount, 0);
   assert.equal(plain.body.roundOff, plainPi.roundOff);

@@ -89,10 +89,16 @@ export async function updateUom(rawId: string, body: Record<string, unknown>, us
   if (body.isActive !== undefined) data.isActive = parseBool(body.isActive);
   try {
     await prisma.$transaction(async (tx) => {
-      const before = await tx.uom.findUnique({ where: { id } });
+      const before = await tx.uom.findUnique({ where: { id }, include: { _count: { select: { items: true, bomItems: true } } } });
       if (!before) throw new HttpError("UOM not found", 404);
-      if (data.code && data.code !== before.code && (await tx.uom.findUnique({ where: { code: data.code as string }, select: { id: true } }))) {
-        throw new HttpError(`UOM ${data.code as string} already exists`, 409);
+      if (data.code && data.code !== before.code) {
+        // Documents keep the code as text: renaming a used UOM would print the old and new code side by side.
+        if (before._count.items || before._count.bomItems) {
+          throw new HttpError(`UOM ${before.code} is used by items or BOM lines — its code cannot change (edit the name, or add a new UOM)`, 409);
+        }
+        if (await tx.uom.findUnique({ where: { code: data.code as string }, select: { id: true } })) {
+          throw new HttpError(`UOM ${data.code as string} already exists`, 409);
+        }
       }
       const after = await tx.uom.update({ where: { id }, data });
       await auditMasterUpdate(tx, user, "Uom", id, before, after, UOM_AUDIT_KEYS);

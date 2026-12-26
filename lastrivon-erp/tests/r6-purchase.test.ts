@@ -218,6 +218,28 @@ it("purchase orders: create with charges, GST split, edit, amendments, re-approv
     ok(await act(d.id, "approve", manager));
     assert.equal((await load(d.id)).status, "APPROVED");
 
+    // a cheaper substitute item is still a commercial change → back to approval though the total falls
+    const am5 = ok(await amend(d.id, { amendReason: "Substitute grade", lines: [{ id: dLine.id, itemId: rm2.id, qty: 18, rate: 90 }] }));
+    assert.deepEqual([am5.status, am5.reapproval], ["PENDING_APPROVAL", true]);
+    ok(await act(d.id, "approve", manager));
+
+    // a header discount spread again must not move the net rate goods were received at
+    const f = ok(await createPo({
+      partyId: local.id, date: today, expectedDate: inDays(5), discount: 200,
+      lines: [{ itemId: rm1.id, qty: 10, rate: 100 }, { itemId: rm2.id, qty: 10, rate: 100 }],
+    }));
+    ok(await act(f.id, "submit", staff));
+    ok(await act(f.id, "approve", manager));
+    const fLines = (await load(f.id)).lines;
+    await prisma.purchaseOrderLine.update({ where: { id: fLines[0].id }, data: { qtyReceived: 4 } });
+    await prisma.purchaseOrder.update({ where: { id: f.id }, data: { status: "PARTIALLY_RECEIVED" } });
+    const fInput = (q2: number) => [
+      { id: fLines[0].id, itemId: rm1.id, qty: 10, rate: 100 },
+      { id: fLines[1].id, itemId: rm2.id, qty: q2, rate: 100 },
+    ];
+    rejected(await amend(f.id, { amendReason: "More of the second", discount: 200, lines: fInput(12) }), 422, /net rate of 90/);
+    ok(await amend(f.id, { amendReason: "Less of the second", discount: 160, lines: fInput(6) }));
+
     // ── 5. pending receipts: line delivery date drives overdue; the rate is the net rate ──
     const e = ok(await createPo({
       partyId: local.id, date: inDays(-10), expectedDate: inDays(10), discount: 0,

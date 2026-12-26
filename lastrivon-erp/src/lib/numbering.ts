@@ -45,6 +45,34 @@ export async function seriesPeriods(db: DbClient = prisma, now: Date = new Date(
  * printed prefix, the digits and the financial-year format (INV/26-27/00001) come from there.
  */
 export async function nextNumber(prefix: string, db: DbClient = prisma, now: Date = new Date()): Promise<string> {
+  // A typed number (or, for credit and debit notes, the other type sharing the table) may already hold
+  // the next draw: skip it, so no create path can jam on a unique-constraint error.
+  for (let i = 0; i < 200; i++) {
+    const n = await drawNumber(prefix, db, now);
+    if (!(await numberTaken(prefix, n, db))) return n;
+  }
+  throw new HttpError("Could not draw a free document number; check Settings → Number series", 409);
+}
+
+/**
+ * Document tables whose `number` a draw can find already taken: the typed-number types, and credit /
+ * debit notes, which share one table.
+ */
+const NUMBER_TABLE: Readonly<Record<string, string>> = {
+  QTN: "quotation", SO: "salesOrder", INV: "salesInvoice", PO: "purchaseOrder", PAY: "payment",
+  CN: "creditDebitNote", DN: "creditDebitNote",
+};
+
+async function numberTaken(docType: string, n: string, db: DbClient): Promise<boolean> {
+  const model = NUMBER_TABLE[docType];
+  if (!model) return false;
+  // Hand-made test clients model only some tables: a table that is not there holds no numbers.
+  const delegate = (db as unknown as Record<string, { findFirst?: (args: unknown) => Promise<unknown> } | undefined>)[model];
+  if (typeof delegate?.findFirst !== "function") return false;
+  return Boolean(await delegate.findFirst({ where: { number: n }, select: { id: true } }));
+}
+
+async function drawNumber(prefix: string, db: DbClient, now: Date): Promise<string> {
   const cfg = await getSeriesConfig(prefix, db);
   if (!cfg) {
     const yy = calendarPeriod(now);

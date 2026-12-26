@@ -7,7 +7,7 @@ import { audit, HttpError, ok, posInt } from "@/lib/api";
 import { can } from "@/lib/permissions";
 import { nextNumber } from "@/lib/numbering";
 import { parseBody } from "@/lib/validation";
-import { invoiceLineSplit } from "@/lib/gst-tally";
+import { invoiceChargeSplit, invoiceLineSplit } from "@/lib/gst-tally";
 import { fmtDate, fmtDateTime, fmtMoney, todayISO } from "@/lib/format";
 import {
   CANCEL_WINDOW_HOURS, CLOCK_SKEW_MS, DLC_PURPOSE_SUB_TYPE, EWB_CANCEL_REASONS, EWB_CONSIGNMENT_STATUSES, EWB_DISPLAY, EWB_DOC_TYPES,
@@ -254,11 +254,16 @@ function invoiceValues(inv: InvoiceFull): Pick<EwbFormData, "items" | "taxableVa
     taxableValue: split[i]?.txval ?? 0,
     ...splitRate(Number(l.gstRate), inter, taxed),
   }));
+  // Round 6: freight / packing (and their GST) are not goods. The header keeps the goods' taxable value
+  // and taxes, so they agree with the items, and the charges travel in "other value" with the round-off.
+  const charges = invoiceChargeSplit(inv);
+  const chargeTax = (k: "camt" | "samt" | "iamt") => charges.reduce((s, c) => s + c[k], 0);
+  const chargeTotal = charges.reduce((s, c) => s + c.txval + c.camt + c.samt + c.iamt, 0);
   return {
     items,
     taxableValue: r2(Math.max(0, Number(inv.subtotal) - Number(inv.discount))),
-    cgst: r2(Number(inv.cgst)), sgst: r2(Number(inv.sgst)), igst: r2(Number(inv.igst)), cess: 0,
-    otherValue: r2(Number(inv.roundOff)), totalValue: r2(Number(inv.total)),
+    cgst: r2(Number(inv.cgst) - chargeTax("camt")), sgst: r2(Number(inv.sgst) - chargeTax("samt")), igst: r2(Number(inv.igst) - chargeTax("iamt")), cess: 0,
+    otherValue: r2(Number(inv.roundOff) + chargeTotal), totalValue: r2(Number(inv.total)),
   };
 }
 

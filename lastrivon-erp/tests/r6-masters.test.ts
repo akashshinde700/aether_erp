@@ -103,6 +103,10 @@ it("UOM master: code upper-cased and unique, inactive units refused on items, a 
   rejected(await call(api.items.createItem({ name: "Another bar", type: "RAW_MATERIAL", uomId: kg.id }, admin)), 422, /inactive/, "uomId");
   // An item already on the unit keeps it when saved again.
   ok(await call(api.items.updateItem(String(item.id), { name: "Round bar EN8 (bright)", uomId: kg.id }, admin)));
+  // Documents keep the code as text: a used unit keeps its code (the name can change), an unused one may be recoded.
+  rejected(await call(updateUom(String(kg.id), { code: "KGS" }, admin)), 409, /code cannot change/);
+  ok(await call(updateUom(String(kg.id), { name: "Kilogram" }, admin)));
+  ok(await call(updateUom(String(box.id), { code: "BX" }, admin)));
   rejected(await call(deleteUom(String(kg.id), admin)), 409, /deactivate it instead/);
   ok(await call(deleteUom(String(box.id), admin)));
   const rows = await listUoms();

@@ -55,7 +55,9 @@ describe("SQLite baseline migration & PDF fixtures", () => {
     const db = new DatabaseSync(":memory:");
     try {
       db.exec("PRAGMA foreign_keys = ON;");
-      for (const file of migrationFiles.filter((file) => file !== returnMigration)) {
+      // The schema as it stood before the lineage migration (later migrations rebuild tables that
+      // carry its columns, so they run after it, on the backfilled data).
+      for (const file of migrationFiles.filter((file) => file < returnMigration)) {
         db.exec(fs.readFileSync(file, "utf8"));
       }
       db.exec(`
@@ -112,6 +114,7 @@ describe("SQLite baseline migration & PDF fixtures", () => {
       `);
 
       db.exec(fs.readFileSync(returnMigration, "utf8"));
+      for (const file of migrationFiles.filter((file) => file > returnMigration)) db.exec(fs.readFileSync(file, "utf8"));
       const get = (sql: string) => ({ ...(db.prepare(sql).get() as Record<string, unknown>) });
       assert.deepEqual(get('SELECT amountReturned, status FROM "SalesInvoice" WHERE id = 1'), { amountReturned: 472, status: "PARTIALLY_RETURNED" });
       assert.deepEqual(get('SELECT amountReturned, status FROM "SalesInvoice" WHERE id = 2'), { amountReturned: 500, status: "RETURNED" });

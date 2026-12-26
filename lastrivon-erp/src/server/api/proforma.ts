@@ -837,7 +837,11 @@ export function planInvoiceFromProforma(
       discount,
       roundOff: pi.roundOff,
       notes,
-      lines: lines.map((l) => ({ itemId: l.itemId, description: l.description, qty: l.qty, rate: l.rate, gstRate: l.gstRate })),
+      // The proforma's rates and discount are final: the invoice must not take the sales order's line
+      // discounts or its freight / packing on top (round 6 carries those from an order by default).
+      freight: 0,
+      packing: 0,
+      lines: lines.map((l) => ({ itemId: l.itemId, description: l.description, qty: l.qty, rate: l.rate, gstRate: l.gstRate, discountPct: 0 })),
     },
   };
 }

@@ -77,7 +77,8 @@ describe("round 6 · sales pricing (pure)", () => {
     assert.equal(supplyTaxMode("B2B", 27, 27), "INTRA");
     assert.equal(supplyTaxMode("B2B", 24, 27), "INTER");
     assert.equal(supplyTaxMode("SEZWP", 27, 27), "INTER", "SEZ is inter-state even inside the state");
-    assert.equal(supplyTaxMode("DEXP", 27, 27), "INTER");
+    assert.equal(supplyTaxMode("DEXP", 27, 27), "INTRA");
+    assert.equal(supplyTaxMode("DEXP", 29, 27), "INTER");
     assert.equal(supplyTaxMode("SEZWOP", 27, 27), "ZERO");
     assert.equal(supplyTaxMode("EXPWOP", 96, 27), "ZERO");
     assert.equal(nearestRupeeRoundOff(1351.4), -0.4);

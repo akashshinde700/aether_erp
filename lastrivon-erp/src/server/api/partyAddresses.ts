@@ -239,6 +239,22 @@ export async function updatePartyAddress(id: number, body: unknown, user: Sessio
     if (data.isDefault === true) {
       await tx.partyAddress.updateMany({ where: { partyId: current.partyId, isDefault: true, id: { not: id } }, data: { isDefault: false } });
     }
+    // The consignee printed on an issued invoice or dispatch is read from this row: once a posted
+    // document ships to it, its address, GSTIN and state are fixed (add a new address instead).
+    const fixedKeys = (["gstin", "addressLine", "city", "pincode", "stateCode"] as const)
+      .filter((k) => k in data && (data as Record<string, unknown>)[k] !== current[k]);
+    if (fixedKeys.length) {
+      const [invoices, dispatches] = await Promise.all([
+        tx.salesInvoice.count({ where: { shipToAddressId: id, status: { not: "DRAFT" } } }),
+        tx.dispatchChallan.count({ where: { shipToAddressId: id, status: { not: "DRAFT" } } }),
+      ]);
+      if (invoices || dispatches) {
+        throw new HttpError(
+          `This address is on ${invoices ? `${invoices} issued invoice(s)` : ""}${invoices && dispatches ? " and " : ""}${dispatches ? `${dispatches} dispatch(es)` : ""}: its address, GSTIN and state cannot change. Deactivate it and add the new address.`,
+          409,
+        );
+      }
+    }
     const row = await tx.partyAddress.update({ where: { id }, data, select: ADDRESS_SELECT });
     const changed: Record<string, { from: unknown; to: unknown }> = {};
     for (const key of Object.keys(ADDRESS_SELECT) as (keyof typeof ADDRESS_SELECT)[]) {

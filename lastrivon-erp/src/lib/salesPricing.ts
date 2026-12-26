@@ -73,12 +73,13 @@ export function defaultSupplyType(gstRegType: string | null | undefined): Supply
 }
 
 /**
- * Tax mode of a supply: SEZWOP / EXPWOP → zero (LUT); SEZWP / EXPWP / DEXP → IGST; otherwise IGST
- * when the place of supply is another state than the company's, else CGST + SGST.
+ * Tax mode of a supply: SEZWOP / EXPWOP → zero (LUT); SEZWP / EXPWP → IGST (inter-state by law, IGST
+ * Act s.7(5)); otherwise, deemed exports included, IGST when the place of supply is another state than
+ * the company's, else CGST + SGST.
  */
 export function supplyTaxMode(supplyType: string | null | undefined, posStateCode: number | null | undefined, companyStateCode: number): TaxMode {
   if (isLutSupply(supplyType)) return "ZERO";
-  if (supplyType === "SEZWP" || supplyType === "EXPWP" || supplyType === "DEXP") return "INTER";
+  if (supplyType === "SEZWP" || supplyType === "EXPWP") return "INTER";
   const pos = posStateCode ?? companyStateCode;
   return pos === companyStateCode ? "INTRA" : "INTER";
 }

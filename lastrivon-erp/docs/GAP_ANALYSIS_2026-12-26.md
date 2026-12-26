@@ -102,6 +102,19 @@ All items below are on `main`. Schema changes are in the migration `202612260000
 - **Proforma:** a line discount is now compounded with the source document's header discount.
 - **Party page:** payments made across several bills list their bills.
 
+A review of the merged round found these, now fixed:
+
+- **Invoice cancel** is also refused while an e-way bill is open against the invoice's number or against a dispatch challan that ships it, not only one linked to the invoice.
+- **Typed numbers:** every automatic numbering path skips a number someone already typed, so a typed payment or order number cannot jam the next automatic one. Two document types can no longer share a prefix (credit and debit notes share one table).
+- **PO amendment:** a new or swapped item, a higher rate or quantity, a changed GST rate, a lower discount, a wider tolerance, or changed terms or ship-to sends the PO back for approval even when the total falls. An amendment that would move the net rate of a received line (through the header discount spread) is refused.
+- **Party addresses:** once an issued invoice or dispatch ships to an address, its address, GSTIN and state are fixed. The label, contact and phone can still change.
+- **Deemed exports** follow the place of supply (CGST + SGST within the state, IGST outside it).
+- **E-way bill from an invoice:** freight and packing and their GST travel in "other value", so the header taxes agree with the items.
+- **Proforma to invoice:** the invoice no longer adds the source's freight, packing or line discount a second time.
+- **Credit gate:** billing goods already delivered (a delivery challan or a dispatch) is not refused for the credit limit.
+- **UOM:** the code of a unit in use cannot change (documents keep the code as text). The name can.
+- **Chart of accounts:** only the cash and bank system ledgers can be flagged as cash or bank ledgers.
+
 ## Still open
 
 These are deliberately left for a later round:
@@ -109,7 +122,7 @@ These are deliberately left for a later round:
 | Item | Priority | Note |
 |---|---|---|
 | Valuation including opening and adjustment rates | P2 | `valuation.ts` must stay equal to the journal's valuation rate; change both together. |
-| Override dialog for the credit gate on invoices from proforma, service calls and delivery challans | P2 | They show the 409 message today; issue through a sales order or a direct invoice. |
+| Override dialog for the credit gate on invoices from proforma and service calls | P2 | They show the 409 message today; issue through a sales order or a direct invoice. Delivery challan and dispatch billing are not gated. |
 | Approvals inbox hiding amended POs from their amender | P3 | The approve action already refuses; the inbox still lists it. |
 | Budgets and budget vs actual | P2 | |
 | Email/SMS/WhatsApp outbox with a sending gateway | P2 | Share links only today. |
@@ -120,3 +133,4 @@ These are deliberately left for a later round:
 | TDS inside a multi-bill payment | P3 | Single-bill payment handles TDS. |
 | Reverse charge on sales invoices, POS counter sale, PO auto-approval below a threshold | P3 | |
 | Requisition approved quantity per line | P3 | |
+| Freight and packing on proformas | P3 | A proforma has no charge columns, so a proforma raised from a sales order leaves out the order's freight and packing; bill those on a direct invoice. |
