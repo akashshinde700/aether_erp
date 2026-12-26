@@ -498,16 +498,16 @@ export async function searchAll(req: NextRequest, user: SessionUser): Promise<Re
   add("Lead", "lead", "crm", async () => {
     const rows = await prisma.lead.findMany({
       where: everyToken<Prisma.LeadWhereInput>(tokens, (t) => [
-        { name: { contains: t } }, { company: { contains: t } }, { email: { contains: t } },
+        { number: { contains: t } }, { name: { contains: t } }, { company: { contains: t } }, { email: { contains: t } },
         { phone: { contains: t } }, { altPhone: { contains: t } }, { city: { contains: t } },
       ]),
-      select: { id: true, name: true, company: true, city: true, status: true },
+      select: { id: true, number: true, name: true, company: true, city: true, status: true },
       orderBy: { id: "desc" }, take: TAKE,
     });
     return rows.map((r) => result(q, {
       id: r.id, type: "lead", title: r.name, href: `/crm/leads/${r.id}`,
-      sub: joinSub(r.company, r.city, statusText(r.status)),
-    }, [r.name, r.company]));
+      sub: joinSub(r.number, r.company, r.city, statusText(r.status)),
+    }, [r.name, r.company, r.number]));
   });
 
   add("Deal", "deal", "crm", async () => {

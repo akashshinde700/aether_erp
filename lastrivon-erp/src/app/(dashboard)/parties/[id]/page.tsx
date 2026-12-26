@@ -421,14 +421,15 @@ async function Transactions({ partyId, isCustomer, isSupplier, perm, role }: { p
     when(isCustomer && perm.invoices, () => prisma.salesInvoice.findMany({ where: { partyId }, orderBy: { date: "desc" }, take })),
     when(isCustomer && perm.payments, () => prisma.payment.findMany({
       where: { partyId, direction: "RECEIPT" }, orderBy: { date: "desc" }, take,
-      include: { invoice: { select: { number: true } }, allocations: { select: { invoice: { select: { number: true } } } } },
+      include: { invoice: { select: { number: true } }, allocations: { select: { invoice: { select: { number: true } }, vendorBill: { select: { number: true } } } } },
     })),
     when(isCustomer && perm.salesReturns, () => prisma.salesReturn.findMany({ where: { partyId }, orderBy: { date: "desc" }, take })),
     when(isSupplier && perm.pos, () => prisma.purchaseOrder.findMany({ where: { partyId }, orderBy: { date: "desc" }, take })),
     when(isSupplier && perm.grn, () => prisma.gRN.findMany({ where: { partyId }, orderBy: { date: "desc" }, take, include: { po: { select: { number: true } } } })),
     when(isSupplier && perm.bills, () => prisma.vendorBill.findMany({ where: { partyId }, orderBy: { date: "desc" }, take })),
     when(isSupplier && perm.bills, () => prisma.payment.findMany({
-      where: { partyId, direction: "PAYMENT" }, orderBy: { date: "desc" }, take, include: { vendorBill: { select: { id: true, number: true } } },
+      where: { partyId, direction: "PAYMENT" }, orderBy: { date: "desc" }, take,
+      include: { vendorBill: { select: { id: true, number: true } }, allocations: { select: { vendorBill: { select: { number: true } } } } },
     })),
     when(isSupplier && perm.purchaseReturns, () => prisma.purchaseReturn.findMany({ where: { partyId }, orderBy: { date: "desc" }, take })),
     // Delivery challans go to customers and suppliers alike (job work, repair, approval, samples).
@@ -460,7 +461,7 @@ async function Transactions({ partyId, isCustomer, isSupplier, perm, role }: { p
   if (isCustomer && perm.payments) sections.push(
     <MiniTable key="rc" role={role} title="Receipts" columns={["Number", "Date", "Mode", "Against", "Amount"]} right={[4]} emptyText="No receipts yet."
       rows={receipts.map((x): MiniRow => ({
-        key: x.id, cells: [x.number, fmtDate(x.date), x.mode, x.allocations.length ? x.allocations.map((a) => a.invoice?.number ?? "bill").join(", ") : x.invoice?.number ?? "On account", fmtMoney(Number(x.amount))],
+        key: x.id, cells: [x.number, fmtDate(x.date), x.mode, x.allocations.length ? x.allocations.map((a) => a.invoice?.number ?? a.vendorBill?.number ?? "bill").join(", ") : x.invoice?.number ?? "On account", fmtMoney(Number(x.amount))],
       }))} />);
   if (isCustomer && perm.salesReturns && salesReturns.length) sections.push(
     <MiniTable key="sr" role={role} title="Sales returns" columns={["Number", "Date", "Total", "Status"]} right={[2]} emptyText="No returns."
@@ -479,7 +480,7 @@ async function Transactions({ partyId, isCustomer, isSupplier, perm, role }: { p
       })} />);
   if (isSupplier && perm.bills) sections.push(
     <MiniTable key="pay" role={role} title="Payments made" columns={["Number", "Date", "Mode", "Bill", "Amount"]} right={[4]} emptyText="No payments made yet."
-      rows={payments.map((x): MiniRow => ({ key: x.id, href: x.vendorBill ? `/vendor-bills/${x.vendorBill.id}` : undefined, cells: [x.number, fmtDate(x.date), x.mode, x.vendorBill?.number ?? "On account", fmtMoney(Number(x.amount))] }))} />);
+      rows={payments.map((x): MiniRow => ({ key: x.id, href: x.vendorBill ? `/vendor-bills/${x.vendorBill.id}` : `/payments/${x.id}`, cells: [x.number, fmtDate(x.date), x.mode, x.vendorBill?.number ?? (x.allocations.length ? x.allocations.map((a) => a.vendorBill?.number ?? "invoice").join(", ") : "On account"), fmtMoney(Number(x.amount))] }))} />);
   if (isSupplier && perm.purchaseReturns && purchaseReturns.length) sections.push(
     <MiniTable key="pr" role={role} title="Purchase returns" columns={["Number", "Date", "Total", "Status"]} right={[2]} emptyText="No returns."
       rows={purchaseReturns.map((x): MiniRow => ({ key: x.id, href: `/purchase-returns/${x.id}`, cells: [x.number, fmtDate(x.date), fmtMoney(Number(x.total)), st(x.status)] }))} />);

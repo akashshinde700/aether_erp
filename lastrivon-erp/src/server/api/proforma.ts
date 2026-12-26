@@ -31,6 +31,13 @@ import {
  * same maths as the tax invoice, so a converted invoice carries exactly the proforma's totals.
  */
 
+/** Round 6: a line's own discount % compounded with the document's header discount % (as one line discount). */
+function withLineDiscount(lineDiscountPct: unknown, headerPct: number): number {
+  const d = Math.min(100, Math.max(0, Number(lineDiscountPct) || 0));
+  if (!d) return headerPct;
+  return Math.round((100 - ((100 - d) * (100 - headerPct)) / 100) * 10000) / 10000;
+}
+
 /* ───────── input parsing ───────── */
 
 /** undefined = not sent (keep / default), "" = cleared. */
@@ -196,11 +203,11 @@ const sourceSelect = {
   quotation: {
     id: true, number: true, status: true, partyId: true, subtotal: true, discount: true,
     salesOrder: { select: { id: true, number: true, status: true } },
-    lines: { orderBy: { id: "asc" }, select: { itemId: true, description: true, qty: true, rate: true, gstRate: true, amount: true } },
+    lines: { orderBy: { id: "asc" }, select: { itemId: true, description: true, qty: true, rate: true, gstRate: true, amount: true, discountPct: true } },
   },
   salesOrder: {
     id: true, number: true, status: true, partyId: true, quotationId: true, subtotal: true,
-    lines: { orderBy: { id: "asc" }, select: { itemId: true, description: true, qty: true, rate: true, gstRate: true, amount: true } },
+    lines: { orderBy: { id: "asc" }, select: { itemId: true, description: true, qty: true, rate: true, gstRate: true, amount: true, discountPct: true } },
   },
 } satisfies {
   deal: Prisma.DealSelect;
@@ -292,7 +299,7 @@ async function sourceLines(src: Sources, db: DbClient): Promise<{ lines: LineDra
       invoiced.set(l.itemId, r3(already - consumed));
       const qty = r3(ordered - consumed);
       if (qty <= 0.0005) continue;
-      lines.push({ itemId: l.itemId, description: l.description, hsnCode: null, qty, uom: null, rate: Number(l.rate), discountPct: pct, gstRate: Number(l.gstRate) });
+      lines.push({ itemId: l.itemId, description: l.description, hsnCode: null, qty, uom: null, rate: Number(l.rate), discountPct: withLineDiscount(l.discountPct, pct), gstRate: Number(l.gstRate) });
     }
     if (pct > 0) notices.push(`The order's discount is applied as ${pct}% on every line.`);
     if (!lines.length) notices.push(`${so.number} is already fully invoiced — nothing is left to bill on it.`);
@@ -304,7 +311,7 @@ async function sourceLines(src: Sources, db: DbClient): Promise<{ lines: LineDra
     const pct = headerDiscountPct(Number(q.discount), gross);
     lines = q.lines.map((l) => ({
       itemId: l.itemId, description: l.description, hsnCode: null, qty: Number(l.qty), uom: null,
-      rate: Number(l.rate), discountPct: pct, gstRate: Number(l.gstRate),
+      rate: Number(l.rate), discountPct: withLineDiscount(l.discountPct, pct), gstRate: Number(l.gstRate),
     }));
     if (pct > 0) notices.push(`The quotation's discount of ${fmtMoney(Number(q.discount))} is applied as ${pct}% on every line.`);
     if (lines.some((l) => !l.itemId)) notices.push("Some quotation lines have no item — pick an item for each before saving (a tax invoice needs one).");
