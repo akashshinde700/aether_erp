@@ -70,7 +70,7 @@ export default async function PendingReceiptsPage({ searchParams }: { searchPara
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Pending receipts" subtitle="Approved purchase orders still waiting for goods"
+      <PageHeader title="Pending receipts" subtitle="Approved purchase orders still waiting for goods · a line is due on its own delivery date, else the PO's expected date"
         actions={<>
           {overdueOnly
             ? <LinkButton href="/purchase/pending-receipts" label="Show all" variant="secondary" />
@@ -91,7 +91,7 @@ export default async function PendingReceiptsPage({ searchParams }: { searchPara
           { key: "poNumber", label: "PO", type: "docnum" },
           { key: "partyName", label: "Supplier", type: "strong" },
           { key: "item", label: "Item" },
-          { key: "expectedDate", label: "Expected", type: "date" },
+          { key: "expectedDate", label: "Due", type: "date" },
           { key: "ordered", label: "Ordered", type: "qty" },
           { key: "received", label: "Received", type: "qty" },
           { key: "onPendingGrn", label: "On pending GRN", type: "qty" },

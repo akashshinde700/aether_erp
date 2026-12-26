@@ -1,6 +1,12 @@
 import type { VendorBillStatus } from "@prisma/client";
 import { fmtMoney } from "./format";
 
+/**
+ * Round 6: the "PO rate" of the three-way match is the PO line's net rate — after the line discount and
+ * its share of the header discount (lib/purchaseOrder.ts), the same rate a GRN defaults to.
+ */
+export { poLineNetRate } from "./purchaseOrder";
+
 /*
  * Vendor-bill statuses, outstanding and the three-way match (PO ↔ GRN ↔ bill) arithmetic.
  * Pure and client-safe (no Prisma client, no server imports): the bill form previews the same
@@ -89,7 +95,7 @@ export type BillableGrnLine = {
   billable: number;
   /** Rate the GRN valued the receipt at (GRN Clearing is credited at this rate). */
   grnRate: number;
-  /** PO line rate, when the receipt is against a PO line. */
+  /** PO line net rate (after discounts), when the receipt is against a PO line. */
   poRate: number | null;
   poNumber: string | null;
   /**
@@ -189,7 +195,7 @@ export type MatchLineInput = {
   itemCode: string;
   qty: number;
   billRate: number;
-  /** PO line rate snapshot (VendorBillLine.poRate), else the GRN line rate. */
+  /** PO line net-rate snapshot (VendorBillLine.poRate), else the GRN line rate. */
   refRate: number | null;
   refSource: "PO" | "GRN" | null;
   gstRate?: number | null;

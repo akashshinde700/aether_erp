@@ -66,6 +66,7 @@ import {
   type MatchLineInput,
 } from "@/lib/vendorBill";
 import { linesOf, r2, r3, recalcVendorBillStatus, resolveGstRate } from "./helpers";
+import { poLineNetRate } from "@/lib/vendorBill";
 
 type Tx = Prisma.TransactionClient;
 const EPS = 0.0005;
@@ -436,7 +437,7 @@ export async function createVendorBillTx(tx: Tx, body: Record<string, unknown>, 
         id: true, grnId: true, itemId: true, rate: true, gstRate: true,
         item: { select: { code: true, name: true, gstRate: true } },
         grn: { select: { id: true, number: true, partyId: true, status: true } },
-        poLine: { select: { rate: true } },
+        poLine: { select: { rate: true, qty: true, discountPct: true, amount: true } },
       },
     });
     const byId = new Map(grnLines.map((l) => [l.id, l]));
@@ -447,7 +448,8 @@ export async function createVendorBillTx(tx: Tx, body: Record<string, unknown>, 
       if (g.grn.partyId !== partyId) throw new HttpError(`${tag}: ${g.grn.number} belongs to another supplier`, 422);
       if (g.grn.status !== "ACCEPTED") throw new HttpError(`${tag}: ${g.grn.number} is ${g.grn.status.toLowerCase()} — only accepted GRNs can be billed`, 422);
       const grnRate = g.rate === null ? null : r2(Number(g.rate));
-      const poRate = g.poLine ? r2(Number(g.poLine.rate)) : null;
+      // Round 6: the PO line's net rate (after its discount and its share of the header discount).
+      const poRate = g.poLine ? r2(poLineNetRate(g.poLine)) : null;
       const grnGstRate = g.gstRate === null ? null : Number(g.gstRate);
       planned.push({
         ...l,
@@ -953,7 +955,7 @@ export async function billableGrnLines(db: DbClient, filter: { partyId?: number 
       id: true, grnId: true, rate: true, gstRate: true,
       grn: { select: { number: true, date: true, partyId: true } },
       item: { select: { id: true, code: true, name: true, gstRate: true, uom: { select: { code: true } } } },
-      poLine: { select: { rate: true, po: { select: { number: true } } } },
+      poLine: { select: { rate: true, qty: true, discountPct: true, amount: true, po: { select: { number: true } } } },
     },
   });
   const billing = await grnLineBilling(db, lines.map((l) => l.id));
@@ -962,7 +964,7 @@ export async function billableGrnLines(db: DbClient, filter: { partyId?: number 
     const b = billing.get(l.id);
     if (!b || b.billable <= EPS) continue;
     // Same reference as createVendorBillTx / matchInputsOf: PO rate, else the GRN rate when the line has one.
-    const poRate = l.poLine ? r2(Number(l.poLine.rate)) : null;
+    const poRate = l.poLine ? r2(poLineNetRate(l.poLine)) : null;
     const knownGrnRate = l.rate === null ? null : r2(Number(l.rate));
     out.push({
       grnLineId: l.id,
@@ -1132,7 +1134,7 @@ export async function threeWayMatchReport(
       id: true, grnId: true, qty: true, qtyAccepted: true, qtyRejected: true, qtyBilled: true, rate: true,
       grn: { select: { number: true, date: true, partyId: true, party: { select: { name: true } }, po: { select: { id: true, number: true } } } },
       item: { select: { code: true, name: true, uom: { select: { code: true } } } },
-      poLine: { select: { qty: true, rate: true } },
+      poLine: { select: { qty: true, rate: true, discountPct: true, amount: true } },
       vendorBillLines: {
         where: { bill: { status: NOT_CANCELLED } },
         select: { qty: true, rate: true, amount: true, bill: { select: { id: true, number: true, status: true } } },
@@ -1168,7 +1170,7 @@ export async function threeWayMatchReport(
     const postedQty = r3(postedLines.reduce((s, v) => s + Number(v.qty), 0));
     const postedValue = r2(postedLines.reduce((s, v) => s + Number(v.amount), 0));
     const billRate = postedQty > EPS ? r2(postedValue / postedQty) : null;
-    const poRate = l.poLine ? r2(Number(l.poLine.rate)) : null;
+    const poRate = l.poLine ? r2(poLineNetRate(l.poLine)) : null;
     const refRate = poRate ?? (l.rate === null ? null : grnRate);
     // Judge each posted bill line on its own rate (an average would hide one over-priced bill).
     const maxBillRate = postedLines.length ? Math.max(...postedLines.map((v) => r2(Number(v.rate)))) : null;

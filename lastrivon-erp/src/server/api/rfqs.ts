@@ -10,6 +10,7 @@ import { notifyUsers } from "@/lib/notify";
 import { vendorScorecard } from "@/lib/vendorScore";
 import { getControls } from "@/lib/controls";
 import { createDoc } from "./documents";
+import { DEFAULT_CHARGE_GST_RATE, isStandardPoGstRate } from "@/lib/purchaseOrder";
 import {
   MIN_REASON_LENGTH,
   NOT_SELECTED_PREFIX,
@@ -1122,6 +1123,22 @@ async function linkPurchaseOrder(
 }
 
 /**
+ * Round 6: the PO charges of an awarded quote. Freight billed with the goods is part of a composite
+ * supply (lib/rfq.ts), so freight and the other charges (packing & forwarding) take the GST rate of the
+ * awarded lines — the highest when they differ — or 18 % when that is not a standard PO rate.
+ */
+export function awardCharges(freight: number, otherCharges: number, lineGstRates: number[]): {
+  freight?: number; freightGstRate?: number; pnf?: number; pnfGstRate?: number;
+} {
+  const top = lineGstRates.filter((r) => Number.isFinite(r) && r >= 0).reduce((m, r) => Math.max(m, r), -1);
+  const gst = top >= 0 && isStandardPoGstRate(top) ? top : DEFAULT_CHARGE_GST_RATE;
+  return {
+    ...(freight > 0 ? { freight: r2(freight), freightGstRate: gst } : {}),
+    ...(otherCharges > 0 ? { pnf: r2(otherCharges), pnfGstRate: gst } : {}),
+  };
+}
+
+/**
  * One purchase order per awarded supplier through createDoc("purchase-orders"). Each supplier is
  * claimed first (RESPONDED → AWARDED with no PO yet, plus a PO_CLAIM audit row) so a double click
  * raises one PO; a failed PO releases the claim so "Create purchase orders" can retry. A PO that
@@ -1230,6 +1247,8 @@ export async function raisePurchaseOrders(rfqId: number, user: SessionUser): Pro
       const poBody = {
         ...linkIndentLines(body, links, left),
         ...(rfq.requisition?.projectId ? { projectId: rfq.requisition.projectId } : {}),
+        // Round 6: the quote's freight and other (packing & forwarding) charges become PO charges.
+        ...awardCharges(Number(q.freight), Number(q.otherCharges), poLines.map((l) => l.gstRate)),
       };
       try {
         const res = await createDoc("purchase-orders", poBody as unknown as Record<string, unknown>, user, { rfqId: rfq.id });

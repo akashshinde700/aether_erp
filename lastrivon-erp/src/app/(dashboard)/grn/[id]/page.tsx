@@ -113,6 +113,7 @@ export default async function GrnDetail({ params }: { params: Promise<{ id: stri
     <div className="space-y-5">
       <PageHeader title={`Goods Receipt ${g.number}`} subtitle={`Supplier: ${g.party.name} · accepted quantity only posts available stock`}
         actions={<div className="flex flex-wrap items-center justify-end gap-2">
+          <LinkButton href={`/grn/${g.id}/print`} label="Print" variant="secondary" />
           {canCreateBill && <LinkButton href={`/vendor-bills/new?grnId=${g.id}`} label="Create vendor bill" />}
           {mayCancel && (
             <ReasonPostButton endpoint={`/api/grn/${g.id}/cancel`} label="Cancel GRN…" title={`Cancel ${g.number}`}

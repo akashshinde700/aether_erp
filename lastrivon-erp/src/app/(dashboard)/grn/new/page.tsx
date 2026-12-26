@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { DocForm } from "@/components/DocForm";
 import { getControls } from "@/lib/controls";
 import { effectiveKind } from "@/lib/warehouseKindMeta";
+import { poLineNetRate } from "@/lib/purchaseOrder";
 
 export const dynamic = "force-dynamic";
 
@@ -31,13 +32,14 @@ export default async function NewGrnPage({ searchParams }: { searchParams: Promi
   const pos = openPos.filter((p) => p.status !== "RECEIVED"
     || p.lines.some((l) => Number(l.qtyReceived) < r3(Number(l.qty) * (1 + Number(p.receiptTolerancePct) / 100)) - 0.0005));
 
-  // ?poId= prefills the supplier, the PO and one line per PO line still open (ordered − received).
+  // ?poId= prefills the supplier, the PO and one line per PO line still open (ordered − received),
+  // at the PO line's net rate (after its discount and its share of the header discount).
   const po = Number.isInteger(poParam) && poParam > 0 ? pos.find((p) => p.id === poParam) : undefined;
   // The supplier document date starts blank (DocForm would default every date to today).
   const defaults: Record<string, string | number> = { supplierDocDate: "", ...(po ? { partyId: po.partyId, poId: po.id } : {}) };
   const defaultLines = po
     ? po.lines
-      .map((l) => ({ itemId: l.itemId, qty: r3(Math.max(0, Number(l.qty) - Number(l.qtyReceived))), rate: Number(l.rate) }))
+      .map((l) => ({ itemId: l.itemId, qty: r3(Math.max(0, Number(l.qty) - Number(l.qtyReceived))), rate: poLineNetRate(l) }))
       .filter((l) => l.itemId && l.qty > 0)
       .map((l) => ({ itemId: l.itemId as number, qty: l.qty, rate: l.rate }))
     : undefined;
