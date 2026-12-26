@@ -81,7 +81,7 @@ export const steps = [
     await select(p, "Category", "Round Bar");
     await select(p, "UOM", "KG");
     await fill(p, "HSN code", "72221111");
-    await fill(p, "GST %", 18);
+    await select(p, "GST %", "18%");
     await fill(p, "Purchase rate (₹)", 240);
     await fill(p, "Sale rate (₹)", 0);
     await fill(p, "Min stock", 100);
@@ -101,7 +101,7 @@ export const steps = [
     await select(p, "Category", "Flange");
     await select(p, "UOM", "PCS");
     await fill(p, "HSN code", "84819090");
-    await fill(p, "GST %", 18);
+    await select(p, "GST %", "18%");
     await fill(p, "Purchase rate (₹)", 1150); // standard cost: dispatch values COGS at this rate
     await fill(p, "Sale rate (₹)", 1850);
     await fill(p, "Min stock", 10);
@@ -377,7 +377,7 @@ export const steps = [
     await go(p, "/payments/new");
     await select(p, "Customer", ctx.customer);
     await select(p, "Mode", "BANK");
-    await fill(p, "Reference (UTR / cheque)", `SNHGR${U}88231`);
+    await fill(p, "Reference (UTR / transaction)", `SNHGR${U}88231`);
     await fill(p, "Notes", "Full payment");
     await click(p.getByRole("button", { name: "Full" }).first());
     await click(p.getByRole("button", { name: /post receipt/i }));
