@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lastrivon ERP — Hinglish Deep Guide + Audio</title>
+<style>
+  body{font-family:system-ui,Segoe UI,Roboto,sans-serif;margin:0;background:#0f1226;color:#eef1ff}
+  main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:26px;margin:0 0 6px} p.sub{opacity:.8;margin-top:0}
+  .card{background:#1a1f3d;border:1px solid #2b3263;border-radius:14px;padding:16px 18px;margin:14px 0}
+  .card h2{margin:0 0 4px;font-size:17px} .card p{margin:0 0 10px;opacity:.75;font-size:14px}
+  audio{width:100%} a{color:#9db4ff}
+  .links{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+  .links a{background:#4f46e5;color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Lastrivon ERP — Poora Deep Flow (Hinglish)</h1>
+  <p class="sub">Natural women voice me 10 hisso ki narration + likhit guide + actual-screen screenshots.
+  Neeche clips 01 se 10 tak order me suno — project kya hai, login/roles, masters, purchase, inventory,
+  manufacturing/drawing, sales, accounting/GST/Tally, baaki modules, aur test proof + tumhe kya karna hai.</p>
+  <div class="links">
+    <a href="../lastrivon-erp/docs/HINGLISH_DEEP_GUIDE.md">📖 Poori likhit guide</a>
+    <a href="../download/playwright-deep-run-2026-12-26/">🖼️ 16 actual screenshots</a>
+    <a href="narration-script.hi.md">🎙️ Narration script</a>
+  </div>
+  <div id="clips"></div>
+  <p class="sub">Asli ERP app alag tab me khula hai (port 3000). Ye audio wahi script hai jo
+  OmniVoice + VoiceStudio se tumhare PC par bhi banegi — steps guide ke section 11B me hain.</p>
+</main>
+<script>
+const clips = [
+  ["01-project-kya-hai.mp3","01 — Project kya hai","ShreeForge, Pune • chaar badi chains ka intro"],
+  ["02-chalana-login-roles.mp3","02 — Chalana kaise, login aur 7 roles","Seed logins • har role kya dekhta hai"],
+  ["03-masters-setup.mp3","03 — Masters setup","Parties, items, warehouse, BOM, users, numbering"],
+  ["04-purchase-chain.mp3","04 — Purchase chain","Indent → RFQ → PO → GRN QC → vendor bill"],
+  ["05-inventory.mp3","05 — Inventory","Stock ledger, no-negative rule, customer material"],
+  ["06-manufacturing-drawing.mp3","06 — Manufacturing + drawing flow","PE → Department Head → Operator, jobcard gate, QC/rework"],
+  ["07-sales-chain.mp3","07 — Sales chain","CRM → quotation → order → invoice → dispatch → payment"],
+  ["08-accounting-gst-tally.mp3","08 — Accounting, GST/Tally","Journals, reports, aging — aur asal limits"],
+  ["09-baaki-modules.mp3","09 — Baaki modules","Service, MRP, scheduling, search, offline limit"],
+  ["10-test-proof-aapko-kya-karna.mp3","10 — Test proof + aapko kya karna hai","63/63 flow PASS • 968 tests • issues fixed • next steps"],
+];
+document.getElementById("clips").innerHTML = clips.map(([f,t,d]) =>
+  `<section class="card"><h2>${t}</h2><p>${d}</p><audio controls preload="metadata" src="audio/${f}"></audio></section>`
+).join("");
+</script>
+</body>
+</html>

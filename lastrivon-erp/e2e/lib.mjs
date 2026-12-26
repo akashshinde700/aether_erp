@@ -139,7 +139,11 @@ export async function expectStatus(page, re) {
 
 export async function go(page, path) {
   if (hooks.navigate && (await hooks.navigate(page, path))) return;
-  await page.goto(BASE + path);
+  // 90s navigation budget: in `next dev` the first hit on a route pays the
+  // Turbopack cold-compile (reports/* are the slowest and blew the 30s
+  // default at /reports/party-ledger during the deep Hinglish flow run).
+  // Production builds are already compiled, so this only widens the ceiling.
+  await page.goto(BASE + path, { timeout: 90000 });
   await page.waitForLoadState("networkidle", { timeout: hooks.idle }).catch(() => {});
 }
 
@@ -154,7 +158,7 @@ export function autoConfirm(page) {
 }
 
 export async function login(page, email, password) {
-  await page.goto(BASE + "/login");
+  await page.goto(BASE + "/login", { timeout: 90000 });
   const emailBox = page.locator("input[type=email]");
   await hooks.before("fill", "Email", emailBox, email);
   await typeInto(emailBox, email);

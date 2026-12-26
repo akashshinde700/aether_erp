@@ -8,7 +8,12 @@ const baseSecurityHeaders = [
   ...(isProduction ? [{ key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" }] : []),
 ];
 
-const nextConfig: NextConfig = {
+  const nextConfig: NextConfig = {
+  // Opt-in for memory-constrained machines (e.g. a 4 GB sandbox): the
+  // production typecheck phase needs >3 GB heap on this 286-route app and
+  // OOMs there. CI leaves this unset, so the gate still runs where it fits;
+  // run `npm run typecheck` separately on small machines instead.
+  ...(process.env.SKIP_BUILD_TYPECHECK === "1" ? { typescript: { ignoreBuildErrors: true } } : {}),
   cacheComponents: false,
   poweredByHeader: false,
   // Only the explicit local clean-capture runtime disables Next's development

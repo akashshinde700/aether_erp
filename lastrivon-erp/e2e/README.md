@@ -75,6 +75,24 @@ What it does:
 
 The flow never locks the books. At the end it reads `GET /api/books/status` and warns if a lock is set. Failure screenshots go to `e2e/fail-r3-<step>.png`.
 
+## Deep Hinglish run (26 Dec 2026)
+
+`deep-run-screenshots.mjs` captures the key screens (login, dashboard, CRM, parties, items,
+quotations, sales orders, invoices, jobcards, production, quality, trial balance, GST returns,
+purchase orders, GRN as Admin and the vendor portal as VENDOR) into
+`../../download/playwright-deep-run-2026-12-26/` — evidence for `docs/HINGLISH_DEEP_GUIDE.md`:
+
+```sh
+BASE_URL=http://localhost:3000 CHROME_PATH=/path/to/chromium node e2e/deep-run-screenshots.mjs
+```
+
+That run's results (production `next start`): `auth.mjs` 7/7 roles PASS, `flow.mjs` **63/63 steps
+PASS** (quote-to-cash, procure-to-pay, plan-to-produce incl. the PE→DH→Operator drawing chain and
+project completion), `npm test` 968 pass / 0 fail. Two harness fixes came out of it:
+`auth.mjs` now waits for the VENDOR `/home`→`/vendor-portal` redirect to settle before the
+Sign-out click (it raced the navigation), and `lib.mjs` `go()`/`login()` use a 90s navigation
+budget because `next dev` cold-compiles (`/reports/party-ledger` blew the 30s default).
+
 ## What these checks do not certify
 
 - Redirect checks do not equal a formal expected-access matrix; audit each role/action against `src/lib/permissions.ts` and API authorization.
