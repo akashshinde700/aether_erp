@@ -43,6 +43,8 @@ import { diffFields } from "@/lib/auditTrail";
 import { POSTED_INVOICE_STATUSES } from "@/lib/invoice";
 import { markDealsWonForQuotation } from "./crm";
 import { itemGstMap, linesOf, r2, r3, resolveGstRate, sumQtyByItem } from "./helpers";
+import { lineAmount, type DocCharges } from "@/lib/salesPricing";
+import { chargeColumns, lineDiscountPct, parsePricing, resolveShipTo, termsFor } from "./salesPricing";
 
 /* ───────────────────────── shared rules (also used by the pages) ───────────────────────── */
 
@@ -261,38 +263,45 @@ function assertDeliveryDate(date: Date, deliveryDate: Date | null | undefined): 
   if (from && due && due < from) throw new HttpError("The delivery date can't be before the order date", 422);
 }
 
-type ParsedQuoteLine = { itemId: number | null; description: string; qty: number; rate: number; rawGst: unknown };
+type ParsedQuoteLine = { itemId: number | null; description: string; qty: number; rate: number; rawGst: unknown; discountPct: number };
 
-/** Quotation lines exactly as createDoc("quotations") always parsed them (free text allowed). */
+/** Quotation lines exactly as createDoc("quotations") always parsed them (free text allowed), plus the line discount %. */
 function parseQuotationLines(body: Record<string, unknown>): ParsedQuoteLine[] {
   return linesOf(body)
-    .map((l) => ({
+    .map((l, index) => ({
       itemId: posInt(l.itemId),
       description: optionalStr(l.description) ?? "",
       qty: num(l.qty),
       rate: num(l.rate),
       rawGst: l.gstRate,
+      discountPct: lineDiscountPct(l.discountPct, index) ?? 0,
     }))
     .filter((l) => l.qty > 0 && l.rate >= 0 && (l.itemId || l.description));
 }
 
-/** GST-priced quotation lines and header totals (the GST rate each line is priced at is stored). */
-async function priceQuotation(db: DbClient, partyId: number, parsed: ParsedQuoteLine[], discount: number) {
+/**
+ * GST-priced quotation lines and header totals (the GST rate each line is priced at is stored).
+ * Round 6: line amount = qty × rate × (1 − discount %); freight / packing taxed at their own rate.
+ */
+async function priceQuotation(db: DbClient, partyId: number, parsed: ParsedQuoteLine[], discount: number, charges?: DocCharges) {
   const rates = await itemGstMap(parsed.map((l) => l.itemId), db);
   const gstRates = parsed.map((l) => resolveGstRate(l.rawGst, l.itemId, rates));
-  const t = await computeTotals(partyId, parsed.map((l, i) => ({ amount: r2(l.qty * l.rate), gstRate: gstRates[i] })), discount, db);
   const lines = parsed.map((l, i) => ({
     itemId: l.itemId,
     description: l.description,
     qty: r3(l.qty),
     rate: r2(l.rate),
     gstRate: gstRates[i],
-    amount: r2(l.qty * l.rate),
+    discountPct: l.discountPct,
+    amount: lineAmount(r3(l.qty), r2(l.rate), l.discountPct),
   }));
+  const t = await computeTotals(partyId, lines.map((l) => ({ amount: l.amount, gstRate: l.gstRate })), discount, db, { charges });
   return { t, lines };
 }
 
-const QUOTE_AUDIT_KEYS = ["partyId", "date", "validTill", "notes", "salespersonId", "subtotal", "discount", "cgst", "sgst", "igst", "total"] as const;
+const QUOTE_AUDIT_KEYS = [
+  "partyId", "date", "validTill", "notes", "salespersonId", "subtotal", "discount", "freight", "packing", "cgst", "sgst", "igst", "total", "terms",
+] as const;
 
 function statusWord(status: string): string {
   return QUOTATION_STATUS_LABEL[status] ?? status.toLowerCase();
@@ -308,6 +317,7 @@ async function notifyCreditOverride(
   so: { id: number; number: string },
   gate: CreditGateResult,
   user: SessionUser,
+  link = `/sales-orders/${so.id}`,
 ): Promise<void> {
   if (!gate.override) return;
   const managers = await db.user.findMany({
@@ -318,8 +328,36 @@ async function notifyCreditOverride(
     type: "APPROVAL",
     title: `Credit limit overridden on ${so.number}`,
     body: `${gate.check.partyName}: ${fmtMoney(gate.check.excess)} over the ${fmtMoney(gate.check.limit)} limit — ${user.name || user.email}: ${gate.override.reason}`,
-    link: `/sales-orders/${so.id}`,
+    link,
   }, db);
+}
+
+/**
+ * Round 6: the credit-limit gate on a direct invoice (one not raised against a sales order, whose
+ * value the order's confirmation already checked). Same rules as confirming an order
+ * (enforceCreditLimit): over the limit → 409 CREDIT_LIMIT, or an override reason from a user with
+ * the Credit override right. Runs inside the invoice's transaction, before the invoice is written.
+ */
+export async function directInvoiceCreditGate(
+  tx: DbClient,
+  partyId: number,
+  invoiceTotal: number,
+  overrideReason: string | null | undefined,
+  user: SessionUser,
+): Promise<CreditGateResult> {
+  return enforceCreditLimit(tx, { party: partyId, orderTotal: invoiceTotal, overrideReason, user, docLabel: "this invoice" });
+}
+
+/** Audit + notify a credit override recorded on a direct invoice (the invoice has no override columns). */
+export async function recordInvoiceCreditOverride(
+  tx: DbClient,
+  invoice: { id: number; number: string },
+  gate: CreditGateResult,
+  user: SessionUser,
+): Promise<void> {
+  if (!gate.override) return;
+  await audit(user.email, "CREDIT_OVERRIDE", "SalesInvoice", invoice.id, tx, { userId: user.id, details: creditAuditDetails(gate) });
+  await notifyCreditOverride(tx, invoice, gate, user, `/invoices/${invoice.id}`);
 }
 
 function creditAuditDetails(gate: CreditGateResult): Record<string, unknown> {
@@ -393,6 +431,9 @@ export async function createQuotation(body: Record<string, unknown>, user: Sessi
   if (!parsed.length) return bad("Add at least one valid line");
   const discount = Math.max(0, num(body.discount));
   const h = parseInput(quotationHeaderSchema, body);
+  // Round 6: freight / packing with their GST rate, and the offer terms (default: Company.quotationTerms).
+  const pricing = parsePricing(body);
+  const charges = chargeColumns(pricing);
 
   const doc = await prisma.$transaction(async (tx) => {
     const party = await customerOf(tx, partyId, "Select a customer for quotation", "quoting");
@@ -401,7 +442,8 @@ export async function createQuotation(body: Record<string, unknown>, user: Sessi
     const controls = await getControls(tx);
     const status: DocStatus = controls.requireQuotationApproval ? "DRAFT" : "SENT";
     const salespersonId = await resolveSalesperson(tx, h.salespersonId, party.salespersonId);
-    const { t, lines } = await priceQuotation(tx, partyId, parsed, discount);
+    const { t, lines } = await priceQuotation(tx, partyId, parsed, discount, charges);
+    const terms = await termsFor(tx, pricing.terms, "quotationTerms");
     const number = await nextNumber("QTN", tx);
     const created = await tx.quotation.create({
       data: {
@@ -416,8 +458,10 @@ export async function createQuotation(body: Record<string, unknown>, user: Sessi
         sgst: t.sgst,
         igst: t.igst,
         discount: t.discount,
+        ...charges,
         total: t.total,
         notes: optionalStr(body.notes),
+        terms,
         salespersonId,
         createdById: user.id,
         // Persist the GST rate each line was priced at; converting must not re-derive a changed item rate.
@@ -440,6 +484,7 @@ export async function updateQuotation(id: number, body: Record<string, unknown>,
   const parsed = replaceLines ? parseQuotationLines(body) : null;
   if (parsed && !parsed.length) return bad("Add at least one valid line");
   if (h.partyId === null) return bad("Select a customer");
+  const pricing = parsePricing(body);
 
   await prisma.$transaction(async (tx) => {
     const q = await tx.quotation.findUnique({ where: { id }, include: { lines: { orderBy: { id: "asc" } } } });
@@ -457,9 +502,11 @@ export async function updateQuotation(id: number, body: Record<string, unknown>,
     assertValidity(date, validTill);
     const discount = body.discount !== undefined ? Math.max(0, num(body.discount)) : Number(q.discount);
     const source: ParsedQuoteLine[] = parsed ?? q.lines.map((l) => ({
-      itemId: l.itemId, description: l.description, qty: Number(l.qty), rate: Number(l.rate), rawGst: Number(l.gstRate),
+      itemId: l.itemId, description: l.description, qty: Number(l.qty), rate: Number(l.rate), rawGst: Number(l.gstRate), discountPct: Number(l.discountPct),
     }));
-    const { t, lines } = await priceQuotation(tx, partyId, source, discount);
+    // Round 6: charges and terms not given keep the draft's.
+    const charges = chargeColumns(pricing, q);
+    const { t, lines } = await priceQuotation(tx, partyId, source, discount, charges);
     const salespersonId = h.salespersonId === undefined
       ? q.salespersonId
       : await resolveSalesperson(tx, h.salespersonId, party?.salespersonId ?? null, [q.salespersonId]);
@@ -471,10 +518,12 @@ export async function updateQuotation(id: number, body: Record<string, unknown>,
       salespersonId,
       subtotal: t.subtotal,
       discount: t.discount,
+      ...charges,
       cgst: t.cgst,
       sgst: t.sgst,
       igst: t.igst,
       total: t.total,
+      terms: pricing.terms === undefined ? q.terms : pricing.terms,
     };
     const claim = await tx.quotation.updateMany({ where: { id, status: "DRAFT" }, data: after });
     if (claim.count !== 1) throw new HttpError("The quotation changed while you were editing it — refresh and try again", 409);
@@ -583,6 +632,7 @@ async function reviseQuotation(id: number, body: Record<string, unknown>, user: 
   const h = parseInput(reviseSchema, body);
   const parsed = Array.isArray(body.lines) ? parseQuotationLines(body) : null;
   if (parsed && !parsed.length) return bad("Add at least one valid line");
+  const pricing = parsePricing(body);
 
   const created = await prisma.$transaction(async (tx) => {
     const old = await tx.quotation.findUnique({
@@ -618,9 +668,11 @@ async function reviseQuotation(id: number, body: Record<string, unknown>, user: 
 
     const discount = body.discount !== undefined ? Math.max(0, num(body.discount)) : Number(old.discount);
     const source: ParsedQuoteLine[] = parsed ?? old.lines.map((l) => ({
-      itemId: l.itemId, description: l.description, qty: Number(l.qty), rate: Number(l.rate), rawGst: Number(l.gstRate),
+      itemId: l.itemId, description: l.description, qty: Number(l.qty), rate: Number(l.rate), rawGst: Number(l.gstRate), discountPct: Number(l.discountPct),
     }));
-    const { t, lines } = await priceQuotation(tx, old.partyId, source, discount);
+    // Round 6: charges and terms not given are copied from the revised offer.
+    const charges = chargeColumns(pricing, old);
+    const { t, lines } = await priceQuotation(tx, old.partyId, source, discount, charges);
     const salespersonId = h.salespersonId === undefined
       ? old.salespersonId
       : await resolveSalesperson(tx, h.salespersonId, party.salespersonId, [old.salespersonId]);
@@ -644,8 +696,10 @@ async function reviseQuotation(id: number, body: Record<string, unknown>, user: 
         sgst: t.sgst,
         igst: t.igst,
         discount: t.discount,
+        ...charges,
         total: t.total,
         notes: h.notes === undefined ? old.notes : h.notes,
+        terms: pricing.terms === undefined ? old.terms : pricing.terms,
         revisionNo,
         supersedesId: old.id,
         salespersonId,
@@ -729,9 +783,14 @@ export async function convertQuotation(id: number, body: Record<string, unknown>
         rate: Number(l.rate),
         // Use the GST rate stored on the quotation line, not the current item master.
         gstRate: Number(l.gstRate),
+        // Round 6: the line discount goes with the line (amount is already net of it).
+        discountPct: Number(l.discountPct),
         amount: Number(l.amount),
       }));
-      const t = await computeTotals(q.partyId, lines.map((l) => ({ amount: l.amount, gstRate: l.gstRate })), Number(q.discount), tx);
+      // Round 6: the offer's header discount, freight and packing carry onto the order.
+      const charges = chargeColumns({}, q);
+      const t = await computeTotals(q.partyId, lines.map((l) => ({ amount: l.amount, gstRate: l.gstRate })), Number(q.discount), tx, { charges });
+      const terms = await termsFor(tx, undefined, "salesOrderTerms", q.terms);
       const date = businessDay();
       assertDeliveryDate(date, h.deliveryDate);
       const gate = await enforceCreditLimit(tx, {
@@ -750,10 +809,13 @@ export async function convertQuotation(id: number, body: Record<string, unknown>
           quotationId: q.id,
           status: "CONFIRMED",
           subtotal: r2(t.subtotal - t.discount),
+          discount: t.discount,
+          ...charges,
           cgst: t.cgst,
           sgst: t.sgst,
           igst: t.igst,
           total: t.total,
+          terms,
           salespersonId: q.salespersonId,
           customerPoNo: h.customerPoNo ?? q.customerRef ?? null,
           // The approval date is the date of the customer's reference, so it only goes with that
@@ -840,22 +902,27 @@ export async function createSalesOrder(body: Record<string, unknown>, user: Sess
   const date = dateOf(body.date);
   if (!partyId) return bad("Select a customer");
   const parsed = lines
-    .map((l) => ({
+    .map((l, index) => ({
       itemId: posInt(l.itemId),
       description: optionalStr(l.description) ?? "",
       qty: num(l.qty),
       rate: num(l.rate),
       rawGst: l.gstRate,
+      discountPct: lineDiscountPct(l.discountPct, index) ?? 0,
     }))
     .filter((l): l is typeof l & { itemId: number } => Boolean(l.itemId) && l.qty > 0 && l.rate >= 0);
   if (!parsed.length) return bad("Add at least one valid line");
   const discount = Math.max(0, num(body.discount));
   const h = parseInput(soHeaderSchema, body);
   assertDeliveryDate(date, h.deliveryDate);
+  // Round 6: header discount, freight / packing, terms (default Company.salesOrderTerms) and ship-to.
+  const pricing = parsePricing(body);
+  const charges = chargeColumns(pricing);
 
   const doc = await prisma.$transaction(async (tx) => {
     const party = await customerOf(tx, partyId, "Select a customer for sales order", "taking an order");
     const salespersonId = await resolveSalesperson(tx, h.salespersonId, party.salespersonId);
+    const shipTo = await resolveShipTo(tx, partyId, pricing.shipToAddressId);
     const rates = await itemGstMap(parsed.map((l) => l.itemId), tx);
     const ls = parsed.map((l) => ({
       itemId: l.itemId,
@@ -863,9 +930,15 @@ export async function createSalesOrder(body: Record<string, unknown>, user: Sess
       qty: r3(l.qty),
       rate: r2(l.rate),
       gstRate: resolveGstRate(l.rawGst, l.itemId, rates),
-      amount: r2(l.qty * l.rate),
+      discountPct: l.discountPct,
+      amount: lineAmount(r3(l.qty), r2(l.rate), l.discountPct),
     }));
-    const t = await computeTotals(partyId, ls.map((l) => ({ amount: l.amount, gstRate: l.gstRate })), discount, tx);
+    const t = await computeTotals(partyId, ls.map((l) => ({ amount: l.amount, gstRate: l.gstRate })), discount, tx, {
+      charges,
+      // Place of supply: the ship-to address's state, else the customer's.
+      posStateCode: shipTo?.stateCode ?? null,
+    });
+    const terms = await termsFor(tx, pricing.terms, "salesOrderTerms");
     const number = await nextNumber("SO", tx);
     const created = await tx.salesOrder.create({
       data: {
@@ -873,12 +946,17 @@ export async function createSalesOrder(body: Record<string, unknown>, user: Sess
         date,
         partyId,
         status: "DRAFT",
+        // A sales order keeps its subtotal net of the header discount (as before); the discount itself beside it.
         subtotal: r2(t.subtotal - t.discount),
+        discount: t.discount,
+        ...charges,
         cgst: t.cgst,
         sgst: t.sgst,
         igst: t.igst,
         total: t.total,
         notes: optionalStr(body.notes),
+        terms,
+        shipToAddressId: shipTo?.id ?? null,
         customerPoNo: h.customerPoNo ?? null,
         customerPoDate: h.customerPoDate ?? null,
         deliveryDate: h.deliveryDate ?? null,

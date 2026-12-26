@@ -4,14 +4,27 @@ import { prisma, type DbClient } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
 import { HttpError, audit, bad, dateOf, num, ok, optionalDate, optionalStr, posInt } from "@/lib/api";
 import { nextNumber } from "@/lib/numbering";
-import { computeTotals } from "@/lib/tax";
+import { computeDocTotals, resolveSupply } from "@/lib/tax";
 import { autoJournalInvoice } from "@/lib/journal";
 import { can } from "@/lib/permissions";
 import { businessDay, todayISO } from "@/lib/format";
 import { recomputeSalesOrderStatus, undeliveredInvoiceQty } from "@/lib/fulfilment";
+import { CreditLimitError } from "@/lib/creditExposure";
+import { EXPORT_POS, isExportSupply, isLutSupply, lineAmount, nearestRupeeRoundOff } from "@/lib/salesPricing";
 import { assertInvoiceBillToCurrent, resolveInvoiceTransactionLink } from "./jobworkTransactions";
-import { invoiceHeaderDefaults } from "./salesFlow";
+import { directInvoiceCreditGate, invoiceHeaderDefaults, recordInvoiceCreditOverride } from "./salesFlow";
 import { itemGstMap, linesOf, r2, r3, resolveGstRate, sumQtyByItem } from "./helpers";
+import {
+  chargeColumns,
+  lineDiscountPct,
+  parseInvoiceExtras,
+  parsePricing,
+  resolveShipTo,
+  termsFor,
+  type InvoiceExtraInput,
+  type PricingInput,
+  type ShipTo,
+} from "./salesPricing";
 
 /*
  * Round 3 · B9b invoiceFromDispatch — the sales-invoice create / issue path, and billing the goods
@@ -61,6 +74,8 @@ type InvoiceLineInput = {
   rate: number;
   rawGst: unknown;
   dispatchLineId: number | null;
+  /** Round 6: line discount % (null: not given — the sales order line's, else 0). */
+  discountPct: number | null;
 };
 
 export type InvoiceInput = {
@@ -68,29 +83,44 @@ export type InvoiceInput = {
   date: Date;
   lines: InvoiceLineInput[];
   discount: number;
+  /** Round 6: false when the body has no `discount` (an invoice from an order then takes its share). */
+  discountGiven: boolean;
   roundOff: number;
   salesOrderId: number | null;
   transactionId: number | null;
   jobcardId: number | null;
   dispatchId: number | null;
+  /** Round 6: charges, terms, ship-to, place of supply / supply type, round-off toggle, credit override. */
+  pricing: PricingInput;
+  extras: InvoiceExtraInput;
 };
 
 type ParsedInvoice = { ok: true; input: InvoiceInput } | { ok: false; message: string; status: number };
 
-/** The invoice body, read exactly as createDoc("invoices") always read it, plus dispatchId / dispatchLineId. */
+/** The invoice body, read exactly as createDoc("invoices") always read it, plus dispatchId / dispatchLineId and the round-6 pricing fields. */
 export function parseInvoiceInput(body: Record<string, unknown>): ParsedInvoice {
   const date = dateOf(body.date);
   const partyId = posInt(body.partyId);
   if (!partyId) return { ok: false, message: "Select a customer", status: 400 };
   const lines: InvoiceLineInput[] = [];
-  for (const [index, l] of linesOf(body).entries()) {
-    const itemId = posInt(l.itemId);
-    const qty = num(l.qty);
-    const rate = num(l.rate);
-    if (!itemId || !(qty > 0) || !(rate >= 0)) continue;
-    const dispatchLine = idField.safeParse(l.dispatchLineId);
-    if (!dispatchLine.success) return { ok: false, message: `Line ${index + 1}: invalid dispatch line`, status: 422 };
-    lines.push({ itemId, description: optionalStr(l.description) ?? "", qty, rate, rawGst: l.gstRate, dispatchLineId: dispatchLine.data });
+  let pricing: PricingInput;
+  let extras: InvoiceExtraInput;
+  try {
+    for (const [index, l] of linesOf(body).entries()) {
+      const itemId = posInt(l.itemId);
+      const qty = num(l.qty);
+      const rate = num(l.rate);
+      if (!itemId || !(qty > 0) || !(rate >= 0)) continue;
+      const dispatchLine = idField.safeParse(l.dispatchLineId);
+      if (!dispatchLine.success) return { ok: false, message: `Line ${index + 1}: invalid dispatch line`, status: 422 };
+      const discountPct = lineDiscountPct(l.discountPct, index);
+      lines.push({ itemId, description: optionalStr(l.description) ?? "", qty, rate, rawGst: l.gstRate, dispatchLineId: dispatchLine.data, discountPct });
+    }
+    pricing = parsePricing(body);
+    extras = parseInvoiceExtras(body);
+  } catch (err) {
+    if (err instanceof HttpError) return { ok: false, message: err.message, status: err.status };
+    throw err;
   }
   if (!lines.length) return { ok: false, message: "Add at least one valid line", status: 400 };
   const discount = Math.max(0, num(body.discount));
@@ -108,24 +138,36 @@ export function parseInvoiceInput(body: Record<string, unknown>): ParsedInvoice 
       date,
       lines,
       discount,
+      // Blank = not given: an invoice against a discounted order then bills its share of that discount.
+      discountGiven: body.discount !== undefined && body.discount !== null && body.discount !== "",
       roundOff,
       salesOrderId: posInt(body.salesOrderId),
       transactionId: posInt(body.transactionId),
       jobcardId: posInt(body.jobcardId),
       dispatchId: dispatch.data,
+      pricing,
+      extras,
     },
   };
 }
 
 export type CreatedInvoice = { id: number; number: string };
 
-/** POST /invoices (createDoc "invoices"): validation failures before the transaction come back as a Response. */
+/**
+ * POST /invoices (createDoc "invoices"): validation failures before the transaction come back as a
+ * Response; a direct invoice over the customer's credit limit answers 409 with the CREDIT_LIMIT payload.
+ */
 export async function createInvoice(body: Record<string, unknown>, user: SessionUser): Promise<Response> {
   const parsed = parseInvoiceInput(body);
   if (!parsed.ok) return bad(parsed.message, parsed.status);
   const input = parsed.input;
-  const doc = await prisma.$transaction((tx) => createParsedInvoiceTx(tx, input, body, user));
-  return ok({ id: doc.id });
+  try {
+    const doc = await prisma.$transaction((tx) => createParsedInvoiceTx(tx, input, body, user));
+    return ok({ id: doc.id });
+  } catch (err) {
+    if (err instanceof CreditLimitError) return ok(err.payload, 409);
+    throw err;
+  }
 }
 
 /** The DRAFT sales invoice inside the caller's transaction; every failure is a thrown HttpError. */
@@ -136,19 +178,38 @@ export async function createInvoiceTx(tx: Tx, body: Record<string, unknown>, use
 }
 
 type TransactionLink = Awaited<ReturnType<typeof resolveInvoiceTransactionLink>>;
-type DispatchBillingLink = { id: number; number: string; salesOrderId: number | null; lineIds: (number | null)[] };
+type DispatchBillingLink = {
+  id: number;
+  number: string;
+  salesOrderId: number | null;
+  lineIds: (number | null)[];
+  /** Round 6: the sales order line each billed dispatch line ships (for the line discount carry). */
+  soLineIds: (number | null)[];
+  shipToAddressId: number | null;
+};
 type NewInvoiceLine = {
   itemId: number;
   description: string;
   qty: number;
   rate: number;
   gstRate: number;
+  discountPct: number;
   amount: number;
+  hsnCode: string | null;
+  uom: string | null;
   dispatchLineId?: number;
 };
 
+/** A ship-to carried from the order / challan: kept when it belongs to the invoice's customer, else dropped. */
+async function carriedShipTo(tx: Tx, partyId: number, id: number | null | undefined): Promise<ShipTo | null> {
+  if (!id) return null;
+  const a = await tx.partyAddress.findUnique({ where: { id }, select: { id: true, partyId: true, stateCode: true, label: true } });
+  return a && a.partyId === partyId ? { id: a.id, stateCode: a.stateCode, label: a.label } : null;
+}
+
 async function createParsedInvoiceTx(tx: Tx, input: InvoiceInput, body: Record<string, unknown>, user: SessionUser): Promise<CreatedInvoice> {
-  const { partyId, date, discount, roundOff, transactionId, jobcardId } = input;
+  const { partyId, date, transactionId, jobcardId, pricing, extras } = input;
+  let roundOff = input.roundOff;
   const parsed = input.lines;
   const party = await tx.party.findUnique({ where: { id: partyId }, select: { id: true, type: true, creditDays: true } });
   if (!party || party.type === "SUPPLIER") throw new HttpError("Select a customer", 400);
@@ -162,9 +223,13 @@ async function createParsedInvoiceTx(tx: Tx, input: InvoiceInput, body: Record<s
   let salesOrderId = input.salesOrderId;
   const dispatch = input.dispatchId ? await assertDispatchBillable(tx, input, salesOrderId, transactionLink) : null;
   if (dispatch) salesOrderId = dispatch.salesOrderId;
+  // Round 6: the order and its earlier invoices also give the defaults for discounts, charges and ship-to.
+  let order: Prisma.SalesOrderGetPayload<{ include: { lines: true } }> | null = null;
+  let orderInvoices: { discount: Prisma.Decimal; lines: { itemId: number; qty: Prisma.Decimal }[] }[] = [];
   if (salesOrderId) {
     const so = await tx.salesOrder.findUnique({ where: { id: salesOrderId }, include: { lines: true } });
     if (!so) throw new HttpError("Sales order not found", 404);
+    order = so;
     if (so.partyId !== partyId && !transactionLink) {
       throw new HttpError(`Sales order ${so.number} belongs to another customer`, 400);
     }
@@ -179,6 +244,7 @@ async function createParsedInvoiceTx(tx: Tx, input: InvoiceInput, body: Record<s
       where: { salesOrderId, status: { not: "CANCELLED" } },
       include: { lines: true },
     });
+    orderInvoices = priorInvoices;
     const invoiced = sumQtyByItem(priorInvoices.flatMap((invoice) =>
       invoice.lines.map((line) => ({ itemId: line.itemId, qty: Number(line.qty) })),
     ));
@@ -197,21 +263,73 @@ async function createParsedInvoiceTx(tx: Tx, input: InvoiceInput, body: Record<s
     }
   }
   const rates = await itemGstMap(parsed.map((l) => l.itemId), tx);
+  // Round 6: HSN and unit as printed today, so a later item-master edit does not rewrite the invoice.
+  const masters = await tx.item.findMany({
+    where: { id: { in: [...new Set(parsed.map((l) => l.itemId))] } },
+    select: { id: true, hsnCode: true, uom: { select: { code: true } } },
+  });
+  const masterById = new Map(masters.map((m) => [m.id, m]));
+  // A line without its own discount % takes its sales order line's (the dispatch line's order line, else the item's first).
+  const orderLineDiscount = (index: number, itemId: number): number => {
+    if (!order) return 0;
+    const soLineId = dispatch?.soLineIds[index] ?? null;
+    const soLine = (soLineId ? order.lines.find((s) => s.id === soLineId) : undefined) ?? order.lines.find((s) => s.itemId === itemId);
+    return soLine ? Number(soLine.discountPct) : 0;
+  };
   const ls: NewInvoiceLine[] = parsed.map((l, index) => {
     const dispatchLineId = dispatch?.lineIds[index] ?? null;
+    const discountPct = l.discountPct ?? orderLineDiscount(index, l.itemId);
+    const master = masterById.get(l.itemId);
     return {
       itemId: l.itemId,
       description: l.description,
       qty: r3(l.qty),
       rate: r2(l.rate),
       gstRate: resolveGstRate(l.rawGst, l.itemId, rates),
-      amount: r2(l.qty * l.rate),
+      discountPct,
+      amount: lineAmount(r3(l.qty), r2(l.rate), discountPct),
+      hsnCode: master?.hsnCode?.trim() || null,
+      uom: master?.uom?.code ?? null,
       ...(dispatchLineId ? { dispatchLineId } : {}),
     };
   });
-  const t = await computeTotals(partyId, ls.map((l) => ({ amount: l.amount, gstRate: l.gstRate })), discount, tx);
+
+  // Header discount: the body's; an invoice against a discounted order without one bills its share
+  // of the order's discount (by goods value), never more than the order has left.
+  let discount = input.discount;
+  if (!input.discountGiven && order && Number(order.discount) > 0) {
+    const orderGoods = order.lines.reduce((s, l) => s + Number(l.amount), 0);
+    const billed = ls.reduce((s, l) => s + l.amount, 0);
+    const left = Math.max(0, Number(order.discount) - orderInvoices.reduce((s, i) => s + Number(i.discount), 0));
+    discount = orderGoods > 0 ? r2(Math.min(left, (Number(order.discount) * billed) / orderGoods)) : 0;
+  }
+  // Freight / packing: the body's; against an order, its charges ride on the order's first invoice only.
+  const charges = chargeColumns(
+    pricing,
+    order ? (orderInvoices.length === 0 ? order : { freight: 0, packing: 0, freightGstRate: order.freightGstRate, packingGstRate: order.packingGstRate }) : null,
+  );
+  // Ship to: the body's (validated), else the challan's, else the order's — when it is this customer's.
+  const carried = dispatch?.shipToAddressId ?? order?.shipToAddressId ?? null;
+  const shipTo = pricing.shipToAddressId !== undefined
+    ? await resolveShipTo(tx, partyId, pricing.shipToAddressId, carried)
+    : await carriedShipTo(tx, partyId, carried);
+  // Place of supply and supply type: explicit, else the ship-to's state / the customer's; type from Party.gstRegType.
+  const explicitPos = extras.placeOfSupplyStateCode ?? null;
+  const supply = await resolveSupply(partyId, {
+    supplyType: extras.supplyType ?? null,
+    posStateCode: explicitPos ?? (isExportSupply(extras.supplyType) ? EXPORT_POS : shipTo?.stateCode ?? null),
+  }, tx);
+  if (isLutSupply(supply.supplyType) && !extras.lutNumber) {
+    throw new HttpError("LUT / bond no.: a zero-rated supply without payment of IGST (SEZ / export under LUT) needs the LUT or bond number", 422);
+  }
+  const posStateCode = !explicitPos && isExportSupply(supply.supplyType) ? EXPORT_POS : supply.posStateCode;
+  const t = computeDocTotals(ls.map((l) => ({ amount: l.amount, gstRate: l.gstRate })), supply.mode, discount, charges);
+  if (extras.roundToNearest) roundOff = nearestRupeeRoundOff(t.total);
   const total = r2(t.total + roundOff);
   if (total < 0) throw new HttpError("Invoice total cannot be negative after round-off", 422);
+  // Round 6: a direct invoice (no sales order whose confirmation checked it) passes the credit-limit gate.
+  const credit = salesOrderId ? null : await directInvoiceCreditGate(tx, partyId, total, extras.creditOverrideReason, user);
+  const terms = await termsFor(tx, pricing.terms, "invoiceTerms");
   const number = await nextNumber("INV", tx);
   // Default the due date from the customer's credit days when not supplied.
   const explicitDue = optionalDate(body.dueDate);
@@ -237,9 +355,15 @@ async function createParsedInvoiceTx(tx: Tx, input: InvoiceInput, body: Record<s
       sgst: t.sgst,
       igst: t.igst,
       discount: t.discount,
+      ...charges,
       roundOff,
       total,
       notes: optionalStr(body.notes),
+      terms,
+      shipToAddressId: shipTo?.id ?? null,
+      placeOfSupplyStateCode: posStateCode,
+      supplyType: supply.supplyType,
+      lutNumber: isLutSupply(supply.supplyType) ? extras.lutNumber ?? null : null,
       lines: { create: ls },
     },
   });
@@ -256,6 +380,7 @@ async function createParsedInvoiceTx(tx: Tx, input: InvoiceInput, body: Record<s
         }
       : undefined,
   );
+  if (credit?.override) await recordInvoiceCreditOverride(tx, created, credit, user);
   return { id: created.id, number: created.number };
 }
 
@@ -282,7 +407,8 @@ async function assertDispatchBillable(
     where: { id: input.dispatchId ?? 0 },
     select: {
       id: true, number: true, status: true, partyId: true, salesOrderId: true, invoiceId: true, transactionId: true, jobcardId: true,
-      lines: { orderBy: { id: "asc" }, select: { id: true, itemId: true, qty: true, invoicedQty: true, item: { select: { code: true } } } },
+      shipToAddressId: true,
+      lines: { orderBy: { id: "asc" }, select: { id: true, itemId: true, qty: true, invoicedQty: true, salesOrderLineId: true, item: { select: { code: true } } } },
     },
   });
   if (!dc) throw new HttpError("Dispatch challan not found", 404);
@@ -356,7 +482,8 @@ async function assertDispatchBillable(
       );
     }
   }
-  return { id: dc.id, number: dc.number, salesOrderId: soId, lineIds };
+  const soLineIds = lineIds.map((id) => (id ? dc.lines.find((x) => x.id === id)?.salesOrderLineId ?? null : null));
+  return { id: dc.id, number: dc.number, salesOrderId: soId, lineIds, soLineIds, shipToAddressId: dc.shipToAddressId };
 }
 
 /* ═════════════════════════ invoice issue ═════════════════════════ */
@@ -454,6 +581,9 @@ export async function issueInvoice(id: number, user: SessionUser): Promise<Respo
         date: dateOf(inv.date),
         subtotal: Number(inv.subtotal),
         discount: Number(inv.discount),
+        // Round 6: freight / packing post to 4150 Freight & Packing Recovered.
+        freight: Number(inv.freight),
+        packing: Number(inv.packing),
         roundOff: Number(inv.roundOff),
         cgst: Number(inv.cgst),
         sgst: Number(inv.sgst),
@@ -514,6 +644,8 @@ export type DispatchBillingLine = {
   unbilled: number;
   rate: number;
   gstRate: number;
+  /** Round 6: the sales order line's discount % (0 when billed at the item rate). */
+  discountPct: number;
   rateFrom: "SALES_ORDER" | "ITEM";
   unbilledValue: number;
 };
@@ -591,7 +723,7 @@ async function computeBilling(db: DbClient, targets: ChallanRow[]): Promise<Disp
 
   // Rates and the order's free invoicing.
   const soLines = soIds.length
-    ? await db.salesOrderLine.findMany({ where: { salesOrderId: { in: soIds } }, orderBy: { id: "asc" }, select: { id: true, salesOrderId: true, itemId: true, rate: true, gstRate: true } })
+    ? await db.salesOrderLine.findMany({ where: { salesOrderId: { in: soIds } }, orderBy: { id: "asc" }, select: { id: true, salesOrderId: true, itemId: true, rate: true, gstRate: true, discountPct: true } })
     : [];
   // soId → itemId → qty the order's own invoices bill that nothing delivered yet: issued ones (`free`)
   // and drafts (`freeDraft`, shown as "on drafts" — a draft is not billed yet, but it will bill them).
@@ -676,6 +808,7 @@ async function computeBilling(db: DbClient, targets: ChallanRow[]): Promise<Disp
         const onOrder = against ? 0 : r3(billedOnOrder.get(l.id) ?? 0);
         const unbilled = against ? 0 : Math.max(0, r3(available(l) - onOrder - orderDraft));
         const rate = r2(soLine ? n(soLine.rate) : n(l.item.saleRate));
+        const discountPct = soLine ? n(soLine.discountPct) : 0;
         return {
           dispatchLineId: l.id,
           itemId: l.itemId,
@@ -689,8 +822,9 @@ async function computeBilling(db: DbClient, targets: ChallanRow[]): Promise<Disp
           unbilled,
           rate,
           gstRate: soLine ? n(soLine.gstRate) : n(l.item.gstRate),
+          discountPct,
           rateFrom: soLine ? "SALES_ORDER" : "ITEM",
-          unbilledValue: r2(unbilled * rate),
+          unbilledValue: lineAmount(unbilled, rate, discountPct),
         };
       });
     return {
@@ -743,6 +877,7 @@ export type DispatchInvoiceDraftLine = {
   qty: number;
   rate: number;
   gstRate: number;
+  discountPct: number;
 };
 
 export type DispatchInvoiceDraft = {
@@ -782,7 +917,7 @@ export async function dispatchInvoiceDraft(id: number, db: DbClient = prisma): P
     }
     qty = r3(qty);
     if (qty > EPS) {
-      lines.push({ dispatchLineId: l.dispatchLineId, itemId: l.itemId, itemCode: l.itemCode, description: l.itemName, uom: l.uom, qty, rate: l.rate, gstRate: l.gstRate });
+      lines.push({ dispatchLineId: l.dispatchLineId, itemId: l.itemId, itemCode: l.itemCode, description: l.itemName, uom: l.uom, qty, rate: l.rate, gstRate: l.gstRate, discountPct: l.discountPct });
     }
   }
   const notice = lines.length
@@ -832,7 +967,7 @@ export async function createInvoiceFromDispatch(id: number, body: Record<string,
     dispatchId: p.id,
     notes: parsed.data.notes?.trim() || `Against dispatch challan ${p.number}`,
     lines: draft.lines.map((l) => ({
-      itemId: l.itemId, description: l.description, qty: l.qty, rate: l.rate, gstRate: l.gstRate, dispatchLineId: l.dispatchLineId,
+      itemId: l.itemId, description: l.description, qty: l.qty, rate: l.rate, gstRate: l.gstRate, discountPct: l.discountPct, dispatchLineId: l.dispatchLineId,
     })),
   }, user);
   if (!res.ok) return res;

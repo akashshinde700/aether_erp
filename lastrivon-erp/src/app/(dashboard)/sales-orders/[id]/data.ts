@@ -89,6 +89,8 @@ export async function loadSalesOrderView(id: number, user: SessionUser, db: DbCl
       salesperson: { select: { id: true, name: true } },
       projects: { select: { id: true, code: true, name: true, status: true }, orderBy: { id: "asc" } },
       backOrders: { where: { status: "OPEN" }, select: { id: true } },
+      // Round 6: the delivery address shown on the order.
+      shipToAddress: { select: { id: true, label: true, addressLine: true, city: true, pincode: true, stateCode: true, gstin: true } },
     },
   });
   if (!o) return null;

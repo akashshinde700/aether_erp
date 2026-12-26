@@ -2,6 +2,8 @@ import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { can } from "@/lib/permissions";
 import { DocForm } from "@/components/DocForm";
+import { DISCOUNT_COL, chargeFields, discountField, pricingParties, shipToField, supplyFields, termsField } from "@/components/salesDocFields";
+import { lineAmount } from "@/lib/salesPricing";
 import { isInvoiceableSalesOrder, remainingInvoiceLines } from "@/lib/invoicePrefill";
 import { paramId, pickPrefillParty } from "@/components/party/prefill";
 import { InvoiceFromDispatch } from "./FromDispatch";
@@ -19,7 +21,7 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
   const dispatchId = paramId(sp.dispatchId);
   if (dispatchId) return <InvoiceFromDispatch dispatchId={dispatchId} />;
   const salesOrderId = paramId(sp.salesOrderId);
-  const [parties, items, transactions, jobcards, so, salespeople] = await Promise.all([
+  const [parties, items, transactions, jobcards, so, salespeople, company] = await Promise.all([
     prisma.party.findMany({ where: { OR: [{ type: "CUSTOMER" }, { type: "BOTH" }] }, orderBy: { name: "asc" } }),
     prisma.item.findMany({ where: { type: { not: "RAW_MATERIAL" } }, orderBy: { code: "asc" } }),
     prisma.jobworkTransaction.findMany({ where: { cancelledAt: null }, orderBy: { id: "desc" }, take: 100, include: { inwardParty: true, outwardParty: true, billToParty: true, originalBillToParty: true } }),
@@ -29,6 +31,8 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
       ? prisma.salesOrder.findUnique({ where: { id: salesOrderId }, include: { party: true, lines: true } })
       : Promise.resolve(null),
     prisma.user.findMany({ where: { isActive: true, role: { not: "VENDOR" } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    // Round 6: default invoice terms and the company's GST state (CGST+SGST vs IGST preview).
+    prisma.company.findFirst({ select: { stateCode: true, invoiceTerms: true } }),
   ]);
   // Mirror the invoice API: DRAFT / CANCELLED orders cannot be invoiced.
   const fromSo = so && isInvoiceableSalesOrder(so.status) ? so : null;
@@ -38,6 +42,10 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
       select: { itemId: true, qty: true },
     })
     : [];
+  // Round 6: the order's earlier invoices decide the discount share left and whether freight is still to bill.
+  const priorInvoices = fromSo
+    ? await prisma.salesInvoice.findMany({ where: { salesOrderId: fromSo.id, status: { not: "CANCELLED" } }, select: { discount: true } })
+    : [];
   // Prefill only what is still unbilled on the order: ordered − already invoiced; fully billed lines are dropped.
   // A short-closed order (round 3 · B5) delivers nothing more: it is billed only for what was dispatched.
   const closed = Boolean(fromSo?.closedAt);
@@ -46,6 +54,7 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
       fromSo.lines.map((l) => ({
         itemId: l.itemId, description: l.description,
         qty: closed ? Number(l.qtyDispatched) : Number(l.qty), rate: Number(l.rate ?? 0),
+        discountPct: Number(l.discountPct),
       })),
       priorInvoiceLines.map((l) => ({ itemId: l.itemId, qty: Number(l.qty) })),
     )
@@ -60,10 +69,30 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
   // Round 3 · B5: the order's customer PO and salesperson carry onto the invoice (both editable). A
   // salesperson who is no longer active is left blank here; the server still carries the order's.
   const activeSalesperson = fromSo?.salespersonId && salespeople.some((u) => u.id === fromSo.salespersonId) ? fromSo.salespersonId : "";
+  // Round 6: this invoice's share of the order's header discount (by goods value, capped at what is
+  // left); the order's freight and packing ride on its first invoice only; the ship-to carries over.
+  const soPricing = (() => {
+    if (!fromSo || !prefillLines.length) return null;
+    const orderGoods = fromSo.lines.reduce((s, l) => s + Number(l.amount), 0);
+    const billed = prefillLines.reduce((s, l) => s + lineAmount(l.qty, l.rate, l.discountPct ?? 0), 0);
+    const left = Math.max(0, Number(fromSo.discount) - priorInvoices.reduce((s, i) => s + Number(i.discount), 0));
+    const discount = orderGoods > 0 && Number(fromSo.discount) > 0
+      ? Math.round(Math.min(left, (Number(fromSo.discount) * billed) / orderGoods) * 100) / 100
+      : 0;
+    const first = priorInvoices.length === 0;
+    return {
+      discount: discount || "",
+      freight: first && Number(fromSo.freight) ? Number(fromSo.freight) : "",
+      packing: first && Number(fromSo.packing) ? Number(fromSo.packing) : "",
+      freightGstRate: Number(fromSo.freightGstRate), packingGstRate: Number(fromSo.packingGstRate),
+      shipToAddressId: fromSo.shipToAddressId ?? "",
+    };
+  })();
   const fromSoDefaults = fromSo && prefillLines.length
     ? {
       partyId: fromSo.partyId, salesOrderId: fromSo.id, notes: `Against ${fromSo.number}`,
       customerPoNo: fromSo.customerPoNo ?? "", salespersonId: activeSalesperson,
+      ...soPricing,
     }
     : null;
   // The sales-order prefill wins; a plain ?partyId= only preselects the customer.
@@ -78,7 +107,9 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
         : undefined) ?? "Bill To is independent from Inward and Outward · linked invoices use the latest confirmed Bill To Party and its state/GSTIN · Issue posts the existing balanced GL journal"}
       endpoint="/api/invoices" successBase="/invoices"
       back={fromSo ? `/sales-orders/${fromSo.id}` : party && can(user.role, "parties", "read") ? `/parties/${party.id}` : "/invoices"}
-      parties={parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}
+      parties={pricingParties(parties)}
+      companyState={company?.stateCode ?? 27}
+      pricing={{ roundOff: true, creditOverride: true }}
       items={items.map((i) => ({
         id: i.id, code: i.code, name: i.name,
         saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate),
@@ -98,15 +129,21 @@ export default async function NewInvoicePage({ searchParams }: { searchParams: P
           hint: "Blank = the sales order's, else the customer's salesperson",
           opts: [{ value: "", label: "— From order / customer —" }, ...salespeople.map((u) => ({ value: u.id, label: u.name }))],
         },
+        shipToField(),
+        ...supplyFields(),
+        discountField(fromSo ? "Blank = the order's discount share" : undefined),
+        ...chargeFields(),
         { key: "notes", label: "Notes", type: "textarea", wide: true },
+        termsField(company?.invoiceTerms),
       ]}
       lineCols={[
         { key: "itemId", label: "Item / Material ID", kind: "item" },
         { key: "description", label: "Description", kind: "text" },
         { key: "qty", label: "Qty", kind: "number" },
         { key: "rate", label: "Rate", kind: "number" },
+        DISCOUNT_COL,
       ]}
-      lineInit={{ itemId: "", description: "", qty: "", rate: "" }}
+      lineInit={{ itemId: "", description: "", qty: "", rate: "", discountPct: "" }}
     />
   );
 }

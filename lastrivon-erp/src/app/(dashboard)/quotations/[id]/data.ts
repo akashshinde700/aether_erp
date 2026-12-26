@@ -229,18 +229,24 @@ export async function loadQuotationEditor(id: number, db: DbClient = prisma) {
     },
   });
   if (!q) return null;
-  const [parties, items, salespeople, controls] = await Promise.all([
-    db.party.findMany({ where: { OR: [{ type: "CUSTOMER" }, { type: "BOTH" }] }, orderBy: { name: "asc" }, select: { id: true, name: true, isActive: true } }),
+  const [parties, items, salespeople, controls, company] = await Promise.all([
+    db.party.findMany({
+      where: { OR: [{ type: "CUSTOMER" }, { type: "BOTH" }] }, orderBy: { name: "asc" },
+      select: { id: true, name: true, isActive: true, stateCode: true, gstRegType: true, discountPct: true },
+    }),
     db.item.findMany({ orderBy: { code: "asc" }, select: { id: true, code: true, name: true, saleRate: true, gstRate: true } }),
     db.user.findMany({
       where: { OR: [{ isActive: true, role: { not: "VENDOR" } }, ...(q.salespersonId ? [{ id: q.salespersonId }] : [])] },
       orderBy: { name: "asc" }, select: { id: true, name: true },
     }),
     getControls(db),
+    db.company.findFirst({ select: { stateCode: true } }),
   ]);
   return {
     q,
-    parties,
+    // Round 6: the customer's state / GST type drive the CGST+SGST vs IGST preview; its discount % new lines.
+    parties: parties.map((p) => ({ ...p, discountPct: p.discountPct === null ? null : Number(p.discountPct) })),
+    companyState: company?.stateCode ?? 27,
     items: items.map((i) => ({ id: i.id, code: i.code, name: i.name, saleRate: i.saleRate === null ? null : Number(i.saleRate), gstRate: i.gstRate === null ? null : Number(i.gstRate) })),
     salespeople,
     requireApproval: controls.requireQuotationApproval,
@@ -250,6 +256,11 @@ export async function loadQuotationEditor(id: number, db: DbClient = prisma) {
       validTill: dayISO(q.validTill),
       salespersonId: q.salespersonId ? String(q.salespersonId) : "",
       discount: Number(q.discount) ? String(Number(q.discount)) : "",
+      freight: Number(q.freight) ? String(Number(q.freight)) : "",
+      freightGstRate: String(Number(q.freightGstRate)),
+      packing: Number(q.packing) ? String(Number(q.packing)) : "",
+      packingGstRate: String(Number(q.packingGstRate)),
+      terms: q.terms ?? "",
       notes: q.notes ?? "",
       lines: q.lines.map((l) => ({
         itemId: l.itemId ? String(l.itemId) : "",
@@ -257,6 +268,7 @@ export async function loadQuotationEditor(id: number, db: DbClient = prisma) {
         qty: String(Number(l.qty)),
         rate: String(Number(l.rate)),
         gstRate: String(Number(l.gstRate)),
+        discountPct: Number(l.discountPct) ? String(Number(l.discountPct)) : "",
       })),
     },
   };

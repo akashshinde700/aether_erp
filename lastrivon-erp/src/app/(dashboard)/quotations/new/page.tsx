@@ -7,6 +7,7 @@ import { dealStageLabel } from "@/lib/crm";
 import { getControls } from "@/lib/controls";
 import { todayISO } from "@/lib/format";
 import { DocForm } from "@/components/DocForm";
+import { DISCOUNT_COL, chargeFields, discountField, pricingParties, termsField } from "@/components/salesDocFields";
 import { loadPrefillDeal, pickPrefillParty, planDealQuotation, prefillItemLine } from "@/components/party/prefill";
 
 export const dynamic = "force-dynamic";
@@ -24,13 +25,15 @@ const plusDaysISO = (days: number) => new Date(Date.parse(`${todayISO()}T00:00:0
 export default async function NewQuotationPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requirePageAccess("quotations", "write");
   const sp = await searchParams;
-  const [parties, items, deal, salespeople, controls] = await Promise.all([
+  const [parties, items, deal, salespeople, controls, company] = await Promise.all([
     prisma.party.findMany({ where: { OR: [{ type: "CUSTOMER" }, { type: "BOTH" }] }, orderBy: { name: "asc" } }),
     prisma.item.findMany({ orderBy: { code: "asc" } }),
     // Deals are CRM records: without CRM access the parameter is ignored.
     can(user.role, "crm", "read") ? loadPrefillDeal(prisma, sp.dealId) : Promise.resolve(null),
     prisma.user.findMany({ where: { isActive: true, role: { not: "VENDOR" } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     getControls(),
+    // Round 6: the company's default offer terms prefill the form; the GST state decides CGST+SGST vs IGST.
+    prisma.company.findFirst({ select: { stateCode: true, quotationTerms: true } }),
   ]);
   const itemOpts = items.map((i) => ({
     id: i.id, code: i.code, name: i.name,
@@ -75,7 +78,9 @@ export default async function NewQuotationPage({ searchParams }: { searchParams:
         key={`${partyId ?? ""}:${deal?.id ?? ""}:${itemLine?.itemId ?? ""}`}
         title="New Quotation" subtitle="Quote to a customer — GST split computed from the party's state"
         endpoint="/api/quotations" successBase={deal && plan?.link ? `/quotations/new/deal/${deal.id}` : "/quotations"} back={back}
-        parties={parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}
+        parties={pricingParties(parties)}
+        companyState={company?.stateCode ?? 27}
+        pricing={{}}
         items={itemOpts} taxMode="gst"
         defaults={defaults}
         defaultLines={itemLine ? [itemLine] : undefined}
@@ -88,15 +93,19 @@ export default async function NewQuotationPage({ searchParams }: { searchParams:
             hint: "Blank = the customer's salesperson",
             opts: [{ value: "", label: "— From customer master —" }, ...salespeople.map((u) => ({ value: u.id, label: u.name }))],
           },
+          discountField(),
+          ...chargeFields(),
           { key: "notes", label: "Notes", type: "textarea", wide: true },
+          termsField(company?.quotationTerms),
         ]}
         lineCols={[
           { key: "itemId", label: "Item", kind: "item" },
           { key: "description", label: "Description", kind: "text", placeholder: "Auto from item" },
           { key: "qty", label: "Qty", kind: "number" },
           { key: "rate", label: "Rate", kind: "number" },
+          DISCOUNT_COL,
         ]}
-        lineInit={{ itemId: "", description: "", qty: "", rate: "" }}
+        lineInit={{ itemId: "", description: "", qty: "", rate: "", discountPct: "" }}
       />
     </>
   );

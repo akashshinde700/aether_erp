@@ -18,11 +18,13 @@ export type SoLineForPrefill = {
   description?: string | null;
   qty: number | string;
   rate?: number | string | null;
+  /** Round 6: the order line's discount %, carried onto the invoice line when given. */
+  discountPct?: number | string | null;
 };
 
 export type InvoiceLineForPrefill = { itemId: number | null; qty: number | string };
 
-export type PrefilledInvoiceLine = { itemId: number | ""; description: string; qty: number; rate: number };
+export type PrefilledInvoiceLine = { itemId: number | ""; description: string; qty: number; rate: number; discountPct?: number };
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -56,6 +58,7 @@ export function remainingInvoiceLines(
       description: line.description ?? "",
       qty: remaining,
       rate: Number(line.rate ?? 0) || 0,
+      ...(line.discountPct != null ? { discountPct: Number(line.discountPct) || 0 } : {}),
     });
   }
   return out;

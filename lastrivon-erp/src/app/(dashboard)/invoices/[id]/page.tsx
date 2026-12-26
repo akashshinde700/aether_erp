@@ -21,6 +21,8 @@ import { AuditHistory } from "@/components/AuditHistory";
 import { DocStepper } from "../../sales-orders/[id]/_kit/DocStepper";
 import { invoiceStepper } from "../../sales-orders/[id]/_kit/steps";
 import { loadInvoiceLinks } from "./data";
+import { pricingTotals, shipToText } from "@/components/salesDocFields";
+import { SUPPLY_TYPE_LABELS, isSupplyType } from "@/lib/salesPricing";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +41,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
       party: true, lines: { include: { item: true }, orderBy: { id: "asc" } }, payments: { orderBy: { date: "asc" } }, salesOrder: true,
       jobcard: { select: { id: true, number: true, inwardMovementId: true } }, billToShift: true,
       salesperson: { select: { id: true, name: true } },
+      shipToAddress: { select: { id: true, label: true, addressLine: true, city: true, pincode: true, stateCode: true, gstin: true } },
     },
   });
   if (!inv) notFound();
@@ -130,6 +133,10 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
             { label: "Jobcard / Inward", value: inv.jobcard ? <Link href={`/jobcards/${inv.jobcard.id}`} className={linkCls}>{inv.jobcard.number} · Inward #{inv.jobcard.inwardMovementId ?? "-"}</Link> : "-" },
             { label: "GSTIN", value: inv.party.gstin ?? "-" },
             { label: "State", value: inv.party.stateCode ? String(inv.party.stateCode).padStart(2, "0") : "-" },
+            // Round 6 · sales pricing: place of supply, supply type (LUT) and the delivery address.
+            { label: "Place of supply", value: inv.placeOfSupplyStateCode ? String(inv.placeOfSupplyStateCode).padStart(2, "0") : "-" },
+            { label: "Supply type", value: `${isSupplyType(inv.supplyType) ? SUPPLY_TYPE_LABELS[inv.supplyType] : inv.supplyType ?? "-"}${inv.lutNumber ? ` · LUT ${inv.lutNumber}` : ""}` },
+            { label: "Ship to", value: shipToText(inv.shipToAddress) },
             { label: "Amount paid", value: fmtMoney(Number(inv.amountPaid)) },
             { label: "Processed returns", value: fmtMoney(Number(inv.amountReturned)) },
             { label: "Balance", value: <span className="font-bold text-amber-600">{fmtMoney(outstanding)}</span> },
@@ -139,7 +146,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
             <LineTable
               columns={[
                 { label: "Item" }, { label: "Description" }, ...(showChallanColumn ? [{ label: "Challan" }] : []),
-                { label: "Qty" }, { label: "Rate" }, { label: "GST %" }, { label: "Amount" },
+                { label: "HSN" }, { label: "Qty" }, { label: "Rate" }, { label: "Disc %" }, { label: "GST %" }, { label: "Amount" },
               ]}
               rows={inv.lines.map((l) => {
                 const challan = l.dispatchLineId ? links.challanByLine.get(l.dispatchLineId) : undefined;
@@ -148,12 +155,16 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
                   cells: [
                     l.itemId ? (l.item?.code ?? `#${l.itemId}`) : "-", l.description,
                     ...(showChallanColumn ? [challan ? <Link key="dc" href={`/dispatch/${challan.id}`} className={linkCls}>{challan.number}</Link> : "-"] : []),
-                    fmtQty(Number(l.qty)), fmtMoney(Number(l.rate)), String(l.gstRate), fmtMoney(Number(l.amount)),
+                    l.hsnCode || l.item?.hsnCode || "-",
+                    `${fmtQty(Number(l.qty))}${l.uom ? ` ${l.uom}` : ""}`, fmtMoney(Number(l.rate)), Number(l.discountPct) ? String(Number(l.discountPct)) : "-", String(l.gstRate), fmtMoney(Number(l.amount)),
                   ],
                 };
               })}
             />
-            <TotalsBox subtotal={Number(inv.subtotal)} cgst={Number(inv.cgst)} sgst={Number(inv.sgst)} igst={Number(inv.igst)} total={Number(inv.total)} />
+            {(() => {
+              const pt = pricingTotals(inv, inv.lines);
+              return <TotalsBox subtotal={pt.subtotal} cgst={Number(inv.cgst)} sgst={Number(inv.sgst)} igst={Number(inv.igst)} total={Number(inv.total)} extra={pt.extra.length ? pt.extra : undefined} />;
+            })()}
             {tdsAmount > 0.005 && (
               <div className="ml-auto mt-1 flex w-full max-w-xs justify-between text-sm text-slate-600" data-testid="invoice-tds">
                 <span>TDS deducted by customer</span><span className="tabular-nums">{fmtMoney(tdsAmount)}</span>
@@ -178,6 +189,7 @@ export default async function InvoiceDetail({ params }: { params: Promise<{ id: 
               ))}
             </div>
             {inv.notes && <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">{inv.notes}</p>}
+            {inv.terms && <p className="whitespace-pre-line border-t border-slate-100 px-4 py-3 text-xs text-slate-500"><span className="font-semibold text-slate-600">Terms: </span>{inv.terms}</p>}
           </div>
 
           {links.canSeeAdvances && (links.adjustments.length > 0 || flags.applyAdvance) && (
