@@ -18,7 +18,27 @@ type RequestLine = {
   dispatchLineId: number | null;
   qty: number;
 };
-type InvoiceSourceLine = { id: number; itemId: number; qty: unknown; rate: unknown; gstRate: unknown; dispatchLineId?: number | null };
+type InvoiceSourceLine = { id: number; itemId: number; qty: unknown; rate: unknown; gstRate: unknown; amount?: unknown; dispatchLineId?: number | null };
+
+/**
+ * Round 6: the value of one returned unit is the invoice line's amount per unit, which is net of the
+ * line discount (the header discount is apportioned separately below). Lines without an amount
+ * snapshot fall back to the rate.
+ */
+function returnUnitRate(line: InvoiceSourceLine): number {
+  const qty = Number(line.qty);
+  const amount = Number(line.amount);
+  if (qty > 0 && Number.isFinite(amount) && amount >= 0) return Math.round((amount / qty) * 10000) / 10000;
+  return Number(line.rate);
+}
+
+/** Value of `qty` returned units, pro rata to the line amount (so a full return equals the line exactly). */
+function returnAmount(line: InvoiceSourceLine, qty: number): number {
+  const lineQty = Number(line.qty);
+  const amount = Number(line.amount);
+  if (lineQty > 0 && Number.isFinite(amount) && amount >= 0) return r2((amount * qty) / lineQty);
+  return r2(qty * Number(line.rate));
+}
 type DispatchSourceLine = { id: number; challanId: number; itemId: number; qty: unknown; warehouseId: number | null };
 type GrnSourceLine = {
   id: number;
@@ -280,11 +300,13 @@ export async function createSalesReturn(body: Record<string, unknown>, user: Ses
       if (qty > remaining + 0.001) throw new HttpError(`Return exceeds dispatch line ${id}: remaining ${remaining}, requested ${qty}`, 422);
     }
 
+    // A zero-rated invoice (export / SEZ under LUT, or nil-rated goods) gets a credit note without GST.
+    const zeroRated = Number(invoice.cgst) + Number(invoice.sgst) + Number(invoice.igst) <= 0;
     const returnLines = [] as { itemId: number; invoiceLineId: number; sourceDispatchLineId: number | null; warehouseId: number; qty: number; rate: number; gstRate: number; amount: number }[];
     for (const pair of pairs.values()) {
       const warehouseId = await dispatchWarehouse(pair.dispatchLine, tx);
-      const rate = r2(Number(pair.invoiceLine.rate));
-      const gstRate = Number(pair.invoiceLine.gstRate);
+      const rate = returnUnitRate(pair.invoiceLine);
+      const gstRate = zeroRated ? 0 : Number(pair.invoiceLine.gstRate);
       if (!Number.isFinite(rate) || rate < 0 || !Number.isFinite(gstRate) || gstRate < 0) {
         throw new HttpError(`Invoice line ${pair.invoiceLine.id} has an invalid rate/GST snapshot`, 409);
       }
@@ -296,7 +318,7 @@ export async function createSalesReturn(body: Record<string, unknown>, user: Ses
         qty: pair.qty,
         rate,
         gstRate,
-        amount: r2(pair.qty * rate),
+        amount: returnAmount(pair.invoiceLine, pair.qty),
       });
     }
     // Round 3 · B9b: goods delivered on billed delivery challans, one return line per challan (FIFO).
@@ -316,8 +338,8 @@ export async function createSalesReturn(body: Record<string, unknown>, user: Ses
           );
         }
         addQty(consumed, itemId, line.request.qty);
-        const rate = r2(Number(line.invoiceLine.rate));
-        const gstRate = Number(line.invoiceLine.gstRate);
+        const rate = returnUnitRate(line.invoiceLine);
+        const gstRate = zeroRated ? 0 : Number(line.invoiceLine.gstRate);
         if (!Number.isFinite(rate) || rate < 0 || !Number.isFinite(gstRate) || gstRate < 0) {
           throw new HttpError(`Invoice line ${line.invoiceLine.id} has an invalid rate/GST snapshot`, 409);
         }
@@ -330,7 +352,7 @@ export async function createSalesReturn(body: Record<string, unknown>, user: Ses
             qty: chunk.qty,
             rate,
             gstRate,
-            amount: r2(chunk.qty * rate),
+            amount: returnAmount(line.invoiceLine, chunk.qty),
           });
         }
       }
