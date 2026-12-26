@@ -48,10 +48,11 @@ type LedgerReceipt = PaymentAdvanceLinks & {
   reference?: string | null;
   invoiceId?: number | null;
   invoice?: { id: number; number: string } | null;
+  // Receipt allocations always name an invoice; vendor-bill allocations (payments) carry null here.
   allocations?: {
-    invoiceId: number;
+    invoiceId: number | null;
     amount: unknown;
-    invoice: { id: number; number: string };
+    invoice: { id: number; number: string } | null;
   }[];
 };
 
@@ -120,7 +121,8 @@ export function buildPartyLedgerReceiptRows(
   let unappliedCredits = 0;
 
   for (const payment of receipts) {
-    const allocations = payment.allocations ?? [];
+    const allocations = (payment.allocations ?? []).flatMap((a) =>
+      a.invoiceId != null && a.invoice ? [{ ...a, invoiceId: a.invoiceId, invoice: a.invoice }] : []);
     if (allocations.length) {
       let allocated = 0;
       for (const allocation of allocations) {

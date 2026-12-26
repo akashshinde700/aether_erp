@@ -114,7 +114,7 @@ export default async function IssueSlipDetail({ params }: { params: Promise<{ id
           {s.status === "ISSUED" ? ` · open at the bay ${fmtQty(r3(totals.open))}` : ""}
         </p>
         {canManage && s.status === "ISSUED" && openLines.length > 0 && (
-          <IssueSlipConsumeForm slipId={s.id} number={s.number} bay={s.bay} store={s.warehouse.name}
+          <IssueSlipConsumeForm slipId={s.id} number={s.number} bay={s.bay ?? "store"} store={s.warehouse.name}
             lines={openLines.map((r) => ({ id: r.l.id, label: r.l.item.code, open: r.open, uom: r.l.item.uom?.code ?? null }))} />
         )}
         <p className="mt-3 text-[11px] text-slate-500">

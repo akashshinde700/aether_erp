@@ -448,7 +448,7 @@ async function Transactions({ partyId, isCustomer, isSupplier, perm, role }: { p
   if (isCustomer && perm.payments) sections.push(
     <MiniTable key="rc" role={role} title="Receipts" columns={["Number", "Date", "Mode", "Against", "Amount"]} right={[4]} emptyText="No receipts yet."
       rows={receipts.map((x): MiniRow => ({
-        key: x.id, cells: [x.number, fmtDate(x.date), x.mode, x.allocations.length ? x.allocations.map((a) => a.invoice.number).join(", ") : x.invoice?.number ?? "On account", fmtMoney(Number(x.amount))],
+        key: x.id, cells: [x.number, fmtDate(x.date), x.mode, x.allocations.length ? x.allocations.map((a) => a.invoice?.number ?? "bill").join(", ") : x.invoice?.number ?? "On account", fmtMoney(Number(x.amount))],
       }))} />);
   if (isCustomer && perm.salesReturns && salesReturns.length) sections.push(
     <MiniTable key="sr" role={role} title="Sales returns" columns={["Number", "Date", "Total", "Status"]} right={[2]} emptyText="No returns."

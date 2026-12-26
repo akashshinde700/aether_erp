@@ -108,6 +108,7 @@ model Department {
   requisitions     PurchaseRequisition[]
   processes        Process[]
   workCenters      WorkCenter[]
+  issueSlips       IssueSlip[]
 }
 
 model Company {
@@ -157,6 +158,14 @@ model Company {
   bankIfsc                  String?
   bankBranch                String?
   upiId                     String?
+  // Round 6: profile and default terms printed on documents
+  pan                       String?
+  website                   String?
+  quotationTerms            String?
+  salesOrderTerms           String?
+  invoiceTerms              String?
+  purchaseOrderTerms        String?
+  invoiceFooter             String?
 }
 
 model NumberSequence {
@@ -195,16 +204,25 @@ enum AccountType {
 }
 
 model Account {
-  id           Int           @id @default(autoincrement())
-  code         String        @unique
-  name         String
-  type         AccountType
-  parentId     Int?
-  parent       Account?      @relation("AccTree", fields: [parentId], references: [id])
-  children     Account[]     @relation("AccTree")
-  isGroup      Boolean       @default(false)
-  isActive     Boolean       @default(true)
-  journalLines JournalLine[]
+  id            Int           @id @default(autoincrement())
+  code          String        @unique
+  name          String
+  type          AccountType
+  parentId      Int?
+  parent        Account?      @relation("AccTree", fields: [parentId], references: [id])
+  children      Account[]     @relation("AccTree")
+  isGroup       Boolean       @default(false)
+  isActive      Boolean       @default(true)
+  journalLines  JournalLine[]
+  // Round 6: bank and cash ledgers (receipts and payments pick one)
+  isBank        Boolean       @default(false)
+  isCash        Boolean       @default(false)
+  bankName      String?
+  bankAccountNo String?
+  bankIfsc      String?
+  bankBranch    String?
+  description   String?
+  payments      Payment[]
 }
 
 enum JournalStatus {
@@ -379,6 +397,7 @@ model Party {
   serviceContracts  ServiceContract[]  @relation("ServiceContractParty")
   serviceCalls      ServiceCall[]      @relation("ServiceCallParty")
   projects          Project[]          @relation("ProjectParty")
+  addresses         PartyAddress[]
 }
 
 model Uom {
@@ -387,6 +406,7 @@ model Uom {
   name     String
   items    Item[]
   bomItems BomItem[]
+  isActive Boolean   @default(true)
 }
 
 model ItemCategory {
@@ -394,6 +414,11 @@ model ItemCategory {
   name             String            @unique
   items            Item[]
   qualityTemplates QualityTemplate[]
+  // Round 6: category tree (group > category > sub-category)
+  parentId         Int?
+  parent           ItemCategory?     @relation("ItemCategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children         ItemCategory[]    @relation("ItemCategoryTree")
+  isActive         Boolean           @default(true)
 }
 
 enum ItemType {
@@ -734,6 +759,12 @@ model Quotation {
   createdAt            DateTime   @default(now())
   salespersonId        Int?
   salesperson          User?      @relation("QuotationSalesperson", fields: [salespersonId], references: [id], onDelete: SetNull)
+  // Round 6: terms and charges
+  terms                String?
+  freight              Decimal    @default(0)
+  freightGstRate       Decimal    @default(18)
+  packing              Decimal    @default(0)
+  packingGstRate       Decimal    @default(18)
 
   @@index([salespersonId])
 }
@@ -749,6 +780,7 @@ model QuotationLine {
   rate        Decimal
   gstRate     Decimal   @default(18)
   amount      Decimal   @default(0)
+  discountPct Decimal   @default(0)
 
   @@index([quotationId])
 }
@@ -855,12 +887,21 @@ model SalesOrder {
   customerPoDate       DateTime?
   deliveryDate         DateTime?
   salespersonId        Int?
-  salesperson          User?     @relation("SalesOrderSalesperson", fields: [salespersonId], references: [id], onDelete: SetNull)
+  salesperson          User?         @relation("SalesOrderSalesperson", fields: [salespersonId], references: [id], onDelete: SetNull)
   creditOverrideReason String?
   creditOverrideById   Int?
   creditOverrideAt     DateTime?
   closedAt             DateTime?
   closeReason          String?
+  // Round 6: discount, terms, charges, ship-to
+  discount             Decimal       @default(0)
+  terms                String?
+  freight              Decimal       @default(0)
+  freightGstRate       Decimal       @default(18)
+  packing              Decimal       @default(0)
+  packingGstRate       Decimal       @default(18)
+  shipToAddressId      Int?
+  shipToAddress        PartyAddress? @relation(fields: [shipToAddressId], references: [id], onDelete: SetNull)
 
   @@index([salespersonId])
 }
@@ -880,6 +921,8 @@ model SalesOrderLine {
   mrpDemands    MrpDemand[]
   // Round 3: work orders raised for this line
   jobcards      Jobcard[]
+  discountPct   Decimal     @default(0)
+  deliveryDate  DateTime?
 
   @@index([salesOrderId])
 }
@@ -939,11 +982,30 @@ model SalesInvoice {
   serviceContracts   ServiceContract[]
 
   // ── Round 3 (ALTER TABLE ADD COLUMN in the migration: this table is never rebuilt) ──
-  salespersonId Int?
-  salesperson   User?   @relation("InvoiceSalesperson", fields: [salespersonId], references: [id], onDelete: SetNull)
+  salespersonId          Int?
+  salesperson            User?         @relation("InvoiceSalesperson", fields: [salespersonId], references: [id], onDelete: SetNull)
   // The dispatch challan this invoice bills (invoice-from-dispatch); plain id, no relation.
-  dispatchId    Int?
-  customerPoNo  String?
+  dispatchId             Int?
+  customerPoNo           String?
+  // Round 6: terms, charges, ship-to, place of supply, e-invoice, cancellation
+  terms                  String?
+  freight                Decimal       @default(0)
+  freightGstRate         Decimal       @default(18)
+  packing                Decimal       @default(0)
+  packingGstRate         Decimal       @default(18)
+  shipToAddressId        Int?
+  shipToAddress          PartyAddress? @relation(fields: [shipToAddressId], references: [id], onDelete: SetNull)
+  placeOfSupplyStateCode Int?
+  supplyType             String        @default("B2B") // B2B | B2C | SEZWP | SEZWOP | EXPWP | EXPWOP | DEXP
+  lutNumber              String?
+  irn                    String?       @unique
+  ackNo                  String?
+  ackDate                DateTime?
+  signedQr               String?
+  irnCancelledAt         DateTime?
+  cancelledAt            DateTime?
+  cancelReason           String?
+  cancelledById          Int?
 
   @@index([status, date])
   @@index([partyId])
@@ -967,6 +1029,10 @@ model SalesInvoiceLine {
   salesReturnLines SalesReturnLine[]
   // Round 3: the dispatch line this invoice line bills; plain id, no relation.
   dispatchLineId   Int?
+  // Round 6: line discount and HSN / UOM as printed when the invoice was made
+  discountPct      Decimal           @default(0)
+  hsnCode          String?
+  uom              String?
 
   @@index([invoiceId])
   @@index([dispatchLineId])
@@ -1020,9 +1086,15 @@ model DispatchChallan {
   lines         DispatchLine[]
 
   // Round 3: pre-dispatch inspection (Company.requireDispatchInspection)
-  inspectedById Int?
-  inspectedAt   DateTime?
-  qualityChecks QualityCheck[] @relation("QualityCheckDispatch")
+  inspectedById   Int?
+  inspectedAt     DateTime?
+  qualityChecks   QualityCheck[] @relation("QualityCheckDispatch")
+  // Round 6: transport details and ship-to
+  transporterName String?
+  lrNo            String?
+  lrDate          DateTime?
+  shipToAddressId Int?
+  shipToAddress   PartyAddress?  @relation(fields: [shipToAddressId], references: [id], onDelete: SetNull)
 
   @@index([transactionId])
   @@index([jobcardId])
@@ -1153,6 +1225,22 @@ model PurchaseOrder {
   shortCloseReason    String?
   projectId           Int?
   project             Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  // Round 6: discount, charges, GST split, terms, ship-to, amendments
+  discount            Decimal   @default(0)
+  freight             Decimal   @default(0)
+  freightGstRate      Decimal   @default(18)
+  pnf                 Decimal   @default(0)
+  pnfGstRate          Decimal   @default(18)
+  cgst                Decimal   @default(0)
+  sgst                Decimal   @default(0)
+  igst                Decimal   @default(0)
+  terms               String?
+  shipToName          String?
+  shipToAddress       String?
+  shipToStateCode     Int?
+  amendmentNo         Int       @default(0)
+  amendedAt           DateTime?
+  amendReason         String?
 
   @@index([projectId])
 }
@@ -1176,6 +1264,8 @@ model PurchaseOrderLine {
   requisitionLineId Int?
   requisitionLine   PurchaseRequisitionLine? @relation(fields: [requisitionLineId], references: [id], onDelete: SetNull)
   qtyShortClosed    Decimal                  @default(0)
+  discountPct       Decimal                  @default(0)
+  deliveryDate      DateTime?
 
   @@index([poId])
   @@index([requisitionLineId])
@@ -1338,6 +1428,12 @@ model Payment {
   partyAdvance   PartyAdvance?       @relation("PartyAdvancePayment")
   advanceRefund  AdvanceRefund?      @relation("AdvanceRefundPayment")
   tdsDeduction   TdsDeduction?       @relation("TdsDeductionPayment")
+  // Round 6: bank / cash ledger, cheque details, bank charges
+  accountId      Int?
+  account        Account?            @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  chequeNo       String?
+  chequeDate     DateTime?
+  bankCharges    Decimal             @default(0)
 
   @@index([vendorBillId])
 }
@@ -1347,13 +1443,17 @@ model PaymentAllocation {
   id                Int                @id @default(autoincrement())
   paymentId         Int
   payment           Payment            @relation(fields: [paymentId], references: [id], onDelete: Cascade)
-  invoiceId         Int
-  invoice           SalesInvoice       @relation(fields: [invoiceId], references: [id])
+  invoiceId         Int?
+  invoice           SalesInvoice?      @relation(fields: [invoiceId], references: [id])
   amount            Decimal
   advanceAdjustment AdvanceAdjustment?
+  // Round 6: a vendor payment allocated across several bills
+  vendorBillId      Int?
+  vendorBill        VendorBill?        @relation(fields: [vendorBillId], references: [id])
 
   @@index([paymentId])
   @@index([invoiceId])
+  @@index([vendorBillId])
 }
 
 // ─────────── Manufacturing ───────────
@@ -2283,6 +2383,9 @@ model Lead {
   deals           Deal[]
   tasks           CrmTask[]
   activities      CrmActivity[]
+  // Round 6
+  number          String?       @unique
+  annualRevenue   Decimal?
 
   @@index([status])
   @@index([ownerId])
@@ -2396,6 +2499,7 @@ model CrmTask {
   createdById  Int?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @default(now()) @updatedAt
+  type         String        @default("TASK") // CALL | MEETING | TASK | EMAIL
 
   @@index([status, dueDate])
   @@index([assignedToId])
@@ -2794,13 +2898,14 @@ model VendorBill {
   supplierInvoiceNo        String?
   supplierInvoiceDate      DateTime?
   // "partyId|UPPER(invoiceNo)" while the bill is live; cleared on cancel so the number can be reused.
-  activeSupplierInvoiceKey String?   @unique
-  isReverseCharge          Boolean   @default(false)
+  activeSupplierInvoiceKey String?             @unique
+  isReverseCharge          Boolean             @default(false)
   matchOverrideReason      String?
   matchOverrideById        Int?
   // Project the bill is booked to (subcontract / non-stock cost in project costing).
   projectId                Int?
-  project                  Project?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  project                  Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  paymentAllocations       PaymentAllocation[]
 
   @@index([projectId])
 }
@@ -2964,7 +3069,7 @@ model IssueSlip {
   date        DateTime
   warehouseId Int
   warehouse   Warehouse       @relation(fields: [warehouseId], references: [id])
-  bay         String // BAY-01 … BAY-08
+  bay         String? // BAY-01 … BAY-08
   equipment   String? // machine/equipment at the bay
   jobcardId   Int?
   jobcard     Jobcard?        @relation(fields: [jobcardId], references: [id])
@@ -2981,6 +3086,10 @@ model IssueSlip {
   project               Project?             @relation(fields: [projectId], references: [id], onDelete: SetNull)
   materialRequirementId Int?
   materialRequirement   MaterialRequirement? @relation(fields: [materialRequirementId], references: [id], onDelete: SetNull)
+  // Round 6: PRODUCTION (to a bay / jobcard) or CONSUMPTION (store issue to a department, expensed)
+  purpose               String               @default("PRODUCTION")
+  departmentId          Int?
+  department            Department?          @relation(fields: [departmentId], references: [id], onDelete: SetNull)
 
   @@index([status])
   @@index([jobcardId])
@@ -4907,4 +5016,37 @@ model StockReservation {
   @@index([refType, refId])
   @@index([warehouseId])
   @@index([projectId])
+}
+
+/// Round 6: per document type numbering. docType is the nextNumber() prefix (INV, SO, PO ...).
+model NumberSeries {
+  docType     String   @id
+  prefix      String
+  fyBased     Boolean  @default(true)
+  padding     Int      @default(5)
+  allowManual Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+}
+
+/// Round 6: extra ship-to / consignee addresses of a party.
+model PartyAddress {
+  id               Int               @id @default(autoincrement())
+  partyId          Int
+  party            Party             @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  label            String
+  contactName      String?
+  phone            String?
+  gstin            String?
+  addressLine      String
+  city             String?
+  pincode          String?
+  stateCode        Int?
+  isDefault        Boolean           @default(false)
+  isActive         Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  salesOrders      SalesOrder[]
+  salesInvoices    SalesInvoice[]
+  dispatchChallans DispatchChallan[]
+
+  @@index([partyId])
 }
