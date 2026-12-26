@@ -29,7 +29,7 @@ import { z } from "zod";
 import { prisma, type DbClient } from "@/lib/db";
 import type { SessionUser } from "@/lib/auth";
 import { HttpError, audit, ok } from "@/lib/api";
-import { ACC, postJournal, type JLine } from "@/lib/journal";
+import { ACC, ensureAccount, invoiceJournalLines, postJournal, type JLine } from "@/lib/journal";
 import { assertBooksOpen } from "@/lib/controls";
 import { recomputeSalesOrderStatus } from "@/lib/fulfilment";
 import { POSTED_INVOICE_STATUSES } from "@/lib/invoice";
@@ -105,7 +105,10 @@ type Tx = Prisma.TransactionClient;
 /** The issue journal's mirror (debits become credits), linked to it; legacy invoices without one get the computed mirror. */
 async function reverseInvoiceJournalTx(
   tx: Tx,
-  inv: { number: string; date: Date; subtotal: unknown; discount: unknown; roundOff: unknown; cgst: unknown; sgst: unknown; igst: unknown; total: unknown },
+  inv: {
+    number: string; date: Date; subtotal: unknown; discount: unknown; roundOff: unknown; cgst: unknown; sgst: unknown; igst: unknown; total: unknown;
+    freight?: unknown; packing?: unknown;
+  },
   reason: string,
 ): Promise<string | null> {
   const narration = `Sales invoice ${inv.number} cancelled (reversal)`;
@@ -121,16 +124,12 @@ async function reverseInvoiceJournalTx(
       accountCode: l.account.code, debit: n(l.credit), credit: n(l.debit), notes: l.notes ? `Reversal: ${l.notes}`.slice(0, 500) : undefined,
     }));
   } else {
-    // No issue journal on record (legacy data): mirror what autoJournalInvoice posts.
-    const netSales = r2(n(inv.subtotal) - n(inv.discount));
-    const roundOff = r2(n(inv.roundOff));
-    lines = [{ accountCode: ACC.Debtors, credit: r2(n(inv.total)) }];
-    if (netSales > 0) lines.push({ accountCode: ACC.Sales, debit: netSales });
-    if (n(inv.cgst) > 0) lines.push({ accountCode: ACC.OutputCGST, debit: r2(n(inv.cgst)) });
-    if (n(inv.sgst) > 0) lines.push({ accountCode: ACC.OutputSGST, debit: r2(n(inv.sgst)) });
-    if (n(inv.igst) > 0) lines.push({ accountCode: ACC.OutputIGST, debit: r2(n(inv.igst)) });
-    if (roundOff > 0) lines.push({ accountCode: ACC.RoundOff, debit: roundOff });
-    if (roundOff < 0) lines.push({ accountCode: ACC.RoundOff, credit: Math.abs(roundOff) });
+    // No issue journal on record (legacy data): mirror what autoJournalInvoice posts (charges included).
+    lines = invoiceJournalLines({
+      number: inv.number, date: inv.date, subtotal: n(inv.subtotal), discount: n(inv.discount), roundOff: n(inv.roundOff),
+      cgst: n(inv.cgst), sgst: n(inv.sgst), igst: n(inv.igst), total: n(inv.total), freight: n(inv.freight), packing: n(inv.packing),
+    }).map((l) => ({ ...l, debit: l.credit, credit: l.debit }));
+    if (lines.some((l) => l.accountCode === ACC.FreightRecovered)) await ensureAccount(ACC.FreightRecovered, tx);
     if (r2(n(inv.total)) <= 0) return null;
   }
   const entry = await postJournal(inv.date, narration, lines, tx);

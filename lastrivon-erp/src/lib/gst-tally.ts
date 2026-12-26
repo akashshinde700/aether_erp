@@ -1,4 +1,5 @@
 import { isIP } from "node:net";
+import { FREIGHT_SAC, PACKING_SAC, chargeTax, storedTaxMode } from "./salesPricing";
 
 /**
  * Pure GST & Tally helpers shared by API report routes and unit tests.
@@ -62,6 +63,9 @@ export type SplittableInvoiceLine = {
   qty: number | string | { toString(): string };
   rate?: number | string | { toString(): string };
   description?: string;
+  /** Round 6: HSN / UOM as printed when the invoice was made (preferred over the item master). */
+  hsnCode?: string | null;
+  uom?: string | null;
   item?: { code?: string | null; name?: string | null; hsnCode?: string | null; uom?: { code?: string | null } | null } | null;
 };
 
@@ -72,7 +76,33 @@ export type SplittableInvoice = {
   sgst: number | string | { toString(): string };
   igst: number | string | { toString(): string };
   lines: SplittableInvoiceLine[];
+  /** Round 6: invoice freight / packing charges (their GST is inside cgst / sgst / igst). */
+  freight?: number | string | { toString(): string } | null;
+  freightGstRate?: number | string | { toString(): string } | null;
+  packing?: number | string | { toString(): string } | null;
+  packingGstRate?: number | string | { toString(): string } | null;
+  supplyType?: string | null;
 };
+
+/**
+ * Round 6: the freight / packing rows of an invoice (SAC 9965 / 9985), taxed exactly as
+ * computeDocTotals taxed them (lib/salesPricing chargeTax, in the mode the header shows).
+ * Empty for documents without charges (every pre-round-6 row).
+ */
+export function invoiceChargeSplit(inv: SplittableInvoice, firstNum = inv.lines.length + 1): SplitLine[] {
+  const mode = storedTaxMode({ supplyType: inv.supplyType ?? null, cgst: inv.cgst, sgst: inv.sgst, igst: inv.igst });
+  const rows: SplitLine[] = [];
+  const add = (amount: unknown, rate: unknown, hsn: string, itemCode: string) => {
+    const txval = r2(Math.max(0, Number(amount ?? 0) || 0));
+    if (txval <= 0) return;
+    const rt = Number(rate ?? 18);
+    const tax = chargeTax(txval, rt, mode);
+    rows.push({ num: firstNum + rows.length, rt, txval, camt: tax.cgst, samt: tax.sgst, iamt: tax.igst, csamt: 0, hsn, qty: 0, uqc: "NA", itemCode });
+  };
+  add(inv.freight, inv.freightGstRate, FREIGHT_SAC, "FREIGHT");
+  add(inv.packing, inv.packingGstRate, PACKING_SAC, "PACKING");
+  return rows;
+}
 
 export type SplitLine = {
   num: number;
@@ -99,9 +129,11 @@ export function invoiceLineSplit(inv: SplittableInvoice): SplitLine[] {
   const subtotal = r2(Number(inv.subtotal));
   const discount = r2(Number(inv.discount));
   const taxableTotal = r2(Math.max(0, subtotal - discount));
-  const headerCgst = r2(Number(inv.cgst));
-  const headerSgst = r2(Number(inv.sgst));
-  const headerIgst = r2(Number(inv.igst));
+  // Round 6: the header GST also carries the freight / packing GST — only the rest belongs to the lines.
+  const charges = invoiceChargeSplit(inv);
+  const headerCgst = r2(Number(inv.cgst) - charges.reduce((s, c) => s + c.camt, 0));
+  const headerSgst = r2(Number(inv.sgst) - charges.reduce((s, c) => s + c.samt, 0));
+  const headerIgst = r2(Number(inv.igst) - charges.reduce((s, c) => s + c.iamt, 0));
 
   const lines = inv.lines;
   if (!lines.length) return [];
@@ -152,9 +184,9 @@ export function invoiceLineSplit(inv: SplittableInvoice): SplitLine[] {
       samt,
       iamt,
       csamt: 0,
-      hsn: l.item?.hsnCode ?? null,
+      hsn: l.hsnCode || l.item?.hsnCode || null,
       qty: Number(l.qty),
-      uqc: l.item?.uom?.code ?? "NA",
+      uqc: l.uom || l.item?.uom?.code || "NA",
       itemCode: l.item?.code ?? "",
     };
   });

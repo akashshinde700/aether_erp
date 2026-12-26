@@ -14,6 +14,7 @@ import { DocStepper } from "../../sales-orders/[id]/_kit/DocStepper";
 import { CreditPanel } from "../../sales-orders/[id]/_kit/CreditPanel";
 import { quotationStepper } from "../../sales-orders/[id]/_kit/steps";
 import { loadQuotationView } from "./data";
+import { pricingTotals } from "@/components/salesDocFields";
 
 export const dynamic = "force-dynamic";
 
@@ -160,19 +161,27 @@ export default async function QuotationDetail({ params }: { params: Promise<{ id
         )}
         <div className="mt-5">
           <LineTable
-            columns={[{ label: "Item" }, { label: "Description" }, { label: "Qty", w: "10%" }, { label: "Rate", w: "12%" }, { label: "GST %", w: "8%" }, { label: "Amount", w: "14%" }]}
+            columns={[{ label: "Item" }, { label: "Description" }, { label: "Qty", w: "10%" }, { label: "Rate", w: "12%" }, { label: "Disc %", w: "8%" }, { label: "GST %", w: "8%" }, { label: "Amount", w: "14%" }]}
             rows={q.lines.map((l) => ({
               key: l.id,
               cells: [
                 l.itemId ? (l.item?.code ?? `#${l.itemId}`) : <span className="text-amber-700" title="No item linked: link one before converting">no item</span>,
-                l.description, fmtQty(Number(l.qty)), fmtMoney(Number(l.rate)), String(Number(l.gstRate)), fmtMoney(Number(l.amount)),
+                l.description, fmtQty(Number(l.qty)), fmtMoney(Number(l.rate)), Number(l.discountPct) ? String(Number(l.discountPct)) : "-", String(Number(l.gstRate)), fmtMoney(Number(l.amount)),
               ],
             }))}
           />
-          <TotalsBox subtotal={Number(q.subtotal)} cgst={Number(q.cgst)} sgst={Number(q.sgst)} igst={Number(q.igst)} total={Number(q.total)}
-            extra={Number(q.discount) ? [{ label: "Discount", value: fmtMoney(Number(q.discount)) }] : undefined} />
+          {(() => {
+            const pt = pricingTotals(q, q.lines);
+            return <TotalsBox subtotal={pt.subtotal} cgst={Number(q.cgst)} sgst={Number(q.sgst)} igst={Number(q.igst)} total={Number(q.total)} extra={pt.extra.length ? pt.extra : undefined} />;
+          })()}
         </div>
         {q.notes && <p className="mt-4 whitespace-pre-line text-sm text-slate-500">{q.notes}</p>}
+        {q.terms && (
+          <div className="mt-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Terms &amp; conditions</p>
+            <p className="mt-1 whitespace-pre-line text-sm text-slate-600">{q.terms}</p>
+          </div>
+        )}
       </div>
 
       {credit && (

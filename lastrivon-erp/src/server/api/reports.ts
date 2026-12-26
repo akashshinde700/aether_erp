@@ -17,8 +17,10 @@ import { scoreVendor, type VendorRisk } from "@/lib/vendorScore";
 import { fyOf, fyRange, getControls } from "@/lib/controls";
 import { todayISO } from "@/lib/format";
 import { buildCsv } from "@/lib/csv";
+import { isExportSupply, isLutSupply, lineGross } from "@/lib/salesPricing";
 import {
   ddmmyyyy,
+  invoiceChargeSplit,
   invoiceLineSplit,
   isB2clInvoice,
   isCustomerOutwardNote,
@@ -45,6 +47,8 @@ const TALLY_LEDGERS = {
   sgst: "Output SGST",
   igst: "Output IGST",
   round: "Round Off",
+  // Round 6: invoice freight / packing charges (GL 4150).
+  freight: "Freight & Packing Recovered",
 };
 
 function xmlResponse(xml: string, filename: string): NextResponse {
@@ -398,9 +402,15 @@ export async function gstr1(req: NextRequest, user: SessionUser): Promise<Respon
     b2csMap.set(key, b2cs);
   };
 
+  // Round 6: exports (6A), by export type: with payment of IGST (WPAY) or under LUT (WOPAY).
+  const expMap = new Map<"WPAY" | "WOPAY", { inum: string; idt: string; val: number; itms: { rt: number; txval: number; iamt: number; csamt: number }[] }[]>();
+
   for (const inv of invoices) {
-    const items = invoiceLineSplit(inv);
-    const pos = inv.party.stateCode ?? company.stateCode;
+    // Round 6: freight / packing are reported as their own SAC rows (9965 / 9985) at their GST rate.
+    const items = [...invoiceLineSplit(inv), ...invoiceChargeSplit(inv)];
+    // Round 6: the invoice's place of supply, else the customer's state.
+    const pos = inv.placeOfSupplyStateCode ?? inv.party.stateCode ?? company.stateCode;
+    const supplyType = inv.supplyType ?? "B2B";
 
     for (const it of items) {
       if (!it.hsn) {
@@ -409,7 +419,19 @@ export async function gstr1(req: NextRequest, user: SessionUser): Promise<Respon
       addHsn(it);
     }
 
-    if (inv.party.gstin) {
+    if (isExportSupply(supplyType)) {
+      const expTyp = isLutSupply(supplyType) ? "WOPAY" : "WPAY";
+      const arr = expMap.get(expTyp) ?? [];
+      arr.push({
+        inum: inv.number,
+        idt: ymd(new Date(inv.date)),
+        val: r2(Number(inv.total)),
+        itms: items.map((it) => ({ rt: it.rt, txval: it.txval, iamt: it.iamt, csamt: 0 })),
+      });
+      expMap.set(expTyp, arr);
+    } else if (inv.party.gstin) {
+      // SEZ supplies (with / without payment) and deemed exports are B2B rows of their own invoice type.
+      const invTyp = supplyType === "SEZWP" ? "SEWP" : supplyType === "SEZWOP" ? "SEWOP" : supplyType === "DEXP" ? "DE" : "R";
       const arr = b2bMap.get(inv.party.gstin) ?? [];
       arr.push({
         inum: inv.number,
@@ -417,14 +439,14 @@ export async function gstr1(req: NextRequest, user: SessionUser): Promise<Respon
         val: r2(Number(inv.total)),
         pos,
         rchrg: false,
-        inv_typ: "R",
+        inv_typ: invTyp,
         itms: items.map((it) => ({
           num: it.num,
           itm_det: { rt: it.rt, txval: it.txval, camt: it.camt, samt: it.samt, iamt: it.iamt, csamt: 0, hsn: it.hsn ?? "" },
         })),
       });
       b2bMap.set(inv.party.gstin, arr);
-    } else if (isB2clInvoice(inv, company.stateCode)) {
+    } else if (isB2clInvoice({ total: inv.total, party: { gstin: inv.party.gstin, stateCode: pos } }, company.stateCode)) {
       // Large inter-state B2C invoices are reported invoice-wise (B2CL), not in B2CS.
       const arr = b2clMap.get(pos) ?? [];
       arr.push({
@@ -475,6 +497,7 @@ export async function gstr1(req: NextRequest, user: SessionUser): Promise<Respon
     b2b: [...b2bMap.entries()].map(([ctin, inv]) => ({ ctin, inv })),
     b2cl: [...b2clMap.entries()].map(([pos, inv]) => ({ pos, inv })),
     b2cs: [...b2csMap.values()].filter((r) => r.txval !== 0 || r.camt !== 0 || r.samt !== 0 || r.iamt !== 0),
+    exp: [...expMap.entries()].map(([exp_typ, inv]) => ({ exp_typ, inv })),
     cdnr,
     cdnur,
     hsn: [...hsnMap.values()],
@@ -514,14 +537,24 @@ export async function gstr3b(req: NextRequest, user: SessionUser): Promise<Respo
   let iamt = 0;
   const unreg = new Map<number, { pos: number; txval: number; camt: number; samt: number; iamt: number }>();
 
+  // Round 6: zero-rated supplies (SEZ / exports, with or without IGST) are Table 3.1(b), not 3.1(a).
+  const zero = { txval: 0, iamt: 0, camt: 0, samt: 0, csamt: 0 };
   for (const inv of invoices) {
-    const t = r2(Number(inv.subtotal) - Number(inv.discount));
+    // Round 6: the taxable value includes the invoice's freight and packing charges.
+    const t = r2(Number(inv.subtotal) - Number(inv.discount) + Number(inv.freight ?? 0) + Number(inv.packing ?? 0));
+    const supplyType = inv.supplyType ?? "B2B";
+    if (supplyType === "SEZWP" || supplyType === "SEZWOP" || isExportSupply(supplyType)) {
+      zero.txval = r2(zero.txval + t);
+      zero.iamt = r2(zero.iamt + Number(inv.igst));
+      continue;
+    }
     txval = r2(txval + t);
     camt = r2(camt + Number(inv.cgst));
     samt = r2(samt + Number(inv.sgst));
     iamt = r2(iamt + Number(inv.igst));
-    if (!inv.party.gstin && (inv.party.stateCode ?? company.stateCode) !== company.stateCode) {
-      const pos = inv.party.stateCode ?? company.stateCode;
+    const invPos = inv.placeOfSupplyStateCode ?? inv.party.stateCode ?? company.stateCode;
+    if (!inv.party.gstin && invPos !== company.stateCode) {
+      const pos = invPos;
       const row = unreg.get(pos) ?? { pos, txval: 0, camt: 0, samt: 0, iamt: 0 };
       row.txval = r2(row.txval + t);
       row.iamt = r2(row.iamt + Number(inv.igst));
@@ -575,6 +608,7 @@ export async function gstr3b(req: NextRequest, user: SessionUser): Promise<Respo
           camt: r2(camt - cn.cgst + dn.cgst),
           samt: r2(samt - cn.sgst + dn.sgst),
         },
+        osup_zero: zero,
         isup_rev: { txval: rcm.txval, iamt: rcm.iamt, camt: rcm.camt, samt: rcm.samt, csamt: rcm.csamt },
       },
       inter_sup: { unreg_details: [...unreg.values()].filter((row) => Object.values(row).some((v) => v !== row.pos)) },
@@ -603,10 +637,19 @@ export async function eInvoiceJson(id: number, user: SessionUser): Promise<Respo
   if (inv.status === "DRAFT" || inv.status === "CANCELLED") return bad("Only an issued invoice has an e-invoice", 409);
 
   const items = invoiceLineSplit(inv);
+  // Round 6: freight / packing as service lines (SAC 9965 / 9985) — taxable at their own rate, so
+  // item rows rather than OthChrg (which is untaxed, outside the assessable value).
+  const charges = invoiceChargeSplit(inv);
   const warnings = items.filter((it) => !it.hsn).map((it) => `${it.itemCode}: no HSN code on the item master`);
+  // Round 6: supply type and place of supply as stored on the invoice (exports: "Other country" 96, buyer URP).
+  const supplyType = inv.supplyType ?? "B2B";
+  const exported = isExportSupply(supplyType);
+  const pos = inv.placeOfSupplyStateCode ?? (exported ? 96 : inv.party.stateCode ?? company.stateCode);
+  if (supplyType === "B2C") warnings.push(`${inv.number} is a B2C supply — e-invoicing applies to registered buyers, SEZ and exports only`);
+  if (exported) warnings.push(`${inv.number} is an export — add the shipping bill, port and country (ExpDtls) before uploading`);
   const out = {
     Version: "1.1",
-    TranDtls: { typ: "INVOICE", supTyp: "B2B" },
+    TranDtls: { TaxSch: "GST", SupTyp: supplyType === "B2C" ? "B2B" : supplyType, RegRev: "N", IgstOnIntra: "N" },
     DocDtls: { Typ: "INV", No: inv.number, Dt: ddmmyyyy(new Date(inv.date)) },
     SellerDtls: {
       Gstin: company.gstin,
@@ -617,31 +660,58 @@ export async function eInvoiceJson(id: number, user: SessionUser): Promise<Respo
       StateCode: company.stateCode,
     },
     BuyerDtls: {
-      Gstin: inv.party.gstin ?? "",
+      Gstin: exported ? "URP" : inv.party.gstin ?? "",
       LglNm: inv.party.name,
       Addr1: inv.party.addressLine ?? "",
       City: inv.party.city ?? "",
-      Pin: inv.party.pincode ?? "",
-      Pos: inv.party.stateCode ?? company.stateCode,
-      Stcd: inv.party.stateCode ?? company.stateCode,
+      Pin: exported ? "999999" : inv.party.pincode ?? "",
+      Pos: pos,
+      Stcd: exported ? 96 : inv.party.stateCode ?? company.stateCode,
     },
-    ItemList: items.map((it, i) => ({
-      SlNo: String(i + 1),
-      PrdDesc: inv.lines[i].item?.name ?? inv.lines[i].description,
-      HsnCode: it.hsn ?? "",
-      Qty: it.qty,
-      Unit: it.uqc,
-      UnitPrice: Number(inv.lines[i].rate),
-      AssAmt: it.txval,
-      GstRt: it.rt,
-      IgstAmt: it.iamt,
-      CgstAmt: it.camt,
-      SgstAmt: it.samt,
-      RndOffAmt: i === 0 ? Number(inv.roundOff) : 0,
-      TotItemVal: r2(it.txval + it.iamt + it.camt + it.samt),
-    })),
+    ItemList: [
+      ...items.map((it, i) => {
+        // Round 6: gross value and the discount on it (line discount + share of the header discount).
+        const totAmt = lineGross(inv.lines[i].qty, inv.lines[i].rate);
+        return {
+          SlNo: String(i + 1),
+          PrdDesc: inv.lines[i].item?.name ?? inv.lines[i].description,
+          IsServc: inv.lines[i].item?.type === "SERVICE" ? "Y" : "N",
+          HsnCode: it.hsn ?? "",
+          Qty: it.qty,
+          Unit: it.uqc,
+          UnitPrice: Number(inv.lines[i].rate),
+          TotAmt: totAmt,
+          Discount: r2(Math.max(0, totAmt - it.txval)),
+          AssAmt: it.txval,
+          GstRt: it.rt,
+          IgstAmt: it.iamt,
+          CgstAmt: it.camt,
+          SgstAmt: it.samt,
+          RndOffAmt: i === 0 ? Number(inv.roundOff) : 0,
+          TotItemVal: r2(it.txval + it.iamt + it.camt + it.samt),
+        };
+      }),
+      ...charges.map((c, k) => ({
+        SlNo: String(items.length + k + 1),
+        PrdDesc: c.itemCode === "FREIGHT" ? "Freight charges" : "Packing charges",
+        IsServc: "Y",
+        HsnCode: c.hsn ?? "",
+        Qty: 1,
+        Unit: "OTH",
+        UnitPrice: c.txval,
+        TotAmt: c.txval,
+        Discount: 0,
+        AssAmt: c.txval,
+        GstRt: c.rt,
+        IgstAmt: c.iamt,
+        CgstAmt: c.camt,
+        SgstAmt: c.samt,
+        RndOffAmt: 0,
+        TotItemVal: r2(c.txval + c.iamt + c.camt + c.samt),
+      })),
+    ],
     ValDtls: {
-      AssVal: r2(Number(inv.subtotal) - Number(inv.discount)),
+      AssVal: r2(Number(inv.subtotal) - Number(inv.discount) + Number(inv.freight ?? 0) + Number(inv.packing ?? 0)),
       CgstVal: r2(Number(inv.cgst)),
       SgstVal: r2(Number(inv.sgst)),
       IgstVal: r2(Number(inv.igst)),
@@ -960,6 +1030,8 @@ export async function tallyVouchers(req: NextRequest, user: SessionUser): Promis
       { name: inv.party.name, amt: Number(inv.total), deemed: "Yes" },
       { name: TALLY_LEDGERS.sales, amt: -r2(Number(inv.subtotal) - Number(inv.discount)), deemed: "No" },
     ];
+    const invCharges = r2(Number(inv.freight ?? 0) + Number(inv.packing ?? 0));
+    if (invCharges) ledgers.push({ name: TALLY_LEDGERS.freight, amt: -invCharges, deemed: "No" });
     if (Number(inv.cgst)) ledgers.push({ name: TALLY_LEDGERS.cgst, amt: -Number(inv.cgst), deemed: "No" });
     if (Number(inv.sgst)) ledgers.push({ name: TALLY_LEDGERS.sgst, amt: -Number(inv.sgst), deemed: "No" });
     if (Number(inv.igst)) ledgers.push({ name: TALLY_LEDGERS.igst, amt: -Number(inv.igst), deemed: "No" });

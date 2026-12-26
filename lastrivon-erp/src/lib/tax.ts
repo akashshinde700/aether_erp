@@ -1,4 +1,16 @@
 import { prisma, type DbClient } from "./db";
+import {
+  computeDocTotals,
+  defaultSupplyType,
+  isSupplyType,
+  supplyTaxMode,
+  type DocCharges,
+  type DocTotals,
+  type SupplyType,
+  type TaxMode,
+} from "./salesPricing";
+
+export { computeDocTotals, type DocCharges, type DocTotals, type SupplyType, type TaxMode };
 
 export type TaxLine = { amount: number; gstRate: number };
 
@@ -11,8 +23,6 @@ export type Totals = {
   total: number;
 };
 
-const r2 = (n: number) => Math.round(n * 100) / 100;
-
 /**
  * Pure GST calculation:
  * - Header discount is deducted *before* GST (pro-rated across lines, with any
@@ -20,60 +30,49 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
  *   Indian GST valuation rules.
  * - Intra-state supplies split tax evenly into CGST + SGST; inter-state
  *   supplies charge whole IGST.
+ * Round 6: the document version with freight / packing charges and zero-rated supplies is
+ * computeDocTotals (src/lib/salesPricing.ts); with no charges both give the same figures.
  */
 export function computeTaxTotals(lines: TaxLine[], intraState: boolean, discount = 0): Totals {
-  const subtotal = r2(lines.reduce((s, l) => s + Number(l.amount || 0), 0));
-  const clampedDiscount = r2(Math.min(Math.max(Number(discount || 0), 0), Math.max(subtotal, 0)));
-  const taxableTotal = r2(subtotal - clampedDiscount);
+  const t = computeDocTotals(lines, intraState ? "INTRA" : "INTER", discount);
+  return { subtotal: t.subtotal, discount: t.discount, cgst: t.cgst, sgst: t.sgst, igst: t.igst, total: t.total };
+}
 
-  let cgst = 0;
-  let sgst = 0;
-  let igst = 0;
+export type SupplyContext = {
+  /** Place of supply (state code); default: the party's state, else the company's. */
+  posStateCode?: number | null;
+  /** Supply type; default from Party.gstRegType (SEZ → SEZWP, OVERSEAS → EXPWP, unregistered → B2C). */
+  supplyType?: SupplyType | null;
+};
 
-  let remainingDiscount = clampedDiscount;
-  const lastPositiveIdx = lines.reduce((idx, l, i) => (Number(l.amount || 0) > 0 ? i : idx), -1);
+export type ResolvedSupply = { companyState: number; posStateCode: number; supplyType: SupplyType; mode: TaxMode };
 
-  for (let i = 0; i < lines.length; i++) {
-    const gross = Number(lines[i].amount || 0);
-    let lineDiscount = 0;
-    if (subtotal > 0 && clampedDiscount > 0 && gross > 0) {
-      lineDiscount = i === lastPositiveIdx ? r2(remainingDiscount) : r2((gross / subtotal) * clampedDiscount);
-      remainingDiscount = r2(remainingDiscount - lineDiscount);
-    }
-    const taxable = Math.max(0, gross - lineDiscount);
-    const rate = Number(lines[i].gstRate || 0);
-    const tax = (taxable * rate) / 100;
-    if (intraState) {
-      cgst += tax / 2;
-      sgst += tax / 2;
-    } else {
-      igst += tax;
-    }
-  }
-
-  cgst = r2(cgst);
-  sgst = r2(sgst);
-  igst = r2(igst);
-  const total = r2(taxableTotal + cgst + sgst + igst);
-  return { subtotal, discount: clampedDiscount, cgst, sgst, igst, total };
+/** Place of supply, supply type and tax mode of a sale to `partyId` (see SupplyContext for the defaults). */
+export async function resolveSupply(partyId: number, ctx: SupplyContext = {}, db: DbClient = prisma): Promise<ResolvedSupply> {
+  const [party, company] = await Promise.all([
+    db.party.findUnique({ where: { id: partyId }, select: { stateCode: true, gstRegType: true } }),
+    db.company.findFirst({ select: { stateCode: true } }),
+  ]);
+  const companyState = company?.stateCode ?? 27;
+  const supplyType = ctx.supplyType && isSupplyType(ctx.supplyType) ? ctx.supplyType : defaultSupplyType(party?.gstRegType);
+  const posStateCode = ctx.posStateCode ?? party?.stateCode ?? companyState;
+  return { companyState, posStateCode, supplyType, mode: supplyTaxMode(supplyType, posStateCode, companyState) };
 }
 
 /**
- * GST split backed by the party & company state codes.
+ * GST split backed by the party & company state codes. Round 6: `opts` adds the freight / packing
+ * charges and the place of supply / supply type (see resolveSupply); the result is a superset of
+ * Totals (DocTotals).
  */
 export async function computeTotals(
   partyId: number,
   lines: TaxLine[],
   discount = 0,
   db: DbClient = prisma,
-): Promise<Totals> {
-  const [party, company] = await Promise.all([
-    db.party.findUnique({ where: { id: partyId }, select: { stateCode: true } }),
-    db.company.findFirst({ select: { stateCode: true } }),
-  ]);
-  const companyState = company?.stateCode ?? 27;
-  const intraState = (party?.stateCode ?? companyState) === companyState;
-  return computeTaxTotals(lines, intraState, discount);
+  opts: SupplyContext & { charges?: DocCharges | null } = {},
+): Promise<DocTotals> {
+  const supply = await resolveSupply(partyId, opts, db);
+  return computeDocTotals(lines, supply.mode, discount, opts.charges);
 }
 
 export async function companyStateCode(db: DbClient = prisma): Promise<number> {

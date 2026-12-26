@@ -13,7 +13,7 @@ import { CreditPanel } from "./_kit/CreditPanel";
 import { salesOrderStepper } from "./_kit/steps";
 import { loadSalesOrderView } from "./data";
 import { ShareLinks } from "@/components/ShareLinks";
-import { addressOneLine } from "@/server/api/partyAddresses";
+import { pricingTotals, shipToText } from "@/components/salesDocFields";
 
 export const dynamic = "force-dynamic";
 
@@ -87,10 +87,10 @@ export default async function SalesOrderDetail({ params }: { params: Promise<{ i
               : "-",
           },
           { label: "Salesperson", value: o.salesperson?.name ?? "-" },
-          { label: "Ship to", value: o.shipToAddress ? addressOneLine(o.shipToAddress) : "Billing address" },
           { label: "From quotation", value: <DocLink base="/quotations" doc={o.quotation} /> },
           { label: "GSTIN", value: o.party.gstin ?? "-" },
           { label: "State", value: o.party.stateCode ? String(o.party.stateCode).padStart(2, "0") : "-" },
+          { label: "Ship to", value: shipToText(o.shipToAddress) },
           { label: "Invoices", value: <DocLinks base="/invoices" docs={o.invoices} /> },
           { label: "Dispatches", value: <DocLinks base="/dispatch" docs={o.dispatches} /> },
           ...(view.canSeeDeliveryChallans && o.deliveryChallans.length ? [{ label: "Delivery challans", value: <DocLinks base="/delivery-challans" docs={o.deliveryChallans} /> }] : []),
@@ -103,15 +103,25 @@ export default async function SalesOrderDetail({ params }: { params: Promise<{ i
         ]} />
         <div className="mt-5">
           <LineTable
-            columns={[{ label: "Item" }, { label: "Description" }, { label: "Qty", w: "10%" }, { label: "Dispatched", w: "12%" }, { label: "Rate", w: "12%" }, { label: "GST %", w: "8%" }, { label: "Amount", w: "14%" }]}
+            columns={[{ label: "Item" }, { label: "Description" }, { label: "Qty", w: "10%" }, { label: "Dispatched", w: "12%" }, { label: "Rate", w: "12%" }, { label: "Disc %", w: "8%" }, { label: "GST %", w: "8%" }, { label: "Amount", w: "14%" }]}
             rows={o.lines.map((l) => ({
               key: l.id,
-              cells: [l.item?.code ?? `#${l.itemId}`, l.description, fmtQty(Number(l.qty)), fmtQty(Number(l.qtyDispatched)), fmtMoney(Number(l.rate)), String(Number(l.gstRate)), fmtMoney(Number(l.amount))],
+              cells: [l.item?.code ?? `#${l.itemId}`, l.description, fmtQty(Number(l.qty)), fmtQty(Number(l.qtyDispatched)), fmtMoney(Number(l.rate)), Number(l.discountPct) ? String(Number(l.discountPct)) : "-", String(Number(l.gstRate)), fmtMoney(Number(l.amount))],
             }))}
           />
-          <TotalsBox subtotal={Number(o.subtotal)} cgst={Number(o.cgst)} sgst={Number(o.sgst)} igst={Number(o.igst)} total={Number(o.total)} />
+          {(() => {
+            // The order's subtotal is stored net of its header discount; the totals rebuild it from the lines.
+            const pt = pricingTotals(o, o.lines);
+            return <TotalsBox subtotal={pt.subtotal} cgst={Number(o.cgst)} sgst={Number(o.sgst)} igst={Number(o.igst)} total={Number(o.total)} extra={pt.extra.length ? pt.extra : undefined} />;
+          })()}
         </div>
         {o.notes && <p className="mt-4 whitespace-pre-line text-sm text-slate-500">{o.notes}</p>}
+        {o.terms && (
+          <div className="mt-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Terms &amp; conditions</p>
+            <p className="mt-1 whitespace-pre-line text-sm text-slate-600">{o.terms}</p>
+          </div>
+        )}
       </div>
 
       {credit && (

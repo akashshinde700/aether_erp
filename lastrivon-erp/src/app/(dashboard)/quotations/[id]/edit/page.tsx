@@ -50,6 +50,7 @@ export default async function EditQuotationPage({ params }: { params: Promise<{ 
         items={data.items}
         salespeople={data.salespeople}
         requireApproval={data.requireApproval}
+        companyState={data.companyState}
       />
     </div>
   );

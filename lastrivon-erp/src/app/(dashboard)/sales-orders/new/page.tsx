@@ -2,6 +2,7 @@ import { requirePageAccess } from "@/lib/scoping";
 import { prisma } from "@/lib/db";
 import { can } from "@/lib/permissions";
 import { DocForm } from "@/components/DocForm";
+import { DISCOUNT_COL, chargeFields, discountField, pricingParties, shipToField, termsField } from "@/components/salesDocFields";
 import { pickPrefillParty } from "@/components/party/prefill";
 
 export const dynamic = "force-dynamic";
@@ -10,10 +11,12 @@ export const dynamic = "force-dynamic";
 export default async function NewSalesOrderPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requirePageAccess("sales-orders", "write");
   const sp = await searchParams;
-  const [parties, items, salespeople] = await Promise.all([
+  const [parties, items, salespeople, company] = await Promise.all([
     prisma.party.findMany({ where: { OR: [{ type: "CUSTOMER" }, { type: "BOTH" }] }, orderBy: { name: "asc" } }),
     prisma.item.findMany({ orderBy: { code: "asc" } }),
     prisma.user.findMany({ where: { isActive: true, role: { not: "VENDOR" } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    // Round 6: default order terms and the company's GST state.
+    prisma.company.findFirst({ select: { stateCode: true, salesOrderTerms: true } }),
   ]);
   const party = pickPrefillParty(sp.partyId, parties, "customer");
   // The customer PO date and the delivery promise start blank (a date field otherwise defaults to today).
@@ -25,7 +28,9 @@ export default async function NewSalesOrderPage({ searchParams }: { searchParams
       title="New Sales Order" subtitle="Customer order — starts in draft, then confirm to release for dispatch (the customer's credit limit is checked on confirm)"
       endpoint="/api/sales-orders" successBase="/sales-orders"
       back={party && can(user.role, "parties", "read") ? `/parties/${party.id}` : "/sales-orders"}
-      parties={parties.map((p) => ({ id: p.id, name: p.name, stateCode: p.stateCode }))}
+      parties={pricingParties(parties)}
+      companyState={company?.stateCode ?? 27}
+      pricing={{}}
       items={items.map((i) => ({
         id: i.id, code: i.code, name: i.name,
         saleRate: Number(i.saleRate ?? 0), purchaseRate: Number(i.purchaseRate ?? 0), gstRate: Number(i.gstRate),
@@ -43,15 +48,20 @@ export default async function NewSalesOrderPage({ searchParams }: { searchParams
           hint: "Blank = the customer's salesperson",
           opts: [{ value: "", label: "— From customer master —" }, ...salespeople.map((u) => ({ value: u.id, label: u.name }))],
         },
+        shipToField(),
+        discountField(),
+        ...chargeFields(),
         { key: "notes", label: "Notes", type: "textarea", wide: true },
+        termsField(company?.salesOrderTerms),
       ]}
       lineCols={[
         { key: "itemId", label: "Item", kind: "item" },
         { key: "description", label: "Description", kind: "text" },
         { key: "qty", label: "Qty", kind: "number" },
         { key: "rate", label: "Rate", kind: "number" },
+        DISCOUNT_COL,
       ]}
-      lineInit={{ itemId: "", description: "", qty: "", rate: "" }}
+      lineInit={{ itemId: "", description: "", qty: "", rate: "", discountPct: "" }}
     />
   );
 }

@@ -60,6 +60,7 @@ export default async function ReviseQuotationPage({ params }: { params: Promise<
         items={data.items}
         salespeople={data.salespeople}
         requireApproval={data.requireApproval}
+        companyState={data.companyState}
       />
     </div>
   );

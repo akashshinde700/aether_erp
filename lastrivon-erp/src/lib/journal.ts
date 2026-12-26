@@ -50,6 +50,8 @@ export const ACC = {
   TdsPayable: "2240",
   OpeningEquity: "3200",
   Sales: "4100",
+  // Round 6: freight and packing charged on sales invoices (created on first use).
+  FreightRecovered: "4150",
   Cogs: "5050",
   InventoryAdjustment: "5060",
   ProductionVariance: "5150",
@@ -128,30 +130,46 @@ export async function postJournal(
   });
 }
 
-/** Sales invoice issued: Dr Debtors (total), Cr Sales (subtotal - discount), Cr Output GST, +/- Round Off. */
-export async function autoJournalInvoice(
-  inv: {
-    number: string;
-    date: Date;
-    subtotal: number;
-    discount?: number;
-    roundOff?: number;
-    cgst: number;
-    sgst: number;
-    igst: number;
-    total: number;
-  },
-  db: DbClient = prisma,
-) {
+export type InvoiceJournalInput = {
+  number: string;
+  date: Date;
+  subtotal: number;
+  discount?: number;
+  /** Round 6: freight and packing charged on the invoice (taxable; output GST is in cgst / sgst / igst). */
+  freight?: number;
+  packing?: number;
+  roundOff?: number;
+  cgst: number;
+  sgst: number;
+  igst: number;
+  total: number;
+};
+
+/**
+ * The journal lines of an issued sales invoice: Dr Debtors (total), Cr Sales (subtotal − discount),
+ * Cr Freight & Packing Recovered 4150 (freight + packing), Cr Output GST, ± Round Off. Swap debit and
+ * credit for a reversal.
+ */
+export function invoiceJournalLines(inv: InvoiceJournalInput): JLine[] {
   const netSales = r2(inv.subtotal - (inv.discount ?? 0));
+  const charges = r2(Math.max(0, inv.freight ?? 0) + Math.max(0, inv.packing ?? 0));
   const roundOff = r2(inv.roundOff ?? 0);
   const lines: JLine[] = [{ accountCode: ACC.Debtors, debit: r2(inv.total) }];
   if (netSales > 0) lines.push({ accountCode: ACC.Sales, credit: netSales });
+  if (charges > 0) lines.push({ accountCode: ACC.FreightRecovered, credit: charges, notes: "Freight & packing" });
   if (inv.cgst > 0) lines.push({ accountCode: ACC.OutputCGST, credit: r2(inv.cgst) });
   if (inv.sgst > 0) lines.push({ accountCode: ACC.OutputSGST, credit: r2(inv.sgst) });
   if (inv.igst > 0) lines.push({ accountCode: ACC.OutputIGST, credit: r2(inv.igst) });
   if (roundOff > 0) lines.push({ accountCode: ACC.RoundOff, credit: roundOff });
   if (roundOff < 0) lines.push({ accountCode: ACC.RoundOff, debit: Math.abs(roundOff) });
+  return lines;
+}
+
+/** Sales invoice issued: Dr Debtors (total), Cr Sales (subtotal - discount), Cr freight & packing, Cr Output GST, +/- Round Off. */
+export async function autoJournalInvoice(inv: InvoiceJournalInput, db: DbClient = prisma) {
+  const lines = invoiceJournalLines(inv);
+  // Charts of accounts older than round 6 get the freight & packing income account on first use.
+  if (lines.some((l) => l.accountCode === ACC.FreightRecovered)) await ensureAccount(ACC.FreightRecovered, db);
   return postJournal(inv.date, `Sales invoice ${inv.number} issued`, lines, db);
 }
 
@@ -390,6 +408,8 @@ export const SYSTEM_ACCOUNTS: Readonly<Record<string, { name: string; type: Acco
   [ACC.CustomerAdvances]: { name: "Advances from Customers", type: "LIABILITY", parentCode: "2000" },
   [ACC.TdsPayable]: { name: "TDS Payable", type: "LIABILITY", parentCode: "2000" },
   [ACC.TdsInterest]: { name: "Interest & Late Fee on TDS", type: "EXPENSE", parentCode: "5000" },
+  // Round 6: freight / packing charged to customers on sales invoices.
+  [ACC.FreightRecovered]: { name: "Freight & Packing Recovered", type: "INCOME", parentCode: "4000" },
 };
 
 /**
