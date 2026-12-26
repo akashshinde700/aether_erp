@@ -519,7 +519,8 @@ describe("round 3 foundation contracts", () => {
     assert.ok(at(guard) >= 0 && at(guard) === at(routing) - 1, "plannerGuardExt immediately before routingExt");
     assert.equal(at(boms), 4, "round-1 order unchanged");
     const tail = API_EXTENSIONS.slice(at(pm) + 1).map((e) => e.name);
-    assert.deepEqual(tail, [
+    // Round 6+ modules register after actionCenter; the round-3 tail itself stays pinned.
+    assert.deepEqual(tail.slice(0, tail.indexOf("actionCenter") + 1), [
       "controls", "auditLog", "reservations", "materialRequirements", "stockTransfers", "stockReports", "planner",
       "financeReports", "books", "purchaseFlow", "inwardQc", "apMatch", "stockEntries", "salesFlow", "workOrders",
       "operationEntries", "production", "fulfilment", "dispatchBilling", "projectCost", "approvalQueue", "machinesMaster",

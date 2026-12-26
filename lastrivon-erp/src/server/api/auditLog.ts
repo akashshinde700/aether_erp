@@ -105,6 +105,7 @@ export const ENTITY_MODULE: Readonly<Record<string, string>> = {
   CrmActivity: "crm",
   Department: "departments",
   NumberSequence: "numbering",
+  NumberSeries: "numbering",
   // the module each detail page requires (NCRs are also row-scoped below; service calls are not)
   QualityNcr: "quality",
   ServiceCall: "service-calls",
@@ -126,7 +127,7 @@ const ENTITY_LABEL: Readonly<Record<string, string>> = {
   PartyAdvance: "Party advance", TdsSection: "TDS section", TdsDeduction: "TDS deduction", TdsChallan: "TDS challan",
   TdsReceivable: "TDS receivable", HsnTask: "HSN task", Rfq: "RFQ", RfqSupplier: "RFQ supplier", ItemVendor: "Vendor price",
   MrpRun: "MRP run", MrpForecast: "MRP forecast", StockReservation: "Stock reservation", UserGrant: "User grant", InventoryLot: "Inventory lot",
-  CrmTask: "CRM task", CrmActivity: "CRM activity", NumberSequence: "Number series", "Quotation->SalesOrder": "Quotation → sales order",
+  CrmTask: "CRM task", CrmActivity: "CRM activity", NumberSequence: "Number series", NumberSeries: "Number series format", "Quotation->SalesOrder": "Quotation → sales order",
   QualityNcr: "NCR", ServiceCall: "Service call", ServiceContract: "Service contract", Timesheet: "Timesheet",
 };
 

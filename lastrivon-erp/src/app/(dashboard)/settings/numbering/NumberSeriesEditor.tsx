@@ -20,7 +20,9 @@ export function NumberSeriesEditor({ rows, canEdit }: { rows: Row[]; canEdit: bo
       setMsg(data.error || "Could not update the series");
       return;
     }
-    setItems((xs) => xs.map((x) => (x.key === row.key ? { ...x, current: next - 1 } : x)));
+    setItems((xs) => xs.map((x) => (x.key === row.key
+      ? { ...x, current: next - 1, sample: x.sample.replace(/\d+$/, (m) => String(next).padStart(m.length, "0")) }
+      : x)));
     setMsg(`${row.key} next number set to ${next}`);
   }
 
@@ -45,7 +47,7 @@ export function NumberSeriesEditor({ rows, canEdit }: { rows: Row[]; canEdit: bo
               <tr key={r.key}>
                 <td className="px-3 py-2 text-sm font-medium text-slate-800">{r.key}</td>
                 <td className="px-3 py-2 text-sm tabular-nums text-slate-700">{r.current}</td>
-                <td className="px-3 py-2 text-sm text-indigo-700">{r.key}-{String(r.current + 1).padStart(5, "0")}</td>
+                <td className="px-3 py-2 font-mono text-sm text-indigo-700">{r.sample}</td>
                 {canEdit && (
                   <td className="px-3 py-2">
                     <SetNext onSet={(next) => save(r, next)} min={r.current + 1} />
